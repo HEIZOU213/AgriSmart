@@ -428,5 +428,27 @@ class PesananController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * API: Arsipkan (sembunyikan) riwayat pesanan konsumen
+     */
+    public function apiArchive(Request $request, $id)
+    {
+        $pesanan = Pesanan::where('id', $id)
+            ->where('user_id', Auth::id())
+            ->first();
+
+        if (!$pesanan) {
+            return response()->json(['success' => false, 'message' => 'Pesanan tidak ditemukan'], 404);
+        }
+
+        $pesanan->konsumen_arsip = true;
+        $pesanan->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Riwayat pesanan berhasil diarsipkan.',
+        ]);
+    }
 }
 

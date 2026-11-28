@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Http\Request;
 
 // --- Impor Tambahan untuk Socialite ---
@@ -74,6 +75,126 @@ Route::get('/layanan/smart-garden/{serial_number}', [IotController::class, 'serv
 Route::get('/kontak', [KontakController::class, 'show'])->name('kontak.show');
 Route::post('/kontak', [KontakController::class, 'store'])->name('kontak.store');
 
+// --- AUTHENTICATION (GOOGLE SOCIALITE - WEB & MOBILE HYBRID) ---
+Route::get('/auth/google/redirect', function (Request $request) {
+    $isMobile = $request->query('mobile') == '1' || $request->has('mobile');
+
+    if ($isMobile) {
+        if (Auth::check()) {
+            Auth::logout();
+        }
+        session(['is_mobile_app' => true]);
+        session()->save();
+        Cookie::queue(Cookie::make('is_mobile_app', '1', 15, '/', null, false, false));
+
+        return Socialite::driver('google')
+            ->with(['prompt' => 'select_account'])
+            ->redirect();
+    }
+
+    if (Auth::check()) {
+        return redirect('/dashboard');
+    }
+
+    return Socialite::driver('google')->redirect();
+})->name('socialite.google.redirect');
+
+Route::get('/auth/callback', function (Request $request) {
+    $isMobile = session('is_mobile_app') || $request->cookie('is_mobile_app') == '1' || $request->query('mobile') == '1';
+
+    if ($request->has('error')) {
+        if ($isMobile) {
+            return redirect(url('/auth/google/mobile-failed?error=' . urlencode('Login Google dibatalkan oleh pengguna.')));
+        }
+        return redirect('/login')->withErrors(['socialite' => 'Otentikasi Google dibatalkan. Silakan coba lagi.']);
+    }
+
+    try {
+        try {
+            $socialiteUser = Socialite::driver('google')->user();
+        } catch (\Laravel\Socialite\Two\InvalidStateException $stateEx) {
+            if ($isMobile) {
+                $socialiteUser = Socialite::driver('google')->stateless()->user();
+            } else {
+                throw $stateEx;
+            }
+        }
+    } catch (\Exception $e) {
+        if ($isMobile) {
+            return redirect(url('/auth/google/mobile-failed?error=' . urlencode('Otentikasi Google gagal. Silakan coba lagi.')));
+        }
+        return redirect('/login')->withErrors(['socialite' => 'Otentikasi Google gagal. Silakan coba lagi.']);
+    }
+
+    $email = $socialiteUser->getEmail();
+    $googleId = $socialiteUser->getId();
+    $provider = 'google';
+
+    $user = User::where('email', $email)->first();
+
+    if ($user) {
+        if ($isMobile && $user->role === 'admin') {
+            return redirect(url('/auth/google/mobile-failed?error=' . urlencode('Akun Admin dilarang masuk melalui aplikasi mobile.')));
+        }
+        $user->provider = $provider;
+        $user->provider_id = $googleId;
+        if (!empty($socialiteUser->getAvatar()) && (empty($user->foto_profil) || str_starts_with($user->foto_profil, 'http'))) {
+            $user->foto_profil = $socialiteUser->getAvatar();
+        }
+        if (empty($user->email_verified_at)) {
+            $user->email_verified_at = now();
+        }
+        $user->save();
+    } else {
+        $user = User::create([
+            'name' => $socialiteUser->getName() ?? explode('@', $email)[0],
+            'email' => $email,
+            'provider' => $provider,
+            'provider_id' => $googleId,
+            'foto_profil' => $socialiteUser->getAvatar(),
+            'role' => 'user',
+            'password' => null,
+        ]);
+        $user->email_verified_at = now();
+        $user->save();
+    }
+
+    if ($isMobile) {
+        session()->forget('is_mobile_app');
+        Cookie::queue(Cookie::forget('is_mobile_app'));
+
+        $token = $user->createToken('auth_token')->plainTextToken;
+        $userData = [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->role,
+            'foto_profil' => $user->foto_profil,
+            'no_telepon' => $user->no_telepon,
+            'alamat' => $user->alamat,
+        ];
+
+        $query = http_build_query([
+            'token' => $token,
+            'user' => json_encode($userData),
+        ]);
+
+        return redirect(url('/auth/google/mobile-success?' . $query));
+    }
+
+    Auth::login($user, true);
+    return redirect('/dashboard');
+})->name('socialite.google.callback');
+
+Route::get('/auth/google/mobile-success', function () {
+    return response('<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Login Berhasil</title><style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#F8FAFC;text-align:center}.card{background:#fff;padding:32px 24px;border-radius:20px;box-shadow:0 4px 15px rgba(0,0,0,0.06);max-width:320px;width:90%}.icon{width:56px;height:56px;background:#DCFCE7;color:#15803D;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 16px;font-weight:bold}h3{color:#0F172A;margin:0 0 8px}p{color:#64748B;font-size:13px;margin:0}</style></head><body><div class="card"><div class="icon">&#10003;</div><h3>Login Google Berhasil</h3><p>Sedang menghubungkan ke aplikasi AgriSmart...</p></div></body></html>', 200, ['Content-Type' => 'text/html']);
+})->name('socialite.google.mobile.success');
+
+Route::get('/auth/google/mobile-failed', function (Request $request) {
+    $error = htmlspecialchars($request->query('error', 'Login Google dibatalkan atau gagal.'));
+    return response('<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Login Gagal</title><style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#F8FAFC;text-align:center}.card{background:#fff;padding:32px 24px;border-radius:20px;box-shadow:0 4px 15px rgba(0,0,0,0.06);max-width:320px;width:90%}.icon{width:56px;height:56px;background:#FEE2E2;color:#DC2626;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 16px;font-weight:bold}h3{color:#0F172A;margin:0 0 8px}p{color:#64748B;font-size:13px;margin:0}</style></head><body><div class="card"><div class="icon">&#10005;</div><h3>Login Google Gagal</h3><p>' . $error . '</p></div></body></html>', 200, ['Content-Type' => 'text/html']);
+})->name('socialite.google.mobile.failed');
+
 // --- AUTHENTICATION (GUEST ONLY) ---
 Route::middleware('guest')->group(function () {
     
@@ -102,46 +223,6 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [\App\Http\Controllers\ForgotPasswordController::class, 'resetPassword'])->name('password.reset.update');
     // ---------------------------------------
 
-    // Socialite Google
-    Route::get('/auth/google/redirect', function () {
-        return Socialite::driver('google')->redirect();
-    })->name('socialite.google.redirect');
-
-    Route::get('/auth/callback', function () {
-        try {
-            $socialiteUser = Socialite::driver('google')->user();
-        } catch (\Exception $e) {
-            return redirect('/login')->withErrors(['socialite' => 'Otentikasi Google gagal. Silakan coba lagi.']);
-        }
-
-        $email = $socialiteUser->getEmail();
-        $googleId = $socialiteUser->getId();
-        $provider = 'google';
-
-        $user = User::where('email', $email)->first();
-
-        if ($user) {
-            $user->provider = $provider;
-            $user->provider_id = $googleId;
-            $user->foto_profil = $socialiteUser->getAvatar();
-            $user->save();
-        } else {
-            $user = User::create([
-                'name' => $socialiteUser->getName() ?? explode('@', $email)[0],
-                'email' => $email,
-                'provider' => $provider,
-                'provider_id' => $googleId,
-                'foto_profil' => $socialiteUser->getAvatar(),
-                'email_verified_at' => now(),
-                'role' => 'user',
-                'password' => null,
-            ]);
-        }
-
-        Auth::login($user, true);
-        return redirect('/dashboard');
-    })->name('socialite.google.callback');
-
     // Admin Login
     Route::get('/master-control/masuk', [AdminAuthController::class, 'showLoginForm'])->name('admin.login');
     Route::post('/master-control/masuk', [AdminAuthController::class, 'login'])->name('admin.login.submit')->middleware('throttle:auth');
@@ -153,6 +234,28 @@ Route::middleware('guest')->group(function () {
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth'])->group(function () {
+
+    // Token API generator untuk sesi web (Mobile WebView Bridge)
+    Route::get('/auth/current-user-token', function (Request $request) {
+        $user = Auth::user();
+        if ($user->role === 'admin') {
+            return response()->json(['success' => false, 'message' => 'Akun Admin dilarang masuk melalui aplikasi mobile.'], 403);
+        }
+        $token = $user->createToken('auth_token')->plainTextToken;
+        return response()->json([
+            'success' => true,
+            'token' => $token,
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+                'foto_profil' => $user->foto_profil,
+                'no_telepon' => $user->no_telepon,
+                'alamat' => $user->alamat,
+            ]
+        ]);
+    })->name('auth.current.token');
 
     // Logout
     Route::post('/logout', [CustomAuthController::class, 'logout'])->name('logout');

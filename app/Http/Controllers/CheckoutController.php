@@ -431,41 +431,9 @@ class CheckoutController extends Controller
                     }
                 }
 
-                // D. Generate Midtrans Token untuk Pesanan Ini (jika bukan COD)
-                if ($request->input('payment_method') != 'cod') {
-                    $sellerServerKey = $seller?->getMidtransServerKey();
-                    $sellerIsProduction = $seller?->isMidtransProduction() ?? false;
-
-                    $params = [
-                        'transaction_details' => [
-                            'order_id' => $pesanan->kode_pesanan,
-                            'gross_amount' => (int) $grandTotal,
-                        ],
-                        'customer_details' => [
-                            'first_name' => Auth::user()->name,
-                            'email' => Auth::user()->email,
-                        ],
-                    ];
-
-                    if (app()->environment('testing') || empty($sellerServerKey)) {
-                        $pesanan->snap_token = 'MOCK-SNAP-TOKEN-' . Str::random(12);
-                        $pesanan->save();
-                    } else {
-                        try {
-                            Config::$serverKey = $sellerServerKey;
-                            Config::$isProduction = $sellerIsProduction;
-                            Config::$isSanitized = true;
-                            Config::$is3ds = true;
-                            $snapToken = Snap::getSnapToken($params);
-                            $pesanan->snap_token = $snapToken;
-                            $pesanan->save();
-                        } catch (\Exception $e) {
-                            \Log::error('Midtrans token failed for order ' . $pesanan->kode_pesanan . ': ' . $e->getMessage());
-                            $pesanan->snap_token = 'FALLBACK-SNAP-' . Str::random(12);
-                            $pesanan->save();
-                        }
-                    }
-                }
+                // D. Tanpa Payment Gateway (COD / Langsung di Kebun): tidak memerlukan Snap Token Midtrans
+                $pesanan->snap_token = null;
+                $pesanan->save();
 
                 $pesanan->load('detailPesanan.produk');
                 $createdOrders[] = $pesanan;

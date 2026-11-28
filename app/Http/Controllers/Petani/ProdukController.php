@@ -490,7 +490,57 @@ class ProdukController extends Controller
                 'message' => 'Gagal menghapus produk: ' . $e->getMessage()
             ], 500);
         }
-    }   
+    }
+
+    /**
+     * API: Penyesuaian Stok Produk Kebun (Masuk / Keluar)
+     */
+    public function apiAdjustStock(Request $request, $id)
+    {
+        $user = $request->user() ?: Auth::user();
+        $query = Produk::query();
+        if ($user && $user->role !== 'admin') {
+            $query->where('user_id', $user->id);
+        }
+        $produk = $query->find($id);
+
+        if (!$produk) {
+            return response()->json(['success' => false, 'message' => 'Produk tidak ditemukan atau bukan milik Anda'], 404);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'type' => 'required|in:in,out',
+            'quantity' => 'required|integer|min:1',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+            ], 422);
+        }
+
+        $qty = (int) $request->quantity;
+        if ($request->type === 'in') {
+            $produk->stok = $produk->stok + $qty;
+        } else {
+            if ($produk->stok < $qty) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Stok tidak mencukupi untuk pengurangan sejumlah ' . $qty . ' ' . ($produk->satuan ?? 'kg') . '.',
+                ], 422);
+            }
+            $produk->stok = $produk->stok - $qty;
+        }
+
+        $produk->save();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Stok produk berhasil diperbarui.',
+            'data' => $produk,
+        ]);
+    }
 }
 
 

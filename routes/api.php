@@ -103,7 +103,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/konsumen/pesanan/{id}', [KonsumenPesananController::class, 'apiShow']); // Alias endpoint konsumen pesanan detail
     Route::post('/orders/{id}/cancel', [KonsumenPesananController::class, 'apiCancel']); // Batalkan Order
     Route::post('/orders/{id}/selesai', [KonsumenPesananController::class, 'apiSelesai']); // Konfirmasi Selesai Order
-    Route::post('/orders/{id}/verify-payment', [CheckoutController::class, 'apiVerifyPayment']); // Verifikasi Pembayaran Midtrans
+    Route::delete('/orders/{id}/archive', [KonsumenPesananController::class, 'apiArchive']); // Arsipkan Order
+    Route::post('/orders/{id}/archive', [KonsumenPesananController::class, 'apiArchive']); // Alias Arsipkan Order
+    Route::post('/orders/{id}/verify-payment', [CheckoutController::class, 'apiVerifyPayment']); // Verifikasi Pembayaran
 
     // --- CHAT SYSTEM (MARKET & UMUM) ---
     // Chat Umum & Market Chat
@@ -134,6 +136,7 @@ Route::middleware('auth:sanctum')->group(function () {
         // Manajemen Produk Petani
         Route::get('/petani/produk', [PetaniProdukController::class, 'apiIndex']);
         Route::post('/petani/produk/store', [PetaniProdukController::class, 'apiStore']);
+        Route::post('/petani/produk/{id}/adjust-stock', [PetaniProdukController::class, 'apiAdjustStock']);
         Route::post('/petani/produk/{id}', [PetaniProdukController::class, 'apiUpdate']); 
         Route::delete('/petani/produk/{id}', [PetaniProdukController::class, 'apiDestroy']);
         

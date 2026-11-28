@@ -539,6 +539,21 @@ class PesananController extends Controller
             }
         }
 
+        // 4b. Tolak QR Replay jika pesanan sudah dibatalkan atau sudah selesai dipindai sebelumnya
+        if ($pesanan->status === 'cancelled') {
+            return response()->json([
+                'success' => false,
+                'message' => 'QR Code tidak valid. Pesanan ini telah dibatalkan.'
+            ], 400);
+        }
+
+        if (in_array($pesanan->status, ['done', 'selesai'])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'QR Code E-Kuitansi sudah pernah digunakan. Transaksi ini telah selesai.'
+            ], 400);
+        }
+
         // 5. Hitung nilai keuangan pesanan secara akurat
         $total = (double) ($pesanan->total_setelah_timbang > 0 ? $pesanan->total_setelah_timbang : $pesanan->total_harga);
         $isBooking = $pesanan->isBookingDurian();
@@ -565,12 +580,6 @@ class PesananController extends Controller
             $needsSettlement = false;
             $isDpPaid = true;
             $isFullyPaid = true;
-        }
-
-        // Jika pesanan transfer ready stock dan belum done/selesai, otomatis selesaikan
-        if (!$needsSettlement && !in_array($pesanan->status, ['selesai', 'done'])) {
-            $pesanan->status = 'selesai';
-            $pesanan->save();
         }
 
         return response()->json([
@@ -632,6 +641,19 @@ class PesananController extends Controller
                         return response()->json(['success' => false, 'message' => 'Akses ditolak. Pesanan bukan terkait produk Anda.'], 403);
                     }
                 }
+            }
+
+            if (in_array($pesanan->status, ['selesai', 'done'])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Pesanan ini sudah diselesaikan sebelumnya (Anti-Replay).',
+                ], 400);
+            }
+            if (in_array($pesanan->status, ['dibatalkan', 'cancelled'])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Pesanan ini telah dibatalkan.',
+                ], 400);
             }
 
             $pesanan->status = 'selesai';
