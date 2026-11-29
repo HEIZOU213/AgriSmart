@@ -1,0 +1,14 @@
+.asisten-box{display:flex;flex-direction:column;background:#fff;border:1px solid #e2e8f0;border-radius:1rem;box-shadow:0 1px 3px rgba(0,0,0,.06);height:min(60vh,520px);min-height:340px}
+.asisten-log{flex:1;overflow-y:auto;padding:1rem;display:flex;flex-direction:column;gap:.6rem}
+.asisten-msg{max-width:85%;padding:.6rem .85rem;border-radius:.9rem;white-space:pre-wrap;word-break:break-word;font-size:.9rem;line-height:1.5}
+.asisten-user{align-self:flex-end;background:#dcfce7;color:#14532d}
+.asisten-bot{align-self:flex-start;background:#f1f5f9;color:#1e293b}
+.asisten-contoh{display:flex;flex-wrap:wrap;gap:.4rem;padding:0 1rem .6rem}
+.asisten-chip{border:1px solid #bbf7d0;background:#f0fdf4;color:#166534;border-radius:999px;padding:.3rem .75rem;font-size:.78rem;font-weight:600;cursor:pointer}
+.asisten-chip:hover{background:#dcfce7}
+.asisten-form{display:flex;gap:.5rem;padding:.75rem;border-top:1px solid #e2e8f0}
+.asisten-form input{flex:1;padding:.6rem .8rem;border:1px solid #cbd5e1;border-radius:.7rem;font:inherit;min-width:0}
+.asisten-form input:focus{outline:2px solid #16a34a;outline-offset:1px}
+.asisten-form button{padding:.6rem 1.1rem;border:0;border-radius:.7rem;background:#16a34a;color:#fff;font-weight:700;cursor:pointer}
+.asisten-form button:disabled{opacity:.6;cursor:wait}
+.asisten-catatan{margin-top:.75rem;font-size:.78rem;color:#64748b}

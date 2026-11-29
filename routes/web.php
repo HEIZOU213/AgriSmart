@@ -404,6 +404,11 @@ Route::middleware(['auth'])->group(function () {
         // ── Portal Selection ──────────────────────────────────
         Route::get('/', [PortalController::class, 'index'])->name('index');
 
+        // ── Asisten Virtual (chatbot) ─────────────────────────
+        Route::get('/asisten', [\App\Http\Controllers\Portal\AsistenController::class, 'index'])->name('asisten');
+        Route::post('/asisten/pesan', [\App\Http\Controllers\Portal\AsistenController::class, 'pesan'])
+            ->middleware('throttle:20,1')->name('asisten.pesan');
+
         // ── Portal Pembibitan ─────────────────────────────────
         Route::prefix('pembibitan')->name('pembibitan.')->group(function () {
             Route::get('/', [PembibitanController::class, 'dashboard'])->name('dashboard');

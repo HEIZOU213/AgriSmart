@@ -99,6 +99,27 @@ php tests/api_test.php          # harus berakhir: "HASIL: 61 lulus, 0 gagal"
 > Skrip uji **menghapus isi tabel** sebelum mengisi data uji. Karena itu skrip menolak berjalan
 > (exit 2) kalau koneksi database bukan `sqlite`. Jangan diubah untuk dijalankan di database yang berisi data nyata.
 
+## Halaman web "Asisten Virtual" (opsional, setelah endpoint API terpasang)
+
+Mengaktifkan kartu "Asisten Virtual" di portal pekebun (`/portal`) yang sebelumnya "Segera Hadir".
+
+| File | Perubahan |
+|---|---|
+| `app/Http/Controllers/Portal/AsistenController.php` | **baru**: `index()` (halaman) dan `pesan()` (proxy ke layanan Flask) |
+| `config/chatbot.php` | **baru**: `CHATBOT_URL`, `CHATBOT_TIMEOUT` (tambahkan juga ke `.env`) |
+| `resources/views/portal/asisten/index.blade.php`, `public/chatbot/asisten.{js,css}` | **baru**: halaman chat |
+| `routes/web.php` | +2 rute di grup portal (`role:pekebun`): `GET /portal/asisten`, `POST /portal/asisten/pesan` (throttle 20/menit) |
+| `app/Http/Controllers/Portal/PortalController.php` | kartu `chatbot`: `route` ke `portal.asisten`, `active => true` |
+
+Alur: browser -> Laravel (sesi login + CSRF) -> Flask -> `/api/chatbot/*` (Laravel). Token Sanctum dibuat **di server** untuk satu
+pertanyaan (berlaku 5 menit, dihapus setelah dipakai) dan **tidak pernah dikirim ke browser**; browser hanya menerima teks jawaban.
+
+Catatan penting:
+- Layanan Flask harus bisa dijangkau dari server Laravel (`CHATBOT_URL`); tidak perlu terbuka ke internet.
+- Server Laravel harus melayani lebih dari satu permintaan sekaligus (php-fpm/Apache normal). `php artisan serve` bawaan
+  satu worker akan macet; untuk pengembangan pakai `PHP_CLI_SERVER_WORKERS=4`.
+- Halaman hanya untuk pekebun (grup portal). Konsumen belum punya halaman asisten.
+
 ## Pesan untuk tim (minta persetujuan)
 
 > Halo tim, untuk chatbot saya perlu menambahkan 6 endpoint **GET read-only** di `routes/api.php`
@@ -106,3 +127,7 @@ php tests/api_test.php          # harus berakhir: "HASIL: 61 lulus, 0 gagal"
 > tidak ada perubahan tabel/modul lain; data selalu dibatasi per pengguna lewat token Sanctum. Endpoint ini dipakai
 > chatbot untuk membaca data modul pembibitan, pertumbuhan, manajemen kebun, dan marketplace. Boleh saya buat
 > branch/PR untuk ini? Untuk modul hama dan penyakit saya buat stub dulu sampai modulnya siap.
+>
+> Tambahan (terpisah, PR kedua bila disetujui): halaman web "Asisten Virtual" di portal pekebun, yaitu mengaktifkan kartu
+> yang sekarang "Segera Hadir" (1 controller, 1 view, 2 rute di `routes/web.php`, 1 config, 2 file statis, dan perubahan kecil di
+> `PortalController`). Sudah saya uji dari login sampai jawaban di salinan SQLite.

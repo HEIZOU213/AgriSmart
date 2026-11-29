@@ -55,7 +55,7 @@ print("== 1. Jawaban dari data (pekebun A) ==")
 case("berapa stok bibit musang king", "stok_bibit", ["25", "Musang King"])   # filter varietas: 20 aktif + 5 mati
 case("bibit yang siap tanam ada berapa", "stok_bibit", ["siap tanam"])
 case("bagaimana pertumbuhan pohon A-P1", "status_pertumbuhan", ["A-P1", "120,5"])
-case("jadwal pemupukan minggu ini apa saja", "jadwal", ["Pemupukan NPK"], ["Penyiangan", "Penyiraman", "Penyemprotan"])
+case("jadwal pemupukan besok apa saja", "jadwal", ["Pemupukan NPK"], ["Penyiangan", "Penyiraman", "Penyemprotan"])
 case("kapan jadwal penyiraman hari ini", "jadwal", ["Penyiraman"], ["Pemupukan", "Penyemprotan"])
 case("jadwal penyemprotan bibit besok", "jadwal", ["Penyemprotan"], ["Pemupukan", "Penyiraman"])
 case("jadwal perawatan yang terlewat", "jadwal", ["Penyiangan gulma"])
