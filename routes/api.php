@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\PetaniDashboardController; 
 use App\Http\Controllers\Api\NotifikasiController;
 use App\Http\Controllers\Api\KeranjangController;
+use App\Http\Controllers\Api\ChatbotDataController;
 
 // Controller Umum (Hybrid)
 use App\Http\Controllers\ProdukController;
@@ -124,6 +125,22 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/keranjang/count', [KeranjangController::class, 'count']);
     Route::get('/notifikasi/count', [NotifikasiController::class, 'countUnread']);
     Route::post('/pesanan/mark-seen', [ChatController::class, 'markOrdersSeen']);
+
+    // --- DATA UNTUK CHATBOT (READ-ONLY) ---
+    Route::prefix('chatbot')->middleware('throttle:chatbot')->group(function () {
+
+        // Data milik pekebun (dibatasi per user_id di controller)
+        Route::middleware('role:pekebun')->group(function () {
+            Route::get('/bibit',         [ChatbotDataController::class, 'bibit']);
+            Route::get('/pertumbuhan',   [ChatbotDataController::class, 'pertumbuhan']);
+            Route::get('/jadwal',        [ChatbotDataController::class, 'jadwal']);
+            Route::get('/operasional',   [ChatbotDataController::class, 'operasional']);
+            Route::get('/hama-penyakit', [ChatbotDataController::class, 'hamaPenyakit']); // stub sampai modul siap
+        });
+
+        // Marketplace: pekebun dan konsumen boleh
+        Route::get('/produk', [ChatbotDataController::class, 'produk'])->middleware('role:pekebun,user');
+    });
 
     // ====================================================
     // 3. ROLE: PETANI ROUTES

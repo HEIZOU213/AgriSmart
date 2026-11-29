@@ -1,0 +1,469 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\Bibit;
+use App\Models\BiayaOperasional;
+use App\Models\HasilPanen;
+use App\Models\JadwalKebun;
+use App\Models\JadwalPerawatanBibit;
+use App\Models\JadwalPerawatanPohon;
+use App\Models\Lahan;
+use App\Models\MonitoringPertumbuhan;
+use App\Models\PengadaanBibit;
+use App\Models\PohonDurian;
+use App\Models\Produk;
+use App\Models\StokBarang;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+
+/**
+ * Endpoint BACA-SAJA (read-only) untuk chatbot.
+ *
+ * Prinsip keamanan:
+ *  - Hanya method GET. Tidak ada endpoint yang mengubah data.
+ *  - Identitas pemilik data SELALU diambil dari token/sesi ($request->user()),
+ *    tidak pernah dari input klien, sehingga pekebun A tidak bisa membaca data pekebun B.
+ *  - Semua parameter divalidasi dengan daftar putih (in:...) atau batas panjang;
+ *    karakter wildcard LIKE (% _ \) di-escape.
+ *  - Hanya kolom yang dibutuhkan chatbot yang dikembalikan (kolom "catatan" bebas
+ *    teks sengaja tidak ikut dikirim).
+ *  - Respons diberi header Cache-Control: no-store.
+ *
+ * Format respons mengikuti API yang sudah ada: {"success": bool, "data": ...}.
+ */
+class ChatbotDataController extends Controller
+{
+    private const DEFAULT_LIMIT = 10;
+    private const MAX_LIMIT = 20;
+
+    // ------------------------------------------------------------------
+    // Intent: stok_bibit, cara_memilih_bibit (data stok)  -> modul pembibitan
+    // GET /api/chatbot/bibit?varietas=&status=
+    // ------------------------------------------------------------------
+    public function bibit(Request $request): JsonResponse
+    {
+        $v = Validator::make($request->query(), [
+            'varietas' => ['nullable', 'string', 'max:100'],
+            'status'   => ['nullable', 'in:aktif,perawatan,siap_tanam,mati'],
+        ]);
+        if ($v->fails()) {
+            return $this->fail($v->errors()->first());
+        }
+        $in  = $v->validated();
+        $uid = $request->user()->id;
+
+        $base = Bibit::query()
+            ->where('user_id', $uid)
+            ->when($in['varietas'] ?? null, fn ($q, $x) => $q->where('nama_varietas', 'like', $this->like($x)))
+            ->when($in['status'] ?? null, fn ($q, $x) => $q->where('status', $x));
+
+        $perStatus = (clone $base)
+            ->selectRaw('status, SUM(jumlah) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status')
+            ->map(fn ($n) => (int) $n);
+
+        $perVarietas = (clone $base)
+            ->selectRaw('nama_varietas, status, kondisi, SUM(jumlah) as total')
+            ->groupBy('nama_varietas', 'status', 'kondisi')
+            ->orderBy('nama_varietas')
+            ->limit(50)
+            ->get()
+            ->map(fn ($r) => [
+                'varietas' => $r->nama_varietas,
+                'status'   => $r->status,
+                'kondisi'  => $r->kondisi,
+                'jumlah'   => (int) $r->total,
+            ]);
+
+        $pengadaan = PengadaanBibit::query()
+            ->where('user_id', $uid)
+            ->when($in['varietas'] ?? null, fn ($q, $x) => $q->where('nama_varietas', 'like', $this->like($x)))
+            ->orderByDesc('tanggal')->orderByDesc('id')
+            ->first(['nama_supplier', 'nama_varietas', 'jumlah', 'tanggal']);
+
+        return $this->ok([
+            'total_semua'       => (int) $perStatus->sum(),
+            'total_tidak_mati'  => (int) $perStatus->except('mati')->sum(),
+            'per_status'        => $perStatus,
+            'per_varietas'      => $perVarietas,
+            'pengadaan_terakhir' => $pengadaan ? [
+                'supplier' => $pengadaan->nama_supplier,
+                'varietas' => $pengadaan->nama_varietas,
+                'jumlah'   => (int) $pengadaan->jumlah,
+                'tanggal'  => optional($pengadaan->tanggal)->toDateString(),
+            ] : null,
+        ]);
+    }
+
+    // ------------------------------------------------------------------
+    // Intent: status_pertumbuhan, panduan_perawatan (data pohon) -> modul pertumbuhan
+    // GET /api/chatbot/pertumbuhan?kode_pohon=&limit=
+    // ------------------------------------------------------------------
+    public function pertumbuhan(Request $request): JsonResponse
+    {
+        $v = Validator::make($request->query(), [
+            'kode_pohon' => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z0-9._\-]+$/'],
+            'limit'      => ['nullable', 'integer', 'min:1', 'max:' . self::MAX_LIMIT],
+        ]);
+        if ($v->fails()) {
+            return $this->fail($v->errors()->first());
+        }
+        $in    = $v->validated();
+        $uid   = $request->user()->id;
+        $limit = (int) ($in['limit'] ?? 5);
+
+        $pohon = PohonDurian::query()->where('user_id', $uid);
+
+        $perFase = (clone $pohon)->selectRaw('fase, COUNT(*) as total')
+            ->groupBy('fase')->pluck('total', 'fase')->map(fn ($n) => (int) $n);
+        $perKondisi = (clone $pohon)->selectRaw('kondisi, COUNT(*) as total')
+            ->groupBy('kondisi')->pluck('total', 'kondisi')->map(fn ($n) => (int) $n);
+
+        $detail = null;
+        if (!empty($in['kode_pohon'])) {
+            $p = (clone $pohon)->where('kode_pohon', $in['kode_pohon'])->first();
+            if ($p) {
+                $detail = [
+                    'kode_pohon'   => $p->kode_pohon,
+                    'varietas'     => $p->nama_varietas,
+                    'fase'         => $p->fase,
+                    'kondisi'      => $p->kondisi,
+                    'tanggal_tanam' => optional($p->tanggal_tanam)->toDateString(),
+                    'umur_hari'    => $p->tanggal_tanam ? (int) $p->tanggal_tanam->diffInDays(now()) : null,
+                ];
+            }
+        }
+
+        $monitoring = MonitoringPertumbuhan::query()
+            ->with('pohon:id,kode_pohon,nama_varietas,fase')
+            ->where('user_id', $uid)
+            ->when(!empty($in['kode_pohon']), function ($q) use ($in, $uid) {
+                $q->whereHas('pohon', fn ($p) => $p->where('user_id', $uid)->where('kode_pohon', $in['kode_pohon']));
+            })
+            ->orderByDesc('tanggal')->orderByDesc('id')
+            ->limit($limit)
+            ->get()
+            ->map(fn ($m) => [
+                'kode_pohon'      => optional($m->pohon)->kode_pohon,
+                'varietas'        => optional($m->pohon)->nama_varietas,
+                'tanggal'         => optional($m->tanggal)->toDateString(),
+                'tinggi_cm'       => $m->tinggi_cm !== null ? (float) $m->tinggi_cm : null,
+                'diameter_batang' => $m->diameter_batang !== null ? (float) $m->diameter_batang : null,
+                'jumlah_cabang'   => $m->jumlah_cabang,
+                'kondisi'         => $m->kondisi,
+            ]);
+
+        return $this->ok([
+            'total_pohon'  => (int) $perFase->sum(),
+            'per_fase'     => $perFase,
+            'per_kondisi'  => $perKondisi,
+            'pohon'        => $detail,
+            'monitoring_terbaru' => $monitoring,
+        ]);
+    }
+
+    // ------------------------------------------------------------------
+    // Intent: jadwal -> modul manajemen kebun + jadwal perawatan pohon/bibit
+    // GET /api/chatbot/jadwal?status=&rentang=&kata=&limit=
+    // ------------------------------------------------------------------
+    public function jadwal(Request $request): JsonResponse
+    {
+        $v = Validator::make($request->query(), [
+            'status' => ['nullable', 'in:pending,selesai,batal'],
+            'rentang' => ['nullable', 'in:hari_ini,besok,minggu_ini,bulan_ini,terlewat,mendatang,semua'],
+            // Boleh beberapa kata alternatif dipisah koma, mis. "pupuk,pemupukan" (maks. 3).
+            // Chatbot yang memakai stemming sebaiknya mengirim bentuk stem DAN bentuk aslinya,
+            // karena "pemupukan" tidak mengandung potongan "pupuk".
+            'kata'   => ['nullable', 'string', 'max:150'],
+            'limit'  => ['nullable', 'integer', 'min:1', 'max:' . self::MAX_LIMIT],
+        ]);
+        if ($v->fails()) {
+            return $this->fail($v->errors()->first());
+        }
+        $in      = $v->validated();
+        $uid     = $request->user()->id;
+        $status  = $in['status'] ?? 'pending';
+        $rentang = $in['rentang'] ?? 'mendatang';
+        $limit   = (int) ($in['limit'] ?? self::DEFAULT_LIMIT);
+        $terms   = $this->terms($in['kata'] ?? null);
+
+        $today = now()->startOfDay();
+        [$from, $to] = match ($rentang) {
+            'hari_ini'   => [$today->copy(), $today->copy()],
+            'besok'      => [$today->copy()->addDay(), $today->copy()->addDay()],
+            'minggu_ini' => [$today->copy(), $today->copy()->endOfWeek()],
+            'bulan_ini'  => [$today->copy()->startOfMonth(), $today->copy()->endOfMonth()],
+            'terlewat'   => [null, $today->copy()->subDay()],
+            'mendatang'  => [$today->copy(), null],
+            default      => [null, null],
+        };
+        $dir = $rentang === 'terlewat' ? 'desc' : 'asc';
+
+        // [label sumber, query, kolom aktivitas, kolom tanggal, pengambil nama objek]
+        $sources = [
+            ['kebun', JadwalKebun::query()->with('lahan:id,nama_lahan'),
+                'jenis_aktivitas', 'tanggal', fn ($r) => optional($r->lahan)->nama_lahan],
+            ['pohon', JadwalPerawatanPohon::query()->with('pohon:id,kode_pohon'),
+                'jenis_perawatan', 'tanggal_jadwal', fn ($r) => optional($r->pohon)->kode_pohon],
+            ['bibit', JadwalPerawatanBibit::query()->with('bibit:id,kode_bibit'),
+                'jenis_perawatan', 'tanggal_jadwal', fn ($r) => optional($r->bibit)->kode_bibit],
+        ];
+
+        $items = collect();
+        $total = 0;
+        foreach ($sources as [$label, $query, $kolomAktivitas, $kolomTanggal, $objek]) {
+            $query->where('user_id', $uid)->where('status', $status);
+            if ($terms) {
+                $query->where(function ($q) use ($terms, $kolomAktivitas) {
+                    foreach ($terms as $t) {
+                        $q->orWhere($kolomAktivitas, 'like', $this->like($t));
+                    }
+                });
+            }
+            if ($from) {
+                $query->whereDate($kolomTanggal, '>=', $from->toDateString());
+            }
+            if ($to) {
+                $query->whereDate($kolomTanggal, '<=', $to->toDateString());
+            }
+
+            $total += (clone $query)->count();
+            $query->orderBy($kolomTanggal, $dir)->orderBy('id')->limit($limit)->get()
+                ->each(function ($r) use ($items, $label, $kolomAktivitas, $kolomTanggal, $objek) {
+                    $items->push([
+                        'sumber'    => $label,
+                        'aktivitas' => $r->{$kolomAktivitas},
+                        'objek'     => $objek($r),
+                        'tanggal'   => \Illuminate\Support\Carbon::parse($r->{$kolomTanggal})->toDateString(),
+                        'status'    => $r->status,
+                    ]);
+                });
+        }
+
+        $items = ($dir === 'desc'
+            ? $items->sortByDesc('tanggal')
+            : $items->sortBy('tanggal'))->values()->take($limit);
+
+        return $this->ok([
+            'filter'  => ['status' => $status, 'rentang' => $rentang, 'kata' => $terms],
+            'jumlah_total' => $total,
+            'jadwal'  => $items,
+        ]);
+    }
+
+    // ------------------------------------------------------------------
+    // Intent: operasional -> lahan, hasil panen, biaya, stok barang
+    // GET /api/chatbot/operasional?bagian=semua|lahan|panen|biaya|stok&batas=
+    // ------------------------------------------------------------------
+    public function operasional(Request $request): JsonResponse
+    {
+        $v = Validator::make($request->query(), [
+            'bagian' => ['nullable', 'in:semua,lahan,panen,biaya,stok'],
+            'batas'  => ['nullable', 'numeric', 'min:0', 'max:100000'],
+        ]);
+        if ($v->fails()) {
+            return $this->fail($v->errors()->first());
+        }
+        $in     = $v->validated();
+        $uid    = $request->user()->id;
+        $bagian = $in['bagian'] ?? 'semua';
+        $batas  = (float) ($in['batas'] ?? 10);
+        $want   = fn (string $b) => $bagian === 'semua' || $bagian === $b;
+        $out    = [];
+
+        if ($want('lahan')) {
+            $lahan = Lahan::query()->where('user_id', $uid);
+            $out['lahan'] = [
+                'jumlah_lahan'  => (clone $lahan)->count(),
+                'total_luas_ha' => (float) (clone $lahan)->sum('luas_ha'),
+                'total_pohon'   => (int) (clone $lahan)->sum('jumlah_pohon'),
+                'per_kondisi'   => (clone $lahan)->selectRaw('kondisi, COUNT(*) as total')
+                    ->groupBy('kondisi')->pluck('total', 'kondisi')->map(fn ($n) => (int) $n),
+                'daftar'        => (clone $lahan)->orderBy('nama_lahan')->limit(self::DEFAULT_LIMIT)
+                    ->get(['nama_lahan', 'luas_ha', 'kondisi', 'jumlah_pohon'])
+                    ->map(fn ($l) => [
+                        'nama'         => $l->nama_lahan,
+                        'luas_ha'      => (float) $l->luas_ha,
+                        'kondisi'      => $l->kondisi,
+                        'jumlah_pohon' => (int) $l->jumlah_pohon,
+                    ]),
+            ];
+        }
+
+        if ($want('panen')) {
+            $panen   = HasilPanen::query()->where('user_id', $uid);
+            $bulan   = [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()];
+            $tahun   = [now()->startOfYear()->toDateString(), now()->endOfYear()->toDateString()];
+            $terakhir = (clone $panen)->orderByDesc('tanggal_panen')->orderByDesc('id')
+                ->first(['varietas', 'jumlah_kg', 'tanggal_panen']);
+            $out['panen'] = [
+                'kg_bulan_ini' => (float) (clone $panen)->whereBetween('tanggal_panen', $bulan)->sum('jumlah_kg'),
+                'kg_tahun_ini' => (float) (clone $panen)->whereBetween('tanggal_panen', $tahun)->sum('jumlah_kg'),
+                'pendapatan_tahun_ini' => (float) (clone $panen)->whereBetween('tanggal_panen', $tahun)
+                    ->selectRaw('COALESCE(SUM(jumlah_kg * harga_per_kg), 0) as total')->value('total'),
+                'per_varietas_tahun_ini' => (clone $panen)->whereBetween('tanggal_panen', $tahun)
+                    ->selectRaw('varietas, SUM(jumlah_kg) as kg')->groupBy('varietas')->orderByDesc('kg')->limit(10)
+                    ->get()->map(fn ($r) => ['varietas' => $r->varietas, 'kg' => (float) $r->kg]),
+                'panen_terakhir' => $terakhir ? [
+                    'varietas' => $terakhir->varietas,
+                    'jumlah_kg' => (float) $terakhir->jumlah_kg,
+                    'tanggal'  => optional($terakhir->tanggal_panen)->toDateString(),
+                ] : null,
+            ];
+        }
+
+        if ($want('biaya')) {
+            $biaya = BiayaOperasional::query()->where('user_id', $uid);
+            $ini   = [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()];
+            $lalu  = [now()->subMonthNoOverflow()->startOfMonth()->toDateString(),
+                      now()->subMonthNoOverflow()->endOfMonth()->toDateString()];
+            $out['biaya'] = [
+                'total_bulan_ini'  => (float) (clone $biaya)->whereBetween('tanggal', $ini)->sum('jumlah'),
+                'total_bulan_lalu' => (float) (clone $biaya)->whereBetween('tanggal', $lalu)->sum('jumlah'),
+                'terbesar_bulan_ini' => (clone $biaya)->whereBetween('tanggal', $ini)
+                    ->selectRaw('jenis_biaya, SUM(jumlah) as total')->groupBy('jenis_biaya')
+                    ->orderByDesc('total')->limit(5)->get()
+                    ->map(fn ($r) => ['jenis' => $r->jenis_biaya, 'total' => (float) $r->total]),
+            ];
+        }
+
+        if ($want('stok')) {
+            $stok = StokBarang::query()->where('user_id', $uid);
+            $out['stok_barang'] = [
+                'jumlah_jenis' => (clone $stok)->count(),
+                'total_nilai'  => (float) (clone $stok)
+                    ->selectRaw('COALESCE(SUM(jumlah * COALESCE(harga_satuan, 0)), 0) as total')->value('total'),
+                'batas_menipis' => $batas,
+                'menipis' => (clone $stok)->where('jumlah', '<=', $batas)->orderBy('jumlah')->limit(self::DEFAULT_LIMIT)
+                    ->get(['nama_barang', 'kategori', 'jumlah', 'satuan'])
+                    ->map(fn ($s) => [
+                        'nama'     => $s->nama_barang,
+                        'kategori' => $s->kategori,
+                        'jumlah'   => (float) $s->jumlah,
+                        'satuan'   => $s->satuan,
+                    ]),
+            ];
+        }
+
+        return $this->ok($out);
+    }
+
+    // ------------------------------------------------------------------
+    // Intent: harga_produk, stok_produk -> modul marketplace
+    // GET /api/chatbot/produk?q=&tipe_produk=&stok=&milik_saya=&limit=
+    // Boleh diakses role pekebun dan user (data produk memang publik di marketplace).
+    // ------------------------------------------------------------------
+    public function produk(Request $request): JsonResponse
+    {
+        $v = Validator::make($request->query(), [
+            'q'           => ['nullable', 'string', 'max:100'],
+            'tipe_produk' => ['nullable', 'in:ready_stock,booking_panen'],
+            'stok'        => ['nullable', 'in:habis,menipis,tersedia'],
+            'milik_saya'  => ['nullable', 'boolean'],
+            'urut'        => ['nullable', 'in:termurah,termahal,terbaru'],
+            'limit'       => ['nullable', 'integer', 'min:1', 'max:' . self::MAX_LIMIT],
+        ]);
+        if ($v->fails()) {
+            return $this->fail($v->errors()->first());
+        }
+        $in    = $v->validated();
+        $user  = $request->user();
+        $limit = (int) ($in['limit'] ?? self::DEFAULT_LIMIT);
+
+        $mine = filter_var($in['milik_saya'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        if ($mine && $user->role !== 'pekebun' && $user->role !== 'petani') {
+            return $this->fail('Filter milik_saya hanya untuk pekebun.', 403);
+        }
+
+        $query = Produk::query()->with('user:id,name');
+        if ($mine) {
+            $query->where('user_id', $user->id);
+        }
+        if (!empty($in['q'])) {
+            $query->where('nama_produk', 'like', $this->like($in['q']));
+        }
+        if (!empty($in['tipe_produk'])) {
+            if ($in['tipe_produk'] === 'ready_stock') {
+                $query->where(fn ($q) => $q->where('tipe_produk', 'ready_stock')->orWhereNull('tipe_produk'));
+            } else {
+                $query->where('tipe_produk', 'booking_panen');
+            }
+        }
+        match ($in['stok'] ?? null) {
+            'habis'    => $query->where('stok', '<=', 0),
+            'menipis'  => $query->where('stok', '>', 0)->where('stok', '<=', 5),
+            'tersedia' => $query->where('stok', '>', 0),
+            default    => null,
+        };
+
+        $total = (clone $query)->count();
+        match ($in['urut'] ?? 'terbaru') {
+            'termurah' => $query->orderBy('harga'),
+            'termahal' => $query->orderByDesc('harga'),
+            default    => $query->orderByDesc('id'),
+        };
+
+        $produk = $query->limit($limit)->get()->map(fn ($p) => [
+            'id'             => $p->id,
+            'nama_produk'    => $p->nama_produk,
+            'harga'          => (float) $p->harga,
+            'satuan'         => $p->satuan ?: 'pcs',
+            'stok'           => (int) $p->stok,
+            'tipe_produk'    => $p->tipe_produk ?: 'ready_stock',
+            'estimasi_panen' => $p->estimasi_panen,
+            'penjual'        => optional($p->user)->name,
+        ]);
+
+        return $this->ok(['jumlah_total' => $total, 'produk' => $produk]);
+    }
+
+    // ------------------------------------------------------------------
+    // Intent: identifikasi_gejala, panduan_umum_penyakit -> modul hama & penyakit
+    // Modul belum tersedia: kembalikan jawaban terstruktur agar chatbot tidak error.
+    // GET /api/chatbot/hama-penyakit
+    // ------------------------------------------------------------------
+    public function hamaPenyakit(Request $request): JsonResponse
+    {
+        return $this->ok([
+            'tersedia' => false,
+            'pesan'    => 'Modul hama dan penyakit belum tersedia pada sistem ini.',
+        ]);
+    }
+
+    // ------------------------------------------------------------------
+    // Util
+    // ------------------------------------------------------------------
+
+    /** Bungkus kata untuk LIKE '%kata%' dengan meng-escape wildcard (% _ \). */
+    private function like(string $value): string
+    {
+        return '%' . addcslashes($value, '\\%_') . '%';
+    }
+
+    /** Pecah "a,b,c" menjadi maksimal 3 kata kunci bersih (masing-masing maks. 50 karakter). */
+    private function terms(?string $raw): array
+    {
+        if ($raw === null || trim($raw) === '') {
+            return [];
+        }
+        $parts = array_map(fn ($t) => mb_substr(trim($t), 0, 50), explode(',', $raw));
+
+        return array_slice(array_values(array_unique(array_filter($parts, fn ($t) => $t !== ''))), 0, 3);
+    }
+
+    private function ok(array $data): JsonResponse
+    {
+        return response()->json(['success' => true, 'data' => $data])
+            ->header('Cache-Control', 'no-store');
+    }
+
+    private function fail(string $message, int $status = 422): JsonResponse
+    {
+        return response()->json(['success' => false, 'message' => $message], $status)
+            ->header('Cache-Control', 'no-store');
+    }
+}
