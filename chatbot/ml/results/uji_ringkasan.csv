@@ -1,0 +1,5 @@
+data,skenario,accuracy,precision_macro,recall_macro,f1_macro
+uji_v1,A. Intent in-domain (tanpa penolakan),1.0,1.0,1.0,1.0
+uji_v1,B. End-to-end 11 kelas (varian V3),0.88,0.8941017316017317,0.8963636363636364,0.883545819260105
+uji_v2,A. Intent in-domain (tanpa penolakan),0.98,0.9833333333333334,0.9800000000000001,0.9797979797979798
+uji_v2,B. End-to-end 11 kelas (varian V3),0.83,0.8313852813852814,0.8709090909090907,0.8416963153805259

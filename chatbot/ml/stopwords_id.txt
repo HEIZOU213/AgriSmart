@@ -1,0 +1,11 @@
+# Daftar stopword bahasa Indonesia (cadangan bila korpus NLTK belum diunduh).
+# Satu kata atau lebih per baris; baris berawalan # diabaikan.
+# Kata tanya dan negasi yang membawa makna intent (berapa, kapan, bagaimana,
+# kenapa, tidak, belum, sudah, dst.) sengaja TIDAK dimasukkan di sini.
+yang dan di ke dari untuk pada dengan ini itu atau juga adalah ialah
+akan agar supaya bagi bahwa dalam dapat bisa saya aku kami kita anda kamu
+dia mereka sebagai karena oleh para telah pun saja hanya sangat sekali
+sih dong ya yah nih tuh deh kok lagi mau ingin tolong mohon silakan
+tentang terhadap tersebut seperti yaitu yakni antara setiap apa mana
+apakah adakah ada jika kalau maka sebuah suatu beberapa sebelum setelah
+saat ketika sambil serta lalu kemudian sehingga namun tetapi tapi

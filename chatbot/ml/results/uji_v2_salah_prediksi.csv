@@ -1,0 +1,18 @@
+teks_pertanyaan,aktual,prediksi_akhir,prediksi_model,probabilitas,kemiripan
+apa syarat bibit durian layak beli,cara_memilih_bibit,out_of_domain,cara_memilih_bibit,0.9924,0.3394
+adakah pohon durian saya yang sedang bermasalah,status_pertumbuhan,out_of_domain,status_pertumbuhan,0.8296,0.3446
+ada cairan lengket keluar dari batang durian,identifikasi_gejala,out_of_domain,identifikasi_gejala,0.946,0.2873
+pestisida alami apa yang bisa dipakai untuk kebun durian,panduan_umum_penyakit,out_of_domain,panduan_umum_penyakit,0.878,0.3173
+bagaimana mengatasi hama ulat pada daun durian,panduan_umum_penyakit,out_of_domain,identifikasi_gejala,0.5307,0.6402
+cara merawat bibit durian setelah dipindah ke lahan,panduan_perawatan,out_of_domain,cara_memilih_bibit,0.623,0.4176
+bagaimana cara berhenti merokok,out_of_domain,panduan_perawatan,panduan_perawatan,0.724,0.4482
+jadwal panen padi di sawah,out_of_domain,jadwal,jadwal,0.8828,0.6061
+stok beras di gudang bulog berapa,out_of_domain,operasional,operasional,0.7578,0.3774
+cara merawat anggrek di dalam rumah,out_of_domain,panduan_perawatan,panduan_perawatan,0.8224,0.5286
+cara memupuk tanaman tomat,out_of_domain,panduan_perawatan,panduan_perawatan,0.9859,0.5087
+cara memilih bibit cabai yang bagus,out_of_domain,cara_memilih_bibit,cara_memilih_bibit,0.7611,0.6778
+kenapa daun mangga saya menguning,out_of_domain,identifikasi_gejala,identifikasi_gejala,0.7869,0.4498
+jadwal pemupukan kelapa sawit,out_of_domain,jadwal,jadwal,0.7562,0.4156
+bagaimana cara mengatasi hama tikus di sawah,out_of_domain,panduan_umum_penyakit,panduan_umum_penyakit,0.9829,0.4282
+berapa luas lahan sawah di indonesia,out_of_domain,operasional,operasional,0.9475,0.7827
+cara merawat bonsai,out_of_domain,panduan_perawatan,panduan_perawatan,0.8224,0.5286

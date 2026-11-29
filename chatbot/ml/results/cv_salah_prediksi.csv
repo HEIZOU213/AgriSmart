@@ -1,0 +1,43 @@
+teks_pertanyaan,aktual,prediksi
+bibit durian apa saja yang tersedia,stok_bibit,cara_memilih_bibit
+tampilkan hasil monitoring pertumbuhan terbaru,status_pertumbuhan,operasional
+batang pohon durian mengeluarkan getah apa penyebabnya,identifikasi_gejala,status_pertumbuhan
+gmn cara basmi hama di kebun durian,panduan_umum_penyakit,panduan_perawatan
+dosis fungisida untuk pohon durian dewasa,panduan_umum_penyakit,status_pertumbuhan
+harga satu buah durian duri hitam,harga_produk,identifikasi_gejala
+jumlah pohon di lahan a berapa,operasional,status_pertumbuhan
+jarak tanam durian yang ideal berapa,panduan_perawatan,panduan_umum_penyakit
+berapa lama durian mulai berbuah setelah ditanam,panduan_perawatan,cara_memilih_bibit
+stok olahan durian di marketplace berapa,stok_produk,harga_produk
+berapa jumlah pohon pada setiap fase,status_pertumbuhan,operasional
+bagaimana cara melindungi bibit durian dari jamur,panduan_umum_penyakit,cara_memilih_bibit
+kriteria bibit durian siap tanam,cara_memilih_bibit,stok_bibit
+pohon durian saya kering padahal rutin disiram kenapa,identifikasi_gejala,status_pertumbuhan
+ada koloni semut dan kutu putih di cabang durian,identifikasi_gejala,panduan_umum_penyakit
+kapan waktu yang tepat menyemprot fungisida,panduan_umum_penyakit,panduan_perawatan
+laporan manajemen kebun bulan ini,operasional,jadwal
+cara menanam bibit durian di lahan,panduan_perawatan,cara_memilih_bibit
+pupuk apa yang bagus untuk fase vegetatif,panduan_perawatan,operasional
+tips mulsa untuk pohon durian,panduan_perawatan,status_pertumbuhan
+apakah durian musang king masih tersedia di marketplace,stok_produk,stok_bibit
+pohon durian saya tidak mau berbunga kenapa,identifikasi_gejala,status_pertumbuhan
+gejala pohon durian terserang jamur apa saja,identifikasi_gejala,panduan_umum_penyakit
+cara menggunakan trichoderma untuk durian,panduan_umum_penyakit,panduan_perawatan
+berapa kg panen durian musang king,operasional,cara_memilih_bibit
+bagaimana mengatur drainase kebun durian,panduan_perawatan,panduan_umum_penyakit
+cara merawat durian agar cepat berbuah,panduan_perawatan,cara_memilih_bibit
+cara mengatasi tanah yang terlalu asam untuk durian,panduan_perawatan,panduan_umum_penyakit
+umur bibit durian yang ideal untuk ditanam berapa lama,cara_memilih_bibit,panduan_perawatan
+varietas durian apa yang cepat berbuah,cara_memilih_bibit,panduan_perawatan
+pohon durian layu mendadak apa penyebabnya,identifikasi_gejala,status_pertumbuhan
+ranting durian mengering satu per satu,identifikasi_gejala,harga_produk
+akar durian saya coklat dan lembek penyakit apa,identifikasi_gejala,panduan_umum_penyakit
+bibit durian dijual berapa,harga_produk,cara_memilih_bibit
+kegiatan kebun bulan depan apa saja,jadwal,operasional
+stok pestisida masih ada berapa,operasional,stok_produk
+stok pupuk npk masih berapa,operasional,stok_produk
+berapa harga satuan pupuk yang dibeli,operasional,harga_produk
+catatan biaya pembelian pupuk,operasional,panduan_perawatan
+bagaimana cara menyiram bibit durian yang baru dipindah,panduan_perawatan,cara_memilih_bibit
+perlukah menyangga pohon durian yang berbuah lebat,panduan_perawatan,status_pertumbuhan
+panduan lengkap budidaya durian dari awal,panduan_perawatan,panduan_umum_penyakit

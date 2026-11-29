@@ -1,0 +1,26 @@
+{
+  "_catatan": "DRAF untuk dilengkapi dan divalidasi tim/ahli budidaya durian. Isi di bawah adalah pedoman umum, bukan rekomendasi spesifik lahan Anda.",
+  "cara_memilih_bibit": [
+    "Pedoman memilih bibit durian:",
+    "- Pilih varietas unggul yang jelas namanya dan cocok dengan ketinggian serta iklim lahan Anda.",
+    "- Beli dari penangkar atau pembibitan terpercaya yang memberi label varietas; bibit sambung (okulasi/sambung pucuk) umumnya lebih cepat berbuah daripada bibit biji.",
+    "- Pilih bibit sehat: daun hijau segar, batang lurus dan kokoh, tidak ada bercak, jamur, atau hama; sambungan menyatu dengan baik.",
+    "- Hindari bibit yang layu, akarnya keluar berlebihan dari polibag, atau tumbuh tidak seragam.",
+    "Untuk stok bibit di kebun Anda, tanyakan misalnya: \"berapa stok bibit siap tanam\"."
+  ],
+  "panduan_perawatan": [
+    "Pedoman perawatan durian secara umum:",
+    "- Penyiraman: jaga tanah lembap tetapi tidak tergenang, terutama pada bibit dan tanaman muda saat kemarau.",
+    "- Pemupukan: berikan pupuk organik dan pupuk berimbang secara berkala sesuai umur tanaman; dosis mengikuti anjuran penyuluh atau hasil uji tanah.",
+    "- Pemangkasan: buang cabang kering, sakit, atau saling menaungi agar cahaya dan sirkulasi udara baik.",
+    "- Gulma dan sanitasi: bersihkan gulma di sekitar pohon dan sisa tanaman sakit.",
+    "- Pantau rutin: periksa daun, batang, dan buah untuk gejala awal hama dan penyakit.",
+    "Untuk jadwal perawatan di kebun Anda, tanyakan misalnya: \"jadwal pemupukan minggu ini\"."
+  ],
+  "panduan_umum_penyakit": ["Informasi umum tentang penyakit durian belum tersedia di sistem ini."],
+  "identifikasi_gejala": ["Fitur identifikasi gejala hama dan penyakit belum tersedia di sistem ini."],
+  "fallback": [
+    "Maaf, saya hanya bisa membantu seputar kebun durian di sistem ini.",
+    "Contoh pertanyaan: \"berapa stok bibit siap tanam\", \"jadwal pemupukan minggu ini\", \"berapa harga durian musang king\", \"berapa biaya operasional bulan ini\"."
+  ]
+}
