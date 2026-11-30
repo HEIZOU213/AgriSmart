@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Halaman "Asisten Virtual" (chatbot).
+ * Asisten Virtual (widget chatbot di portal pekebun): endpoint proxy ke layanan Flask.
  *
  * Alur: browser -> Laravel (sesi + CSRF) -> layanan Flask -> endpoint /api/chatbot/* (Laravel).
  * Token Sanctum hanya dibuat di server untuk SATU pertanyaan (berlaku 5 menit, dihapus sesudahnya)
@@ -17,20 +17,6 @@ use Illuminate\Support\Facades\Log;
  */
 class AsistenController extends Controller
 {
-    public function index()
-    {
-        return view('portal.asisten.index', [
-            'contoh' => [
-                'Berapa stok bibit siap tanam?',
-                'Jadwal pemupukan minggu ini',
-                'Berapa biaya operasional bulan ini?',
-                'Bagaimana pertumbuhan pohon saya?',
-                'Berapa harga durian musang king?',
-                'Bagaimana cara memilih bibit yang bagus?',
-            ],
-        ]);
-    }
-
     public function pesan(Request $request): JsonResponse
     {
         $data = $request->validate(['pesan' => ['required', 'string', 'max:300']]);

@@ -50,7 +50,8 @@ php artisan serve --port=8001    # khusus panggilan balik dari Flask (LARAVEL_UR
 
 ## 4. Coba
 1. Buka `http://127.0.0.1:8000/login`, masuk sebagai akun **pekebun**.
-2. Di `/portal`, klik kartu **Asisten Virtual**.
+2. Di `/portal` (dan di semua halaman modul portal) muncul tombol hijau **Asisten Virtual** di pojok kanan bawah. Klik tombol itu,
+   atau klik kartu **Asisten Virtual** di `/portal`, untuk membuka widget.
 3. Tanya misalnya: "Berapa stok bibit siap tanam?", "Jadwal pemupukan minggu ini", "Berapa biaya operasional bulan ini?",
    "Berapa harga durian musang king?", "Bagaimana cara memilih bibit yang bagus?". Pertanyaan di luar topik (mis. resep) dijawab fallback.
    Isi jawaban mengikuti data di database Anda; bila modulnya kosong, jawabannya "belum ada data".

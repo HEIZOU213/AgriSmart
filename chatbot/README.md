@@ -8,9 +8,9 @@
 
 Urutan: pasang endpoint Laravel, latih model (`ml/`), jalankan `service/`.
 
-## Halaman web di AgriSmart
+## Widget di AgriSmart
 
-Kartu **Asisten Virtual** di `/portal` (pekebun) kini aktif dan membuka `/portal/asisten`. Browser berbicara ke Laravel
-(sesi + CSRF); Laravel membuat token sementara di server dan meneruskan pertanyaan ke `service/`. Isi `CHATBOT_URL` di `.env`.
-Detail dan catatan server (jangan pakai `php artisan serve` satu worker) ada di `laravel/INSTALL.md`.
-Uji browser: `laravel/tests/web_e2e.js`.
+Tombol **Asisten Virtual** mengambang di semua halaman portal pekebun (`/portal` dan modulnya); kartu "Asisten Virtual" di
+`/portal` membuka widget yang sama. Browser berbicara ke Laravel (sesi + CSRF); Laravel membuat token sementara di server dan
+meneruskan pertanyaan ke `service/`. Isi `CHATBOT_URL` di `.env`. Detail dan catatan server (jangan pakai `php artisan serve`
+satu worker) ada di `laravel/INSTALL.md` dan `UJI-LOCALHOST.md`. Uji browser: `laravel/tests/web_e2e.js`.
