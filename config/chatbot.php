@@ -6,4 +6,10 @@ return [
 
     // Batas waktu (detik) menunggu jawaban layanan chatbot.
     'timeout' => (int) env('CHATBOT_TIMEOUT', 15),
+
+    // Folder CSV data latih untuk ChatbotSeeder dan tujuan ekspor pelatihan offline.
+    'dataset_dir' => env('CHATBOT_DATASET_DIR', base_path('chatbot/ml/data')),
+
+    // Percakapan dianggap berakhir bila tidak ada pesan baru selama sekian menit.
+    'sesi_menit' => (int) env('CHATBOT_SESI_MENIT', 60),
 ];

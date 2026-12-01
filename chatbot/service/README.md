@@ -6,7 +6,8 @@ Alur satu pertanyaan:
 widget  --POST /chat (Bearer token pengguna)-->  Flask
 Flask:  prapemrosesan -> TF-IDF -> SVM -> aturan tolak OOD (../ml/models/chatbot_model.joblib)
         |- di luar domain      -> jawaban "hanya bisa membantu seputar kebun durian" (tanpa panggilan ke Laravel)
-        |- cara_memilih_bibit, panduan_perawatan -> teks dari knowledge_id.json
+        |- intent berbasis pengetahuan (cara_memilih_bibit, panduan_perawatan, panduan_umum_penyakit) -> GET /api/chatbot/knowledge/<intent>
+        |      (knowledge base di basis data, cache CHATBOT_CACHE_TTL=60 dtk; bila kosong/tidak terjangkau: teks cadangan knowledge_id.json)
         |- intent lain         -> GET /api/chatbot/<modul> ke Laravel dengan token pengguna yang sama -> jawaban teks
 ```
 
@@ -58,8 +59,12 @@ Bila widget dan Flask beda domain, isi `CHATBOT_ALLOWED_ORIGIN`.
 
 ## Catatan jujur
 
-- Intent `cara_memilih_bibit` dan `panduan_perawatan` dijawab dari `knowledge_id.json`: **draf umum, harus dilengkapi dan
-  divalidasi tim/ahli budidaya**. Tidak ada token yang dicek untuk jawaban statis ini.
+- Intent `cara_memilih_bibit`, `panduan_perawatan`, dan `panduan_umum_penyakit` dijawab dari tabel `chatbot_knowledge_base` (diubah admin lewat
+  `/admin/chatbot`); `knowledge_id.json` hanya teks **cadangan** bila baris KB belum ada atau Laravel tidak terjangkau. Isinya **draf umum, harus
+  dilengkapi dan divalidasi tim/ahli budidaya**. Endpoint knowledge dan `/mapping` juga memeriksa token (role pekebun).
+- Pemetaan intent -> endpoint dibaca dari `chatbot_intent_api_mapping` (`GET /api/chatbot/mapping`), tetapi hanya endpoint yang pemformatnya ada
+  di kode (`bibit, pertumbuhan, jadwal, operasional, produk, hama-penyakit`) yang diterima; nilai lain (mis. `../`) diabaikan. Intent baru
+  yang ditambah admin baru dikenali setelah model dilatih ulang.
 - Pertanyaan in-domain tertentu masih bisa ditolak model (mis. "barang di gudang yang hampir habis" jatuh ke fallback);
   itu harga dari penolakan OOD dan akan berubah dengan data nyata.
 - Ekstraksi parameter berbasis aturan: varietas dikenali dari daftar di `slots.py`, kode pohon dari pola huruf+angka.

@@ -3,7 +3,7 @@ import requests
 
 
 class DataError(Exception):
-    """kind: auth | forbidden | rate | invalid | unavailable"""
+    """kind: auth | forbidden | notfound | rate | invalid | unavailable"""
 
     def __init__(self, kind, status=None):
         super().__init__(kind)
@@ -27,6 +27,8 @@ class LaravelClient:
             raise DataError("auth", r.status_code)
         if r.status_code == 403:
             raise DataError("forbidden", 403)
+        if r.status_code == 404:
+            raise DataError("notfound", 404)
         if r.status_code == 429:
             raise DataError("rate", 429)
         if r.status_code == 422:

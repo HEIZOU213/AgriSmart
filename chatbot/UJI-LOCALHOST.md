@@ -1,7 +1,7 @@
 # Menguji chatbot di localhost
 
 Butuh: PHP 8.2+ & Composer, Node.js (untuk `npm run build`), Python 3.10-3.12, dan database AgriSmart Anda yang sudah jalan
-(MySQL/Laragon/XAMPP). **Tidak ada migrasi baru**; tabel `personal_access_tokens` (Sanctum) sudah dipakai API mobile tim.
+(MySQL/Laragon/XAMPP). Versi ini **menambah 6 tabel baru** (berawalan `chatbot_`; tidak mengubah tabel yang ada) lewat `php artisan migrate`. Uji di database salinan/pengembangan Anda dulu.
 
 ## 1. Laravel (AgriSmart)
 ```bash
@@ -14,8 +14,13 @@ Tambahkan ke `.env`:
 ```
 CHATBOT_URL=http://127.0.0.1:5000
 ```
-Lalu `php artisan config:clear && php artisan route:clear`, dan cek `php artisan route:list --path=chatbot` (6 rute)
-dan `php artisan route:list --path=asisten` (2 rute).
+Lalu:
+```bash
+php artisan config:clear && php artisan route:clear
+php artisan migrate                              # membuat 6 tabel chatbot_*
+php artisan db:seed --class=ChatbotSeeder        # isi intent, 402 pertanyaan draf, knowledge base, pemetaan (aman diulang)
+```
+Cek `php artisan route:list --path=chatbot` (8 rute), `php artisan route:list --path=asisten` (4 rute), dan `--path=admin/chatbot` (16 rute).
 
 ## 2. Model + layanan Flask
 ```bash
@@ -55,6 +60,12 @@ php artisan serve --port=8001    # khusus panggilan balik dari Flask (LARAVEL_UR
 3. Tanya misalnya: "Berapa stok bibit siap tanam?", "Jadwal pemupukan minggu ini", "Berapa biaya operasional bulan ini?",
    "Berapa harga durian musang king?", "Bagaimana cara memilih bibit yang bagus?". Pertanyaan di luar topik (mis. resep) dijawab fallback.
    Isi jawaban mengikuti data di database Anda; bila modulnya kosong, jawabannya "belum ada data".
+   Di bawah tiap jawaban ada baris kecil "Topik: ... · Keyakinan: NN%".
+4. Klik **Riwayat** di kepala widget untuk melihat percakapan sebelumnya; **Baru** memulai percakapan baru. Widget juga muncul di
+   halaman `/petani/...` (dashboard, produk, pesanan), bukan hanya `/portal`.
+5. Panel admin: masuk sebagai **admin** (`/master-control/masuk`), menu **Chatbot**: kelola intent, dataset pertanyaan, knowledge base, dan
+   ekspor CSV. Ubah teks knowledge base "cara_memilih_bibit", tunggu ±1 menit, lalu tanyakan lagi di widget (jawaban ikut berubah).
+   Perubahan dataset/intent baru dipakai model setelah dilatih ulang (`cd chatbot/ml && python train.py --data-dir <folder-hasil-ekspor>`).
 
 ## Bila bermasalah
 | Gejala | Penyebab umum |

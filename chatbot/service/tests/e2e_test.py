@@ -156,5 +156,66 @@ except DataError as e:
     got = e.kind
 check("timeout -> unavailable", got == "unavailable", got)
 
+print("== 9. Knowledge base & pemetaan dari basis data (klien palsu) ==")
+
+
+class StubClient:
+    """Klien palsu: kb = {intent: teks | DataError}, mapping = [{intent, endpoint}] | DataError."""
+    def __init__(self, kb=None, mapping=None, data=None):
+        self.kb, self.mapping, self.data, self.calls = kb or {}, mapping, data or {}, []
+
+    def get(self, path, token, params=None):
+        self.calls.append(path)
+        if path.startswith("knowledge/"):
+            v = self.kb.get(path.split("/", 1)[1], DataError("notfound", 404))
+            if isinstance(v, Exception):
+                raise v
+            return {"intent": path, "jawaban": v, "sumber_referensi": "uji"}
+        if path == "mapping":
+            if isinstance(self.mapping, Exception):
+                raise self.mapping
+            return {"mapping": self.mapping or []}
+        if path in self.data:
+            return self.data[path]
+        raise DataError("unavailable")
+
+
+def chat(client, q, **cfg):
+    a = mod.create_app(client=client, config={"CACHE_TTL": 60, **cfg}).test_client()
+    return a.post("/chat", json={"pesan": q}, headers={"Authorization": "Bearer " + "a" * 40}).json
+
+
+Q = "bagaimana cara memilih bibit durian yang bagus"
+r = chat(StubClient(kb={"cara_memilih_bibit": "ISI-DARI-DB"}), Q)
+check("jawaban statis diambil dari knowledge base DB", r["jawaban"] == "ISI-DARI-DB" and r["sumber"] == "pengetahuan", r)
+r = chat(StubClient(kb={}), Q)
+check("KB belum diisi (404) -> teks cadangan", "Pedoman memilih bibit" in r["jawaban"], r)
+r = chat(StubClient(kb={"cara_memilih_bibit": DataError("unavailable")}), Q)
+check("KB tidak terjangkau -> teks cadangan, bukan galat", "Pedoman memilih bibit" in r["jawaban"], r)
+r = chat(StubClient(kb={"cara_memilih_bibit": DataError("auth", 401)}), Q)
+check("KB ditolak (401) -> pesan sesi, bukan 500", r["sumber"] == "error" and "login" in r["jawaban"].lower(), r)
+c = StubClient(kb={"cara_memilih_bibit": "SATU"})
+ap = mod.create_app(client=c, config={"CACHE_TTL": 60}).test_client()
+for _ in range(3):
+    ap.post("/chat", json={"pesan": Q}, headers={"Authorization": "Bearer " + "a" * 40})
+check("KB di-cache: 3 pertanyaan -> 1 pemanggilan knowledge", c.calls.count("knowledge/cara_memilih_bibit") == 1, c.calls)
+c = StubClient(kb={"cara_memilih_bibit": "SATU"})
+ap = mod.create_app(client=c, config={"CACHE_TTL": 0}).test_client()
+for _ in range(2):
+    ap.post("/chat", json={"pesan": Q}, headers={"Authorization": "Bearer " + "a" * 40})
+check("TTL 0 -> selalu ambil terbaru", c.calls.count("knowledge/cara_memilih_bibit") == 2, c.calls)
+r = chat(StubClient(mapping=[{"intent": "stok_bibit", "endpoint": "/api/chatbot/../../admin/users"}],
+                    data={"bibit": {"total_semua": 0, "bibit": []}}), "berapa stok bibit")
+check("endpoint pemetaan berbahaya (../) diabaikan -> pakai endpoint bawaan", r["intent"] == "stok_bibit" and r["sumber"] == "data", r)
+c = StubClient(mapping=[{"intent": "stok_bibit", "endpoint": "/api/chatbot/rahasia"}])
+chat(c, "berapa stok bibit")
+check("endpoint pemetaan tak dikenal tidak pernah dipanggil", "rahasia" not in c.calls, c.calls)
+c = StubClient(mapping=DataError("unavailable"), data={"bibit": {"total_semua": 0, "bibit": []}})
+r = chat(c, "berapa stok bibit")
+check("pemetaan tidak terjangkau -> endpoint bawaan tetap bekerja", r["sumber"] == "data" and "bibit" in c.calls, (r, c.calls))
+r = chat(StubClient(mapping=[{"intent": "identifikasi_gejala", "endpoint": "/api/chatbot/hama-penyakit"}],
+                    data={"hama-penyakit": {"tersedia": False, "pesan": "Modul hama belum tersedia (uji)."}}), "daun durian saya menguning dan bercak")
+check("intent hama-penyakit: pesan modul bila API belum siap", "belum tersedia (uji)" in r["jawaban"] or r["fallback"], r)
+
 print(f"\nHASIL: {ok} lulus, {bad} gagal")
 sys.exit(1 if bad else 0)

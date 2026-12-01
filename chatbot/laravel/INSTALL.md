@@ -2,7 +2,8 @@
 
 Tambahan **baca-saja** (read-only) agar layanan chatbot bisa mengambil data modul secara
 terautentikasi, sesuai rancangan Bab 3 (jawaban dinamis lewat endpoint API, bukan akses
-langsung ke database). **Tidak ada migrasi, tidak ada tabel baru, tidak ada penulisan data.**
+langsung ke database). Endpoint data modul **baca-saja**. Versi lengkap menambah modul chatbot sendiri (6 tabel berawalan `chatbot_`,
+riwayat percakapan, panel admin); lihat bagian "Versi lengkap" di bawah. Tabel dan data modul tim tidak diubah.
 
 ## Yang berubah di AgriSmart (3 hal saja)
 
@@ -123,6 +124,48 @@ Catatan penting:
 - Server Laravel harus melayani lebih dari satu permintaan sekaligus (php-fpm/Apache normal). `php artisan serve` bawaan
   satu worker akan macet; untuk pengembangan pakai dua server (lihat `../UJI-LOCALHOST.md`).
 - Widget hanya muncul untuk pengguna yang login di portal pekebun. Konsumen belum punya widget.
+
+## Versi lengkap: basis data, riwayat percakapan, panel admin (Bab 3.3.3 - 3.3.7)
+
+Tabel (migrasi `2026_11_30_000001_create_chatbot_tables.php`), semuanya berawalan `chatbot_` agar tidak bentrok dengan modul lain:
+
+| Tabel laporan | Tabel di sistem | Catatan |
+|---|---|---|
+| pengguna | `users` (milik sistem utama) | Tidak diduplikasi: identitas dan role diambil dari autentikasi AgriSmart. Catat di Bab 4 sebagai penyesuaian atas Tabel 3.3 |
+| percakapan | `chatbot_percakapan` | `id_pengguna` -> `users.id`; `status` aktif/selesai; percakapan baru dibuat bila pesan terakhir lebih lama dari `CHATBOT_SESI_MENIT` (60) atau tombol "Baru" ditekan |
+| pesan | `chatbot_pesan` | pertanyaan, jawaban, `id_intent` (NULL = fallback), `confidence`, waktu |
+| intent | `chatbot_intent` | 11 intent (10 + `out_of_domain`) |
+| dataset_pertanyaan | `chatbot_dataset_pertanyaan` | `teks_hash` unik mencegah duplikat; `status_validasi` belum/tervalidasi |
+| knowledge_base | `chatbot_knowledge_base` | satu jawaban statis per intent |
+| intent_api_mapping | `chatbot_intent_api_mapping` | intent -> sumber data + endpoint (dibaca Flask lewat `GET /api/chatbot/mapping`) |
+
+Pemasangan:
+```bash
+php artisan migrate
+php artisan db:seed --class=ChatbotSeeder     # aman diulang; membaca chatbot/ml/data/dataset_latih.csv + ood_latih.csv
+```
+Tambahan di `.env` (opsional): `CHATBOT_SESI_MENIT=60`, `CHATBOT_DATASET_DIR=` (bawaan `chatbot/ml/data`).
+Tambahan di layanan Flask (opsional): `CHATBOT_CACHE_TTL=60` (detik cache knowledge base/pemetaan).
+
+File tambahan: `app/Models/Chatbot*.php` (6 model), `database/migrations/..._create_chatbot_tables.php`,
+`database/seeders/ChatbotSeeder.php`, `app/Http/Controllers/Admin/ChatbotController.php`, `resources/views/admin/chatbot/*` (5 tampilan),
+`resources/views/partials/asisten-widget.blade.php` + `@include` di `petani-layout.blade.php`, menu "Chatbot" di `admin-layout.blade.php`,
+rute: 2 di `routes/api.php` (`knowledge/{intent}`, `mapping`), 3 riwayat + 16 admin di `routes/web.php`.
+
+Perilaku:
+- **Riwayat**: setiap pertukaran pesan yang berhasil disimpan per pengguna. Widget punya tombol *Riwayat* (daftar + isi percakapan) dan *Baru*.
+  `GET /portal/asisten/riwayat/{id}` untuk percakapan milik orang lain -> **403** (tidak membocorkan isi); ID tidak ada/bukan angka -> 404.
+  Kegagalan menyimpan riwayat tidak menggagalkan jawaban (dicatat di log).
+- **Intent dan keyakinan** ditampilkan di bawah setiap jawaban ("Topik: ... · Keyakinan: NN%"); keyakinan = probabilitas SVM.
+- **Widget** muncul untuk role pekebun di `portal-layout`, `portal-selection-layout`, dan `petani-layout`; tidak untuk konsumen, admin, atau tamu.
+- **Admin** (`/admin/chatbot`, role `admin`): CRUD intent (nama tak dapat diubah; intent bawaan tak dapat dihapus), CRUD dataset (validasi
+  panjang/duplikat, tidak boleh diawali `= + - @`), ubah/hapus knowledge base, ekspor CSV (`dataset_latih.csv`, `ood_latih.csv`, opsi hanya yang tervalidasi)
+  untuk pelatihan ulang. Perubahan **dataset/intent baru berlaku setelah model dilatih ulang** (`python train.py`); perubahan **knowledge base langsung berlaku**
+  (cache Flask ≤ 60 dtk). Pemetaan endpoint hanya ditampilkan (mengubahnya butuh perubahan kode pemformat).
+- Middleware global `XssSanitization` milik AgriSmart membuang tag HTML dari semua masukan; di atasnya keluaran tetap di-escape (Blade `{{ }}`) dan widget memakai `textContent`.
+
+Pengujian (salinan SQLite saja): `tests/api_test.php` (73), `tests/web_e2e.js` (23), `tests/web_e2e_lengkap.js` (76),
+`service/tests/e2e_test.py` (61). `web_e2e_lengkap.js` mengubah data chatbot di salinan uji; jangan dijalankan pada database nyata.
 
 ## Pesan untuk tim (minta persetujuan)
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Bibit;
+use App\Models\ChatbotIntent;
 use App\Models\BiayaOperasional;
 use App\Models\HasilPanen;
 use App\Models\JadwalKebun;
@@ -432,6 +433,31 @@ class ChatbotDataController extends Controller
             'tersedia' => false,
             'pesan'    => 'Modul hama dan penyakit belum tersedia pada sistem ini.',
         ]);
+    }
+
+    // ------------------------------------------------------------------
+    // Knowledge base & pemetaan intent -> endpoint (bukan data milik pengguna)
+    // GET /api/chatbot/knowledge/{intent}   GET /api/chatbot/mapping
+    // ------------------------------------------------------------------
+    public function knowledge(string $intent): JsonResponse
+    {
+        if (!preg_match('/^[a-z_]{1,50}$/', $intent)) {
+            return $this->fail('Nama intent tidak valid.');
+        }
+        $kb = ChatbotIntent::where('nama_intent', $intent)->first()?->knowledgeBase;
+        if (!$kb) {
+            return $this->fail('Knowledge base untuk intent ini belum diisi.', 404);
+        }
+
+        return $this->ok(['intent' => $intent, 'jawaban' => $kb->jawaban, 'sumber_referensi' => $kb->sumber_referensi]);
+    }
+
+    public function mapping(): JsonResponse
+    {
+        $rows = ChatbotIntent::with('mapping')->whereHas('mapping')->orderBy('nama_intent')->get()
+            ->map(fn ($i) => ['intent' => $i->nama_intent, 'sumber_data' => $i->mapping->sumber_data, 'endpoint' => $i->mapping->endpoint]);
+
+        return $this->ok(['mapping' => $rows->values()->all()]);
     }
 
     // ------------------------------------------------------------------

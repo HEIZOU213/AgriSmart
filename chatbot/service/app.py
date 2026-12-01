@@ -46,7 +46,11 @@ PESAN_ERROR = {
     "rate": "Terlalu banyak permintaan. Coba lagi sebentar lagi.",
     "invalid": "Maaf, saya belum bisa memahami detail permintaan itu. Coba tulis dengan lebih sederhana.",
     "unavailable": "Layanan data sedang tidak tersedia. Coba lagi nanti.",
+    "notfound": "Data yang diminta tidak ditemukan.",
 }
+ENDPOINT_RE = re.compile(r"^[a-z][a-z\-]{0,40}$")
+# endpoint yang pemformat jawabannya tersedia di kode; pemetaan dari basis data hanya boleh memilih di antaranya
+KNOWN_ENDPOINTS = {"bibit", "pertumbuhan", "jadwal", "operasional", "produk", "hama-penyakit"}
 
 
 def create_app(client=None, model=None, config=None):
@@ -55,7 +59,8 @@ def create_app(client=None, model=None, config=None):
            "RATE_PER_MIN": int(os.environ.get("CHATBOT_RATE_PER_MIN", "20")),
            "LOG_TEXT": os.environ.get("CHATBOT_LOG_TEXT", "0") == "1",
            "DEBUG_INFO": os.environ.get("CHATBOT_DEBUG", "0") == "1",
-           "TIMEOUT": float(os.environ.get("LARAVEL_TIMEOUT", "5"))}
+           "TIMEOUT": float(os.environ.get("LARAVEL_TIMEOUT", "5")),
+           "CACHE_TTL": float(os.environ.get("CHATBOT_CACHE_TTL", "60"))}
     cfg.update(config or {})
     app = Flask(__name__, static_folder=None)
     app.config["MAX_CONTENT_LENGTH"] = 4096
@@ -78,9 +83,48 @@ def create_app(client=None, model=None, config=None):
         return False
 
     def text_of(key):
+        """Teks cadangan (knowledge_id.json): dipakai bila knowledge base di basis data belum diisi atau tidak terjangkau."""
         return "\n".join(knowledge[key])
 
-    # intent -> (endpoint, fungsi slot, pemformat)
+    # --- knowledge base & pemetaan dari basis data AgriSmart (cache singkat; bukan data milik pengguna) ---
+    kb_cache, map_cache = {}, {"exp": 0.0, "data": None}
+
+    def kb_text(intent, token):
+        now, c = time.monotonic(), kb_cache.get(intent)
+        if c and c[0] > now:
+            return c[1]
+        try:
+            text = client.get(f"knowledge/{intent}", token).get("jawaban")
+        except DataError as e:
+            if e.kind == "notfound":
+                text = None
+            elif e.kind == "unavailable":
+                return text_of(intent) if intent in knowledge else None      # jangan di-cache
+            else:
+                raise
+        text = text if isinstance(text, str) and text.strip() else None
+        kb_cache[intent] = (now + cfg["CACHE_TTL"], text)
+        return text
+
+    def mapping(token):
+        now = time.monotonic()
+        if map_cache["data"] is not None and map_cache["exp"] > now:
+            return map_cache["data"]
+        try:
+            rows = client.get("mapping", token).get("mapping", [])
+        except DataError as e:
+            if e.kind in ("unavailable", "notfound"):
+                return map_cache["data"] or {}
+            raise
+        data = {}
+        for r in rows if isinstance(rows, list) else []:
+            ep = str(r.get("endpoint", "")).rsplit("/api/chatbot/", 1)[-1]
+            if isinstance(r.get("intent"), str) and ENDPOINT_RE.match(ep) and ep in KNOWN_ENDPOINTS:
+                data[r["intent"]] = ep
+        map_cache.update(exp=now + cfg["CACHE_TTL"], data=data)
+        return data
+
+    # intent -> (endpoint bawaan, fungsi slot, pemformat); endpoint dapat dipetakan ulang lewat tabel intent_api_mapping
     ROUTES = {
         "stok_bibit": ("bibit", slots.bibit_slots, answers.bibit),
         "status_pertumbuhan": ("pertumbuhan", slots.pertumbuhan_slots, answers.pertumbuhan),
@@ -89,28 +133,31 @@ def create_app(client=None, model=None, config=None):
         "harga_produk": ("produk", lambda t: slots.produk_slots(t, stopwords), lambda d: answers.produk(d, "harga")),
         "stok_produk": ("produk", lambda t: slots.produk_slots(t, stopwords), lambda d: answers.produk(d, "stok")),
     }
-    STATIC = {"cara_memilih_bibit", "panduan_perawatan"}
-    STUB = {"identifikasi_gejala", "panduan_umum_penyakit"}      # modul hama & penyakit belum siap
+    NO_DATA = "Maaf, informasi untuk topik ini belum tersedia di sistem."
 
     def answer(intent, text, token):
-        if intent in STATIC:
-            return text_of(intent), "pengetahuan"
-        if intent in STUB:
-            d = client.get("hama-penyakit", token)
-            return (d.get("pesan") or text_of(intent)) if not d.get("tersedia") else text_of(intent), "data"
-        endpoint, slot_fn, fmt = ROUTES[intent]
-        params = slot_fn(text)
-        try:
-            d = client.get(endpoint, token, params)
-        except DataError as e:
-            if e.kind == "forbidden" and params.pop("milik_saya", None):      # bukan pekebun: tampilkan semua produk
+        ep = mapping(token).get(intent)
+        if intent in ROUTES:
+            default_ep, slot_fn, fmt = ROUTES[intent]
+            endpoint = ep if ep in {r[0] for r in ROUTES.values()} else default_ep
+            params = slot_fn(text)
+            try:
                 d = client.get(endpoint, token, params)
-            else:
-                raise
-        if endpoint == "produk" and not d.get("produk") and " " in params.get("q", ""):
-            params["q"] = max(params["q"].split(), key=len)                    # coba satu kata terpanjang
-            d = client.get(endpoint, token, params)
-        return fmt(d), "data"
+            except DataError as e:
+                if e.kind == "forbidden" and params.pop("milik_saya", None):      # bukan pekebun: tampilkan semua produk
+                    d = client.get(endpoint, token, params)
+                else:
+                    raise
+            if endpoint == "produk" and not d.get("produk") and " " in params.get("q", ""):
+                params["q"] = max(params["q"].split(), key=len)                    # coba satu kata terpanjang
+                d = client.get(endpoint, token, params)
+            return fmt(d), "data"
+        if ep == "hama-penyakit":                      # modul hama & penyakit: tanya API dulu, belum siap -> pesan modul
+            d = client.get("hama-penyakit", token)
+            if not d.get("tersedia"):
+                return d.get("pesan") or kb_text(intent, token) or NO_DATA, "data"
+        kb = kb_text(intent, token) or (text_of(intent) if intent in knowledge else None)   # basis data, lalu teks cadangan
+        return (kb, "pengetahuan") if kb else (NO_DATA, "pengetahuan")
 
     def reply(body, status=200):
         r = jsonify(body)

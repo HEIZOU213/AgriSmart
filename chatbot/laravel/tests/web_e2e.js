@@ -63,7 +63,8 @@ async function ask(p, q) {
   check('pesan kosong -> 422', resp.status() === 422, resp.status());
   resp = await A.ctx.request.post(BASE + '/portal/asisten/pesan', { data: { pesan: 'stok bibit', user_id: 2 }, headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf } });
   const j = await resp.json();
-  check('respons ke browser hanya berisi "jawaban" (tanpa intent/token/debug)', Object.keys(j).join() === 'jawaban', JSON.stringify(j).slice(0, 120));
+  check('respons ke browser hanya berisi jawaban + metadata (tanpa token/debug)', Object.keys(j).sort().join() === 'confidence,fallback,intent,jawaban,percakapan_id', JSON.stringify(j).slice(0, 120));
+  check('respons tidak memuat token/Bearer', !/\|[A-Za-z0-9]{20,}|Bearer|debug|similarity/.test(JSON.stringify(j)));
   check('header Cache-Control: no-store', (resp.headers()['cache-control'] || '').includes('no-store'));
   await A.ctx.close();
 

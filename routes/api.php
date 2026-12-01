@@ -136,6 +136,8 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/jadwal',        [ChatbotDataController::class, 'jadwal']);
             Route::get('/operasional',   [ChatbotDataController::class, 'operasional']);
             Route::get('/hama-penyakit', [ChatbotDataController::class, 'hamaPenyakit']); // stub sampai modul siap
+            Route::get('/knowledge/{intent}', [ChatbotDataController::class, 'knowledge'])->where('intent', '[a-z_]{1,50}');
+            Route::get('/mapping',       [ChatbotDataController::class, 'mapping']);
         });
 
         // Marketplace: pekebun dan konsumen boleh
