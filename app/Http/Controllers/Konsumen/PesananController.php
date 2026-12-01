@@ -74,6 +74,10 @@ class PesananController extends Controller
             return redirect()->back()->with('error', 'Pesanan tidak dapat dibatalkan karena status bukan pending.');
         }
 
+        if (!empty($pesanan->bukti_pembayaran)) {
+            return redirect()->back()->with('error', 'Pesanan tidak dapat dibatalkan karena bukti pembayaran sudah diunggah.');
+        }
+
         \Illuminate\Support\Facades\DB::beginTransaction();
         try {
             // Kembalikan stok produk
@@ -139,7 +143,7 @@ class PesananController extends Controller
     public function apiIndex()
     {
         $userId = Auth::id();
-        $withRelations = ['detailPesanan.produk'];
+        $withRelations = ['detailPesanan.produk.user'];
         if (Schema::hasTable('ulasan_produk')) {
             $withRelations[] = 'ulasan';
         }
@@ -170,7 +174,7 @@ class PesananController extends Controller
      */
     public function apiShow($id)
     {
-        $withRelations = ['detailPesanan.produk'];
+        $withRelations = ['detailPesanan.produk.user'];
         if (Schema::hasTable('ulasan_produk')) {
             $withRelations[] = 'ulasan';
         }
@@ -212,12 +216,19 @@ class PesananController extends Controller
             ], 403);
         }
 
-        // 4. Cek Status (pending atau processing yang boleh batal)
+        // 4. Cek Status (hanya pending/processing dan belum unggah bukti bayar yang boleh batal)
         if (!in_array($pesanan->status, ['pending', 'processing'])) {
             return response()->json([
                 'success' => false,
                 'message' => 'Pesanan tidak dapat dibatalkan karena sudah dalam pengiriman atau selesai'
             ], 400);
+        }
+
+        if (!empty($pesanan->bukti_pembayaran)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pesanan tidak dapat dibatalkan karena bukti pembayaran sudah diunggah. Silakan tunggu konfirmasi penjual atau hubungi penjual lewat Chat.'
+            ], 422);
         }
 
         // 5. Lakukan Pembatalan dalam transaksi aman

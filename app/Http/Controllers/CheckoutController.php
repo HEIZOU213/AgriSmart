@@ -446,7 +446,7 @@ class CheckoutController extends Controller
                 $pesanan->snap_token = null;
                 $pesanan->save();
 
-                $pesanan->load('detailPesanan.produk');
+                $pesanan->load('detailPesanan.produk.user');
                 $createdOrders[] = $pesanan;
             }
 
