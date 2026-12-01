@@ -42,7 +42,9 @@
 
             {{-- Button --}}
             @if($portal['active'])
-                <a href="{{ $portal['route'] }}" class="inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-green-600 hover:bg-green-700 text-white text-sm font-bold rounded-xl transition-colors duration-200">
+                <a href="{{ $portal['route'] }}"
+                   @if(!empty($portal['is_mobile_modal'])) data-open-mobile-modal @endif
+                   class="inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-green-600 hover:bg-green-700 text-white text-sm font-bold rounded-xl transition-colors duration-200">
                     Masuk Portal
                 </a>
             @else
@@ -54,5 +56,7 @@
         @endforeach
     </div>
 </div>
+
+<x-mobile-download-modal :auto-open="false" context="petani" />
 
 </x-portal-selection-layout>

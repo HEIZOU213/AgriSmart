@@ -13,7 +13,7 @@ Hanya menangani logika tampilan (Menu & Foto Profil).
     $navItems = [
         ['name' => 'Beranda', 'href' => '/', 'active' => request()->is('/'), 'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'],
         ['name' => 'Layanan', 'href' => route('layanan.index'), 'active' => request()->routeIs('layanan.index') || request()->routeIs('layanan.show'), 'icon' => 'M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'],
-        ['name' => 'Produk', 'href' => route('produk.index'), 'active' => request()->routeIs('produk.index') || request()->routeIs('produk.show'), 'icon' => 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4'],
+        ['name' => 'Aplikasi Mobile', 'href' => route('mobile.app'), 'active' => request()->routeIs('mobile.app'), 'icon' => 'M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z'],
         ['name' => 'Edukasi', 'href' => route('edukasi.index'), 'active' => request()->routeIs('edukasi.index') || request()->routeIs('edukasi.show'), 'icon' => 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253'],
         ['name' => 'Tentang', 'href' => route('tentang.index'), 'active' => request()->routeIs('tentang.index'), 'icon' => 'M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z'],
         ['name' => 'Kontak', 'href' => route('kontak.show'), 'active' => request()->routeIs('kontak.show'), 'icon' => 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z'],
@@ -96,24 +96,7 @@ Menggunakan Alpine.js untuk state mobile menu dan scroll effect
             ================================================ --}}
             <div class="flex-1 flex justify-end items-center gap-1.5 sm:gap-4">
 
-                {{-- Ikon Keranjang (Mobile & Desktop) --}}
-                <a href="{{ Auth::check() ? route('cart.index') : route('login') }}" aria-label="Lihat Keranjang"
-                    class="group relative p-1.5 sm:p-2 text-slate-600 hover:text-green-700 transition-colors flex items-center">
-
-                    <svg class="w-6 h-6 transition-transform group-hover:scale-110" fill="none" stroke="currentColor"
-                        viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-                    </svg>
-
-                    {{-- Badge jumlah item di keranjang --}}
-                    @if(isset($cartCount) && $cartCount > 0)
-                        <span
-                            class="absolute top-0 right-0 -mt-0.5 -mr-0.5 sm:-mt-1 sm:-mr-1 flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center rounded-full bg-red-600 text-[9px] sm:text-[10px] font-bold text-white shadow-md ring-2 ring-white transform transition-transform group-hover:scale-110">
-                            {{ $cartCount }}
-                        </span>
-                    @endif
-                </a>
+                {{-- Keranjang web disembunyikan karena pembelian dilakukan di aplikasi mobile --}}
 
                 {{-- ================================================
                 AREA USER (Jika sudah login)
@@ -207,16 +190,16 @@ Menggunakan Alpine.js untuk state mobile menu dan scroll effect
                                     Profil Saya
                                 </a>
 
-                                {{-- Menu Pesanan untuk konsumen --}}
+                                {{-- Menu Pesanan konsumen diarahkan ke aplikasi mobile --}}
                                 @if(in_array($user->role, ['user', 'konsumen']))
-                                    <a href="{{ route('konsumen.pesanan.index') }}"
+                                    <a href="{{ route('mobile.app') }}"
                                         class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:text-green-700 hover:bg-green-50 transition-all group">
                                         <svg class="w-5 h-5 text-slate-400 group-hover:text-green-600" fill="none"
                                             stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                                                d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
                                         </svg>
-                                        Pesanan Saya
+                                        Belanja via Aplikasi Mobile
                                     </a>
                                 @endif
 
@@ -293,27 +276,6 @@ Menggunakan Alpine.js untuk state mobile menu dan scroll effect
                 </a>
             @endforeach
 
-            {{-- Link Keranjang (Mobile View) --}}
-            <a href="{{ Auth::check() ? route('cart.index') : route('login') }}" @click="mobileOpen = false"
-                class="flex items-center justify-between gap-4 py-3 px-4 text-base font-semibold text-slate-700 hover:text-green-700 hover:bg-green-50 rounded-xl transition-all duration-300 group">
-                <div class="flex items-center gap-4">
-                    <svg class="w-5 h-5 text-slate-500 group-hover:text-green-700 transition-colors" fill="none"
-                        stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-                    </svg>
-                    <span class="group-hover:translate-x-1 transition-transform">Keranjang</span>
-                </div>
-
-                {{-- Badge jumlah item di keranjang (Mobile) --}}
-                @if(isset($cartCount) && $cartCount > 0)
-                    <span
-                        class="inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-red-100 bg-red-600 rounded-full">
-                        {{ $cartCount }}
-                    </span>
-                @endif
-            </a>
-
             {{-- ================================================
             AREA USER (Mobile)
             ================================================ --}}
@@ -353,16 +315,16 @@ Menggunakan Alpine.js untuk state mobile menu dan scroll effect
                         Profil Saya
                     </a>
 
-                    {{-- Menu Pesanan untuk konsumen (Mobile) --}}
+                    {{-- Menu konsumen diarahkan ke aplikasi mobile --}}
                     @if(in_array($user->role, ['user', 'konsumen']))
-                        <a href="{{ route('konsumen.pesanan.index') }}" @click="mobileOpen = false"
+                        <a href="{{ route('mobile.app') }}" @click="mobileOpen = false"
                             class="flex items-center gap-3 py-3 px-4 text-base font-semibold text-slate-700 hover:text-green-700 hover:bg-green-50 rounded-xl transition-all group">
                             <svg class="w-5 h-5 text-slate-500 group-hover:text-green-700 transition-colors" fill="none"
                                 stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                                    d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
                             </svg>
-                            Pesanan Saya
+                            Belanja via Aplikasi Mobile
                         </a>
                     @endif
 

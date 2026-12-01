@@ -66,6 +66,11 @@ class Produk extends Model
         return $this->hasMany(DetailPesanan::class);
     }
 
+    public function ulasan(): HasMany
+    {
+        return $this->hasMany(UlasanProduk::class, 'produk_id');
+    }
+
     /**
      * Satuan display text (misal: 'kg', 'bibit', 'pcs')
      */

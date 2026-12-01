@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Pesanan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 
 class PesananController extends Controller
 {
@@ -138,10 +139,14 @@ class PesananController extends Controller
     public function apiIndex()
     {
         $userId = Auth::id();
+        $withRelations = ['detailPesanan.produk'];
+        if (Schema::hasTable('ulasan_produk')) {
+            $withRelations[] = 'ulasan';
+        }
         $orders = Pesanan::where('user_id', $userId)
                     ->where('status', '!=', 'cancelled')
                     ->where('konsumen_arsip', false)
-                    ->with('detailPesanan.produk')
+                    ->with($withRelations)
                     ->orderBy('created_at', 'desc')
                     ->get();
 
@@ -165,8 +170,12 @@ class PesananController extends Controller
      */
     public function apiShow($id)
     {
+        $withRelations = ['detailPesanan.produk'];
+        if (Schema::hasTable('ulasan_produk')) {
+            $withRelations[] = 'ulasan';
+        }
         $order = Pesanan::where('user_id', Auth::id())
-                    ->with('detailPesanan.produk')
+                    ->with($withRelations)
                     ->find($id);
 
         if (!$order) {

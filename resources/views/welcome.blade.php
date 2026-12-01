@@ -561,7 +561,7 @@
                         </div>
                     </div>
 
-                    <!-- Kartu 2: Marketplace Durian -->
+                    <!-- Kartu 2: Marketplace Durian (Aplikasi Mobile) -->
                     <div data-aos="fade-up" data-aos-delay="200"
                         class="group relative bg-white rounded-3xl p-6 sm:p-8 shadow-lg border border-green-100 hover:border-green-500 hover:shadow-xl hover:shadow-green-500/10 transition-all duration-500 hover:-translate-y-2 overflow-hidden">
                         <div class="relative z-10 text-center">
@@ -571,27 +571,28 @@
                                 <svg class="w-8 h-8 sm:w-9 sm:h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24"
                                     stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z">
+                                        d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z">
                                     </path>
                                 </svg>
                             </div>
-                            <!-- Badge Direct Trade -->
+                            <!-- Badge Mobile App -->
                             <span
-                                class="inline-block px-3 py-1 bg-green-100 text-green-700 text-xs font-bold rounded-full mb-3 border border-green-200">Direct
-                                Trade</span>
+                                class="inline-block px-3 py-1 bg-green-100 text-green-700 text-xs font-bold rounded-full mb-3 border border-green-200">Eksklusif Aplikasi Mobile</span>
                             <!-- Judul Fitur -->
                             <h3
                                 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2 group-hover:text-green-700 transition-colors duration-300">
                                 Marketplace Durian</h3>
                             <!-- Deskripsi Fitur -->
                             <p class="text-slate-600 leading-relaxed mb-6 text-sm sm:text-base">
-                                Jual beli durian kualitas premium langsung dari pekebun lokal dengan harga transparan dan
-                                adil.
+                                Jual beli durian premium &amp; booking panen Pulau Bengkalis kini hadir lengkap dengan E-Kuitansi QR di aplikasi Android AgriSmart.
                             </p>
                             <!-- Tombol Aksi -->
-                            <a href="{{ route('produk.index') }}"
-                                class="inline-block px-6 py-2.5 bg-green-600 text-white font-bold text-sm sm:text-base rounded-full shadow-md hover:bg-green-700 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300">Mulai
-                                Belanja</a>
+                            <div class="flex flex-wrap items-center justify-center gap-2">
+                                <button type="button" data-open-mobile-modal
+                                    class="inline-block px-6 py-2.5 bg-green-600 text-white font-bold text-sm sm:text-base rounded-full shadow-md hover:bg-green-700 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300">Unduh Aplikasi</button>
+                                <a href="{{ route('mobile.app') }}"
+                                    class="inline-block px-4 py-2.5 bg-green-50 text-green-700 font-bold text-sm rounded-full border border-green-200 hover:bg-green-100 transition-all duration-300">Info</a>
+                            </div>
                         </div>
                     </div>
 
@@ -632,145 +633,49 @@
             </div>
         </section>
 
-        <!-- ============================= SECTION: PRODUK TERBARU ============================= -->
+        <!-- ============================= SECTION: INFO APLIKASI MOBILE MARKETPLACE ============================= -->
         <section class="py-12 md:py-16 lg:py-24 bg-white border-t border-green-50 overflow-hidden">
-
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                <!-- Header Section -->
-                <div class="text-center max-w-3xl mx-auto mb-10 md:mb-12 lg:mb-16" data-aos="fade-up">
-                    <!-- Badge panen durian -->
-                    <span
-                        class="inline-flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-full bg-emerald-50 text-green-700 text-[10px] md:text-[11px] font-bold uppercase tracking-widest border border-green-100 mb-3 md:mb-5 shadow-sm hover:shadow-md transition-shadow">
-                        panen durian
-                    </span>
-                    <!-- Judul Section -->
-                    <h2
-                        class="text-2xl md:text-3xl lg:text-5xl font-extrabold text-slate-900 leading-tight mb-3 lg:mb-4">
-                        Panen Durian <span class="text-green-600 relative inline-block">
-                            Terbaik
-                            <svg class="absolute -bottom-1 left-0 w-full h-1.5 md:h-2" viewBox="0 0 100 10"
-                                preserveAspectRatio="none">
-                                <path d="M0 8 Q 50 0, 100 8" stroke="#10b981" stroke-width="2" fill="none"
-                                    opacity="0.3" />
-                            </svg>
-                        </span>
-                    </h2>
-                    <!-- Deskripsi Section -->
-                    <p class="text-slate-600 text-sm md:text-base lg:text-lg leading-relaxed px-2 md:px-0">
-                        Durian premium matang pohon langsung dari kebun lokal untuk kepuasan Anda.
-                    </p>
-                </div>
-
-                <!-- Grid Produk -->
-                @if(isset($produk) && !$produk->isEmpty())
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
-                        @foreach($produk as $index => $item)
-                            <div data-aos="fade-up" data-aos-delay="{{ $index * 100 }}"
-                                class="group bg-white rounded-2xl overflow-hidden border border-slate-200 hover:border-green-500 hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 h-full flex flex-col">
-                                <!-- Gambar Produk -->
-                                <div class="relative aspect-square overflow-hidden bg-slate-50 flex-shrink-0">
-                                    @if($item->foto_produk)
-                                        <img src="{{ asset('storage/' . $item->foto_produk) }}" alt="{{ $item->nama_produk }}"
-                                            loading="lazy" width="400" height="400"
-                                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                                    @else
-                                        <!-- Placeholder jika tidak ada gambar -->
-                                        <div class="w-full h-full flex items-center justify-center">
-                                            <div class="text-center">
-                                                <svg class="w-12 h-12 md:w-16 md:h-16 mx-auto text-slate-300 mb-2" fill="none"
-                                                    stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                                        d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z">
-                                                    </path>
-                                                </svg>
-                                                <p class="text-xs text-slate-400 font-medium">No Image</p>
-                                            </div>
-                                        </div>
-                                    @endif
-
-                                    <!-- Badge Kategori -->
-                                    <div
-                                        class="absolute top-3 right-3 bg-green-600 px-2.5 py-1 rounded-lg text-[10px] font-bold text-white shadow-md uppercase tracking-wide">
-                                        {{ $item->kategoriProduk->nama_kategori ?? 'Umum' }}
-                                    </div>
-                                </div>
-
-                                <!-- Detail Produk -->
-                                <div class="p-4 md:p-5 bg-white flex flex-col flex-grow">
-                                    <!-- Nama Produk -->
-                                    <h3
-                                        class="text-base md:text-lg font-bold text-slate-900 mb-3 line-clamp-1 group-hover:text-green-600 transition-colors">
-                                        {{ $item->nama_produk }}
-                                    </h3>
-
-                                    <!-- Info Stok -->
-                                    <div
-                                        class="flex items-center justify-between mb-4 bg-slate-50 rounded-lg px-3 py-2 mt-auto">
-                                        <span class="text-xs text-slate-600 font-medium">Stok Tersedia</span>
-                                        <span
-                                            class="text-sm font-bold {{ ($item->stok ?? 0) > 0 ? 'text-green-600' : 'text-red-500' }}">
-                                            {{ $item->stok ?? 0 }} {{ $item->satuan ?? '' }}
-                                        </span>
-                                    </div>
-
-                                    <!-- Harga & Tombol Aksi -->
-                                    <div class="flex items-center justify-between pt-2">
-                                        <!-- Harga -->
-                                        <div>
-                                            <p class="text-xs text-slate-500 font-medium mb-1">Harga</p>
-                                            <p class="text-xl md:text-2xl font-bold text-slate-900">
-                                                Rp {{ number_format($item->harga, 0, ',', '.') }}
-                                            </p>
-                                            <p class="text-[10px] md:text-xs text-slate-500 mt-0.5">per
-                                                {{ $item->satuan ?? 'kg' }}
-                                            </p>
-                                        </div>
-
-                                        <!-- Tombol Detail Produk -->
-                                        <a href="{{ route('produk.show', $item->id) }}" aria-label="Lihat Detail Produk {{ $item->nama_produk }}"
-                                            class="flex-shrink-0 w-10 h-10 md:w-12 md:h-12 rounded-xl bg-green-600 hover:bg-green-700 flex items-center justify-center text-white transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 active:scale-95">
-                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z">
-                                                </path>
-                                            </svg>
-                                        </a>
-                                    </div>
-                                </div>
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="rounded-3xl bg-gradient-to-br from-green-700 via-green-600 to-emerald-600 p-8 sm:p-12 text-white shadow-2xl relative overflow-hidden" data-aos="fade-up">
+                    <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                        <div class="lg:col-span-7">
+                            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 border border-white/25 text-xs font-bold uppercase tracking-wider mb-4">
+                                Aplikasi Mobile AgriSmart
+                            </span>
+                            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-tight mb-4">
+                                Belanja &amp; Jual Durian Pulau Bengkalis Kini Melalui Aplikasi Mobile
+                            </h2>
+                            <p class="text-emerald-50 text-sm sm:text-base leading-relaxed mb-6">
+                                Seluruh aktivitas katalog produk, keranjang belanja, upload bukti transfer, hingga pemindaian E-Kuitansi QR Code kini tersedia secara penuh di aplikasi Android AgriSmart agar transaksi lebih cepat, aman, dan terpantau langsung dari ponsel Anda.
+                            </p>
+                            <div class="flex flex-wrap gap-3">
+                                <button type="button" data-open-mobile-modal
+                                    class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-white text-green-800 font-extrabold text-sm sm:text-base shadow-lg hover:bg-emerald-50 transition-all hover:-translate-y-0.5">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                                    </svg>
+                                    Download Aplikasi Mobile
+                                </button>
+                                <a href="{{ route('mobile.app') }}"
+                                    class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold text-sm sm:text-base border border-white/30 transition-all">
+                                    Lihat Informasi Lengkap
+                                </a>
                             </div>
-                        @endforeach
-                    </div>
-
-                    <!-- Tombol Lihat Semua Produk -->
-                    <div class="mt-10 lg:mt-16 text-center" data-aos="fade-up">
-                        <a href="{{ route('produk.index') }}"
-                            class="group inline-flex items-center gap-2 px-6 py-3 lg:px-10 lg:py-4 rounded-full bg-green-600 text-white font-bold hover:bg-green-700 transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-1 text-sm lg:text-base">
-                            <span>Lihat Semua Produk</span>
-                            <svg class="w-4 h-4 lg:w-5 lg:h-5 group-hover:translate-x-1 transition-transform" fill="none"
-                                stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
-                                    d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
-                            </svg>
-                        </a>
-                    </div>
-
-                @else
-                    <!-- State Kosong: Tidak Ada Produk -->
-                    <div
-                        class="text-center py-12 lg:py-20 bg-white/50 backdrop-blur-sm rounded-3xl border-2 border-dashed border-green-200 mx-4 sm:mx-0">
-                        <div
-                            class="w-20 h-20 lg:w-24 lg:h-24 mx-auto mb-6 bg-white rounded-full flex items-center justify-center shadow-md">
-                            <svg class="w-10 h-10 lg:w-12 lg:h-12 text-green-400" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
-                            </svg>
                         </div>
-                        <h3 class="text-lg lg:text-xl font-bold text-slate-900 mb-2">Produk Belum Tersedia</h3>
-                        <p class="text-slate-500 text-sm max-w-md mx-auto px-4">Kami sedang mempersiapkan produk-produk
-                            berkualitas untuk Anda. Nantikan segera!</p>
+
+                        <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5">
+                            <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-4">
+                                <h3 class="font-bold text-sm mb-1">Konsumen Pulau Bengkalis</h3>
+                                <p class="text-xs text-emerald-100 leading-relaxed">Cari durian matang pohon &amp; booking panen, checkout multi-penjual, serta unduh E-Kuitansi PNG.</p>
+                            </div>
+                            <div class="bg-white/10 backdrop-blur-sm border border-white/20 rounded-2xl p-4">
+                                <h3 class="font-bold text-sm mb-1">Portal Penjualan Petani</h3>
+                                <p class="text-xs text-emerald-100 leading-relaxed">Kelola produk, verifikasi transfer masuk ke rekening/DANA pribadi, dan scan QR serah terima.</p>
+                            </div>
+                        </div>
                     </div>
-                @endif
+                    <div class="absolute -right-12 -bottom-16 w-72 h-72 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+                </div>
             </div>
         </section>
 
@@ -1235,6 +1140,9 @@
             </div>
         </section>
     </main>
+
+    <!-- ============================= POPUP DOWNLOAD APLIKASI MOBILE ============================= -->
+    <x-mobile-download-modal :auto-open="false" />
 
     <!-- ============================= FOOTER ============================= -->
     <x-footer />

@@ -8,7 +8,11 @@ use Illuminate\Support\Facades\Auth; // Wajib import Auth
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator; // Wajib import Validator
 use Illuminate\Validation\Rule; // <--- Tambahkan ini
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use App\Mail\OtpLoginMail;
 use App\Models\User; // Wajib import Model User
 
 class AuthController extends Controller
@@ -75,44 +79,244 @@ class AuthController extends Controller
         return response()->json(['message' => 'Logout berhasil']);
     }
 
-    // --- TAMBAHKAN FUNGSI INI ---
+    private function registerOtpCacheKey(string $email): string
+    {
+        return 'pending_register:' . hash('sha256', strtolower(trim($email)));
+    }
+
+    private function dispatchRegisterOtpEmail(string $email, string $otp): ?string
+    {
+        try {
+            Mail::to($email)->send(new OtpLoginMail($otp));
+            return null;
+        } catch (\Exception $e) {
+            \Log::error('Gagal mengirim email OTP registrasi: ' . $e->getMessage());
+            return 'Gagal mengirim kode OTP ke email. Pastikan alamat email valid dan aktif.';
+        }
+    }
+
+    // --- REGISTER KONSUMEN MANUAL DENGAN VERIFIKASI OTP EMAIL ---
     public function register(Request $request)
     {
-        // 1. Validasi Input
+        $normalizedEmail = strtolower(trim((string) $request->email));
+        $request->merge(['email' => $normalizedEmail]);
+
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users', // Email tidak boleh kembar
-            'password' => 'required|string|min:8|confirmed', // Password harus sama dengan password_confirmation
+            'email' => 'required|string|email:rfc|max:255|unique:users,email',
+            'password' => 'required|string|min:8|confirmed',
+            'no_telepon' => 'nullable|string|max:20',
+        ], [
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
+            'email.unique' => 'Email ini sudah terdaftar. Silakan masuk atau gunakan email lain.',
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.min' => 'Kata sandi minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
-                'message' => 'Validasi gagal',
-                'errors' => $validator->errors()
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
             ], 422);
         }
 
-        // 2. Buat User Baru
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password), // Enkripsi password
-            'no_telepon' => $request->no_telepon,
-            'role' => 'user', // Default role user baru adalah konsumen
+        $otp = str_pad((string) random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
+        $mailError = $this->dispatchRegisterOtpEmail($normalizedEmail, $otp);
+        if ($mailError !== null) {
+            return response()->json([
+                'success' => false,
+                'message' => $mailError,
+            ], 500);
+        }
+
+        $nowTs = now()->timestamp;
+        $cacheKey = $this->registerOtpCacheKey($normalizedEmail);
+        Cache::put($cacheKey, [
+            'name' => trim((string) $request->name),
+            'email' => $normalizedEmail,
+            'password_hash' => Hash::make((string) $request->password),
+            'no_telepon' => $request->no_telepon ? trim((string) $request->no_telepon) : null,
+            'otp_hash' => Hash::make($otp),
+            'expires_at' => $nowTs + 300, // 5 menit, selaras dengan web
+            'last_sent_at' => $nowTs,
+            'attempts' => 0,
+        ], now()->addMinutes(15));
+
+        return response()->json([
+            'success' => true,
+            'requires_otp' => true,
+            'message' => 'Kode OTP 6 digit telah dikirim ke email Anda. Silakan verifikasi untuk mengaktifkan akun.',
+            'data' => [
+                'email' => $normalizedEmail,
+                'expires_in_seconds' => 300,
+            ],
+        ], 200);
+    }
+
+    // --- VERIFIKASI OTP REGISTRASI KONSUMEN ---
+    public function verifyRegisterOtp(Request $request)
+    {
+        $normalizedEmail = strtolower(trim((string) $request->email));
+        $request->merge(['email' => $normalizedEmail]);
+
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email',
+            'otp' => 'required|digits:6',
+        ], [
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'otp.required' => 'Kode OTP wajib diisi.',
+            'otp.digits' => 'Kode OTP harus terdiri dari 6 digit angka.',
         ]);
 
-        // 3. Buat Token (Opsional, agar langsung login)
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
+        $cacheKey = $this->registerOtpCacheKey($normalizedEmail);
+        $pending = Cache::get($cacheKey);
+        if (!is_array($pending)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Sesi verifikasi pendaftaran tidak ditemukan atau sudah kedaluwarsa. Silakan daftar ulang.',
+            ], 410);
+        }
+
+        if (now()->timestamp > (int) ($pending['expires_at'] ?? 0)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kode OTP sudah kedaluwarsa. Silakan klik Kirim Ulang OTP.',
+            ], 422);
+        }
+
+        if (empty($pending['otp_hash'])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kode OTP sebelumnya telah diblokir karena salah berulang kali. Silakan kirim ulang kode OTP baru.',
+            ], 429);
+        }
+
+        if (!Hash::check((string) $request->otp, $pending['otp_hash'])) {
+            $pending['attempts'] = (int) ($pending['attempts'] ?? 0) + 1;
+            if ($pending['attempts'] >= 5) {
+                $pending['otp_hash'] = null;
+                Cache::put($cacheKey, $pending, now()->addMinutes(10));
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Terlalu banyak percobaan OTP salah. Silakan kirim ulang kode OTP baru.',
+                ], 429);
+            }
+
+            Cache::put($cacheKey, $pending, now()->addMinutes(15));
+            return response()->json([
+                'success' => false,
+                'message' => 'Kode OTP salah. Silakan periksa kembali kode pada email Anda.',
+            ], 422);
+        }
+
+        if (User::where('email', $normalizedEmail)->exists()) {
+            Cache::forget($cacheKey);
+            return response()->json([
+                'success' => false,
+                'message' => 'Email ini sudah terdaftar. Silakan masuk dengan akun Anda.',
+            ], 409);
+        }
+
+        $user = DB::transaction(function () use ($pending) {
+            $newUser = User::create([
+                'name' => $pending['name'],
+                'email' => $pending['email'],
+                'password' => $pending['password_hash'],
+                'no_telepon' => $pending['no_telepon'],
+                'role' => 'user',
+            ]);
+            $newUser->email_verified_at = now();
+            $newUser->save();
+            return $newUser;
+        });
+
+        Cache::forget($cacheKey);
         $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
             'success' => true,
-            'message' => 'Registrasi berhasil',
+            'message' => 'Verifikasi berhasil! Akun konsumen Anda telah aktif.',
             'data' => [
                 'user' => $user,
-                'token' => $token
-            ]
+                'token' => $token,
+            ],
+        ], 201);
+    }
+
+    // --- KIRIM ULANG OTP REGISTRASI KONSUMEN ---
+    public function resendRegisterOtp(Request $request)
+    {
+        $normalizedEmail = strtolower(trim((string) $request->email));
+        $request->merge(['email' => $normalizedEmail]);
+
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email',
         ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Format email tidak valid.',
+            ], 422);
+        }
+
+        $cacheKey = $this->registerOtpCacheKey($normalizedEmail);
+        $pending = Cache::get($cacheKey);
+        if (!is_array($pending)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Sesi pendaftaran tidak ditemukan atau sudah kedaluwarsa. Silakan daftar ulang.',
+            ], 410);
+        }
+
+        $nowTs = now()->timestamp;
+        $elapsed = $nowTs - (int) ($pending['last_sent_at'] ?? 0);
+        if ($elapsed < 30) {
+            $wait = 30 - $elapsed;
+            return response()->json([
+                'success' => false,
+                'message' => "Mohon tunggu {$wait} detik sebelum meminta kode OTP baru.",
+                'wait_seconds' => $wait,
+            ], 429);
+        }
+
+        $otp = str_pad((string) random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
+        $mailError = $this->dispatchRegisterOtpEmail($normalizedEmail, $otp);
+        if ($mailError !== null) {
+            return response()->json([
+                'success' => false,
+                'message' => $mailError,
+            ], 500);
+        }
+
+        $pending['otp_hash'] = Hash::make($otp);
+        $pending['expires_at'] = $nowTs + 300;
+        $pending['last_sent_at'] = $nowTs;
+        $pending['attempts'] = 0;
+
+        Cache::put($cacheKey, $pending, now()->addMinutes(15));
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Kode OTP baru berhasil dikirim ke email Anda.',
+            'data' => [
+                'email' => $normalizedEmail,
+                'expires_in_seconds' => 300,
+            ],
+        ], 200);
     }
 
     // --- AMBIL DATA PROFIL USER LENGKAP ---
@@ -140,6 +344,10 @@ class AuthController extends Controller
             'no_telepon' => 'nullable|string|max:20',
             'no_wa' => 'nullable|string|max:20',
             'alamat' => 'nullable|string|max:500',
+            'nama_bank' => 'nullable|string|max:80',
+            'no_rekening' => 'nullable|string|max:50',
+            'atas_nama_rekening' => 'nullable|string|max:120',
+            'no_dana' => 'nullable|string|max:25',
             'foto_profil' => 'nullable|image|max:3072',
         ]);
 
@@ -162,6 +370,19 @@ class AuthController extends Controller
 
         if ($request->has('alamat') && $request->alamat !== null) {
             $user->alamat = $request->alamat;
+        }
+
+        if ($request->has('nama_bank')) {
+            $user->nama_bank = $request->nama_bank;
+        }
+        if ($request->has('no_rekening')) {
+            $user->no_rekening = $request->no_rekening;
+        }
+        if ($request->has('atas_nama_rekening')) {
+            $user->atas_nama_rekening = $request->atas_nama_rekening;
+        }
+        if ($request->has('no_dana')) {
+            $user->no_dana = $request->no_dana;
         }
 
         // 3. Update Foto Profil

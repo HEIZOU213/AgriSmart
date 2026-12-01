@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\PetaniDashboardController; 
 use App\Http\Controllers\Api\NotifikasiController;
 use App\Http\Controllers\Api\KeranjangController;
+use App\Http\Controllers\Api\MarketplaceEnhancementController;
 
 // Controller Umum (Hybrid)
 use App\Http\Controllers\ProdukController;
@@ -47,8 +48,10 @@ Route::post('/login/google', [App\Http\Controllers\Api\AuthController::class, 'l
 // Payment Gateway Callback (Midtrans)
 Route::post('midtrans-callback', [App\Http\Controllers\CheckoutController::class, 'callback']);
 
-// Auth (Register & Login)
-Route::post('/register', [AuthController::class, 'register']);
+// Auth (Register dengan OTP & Login)
+Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
+Route::post('/register/verify-otp', [AuthController::class, 'verifyRegisterOtp'])->middleware('throttle:10,1');
+Route::post('/register/resend-otp', [AuthController::class, 'resendRegisterOtp'])->middleware('throttle:10,1');
 Route::post('/login', [AuthController::class, 'login']);
 
 // --- RUTE IOT UNTUK ESP32 (WAJIB PUBLIC) ---
@@ -58,6 +61,7 @@ Route::post('/iot/receive-data', [IotController::class, 'receiveData']);
 // Halaman Depan (Public Data)
 Route::get('/produk', [ProdukController::class, 'apiIndex']);       // List Produk
 Route::get('/produk/{id}', [ProdukController::class, 'apiShow']);   // Detail Produk
+Route::get('/produk/{id}/reviews', [MarketplaceEnhancementController::class, 'getProductReviews']); // Ulasan Produk
 Route::get('/edukasi', [EdukasiController::class, 'apiIndex']);     // List Edukasi
 Route::get('/edukasi/{slug}', [EdukasiController::class, 'apiShow']); // Detail Edukasi
 
@@ -106,6 +110,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/orders/{id}/archive', [KonsumenPesananController::class, 'apiArchive']); // Arsipkan Order
     Route::post('/orders/{id}/archive', [KonsumenPesananController::class, 'apiArchive']); // Alias Arsipkan Order
     Route::post('/orders/{id}/verify-payment', [CheckoutController::class, 'apiVerifyPayment']); // Verifikasi Pembayaran
+    Route::post('/orders/{id}/upload-proof', [MarketplaceEnhancementController::class, 'uploadBuktiPembayaran']); // Upload Bukti Transfer
+    Route::post('/reviews', [MarketplaceEnhancementController::class, 'storeReview']); // Simpan Rating & Ulasan
 
     // --- CHAT SYSTEM (MARKET & UMUM) ---
     // Chat Umum & Market Chat

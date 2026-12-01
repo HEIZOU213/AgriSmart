@@ -9,6 +9,7 @@ use App\Models\Keranjang;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Midtrans\Config;
 use Midtrans\Snap;
@@ -401,7 +402,7 @@ class CheckoutController extends Controller
                 }
 
                 // B. Buat Order Baru (Satu Order per Pekebun)
-                $pesanan = Pesanan::create([
+                $createPayload = [
                     'user_id' => $userId,
                     'kode_pesanan' => $prefix . date('Ymd') . '-' . strtoupper(Str::random(6)),
                     'tipe_pesanan' => $tipePesanan,
@@ -413,7 +414,17 @@ class CheckoutController extends Controller
                     'seller_income' => $sellerIncome, // Pendapatan pekebun langsung
                     'is_seen' => 0,
                     'konsumen_arsip' => 0
-                ]);
+                ];
+                if (Schema::hasColumn('pesanan', 'payment_method')) {
+                    $createPayload['payment_method'] = $request->input('payment_method', 'cod');
+                }
+                if (Schema::hasColumn('pesanan', 'shipping_type')) {
+                    $createPayload['shipping_type'] = $isDelivery ? 'delivery' : 'pickup';
+                }
+                if (Schema::hasColumn('pesanan', 'ongkir')) {
+                    $createPayload['ongkir'] = $ongkir;
+                }
+                $pesanan = Pesanan::create($createPayload);
 
                 // C. Simpan Detail Pesanan & POTONG STOK
                 foreach ($items as $item) {
