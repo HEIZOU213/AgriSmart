@@ -149,7 +149,7 @@ class ChatbotController extends Controller
         $intent = ChatbotIntent::findOrFail($idIntent);
         if ($intent->nama_intent === 'out_of_domain') abort(404);
         $d = $request->validate([
-            'jawaban' => ['required', 'string', 'min:5', 'max:4000'],
+            'jawaban' => ['required', 'string', 'min:5', 'max:12000'],
             'sumber_referensi' => ['required', 'string', 'max:100'],
         ]);
         ChatbotKnowledgeBase::updateOrCreate(['id_intent' => $intent->id_intent],

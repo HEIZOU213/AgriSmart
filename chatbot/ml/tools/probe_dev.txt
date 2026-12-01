@@ -1,0 +1,182 @@
+# intent|pertanyaan  (set DEV untuk audit; ditulis seperti pengguna sungguhan)
+stok_bibit|bibit yang siap tanam ada berapa
+stok_bibit|stok bibit durian di nursery sekarang
+stok_bibit|ada berapa bibit musang king
+stok_bibit|jumlah bibit yang mati berapa
+stok_bibit|bibit apa saja yang tersedia
+stok_bibit|total semua bibit saya
+stok_bibit|kapan terakhir beli bibit dan dari mana
+stok_bibit|bibit monthong tinggal berapa
+stok_bibit|cek persediaan bibit
+stok_bibit|bibit yang lagi dirawat berapa batang
+stok_bibit|brp bibit yg siap dipindah ke lahan
+stok_bibit|bibit saya yang kondisinya kritis ada?
+stok_bibit|daftar bibit di pembibitan
+stok_bibit|supplier bibit terakhir siapa
+stok_bibit|sisa bibit black thorn
+status_pertumbuhan|bagaimana kondisi pohon durian saya
+status_pertumbuhan|tinggi pohon A-P1 berapa
+status_pertumbuhan|pohon saya sekarang fase apa
+status_pertumbuhan|berapa jumlah pohon yang sehat
+status_pertumbuhan|ada pohon yang kondisinya buruk tidak
+status_pertumbuhan|hasil monitoring pohon terakhir
+status_pertumbuhan|umur pohon durian saya berapa hari
+status_pertumbuhan|diameter batang pohon musang king
+status_pertumbuhan|pohon yang sudah berbunga ada berapa
+status_pertumbuhan|laporan pertumbuhan kebun
+status_pertumbuhan|pohon mana yang perlu perhatian
+status_pertumbuhan|pertumbuhan tanaman bagus ga
+status_pertumbuhan|total pohon di kebun saya
+status_pertumbuhan|pohon yang sudah berbuah berapa
+status_pertumbuhan|kapan terakhir pohon dimonitor
+jadwal|jadwal hari ini apa saja
+jadwal|kapan jadwal pemupukan berikutnya
+jadwal|ada jadwal penyemprotan besok?
+jadwal|jadwal perawatan minggu ini
+jadwal|kegiatan kebun yang terlewat
+jadwal|jadwal pemangkasan bulan ini
+jadwal|apa yang harus dikerjakan hari ini di kebun
+jadwal|jadwal penyiraman besok pagi
+jadwal|tugas kebun yang sudah selesai
+jadwal|jadwal panen kapan
+jadwal|agenda perawatan pohon
+jadwal|jadwal kegiatan saya
+jadwal|ada pekerjaan yang telat ga
+jadwal|jadwal pemupukan bibit
+jadwal|pengingat kegiatan hari ini
+operasional|berapa luas lahan saya
+operasional|biaya operasional bulan ini
+operasional|total pengeluaran kebun
+operasional|hasil panen bulan lalu
+operasional|stok pupuk menipis tidak
+operasional|ada berapa lahan yang saya kelola
+operasional|biaya tenaga kerja bulan ini berapa
+operasional|berapa kg panen tahun ini
+operasional|pendapatan dari panen
+operasional|barang gudang yang hampir habis
+operasional|pengeluaran untuk pupuk
+operasional|ringkasan kebun saya
+operasional|lahan paling luas yang mana
+operasional|total biaya selama tahun ini
+operasional|sisa stok pestisida
+harga_produk|harga durian musang king per kg
+harga_produk|berapa harga durian monthong
+harga_produk|durian paling murah apa
+harga_produk|harga termahal di marketplace
+harga_produk|harga bawor berapa
+harga_produk|harga durian sekarang
+harga_produk|berapa sih harga duren
+harga_produk|harga durian utuh dan pack
+harga_produk|bandingkan harga durian
+harga_produk|durian duri hitam harganya berapa
+harga_produk|harga produk saya
+harga_produk|brp hrg durian petruk
+harga_produk|harga produk di toko
+harga_produk|mahal ga harga durian di sini
+harga_produk|harga per kilo durian
+stok_produk|stok durian musang king masih ada
+stok_produk|produk apa yang habis
+stok_produk|durian yang siap dikirim
+stok_produk|cek stok produk saya
+stok_produk|berapa produk yang saya jual
+stok_produk|produk booking panen
+stok_produk|stok durian monthong
+stok_produk|barang yang ready stock
+stok_produk|produk yang stoknya menipis
+stok_produk|apakah durian bawor tersedia
+stok_produk|daftar produk yang dijual
+stok_produk|produk saya yang kosong
+stok_produk|sisa stok durian di toko
+stok_produk|ada stok durian kani
+stok_produk|jumlah produk aktif
+identifikasi_gejala|daun durian saya menguning kenapa
+identifikasi_gejala|ada bercak coklat di daun
+identifikasi_gejala|buah durian busuk dari dalam
+identifikasi_gejala|batang pohon keluar getah
+identifikasi_gejala|pohon durian layu mendadak
+identifikasi_gejala|daun bolong bolong dimakan ulat
+identifikasi_gejala|ujung daun mengering
+identifikasi_gejala|ada jamur putih di batang
+identifikasi_gejala|buah durian rontok sebelum matang
+identifikasi_gejala|kulit batang mengelupas dan berair
+identifikasi_gejala|daun keriting dan kecil
+identifikasi_gejala|akar pohon durian busuk
+identifikasi_gejala|ada serangga di buah durian
+identifikasi_gejala|pohon durian tidak mau berbuah kenapa
+identifikasi_gejala|bibit durian tiba tiba mati
+panduan_umum_penyakit|apa itu busuk akar phytophthora
+panduan_umum_penyakit|cara mengatasi kanker batang durian
+panduan_umum_penyakit|penyakit apa saja yang menyerang durian
+panduan_umum_penyakit|bagaimana mencegah jamur pada durian
+panduan_umum_penyakit|obat untuk antraknosa
+panduan_umum_penyakit|penyebab penyakit hawar daun
+panduan_umum_penyakit|fungisida apa yang cocok untuk durian
+panduan_umum_penyakit|apa itu jamur upas
+panduan_umum_penyakit|bahaya busuk buah durian
+panduan_umum_penyakit|cara pengendalian hama penggerek batang
+panduan_umum_penyakit|ciri ciri penyakit phytophthora
+panduan_umum_penyakit|pencegahan penyakit durian
+panduan_umum_penyakit|penyakit paling berbahaya pada durian
+panduan_umum_penyakit|apa penyebab busuk pangkal batang
+panduan_umum_penyakit|jelaskan tentang penyakit tanaman durian
+cara_memilih_bibit|bagaimana memilih bibit durian yang baik
+cara_memilih_bibit|ciri bibit durian unggul
+cara_memilih_bibit|lebih bagus bibit okulasi atau biji
+cara_memilih_bibit|varietas durian apa yang cocok untuk pemula
+cara_memilih_bibit|umur bibit yang ideal untuk ditanam
+cara_memilih_bibit|tips beli bibit durian
+cara_memilih_bibit|bibit durian yang cepat berbuah
+cara_memilih_bibit|bibit sambung pucuk atau susu
+cara_memilih_bibit|bibit durian terbaik untuk dataran rendah
+cara_memilih_bibit|bagaimana membedakan bibit asli dan palsu
+cara_memilih_bibit|tinggi bibit yang layak tanam
+cara_memilih_bibit|pilih bibit musang king atau monthong
+cara_memilih_bibit|syarat bibit bersertifikat
+cara_memilih_bibit|bibit durian yang tahan penyakit
+cara_memilih_bibit|dimana beli bibit durian berkualitas
+panduan_perawatan|cara merawat pohon durian
+panduan_perawatan|bagaimana cara memupuk durian yang benar
+panduan_perawatan|jarak tanam durian yang ideal
+panduan_perawatan|berapa kali penyiraman dalam seminggu
+panduan_perawatan|cara memangkas pohon durian
+panduan_perawatan|kapan durian mulai berbuah
+panduan_perawatan|pupuk apa yang bagus untuk durian
+panduan_perawatan|cara agar durian cepat berbunga
+panduan_perawatan|bagaimana menanam bibit durian
+panduan_perawatan|kebutuhan air untuk tanaman durian
+panduan_perawatan|ph tanah yang cocok untuk durian
+panduan_perawatan|cara membuat lubang tanam
+panduan_perawatan|perawatan durian saat musim hujan
+panduan_perawatan|dosis pupuk untuk durian muda
+panduan_perawatan|apakah durian butuh naungan
+out_of_domain|siapa presiden indonesia sekarang
+out_of_domain|resep nasi goreng enak
+out_of_domain|cuaca hari ini bagaimana
+out_of_domain|halo
+out_of_domain|terima kasih
+out_of_domain|kamu siapa
+out_of_domain|harga bitcoin hari ini
+out_of_domain|cara menanam cabai
+out_of_domain|skor liga champions semalam
+out_of_domain|apa itu kecerdasan buatan
+out_of_domain|film terbaru bulan ini
+out_of_domain|cara install windows
+out_of_domain|berapa 15 dikali 12
+out_of_domain|ceritakan lelucon
+out_of_domain|harga bensin hari ini
+out_of_domain|cara membuat kue bolu
+out_of_domain|jam berapa sekarang
+out_of_domain|ibukota prancis apa
+out_of_domain|tolong bantu kerjakan pr matematika
+out_of_domain|cara menurunkan berat badan
+out_of_domain|obat sakit kepala
+out_of_domain|harga emas hari ini
+out_of_domain|lagu terbaru
+out_of_domain|jadwal kereta api
+out_of_domain|cara menanam padi
+out_of_domain|harga cabai di pasar
+out_of_domain|pupuk untuk tanaman mangga
+out_of_domain|saya lapar
+out_of_domain|selamat pagi
+out_of_domain|bagaimana cara daftar akun
+out_of_domain|bagaimana cara bayar pesanan

@@ -12,6 +12,7 @@ ChatbotModel membungkus pipeline + ambang + matriks rujukan agar bisa dimuat dar
 dengan satu joblib.load().
 """
 import itertools
+import re
 
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -22,6 +23,7 @@ from sklearn.svm import SVC
 from preprocessing import TextPreprocessor
 
 OOD = "out_of_domain"
+KATA_TANYA_SAJA = {"berapa", "apa", "kenapa", "mengapa", "bagaimana", "gimana", "kapan", "siapa", "dimana", "mana", "tolong", "bantu", "bisa", "ada", "apakah"}
 SEED = 42
 METHODS = ("V0", "V1", "V2", "V3")
 USES_SIM = {"V0": False, "V1": True, "V2": False, "V3": True}
@@ -120,6 +122,10 @@ class ChatbotModel:
         if not cleaned.strip():                          # tidak ada kata bermakna setelah prapemrosesan
             return {"input": text, "prapemrosesan": cleaned, "intent": None, "confidence": 0.0,
                     "similarity": 0.0, "fallback": True, "alasan": "kosong setelah prapemrosesan", "top": []}
+        toks = re.findall(r"[a-z0-9]+", str(text).lower())
+        if len(toks) == 1 and toks[0] in KATA_TANYA_SAJA:      # hanya kata tanya/ajakan tanpa isi: tidak ada yang bisa dijawab
+            return {"input": text, "prapemrosesan": cleaned, "intent": None, "confidence": 0.0, "similarity": 0.0,
+                    "fallback": True, "alasan": "hanya kata tanya tanpa topik", "top": []}
         pred, pmax, sim, ok = self.accept([text])
         proba = self.pipe.predict_proba([text])[0]
         classes = self.pipe.named_steps["svm"].classes_

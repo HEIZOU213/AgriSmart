@@ -19,3 +19,11 @@ dan `web_e2e_lengkap.js`.
 
 Pemindaian OWASP ZAP dilakukan terpisah oleh penguji (tidak termasuk di sini). Data di `ml/data/` dan teks knowledge base masih draf:
 perlu divalidasi tim/ahli sebelum dipakai sebagai hasil skripsi.
+
+## Catatan hasil evaluasi (jujur)
+- Data latih (`ml/data/`) dibangkitkan dari daftar tulisan tangan + templat oleh `ml/tools/buat_dataset.py` (ulang dengan `python3 tools/buat_dataset.py`).
+  Karena sebagian dari templat, **akurasi cross-validation terlalu optimis**; angka yang lebih jujur datang dari set uji tulisan tangan di luar data latih.
+- Set uji `tools/uji_v4.txt` (ditulis setelah pelatihan, 125 pertanyaan yang tidak ada di data latih): **88,0%** pada percobaan pertama;
+  setelah celahnya ditutup, set ini menjadi set pengembangan (94,4%), sehingga bukan lagi estimasi independen. Estimasi independen berikutnya perlu set uji baru.
+  Jalankan: `cd ml && python3 tools/evaluasi_txt.py tools/uji_v4.txt`.
+- Isi data dan knowledge base adalah draf AI (sumber: panduan Kementan/BSIP) dan **belum divalidasi ahli budidaya**; chatbot hanya membaca data (tidak mengubahnya).

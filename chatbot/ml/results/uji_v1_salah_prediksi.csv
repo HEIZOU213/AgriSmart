@@ -1,13 +1,3 @@
 teks_pertanyaan,aktual,prediksi_akhir,prediksi_model,probabilitas,kemiripan
-mending beli bibit musang king atau bawor,cara_memilih_bibit,out_of_domain,cara_memilih_bibit,0.4978,0.6181
-bagaimana menilai kualitas bibit sebelum membeli,cara_memilih_bibit,out_of_domain,cara_memilih_bibit,0.4946,0.2607
-pohon durian saya kerdil dan daunnya kecil kenapa,identifikasi_gejala,out_of_domain,identifikasi_gejala,0.9778,0.3282
-kapan sebaiknya fungisida disemprotkan ke durian,panduan_umum_penyakit,out_of_domain,panduan_umum_penyakit,0.5901,0.4831
-agenda perawatan besok apa,jadwal,out_of_domain,jadwal,0.6444,0.3298
-harga perak hari ini,out_of_domain,harga_produk,harga_produk,0.9399,0.3747
-berapa harga solar sekarang,out_of_domain,harga_produk,harga_produk,0.9415,0.4371
-bagaimana cara merawat tanaman tomat,out_of_domain,panduan_perawatan,panduan_perawatan,0.981,0.6405
-jadwal feri ke batam hari ini,out_of_domain,jadwal,jadwal,0.9986,0.4688
-bagaimana cara membuat es krim durian,out_of_domain,panduan_perawatan,panduan_perawatan,0.9136,0.4105
-bagaimana cara menginstal node js,out_of_domain,panduan_perawatan,panduan_perawatan,0.717,0.4499
-kenapa daun monstera saya berbintik coklat,out_of_domain,identifikasi_gejala,identifikasi_gejala,0.9673,0.4585
+rekap hasil panen per varietas,operasional,out_of_domain,out_of_domain,0.3891,0.5289
+bagaimana cara membuat es krim durian,out_of_domain,panduan_perawatan,panduan_perawatan,0.5985,0.2933

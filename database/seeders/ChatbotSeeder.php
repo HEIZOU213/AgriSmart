@@ -41,13 +41,29 @@ class ChatbotSeeder extends Seeder
         'identifikasi_gejala' => ['api_hama_penyakit', '/api/chatbot/hama-penyakit'],
     ];
 
-    private const KB_DRAF = 'Draf umum, perlu divalidasi tim/ahli budidaya';
-
-    private const KB = [
-        'cara_memilih_bibit' => [self::KB_DRAF, "Pedoman memilih bibit durian:\n- Pilih varietas unggul yang jelas namanya dan cocok dengan ketinggian serta iklim lahan Anda.\n- Beli dari penangkar atau pembibitan terpercaya yang memberi label varietas; bibit sambung (okulasi/sambung pucuk) umumnya lebih cepat berbuah daripada bibit biji.\n- Pilih bibit sehat: daun hijau segar, batang lurus dan kokoh, tidak ada bercak, jamur, atau hama; sambungan menyatu dengan baik.\n- Hindari bibit yang layu, akarnya keluar berlebihan dari polibag, atau tumbuh tidak seragam.\nUntuk stok bibit di kebun Anda, tanyakan misalnya: \"berapa stok bibit siap tanam\"."],
-        'panduan_perawatan' => [self::KB_DRAF, "Pedoman perawatan durian secara umum:\n- Penyiraman: jaga tanah lembap tetapi tidak tergenang, terutama pada bibit dan tanaman muda saat kemarau.\n- Pemupukan: berikan pupuk organik dan pupuk berimbang secara berkala sesuai umur tanaman; dosis mengikuti anjuran penyuluh atau hasil uji tanah.\n- Pemangkasan: buang cabang kering, sakit, atau saling menaungi agar cahaya dan sirkulasi udara baik.\n- Gulma dan sanitasi: bersihkan gulma di sekitar pohon dan sisa tanaman sakit.\n- Pantau rutin: periksa daun, batang, dan buah untuk gejala awal hama dan penyakit.\nUntuk jadwal perawatan di kebun Anda, tanyakan misalnya: \"jadwal pemupukan minggu ini\"."],
-        'panduan_umum_penyakit' => ['Belum diisi; menunggu validasi pengembang modul hama dan penyakit', 'Informasi umum tentang penyakit durian belum tersedia di sistem ini.'],
+    /** Referensi lama (isi awal versi sebelumnya): baris dengan referensi ini boleh diperbarui; baris yang sudah diedit admin tidak ditimpa. */
+    private const REF_LAMA = [
+        'Draf umum, perlu divalidasi tim/ahli budidaya',
+        'Belum diisi; menunggu validasi pengembang modul hama dan penyakit',
     ];
+
+    /** Intent yang knowledge base-nya diisi dari chatbot/service/knowledge_id.json (satu sumber teks, format [umum] / [kata: ...]). */
+    private const KB_INTENT = ['cara_memilih_bibit', 'panduan_perawatan', 'panduan_umum_penyakit', 'identifikasi_gejala'];
+
+    private function kbAwal(): array
+    {
+        $path = base_path('chatbot/service/knowledge_id.json');
+        $json = is_file($path) ? json_decode((string) file_get_contents($path), true) : null;
+        $ref = is_array($json) && is_string($json['_sumber_referensi'] ?? null) ? $json['_sumber_referensi'] : 'Draf umum, perlu divalidasi tim/ahli budidaya';
+        $out = [];
+        foreach (self::KB_INTENT as $intent) {
+            $baris = is_array($json) ? ($json[$intent] ?? null) : null;
+            if (is_array($baris) && $baris) {
+                $out[$intent] = [mb_substr($ref, 0, 100), implode("\n", $baris)];
+            }
+        }
+        return $out;
+    }
 
     public function run(): void
     {
@@ -100,9 +116,13 @@ class ChatbotSeeder extends Seeder
             ChatbotIntentApiMapping::firstOrCreate(['id_intent' => $intents[$intent]->id_intent],
                 ['sumber_data' => $sumber, 'endpoint' => $endpoint]);
         }
-        foreach (self::KB as $intent => [$ref, $jawaban]) {
-            ChatbotKnowledgeBase::firstOrCreate(['id_intent' => $intents[$intent]->id_intent],
-                ['jawaban' => $jawaban, 'sumber_referensi' => $ref]);
+        foreach ($this->kbAwal() as $intent => [$ref, $jawaban]) {
+            $kb = ChatbotKnowledgeBase::where('id_intent', $intents[$intent]->id_intent)->first();
+            if (!$kb) {
+                ChatbotKnowledgeBase::create(['id_intent' => $intents[$intent]->id_intent, 'jawaban' => $jawaban, 'sumber_referensi' => $ref]);
+            } elseif (in_array($kb->sumber_referensi, self::REF_LAMA, true)) {      // masih isi awal lama -> perbarui; hasil edit admin dibiarkan
+                $kb->update(['jawaban' => $jawaban, 'sumber_referensi' => $ref]);
+            }
         }
         $this->command?->info("Chatbot: " . count($intents) . " intent, $baru pertanyaan baru ditambahkan.");
     }

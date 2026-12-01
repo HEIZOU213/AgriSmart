@@ -11,7 +11,8 @@ Masukan (folder data/), kolom: teks_pertanyaan, intent, sumber_modul, status_val
     uji_akhir.csv           in-domain + baris intent 'out_of_domain'  (uji v1)
   Opsional:
     ood_latih.csv           contoh out-of-domain untuk melatih kelas ke-11 (varian V2/V3)
-    uji_akhir_v2.csv        uji baru yang belum pernah dipakai memilih apa pun (angka utama bila ada)
+    uji_akhir_v2.csv        uji yang belum dipakai memilih apa pun (sudah pernah dilihat saat pengembangan tahap 2)
+    uji_akhir_v3.csv        uji ditulis tangan, TIDAK pernah dipakai melatih/memilih/menyetel (angka utama bila ada)
 
 Keluaran:
     results/   tabel metrik, confusion matrix, threshold, report.md (bahan Bab 4)
@@ -120,7 +121,7 @@ def main():
     plots = not args.no_plots
 
     required = {"latih": "dataset_latih.csv", "validasi": "validasi_threshold.csv", "uji_v1": "uji_akhir.csv"}
-    optional = {"ood_latih": "ood_latih.csv", "uji_v2": "uji_akhir_v2.csv"}
+    optional = {"ood_latih": "ood_latih.csv", "uji_v2": "uji_akhir_v2.csv", "uji_v3": "uji_akhir_v3.csv"}
     files = {k: data_dir / v for k, v in required.items()}
     for p in files.values():
         if not p.exists():
@@ -128,8 +129,8 @@ def main():
     files.update({k: data_dir / v for k, v in optional.items() if (data_dir / v).exists()})
     D = {k: pd.read_csv(p) for k, p in files.items()}
     train, val = D["latih"], D["validasi"]
-    tests = {k: D[k] for k in ("uji_v1", "uji_v2") if k in D}       # urutan: v1 dulu, v2 (bila ada) terakhir
-    primary = "uji_v2" if "uji_v2" in tests else "uji_v1"
+    tests = {k: D[k] for k in ("uji_v1", "uji_v2", "uji_v3") if k in D}   # urutan: v1, v2, v3 (terakhir = angka utama)
+    primary = [k for k in ("uji_v3", "uji_v2", "uji_v1") if k in tests][0]
     has_ood_train = "ood_latih" in D
     methods = list(METHODS) if has_ood_train else [m for m in METHODS if not USES_OOD_CLASS[m]]
 
@@ -338,7 +339,7 @@ Varian dipakai: **{NAMA_VARIAN[method]}** (tau_p = {tau_p:.2f}, tau_s = {tau_s:.
 
 In-domain vs out-of-domain pada {primary}: penerimaan in-domain {ip['terima_in']:.4f}, penolakan OOD {ip['tolak_ood']:.4f}, F1 {ip['f1_in_vs_ood']:.4f}; akurasi intent pada pertanyaan yang diterima {ip['akurasi_intent_diterima']:.4f}.
 
-Catatan: `uji_v1` sudah pernah dilihat saat pengembangan; `uji_v2` belum.
+Catatan: `uji_v1` dan `uji_v2` sudah pernah dilihat saat pengembangan; `uji_v3` ditulis tangan dan tidak pernah dipakai melatih/memilih/menyetel. Data latih bertemplat membuat validasi silang cenderung optimis; rujuk `uji_v3`.
 
 Berkas pendukung di folder results/: confusion matrix (.csv/.png), daftar salah prediksi, laporan per intent.
 """

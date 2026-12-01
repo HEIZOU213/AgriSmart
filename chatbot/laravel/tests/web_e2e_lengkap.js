@@ -227,16 +227,16 @@ const csrfOf = async p => (await p.content()).match(/name="csrf-token" content="
   await Promise.all([P.waitForNavigation(), P.click('button:has-text("Hapus knowledge base ini")')]);
   await sleep(3000);
   const kbK = await ask(A.p, 'bagaimana cara memilih bibit durian yang bagus');
-  check('KB dihapus -> chatbot memakai teks cadangan', !kbK.includes('BARU-KB-123') && kbK.includes('Pedoman memilih bibit'), kbK.slice(0, 100));
+  check('KB dihapus -> chatbot memakai teks cadangan', !kbK.includes('BARU-KB-123') && kbK.includes('Ciri bibit berkualitas'), kbK.slice(0, 100));
 
   console.log('== Ekspor CSV ==');
   const ex = await ADM.ctx.request.get(BASE + '/admin/chatbot/export/latih');
   const csv = await ex.text();
   check('ekspor latih: header sesuai train.py', csv.split('\n')[0].trim() === 'teks_pertanyaan,intent,sumber_modul,status_validasi', csv.split('\n')[0]);
-  check('ekspor latih: tanpa kelas out_of_domain, 320 baris', !csv.includes(',out_of_domain,') && csv.trim().split('\n').length === 321, csv.trim().split('\n').length);
+  check('ekspor latih: tanpa kelas out_of_domain, 2099 baris', !csv.includes(',out_of_domain,') && csv.trim().split('\n').length === 2100, csv.trim().split('\n').length);
   check('ekspor latih: header unduhan + no-store', /attachment/.test(ex.headers()['content-disposition'] || '') && /no-store/.test(ex.headers()['cache-control'] || ''));
   const eo = await (await ADM.ctx.request.get(BASE + '/admin/chatbot/export/ood')).text();
-  check('ekspor ood: hanya out_of_domain, 102 baris', eo.trim().split('\n').length === 103 && !eo.includes(',stok_bibit,'), eo.trim().split('\n').length);
+  check('ekspor ood: hanya out_of_domain, 1075 baris', eo.trim().split('\n').length === 1076 && !eo.includes(',stok_bibit,'), eo.trim().split('\n').length);
   x = await ADM.ctx.request.get(BASE + '/admin/chatbot/export/semua', { maxRedirects: 0 });
   check('jenis ekspor tidak dikenal -> 404', x.status() === 404, x.status());
 

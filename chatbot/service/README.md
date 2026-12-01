@@ -62,6 +62,11 @@ Bila widget dan Flask beda domain, isi `CHATBOT_ALLOWED_ORIGIN`.
 - Intent `cara_memilih_bibit`, `panduan_perawatan`, dan `panduan_umum_penyakit` dijawab dari tabel `chatbot_knowledge_base` (diubah admin lewat
   `/admin/chatbot`); `knowledge_id.json` hanya teks **cadangan** bila baris KB belum ada atau Laravel tidak terjangkau. Isinya **draf umum, harus
   dilengkapi dan divalidasi tim/ahli budidaya**. Endpoint knowledge dan `/mapping` juga memeriksa token (role pekebun).
+- **Format teks knowledge base per topik** (`kb_bagian.py`): satu teks KB boleh berisi bagian `[umum]` (jawaban bila tidak ada topik cocok)
+  dan bagian `[kata: jarak tanam, jarak antar]` (dipilih bila pertanyaan memuat salah satu kata/frasa; kata tunggal boleh berawalan
+  di-/me-/ber-/ter-, dst.). Teks tanpa penanda tampil utuh seperti biasa. Admin dapat mengedit format ini di `/admin/chatbot` (maks. 12.000 karakter).
+  `ChatbotSeeder` mengisi KB dari `knowledge_id.json` dan memperbarui baris yang masih berisi draf awal lama; baris yang sudah diedit admin tidak ditimpa.
+- `identifikasi_gejala` tetap bukan diagnosis: jawabannya informasi umum penyebab gejala dari KB, ditambah catatan bahwa modul hama dan penyakit belum tersedia.
 - Pemetaan intent -> endpoint dibaca dari `chatbot_intent_api_mapping` (`GET /api/chatbot/mapping`), tetapi hanya endpoint yang pemformatnya ada
   di kode (`bibit, pertumbuhan, jadwal, operasional, produk, hama-penyakit`) yang diterima; nilai lain (mis. `../`) diabaikan. Intent baru
   yang ditambah admin baru dikenali setelah model dilatih ulang.

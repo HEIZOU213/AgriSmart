@@ -29,6 +29,7 @@ import joblib                                         # noqa: E402
 from flask import Flask, jsonify, request, send_from_directory   # noqa: E402
 
 import answers                                        # noqa: E402
+import kb_bagian                                      # noqa: E402
 import preprocessing                                  # noqa: E402,F401
 import ood                                            # noqa: E402,F401
 import slots                                          # noqa: E402
@@ -154,10 +155,13 @@ def create_app(client=None, model=None, config=None):
             return fmt(d), "data"
         if ep == "hama-penyakit":                      # modul hama & penyakit: tanya API dulu, belum siap -> pesan modul
             d = client.get("hama-penyakit", token)
-            if not d.get("tersedia"):
-                return d.get("pesan") or kb_text(intent, token) or NO_DATA, "data"
+            if not d.get("tersedia"):                  # informasi umum dari knowledge base (bila ada) + catatan modul belum siap
+                kb = kb_text(intent, token) or (text_of(intent) if intent in knowledge else None)
+                info = kb_bagian.pilih(kb, text) if kb else None
+                pesan_modul = d.get("pesan")
+                return "\n\n".join(x for x in (info, pesan_modul) if x) or NO_DATA, "data"
         kb = kb_text(intent, token) or (text_of(intent) if intent in knowledge else None)   # basis data, lalu teks cadangan
-        return (kb, "pengetahuan") if kb else (NO_DATA, "pengetahuan")
+        return (kb_bagian.pilih(kb, text), "pengetahuan") if kb else (NO_DATA, "pengetahuan")
 
     def reply(body, status=200):
         r = jsonify(body)
