@@ -1,3 +1,3 @@
 teks_pertanyaan,aktual,prediksi_akhir,prediksi_model,probabilitas,kemiripan
-rekap hasil panen per varietas,operasional,out_of_domain,out_of_domain,0.3891,0.5289
-bagaimana cara membuat es krim durian,out_of_domain,panduan_perawatan,panduan_perawatan,0.5985,0.2933
+rekap hasil panen per varietas,operasional,out_of_domain,out_of_domain,0.5403,0.529
+bagaimana cara membuat es krim durian,out_of_domain,panduan_perawatan,panduan_perawatan,0.5752,0.2937

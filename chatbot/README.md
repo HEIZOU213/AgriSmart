@@ -27,3 +27,7 @@ perlu divalidasi tim/ahli sebelum dipakai sebagai hasil skripsi.
   setelah celahnya ditutup, set ini menjadi set pengembangan (94,4%), sehingga bukan lagi estimasi independen. Estimasi independen berikutnya perlu set uji baru.
   Jalankan: `cd ml && python3 tools/evaluasi_txt.py tools/uji_v4.txt`.
 - Isi data dan knowledge base adalah draf AI (sumber: panduan Kementan/BSIP) dan **belum divalidasi ahli budidaya**; chatbot hanya membaca data (tidak mengubahnya).
+- Ketahanan typo: `python3 tools/uji_typo.py` (dari `chatbot/ml`) menyisipkan 1 salah ketik acak (tukar/hapus/ganda/ganti huruf) ke 304 pertanyaan uji.
+  Akurasi bersih 97,0% -> 95,6-96,3% dengan typo; typo tidak menambah pertanyaan di luar domain yang lolos. Kegagalan hampir selalu berupa penolakan
+  (fallback), bukan jawaban salah. Typo di kata pendek/jarang tetap bisa lolos dari koreksi; koreksi memakai kosakata data latih dan aturan ketat.
+

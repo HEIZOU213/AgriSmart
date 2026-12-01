@@ -152,6 +152,8 @@ class TextPreprocessor(BaseEstimator, TransformerMixin):
         return toks
 
     def _correct(self, tok):
+        if tok in getattr(self, "typo_map_", {}):          # typo yang dikenali dari data latih
+            return self.typo_map_[tok]
         if tok in self.vocab_ or len(tok) < self.min_len or tok.isdigit():
             return tok
         if self.typo_guard_dict and is_known_word(tok):   # kata baku bahasa Indonesia: bukan typo
@@ -178,8 +180,31 @@ class TextPreprocessor(BaseEstimator, TransformerMixin):
             counts.update(self._tokens(text))
         self.freq_ = {w: c for w, c in counts.items()
                       if c >= self.min_freq and len(w) >= 3 and not w.isdigit()}
-        self.vocab_ = set(self.freq_)
         self.stopwords_, self.stopwords_label_ = load_stopwords(self.stopwords_source)
+        # Varian salah ketik yang ikut terbawa di data latih (mis. hasil augmentasi typo) JANGAN jadi kosakata "benar":
+        # kata langka yang hanya selisih satu huruf dari kata jauh lebih sering dicatat sebagai typo dan dikoreksi.
+        self.typo_map_ = {}
+        if self.use_typo_correction and self.typo_strict:
+            by_freq = sorted(self.freq_.items(), key=lambda kv: -kv[1])
+            dominan = next((w for w, _ in by_freq if w not in self.stopwords_), None)
+            for w, f in self.freq_.items():
+                if f > 5 or len(w) < 4:
+                    continue
+                for v, fv in by_freq:
+                    if fv < 20 * f:
+                        break
+                    if v == w or v in self.stopwords_ or v[0] != w[0] or abs(len(v) - len(w)) > 1:
+                        continue
+                    if osa_distance(w, v) > 1:
+                        continue
+                    # kata baku bahasa Indonesia (mis. "hara", "duran") dilindungi, kecuali tujuannya kata paling dominan di data (durian)
+                    if self.typo_guard_dict and is_known_word(w) and v != dominan:
+                        continue
+                    self.typo_map_[w] = v
+                    break
+        for w in self.typo_map_:
+            self.freq_.pop(w, None)
+        self.vocab_ = set(self.freq_)
         return self
 
     def transform(self, X):
