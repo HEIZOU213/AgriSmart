@@ -107,7 +107,7 @@ def pertumbuhan_slots(text):
 def operasional_slots(text):
     if _has(text, "lahan", "luas", "hektar", "ha", "kebun saya"):
         bagian = "lahan"
-    elif _has(text, "panen", "hasil panen", "produksi", "pendapatan"):
+    elif _has(text, "panen", "hasil panen", "produksi", "pendapatan", "pemasukan"):
         bagian = "panen"
     elif _has(text, "biaya", "pengeluaran", "ongkos", "anggaran", "belanja", "operasional", "biaya operasional"):
         bagian = "biaya"
@@ -122,7 +122,7 @@ def operasional_slots(text):
 _Q_STOP = set("""harga berapa stok produk produknya apa saja yang masih ada tersedia habis menipis murah mahal termurah termahal
 sekarang hari ini per kg kilo kilogram di ke dan atau untuk saya aku milik jual dijual menjual penjual pasar marketplace
 cek lihat tolong mohon dong ya kah nya bisa tampilkan daftar semua sisa jumlah berapakah buah item barang kebun toko
-tersisa kosong ready booking panen sedang lagi kok sih dengan dari pada itu tolonglah sebutkan info informasi""".split())
+total tersisa kosong ready booking panen sedang lagi kok sih dengan dari pada itu tolonglah sebutkan info informasi""".split())
 
 
 def produk_slots(text, stopwords=frozenset()):

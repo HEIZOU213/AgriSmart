@@ -18,7 +18,7 @@ Lalu:
 ```bash
 php artisan config:clear && php artisan route:clear
 php artisan migrate                              # membuat 6 tabel chatbot_*
-php artisan db:seed --class=ChatbotSeeder        # isi intent, 402 pertanyaan draf, knowledge base, pemetaan (aman diulang)
+php artisan db:seed --class=ChatbotSeeder        # isi intent, 422 pertanyaan draf, knowledge base, pemetaan (aman diulang)
 ```
 Cek `php artisan route:list --path=chatbot` (8 rute), `php artisan route:list --path=asisten` (4 rute), dan `--path=admin/chatbot` (16 rute).
 

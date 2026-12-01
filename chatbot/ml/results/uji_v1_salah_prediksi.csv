@@ -1,13 +1,13 @@
 teks_pertanyaan,aktual,prediksi_akhir,prediksi_model,probabilitas,kemiripan
-mending beli bibit musang king atau bawor,cara_memilih_bibit,out_of_domain,cara_memilih_bibit,0.5025,0.6177
-bagaimana menilai kualitas bibit sebelum membeli,cara_memilih_bibit,out_of_domain,cara_memilih_bibit,0.4881,0.2606
-pohon durian saya kerdil dan daunnya kecil kenapa,identifikasi_gejala,out_of_domain,identifikasi_gejala,0.9787,0.3271
-kapan sebaiknya fungisida disemprotkan ke durian,panduan_umum_penyakit,out_of_domain,panduan_umum_penyakit,0.5921,0.4822
-agenda perawatan besok apa,jadwal,out_of_domain,jadwal,0.648,0.3299
-harga perak hari ini,out_of_domain,harga_produk,harga_produk,0.9395,0.3736
-berapa harga solar sekarang,out_of_domain,harga_produk,harga_produk,0.9411,0.4384
-bagaimana cara merawat tanaman tomat,out_of_domain,panduan_perawatan,panduan_perawatan,0.9819,0.64
-jadwal feri ke batam hari ini,out_of_domain,jadwal,jadwal,0.9985,0.4681
-bagaimana cara membuat es krim durian,out_of_domain,panduan_perawatan,panduan_perawatan,0.9095,0.4094
-bagaimana cara menginstal node js,out_of_domain,panduan_perawatan,panduan_perawatan,0.724,0.4482
-kenapa daun monstera saya berbintik coklat,out_of_domain,identifikasi_gejala,identifikasi_gejala,0.9697,0.4579
+mending beli bibit musang king atau bawor,cara_memilih_bibit,out_of_domain,cara_memilih_bibit,0.4978,0.6181
+bagaimana menilai kualitas bibit sebelum membeli,cara_memilih_bibit,out_of_domain,cara_memilih_bibit,0.4946,0.2607
+pohon durian saya kerdil dan daunnya kecil kenapa,identifikasi_gejala,out_of_domain,identifikasi_gejala,0.9778,0.3282
+kapan sebaiknya fungisida disemprotkan ke durian,panduan_umum_penyakit,out_of_domain,panduan_umum_penyakit,0.5901,0.4831
+agenda perawatan besok apa,jadwal,out_of_domain,jadwal,0.6444,0.3298
+harga perak hari ini,out_of_domain,harga_produk,harga_produk,0.9399,0.3747
+berapa harga solar sekarang,out_of_domain,harga_produk,harga_produk,0.9415,0.4371
+bagaimana cara merawat tanaman tomat,out_of_domain,panduan_perawatan,panduan_perawatan,0.981,0.6405
+jadwal feri ke batam hari ini,out_of_domain,jadwal,jadwal,0.9986,0.4688
+bagaimana cara membuat es krim durian,out_of_domain,panduan_perawatan,panduan_perawatan,0.9136,0.4105
+bagaimana cara menginstal node js,out_of_domain,panduan_perawatan,panduan_perawatan,0.717,0.4499
+kenapa daun monstera saya berbintik coklat,out_of_domain,identifikasi_gejala,identifikasi_gejala,0.9673,0.4585
