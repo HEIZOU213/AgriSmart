@@ -1,0 +1,10 @@
+// =====================================================================
+// TEMPEL di app/Providers/AppServiceProvider.php, di dalam method boot(),
+// tepat di bawah RateLimiter::for('auth', ...) yang sudah ada.
+// Import yang dibutuhkan (RateLimiter, Limit, Request) SUDAH ada di file itu.
+// =====================================================================
+
+// RATE LIMITING CHATBOT: 30 permintaan per menit per pengguna (melebihi -> HTTP 429)
+RateLimiter::for('chatbot', function (Request $request) {
+    return Limit::perMinute(30)->by($request->user()?->id ?: $request->ip());
+});

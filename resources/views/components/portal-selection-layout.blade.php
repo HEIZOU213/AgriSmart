@@ -40,5 +40,6 @@
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script>AOS.init({ once: true, duration: 600 });</script>
     @stack('scripts')
+    @include('partials.asisten-widget')
 </body>
 </html>

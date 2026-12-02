@@ -1,0 +1,220 @@
+teks_pertanyaan,intent,sumber_modul,status_validasi
+bibit durian seperti apa yang layak dibeli,cara_memilih_bibit,pembibitan,belum
+tolong beri tips memilih varietas durian yang laku dijual,cara_memilih_bibit,pembibitan,belum
+bagaimana cara tahu bibit durian itu hasil okulasi,cara_memilih_bibit,pembibitan,belum
+apakah bibit durian setinggi 50 cm sudah bisa ditanam,cara_memilih_bibit,pembibitan,belum
+pilih bibit durian jenis apa buat lahan di riau,cara_memilih_bibit,pembibitan,belum
+ada berapa batang bibit durian yang tersisa,stok_bibit,pembibitan,belum
+bibit monthong yang siap tanam jumlahnya berapa,stok_bibit,pembibitan,belum
+cek total bibit yang kondisinya sehat,stok_bibit,pembibitan,belum
+apakah bibit duri hitam masih ada di persemaian,stok_bibit,pembibitan,belum
+brp jumlah bibit yg masih aktif,stok_bibit,pembibitan,belum
+kondisi pohon durian saya bulan ini bagaimana,status_pertumbuhan,pertumbuhan,belum
+tinggi pohon terakhir yang diukur berapa,status_pertumbuhan,pertumbuhan,belum
+pohon saya sekarang berada di fase apa,status_pertumbuhan,pertumbuhan,belum
+ada berapa pohon dengan kondisi bermasalah,status_pertumbuhan,pertumbuhan,belum
+tampilkan catatan monitoring pohon yang terbaru,status_pertumbuhan,pertumbuhan,belum
+daun durian saya bercak hitam kenapa ya,identifikasi_gejala,hama_penyakit,belum
+pohon durian tiba tiba layu apa penyebabnya,identifikasi_gejala,hama_penyakit,belum
+kenapa buah durian muda saya jatuh terus,identifikasi_gejala,hama_penyakit,belum
+batang durian keluar getah kecoklatan itu tanda apa,identifikasi_gejala,hama_penyakit,belum
+ada jamur putih di pangkal batang durian,identifikasi_gejala,hama_penyakit,belum
+bagaimana cara menanggulangi busuk batang pada durian,panduan_umum_penyakit,hama_penyakit,belum
+apa saja cara pencegahan jamur akar putih,panduan_umum_penyakit,hama_penyakit,belum
+pestisida apa yang aman untuk tanaman durian,panduan_umum_penyakit,hama_penyakit,belum
+bagaimana pengendalian hama secara organik pada durian,panduan_umum_penyakit,hama_penyakit,belum
+cara mencegah penyakit busuk buah durian,panduan_umum_penyakit,hama_penyakit,belum
+harga durian musang king di marketplace berapa,harga_produk,marketplace,belum
+berapa harga bibit durian bawor yang dijual,harga_produk,marketplace,belum
+tolong tampilkan harga semua produk durian,harga_produk,marketplace,belum
+harga durian per buah paling murah berapa,harga_produk,marketplace,belum
+brp harga durian duri hitam skrg,harga_produk,marketplace,belum
+kapan jadwal pemupukan berikutnya,jadwal,manajemen_kebun,belum
+tampilkan jadwal perawatan pohon minggu ini,jadwal,manajemen_kebun,belum
+ada jadwal apa di kebun hari ini,jadwal,manajemen_kebun,belum
+jadwal penyemprotan yang masih pending apa saja,jadwal,manajemen_kebun,belum
+jadwal perawatan bibit yg belum selesai,jadwal,manajemen_kebun,belum
+berapa total hasil panen tahun ini,operasional,manajemen_kebun,belum
+berapa luas semua lahan yang saya miliki,operasional,manajemen_kebun,belum
+stok pupuk yang tersisa berapa,operasional,manajemen_kebun,belum
+tampilkan biaya operasional bulan ini,operasional,manajemen_kebun,belum
+lahan mana yang kondisinya paling baik,operasional,manajemen_kebun,belum
+bagaimana cara memupuk durian yang sudah berbuah,panduan_perawatan,pertumbuhan,belum
+apa saja langkah merawat bibit durian setelah ditanam,panduan_perawatan,pertumbuhan,belum
+cara memangkas durian supaya cabangnya banyak,panduan_perawatan,pertumbuhan,belum
+berapa banyak air yang dibutuhkan pohon durian,panduan_perawatan,pertumbuhan,belum
+bagaimana cara merangsang durian agar berbunga serentak,panduan_perawatan,pertumbuhan,belum
+apakah durian bawor masih ready di toko,stok_produk,marketplace,belum
+berapa sisa stok durian yang dijual,stok_produk,marketplace,belum
+produk mana yang stoknya sudah habis,stok_produk,marketplace,belum
+kapan estimasi panen untuk produk booking,stok_produk,marketplace,belum
+cek stok durian kupas yang tersedia,stok_produk,marketplace,belum
+halo selamat pagi,out_of_domain,luar_domain,belum
+siapa presiden indonesia sekarang,out_of_domain,luar_domain,belum
+resep rendang daging sapi yang enak,out_of_domain,luar_domain,belum
+bagaimana cara menanam padi di sawah,out_of_domain,luar_domain,belum
+harga emas hari ini berapa,out_of_domain,luar_domain,belum
+cara memperbaiki laptop yang tidak bisa menyala,out_of_domain,luar_domain,belum
+jadwal pertandingan sepak bola malam ini,out_of_domain,luar_domain,belum
+apa ibu kota jepang,out_of_domain,luar_domain,belum
+cara budidaya ikan lele di kolam terpal,out_of_domain,luar_domain,belum
+berapa harga bbm pertalite sekarang,out_of_domain,luar_domain,belum
+tolong buatkan puisi tentang hujan,out_of_domain,luar_domain,belum
+cuaca besok di pekanbaru bagaimana,out_of_domain,luar_domain,belum
+cara membuat kopi susu dingin,out_of_domain,luar_domain,belum
+bagaimana cara merawat tanaman cabai,out_of_domain,luar_domain,belum
+saham bank apa yang bagus untuk jangka panjang,out_of_domain,luar_domain,belum
+apa itu kecerdasan buatan,out_of_domain,luar_domain,belum
+rekomendasi film terbaru minggu ini,out_of_domain,luar_domain,belum
+cara daftar bpjs kesehatan online,out_of_domain,luar_domain,belum
+kapan jadwal keberangkatan kapal ke batam,out_of_domain,luar_domain,belum
+bagaimana cara membuat jus durian,out_of_domain,luar_domain,belum
+berapa harga tiket pesawat ke jakarta,out_of_domain,luar_domain,belum
+terjemahkan kalimat ini ke bahasa inggris,out_of_domain,luar_domain,belum
+cara menanam kopi arabika di dataran tinggi,out_of_domain,luar_domain,belum
+bagaimana cara install python di windows,out_of_domain,luar_domain,belum
+siapa penemu lampu pijar,out_of_domain,luar_domain,belum
+harga tomat di pasar hari ini,out_of_domain,luar_domain,belum
+rumus luas lingkaran apa,out_of_domain,luar_domain,belum
+berapa jumlah penduduk indonesia,out_of_domain,luar_domain,belum
+apa penyebab banjir di kota besar,out_of_domain,luar_domain,belum
+cara merawat kucing yang baru lahir,out_of_domain,luar_domain,belum
+kenapa daun tanaman hias saya menguning,out_of_domain,luar_domain,belum
+kapan jadwal sholat dzuhur hari ini,out_of_domain,luar_domain,belum
+tips menurunkan berat badan,out_of_domain,luar_domain,belum
+harga sawit per kilo sekarang,out_of_domain,luar_domain,belum
+bagaimana cara membuat pupuk dari sampah dapur untuk tanaman sayur,out_of_domain,luar_domain,belum
+berapa stok barang di toko elektronik,out_of_domain,luar_domain,belum
+cara membuat aplikasi mobile dengan flutter,out_of_domain,luar_domain,belum
+apa kabar,out_of_domain,luar_domain,belum
+terima kasih banyak,out_of_domain,luar_domain,belum
+bagaimana cara mengatasi hama pada tanaman jagung,out_of_domain,luar_domain,belum
+harga semen per sak berapa,out_of_domain,luar_domain,belum
+siapa pemenang piala dunia terakhir,out_of_domain,luar_domain,belum
+cara membuat surat lamaran kerja,out_of_domain,luar_domain,belum
+apa perbedaan virus dan bakteri,out_of_domain,luar_domain,belum
+jadwal kereta api jakarta bandung,out_of_domain,luar_domain,belum
+rekomendasi tempat wisata di riau,out_of_domain,luar_domain,belum
+cara mengurus ktp yang hilang,out_of_domain,luar_domain,belum
+bagaimana cara menanam melon di polybag,out_of_domain,luar_domain,belum
+durasi perjalanan dari bandung ke jakarta,out_of_domain,luar_domain,belum
+apa makna lagu kebangsaan,out_of_domain,luar_domain,belum
+bibit saya yang masih bisa ditanam ada berapa,stok_bibit,pembibitan,belum
+jumlah bibit durian di pembibitan sekarang,stok_bibit,pembibitan,belum
+apakah bibit bawor tinggal sedikit,stok_bibit,pembibitan,belum
+pengadaan bibit paling akhir kapan,stok_bibit,pembibitan,belum
+bibit yang layu atau mati berapa,stok_bibit,pembibitan,belum
+rincian bibit per jenis durian,stok_bibit,pembibitan,belum
+ada bibit matahari tidak,stok_bibit,pembibitan,belum
+tolong lihat jumlah bibit yang dirawat,stok_bibit,pembibitan,belum
+bagaimana keadaan tanaman durian saya sekarang,status_pertumbuhan,pertumbuhan,belum
+pohon saya sudah masuk fase apa,status_pertumbuhan,pertumbuhan,belum
+ada pohon yang butuh penanganan,status_pertumbuhan,pertumbuhan,belum
+hasil pengukuran pohon terbaru apa,status_pertumbuhan,pertumbuhan,belum
+berapa banyak pohon yang berbuah tahun ini,status_pertumbuhan,pertumbuhan,belum
+pohon P-02 tingginya berapa,status_pertumbuhan,pertumbuhan,belum
+umur seluruh pohon saya,status_pertumbuhan,pertumbuhan,belum
+jumlah pohon yang sehat dan sakit,status_pertumbuhan,pertumbuhan,belum
+ada kegiatan apa di kebun hari ini,jadwal,manajemen_kebun,belum
+kapan jadwal penyiraman selanjutnya,jadwal,manajemen_kebun,belum
+tampilkan kegiatan yang terlambat,jadwal,manajemen_kebun,belum
+jadwal pemupukan pekan ini,jadwal,manajemen_kebun,belum
+apa agenda besok di kebun,jadwal,manajemen_kebun,belum
+kegiatan yang sudah selesai kemarin,jadwal,manajemen_kebun,belum
+kapan jadwal penyemprotan hama,jadwal,manajemen_kebun,belum
+rencana panen bulan ini,jadwal,manajemen_kebun,belum
+luas lahan yang saya kelola berapa,operasional,manajemen_kebun,belum
+biaya kebun bulan ini sudah berapa,operasional,manajemen_kebun,belum
+jumlah panen terakhir berapa kilo,operasional,manajemen_kebun,belum
+pupuk di gudang tinggal berapa,operasional,manajemen_kebun,belum
+total pengeluaran selama setahun,operasional,manajemen_kebun,belum
+pendapatan panen durian saya,operasional,manajemen_kebun,belum
+stok barang yang hampir habis,operasional,manajemen_kebun,belum
+lokasi dan luas semua lahan,operasional,manajemen_kebun,belum
+berapa harga durian yang dijual,harga_produk,marketplace,belum
+durian termurah di marketplace berapa,harga_produk,marketplace,belum
+harga musang king sekarang,harga_produk,marketplace,belum
+harga durian monthong berapa per kg,harga_produk,marketplace,belum
+durian yang paling mahal yang mana,harga_produk,marketplace,belum
+berapa harga durian petruk,harga_produk,marketplace,belum
+cek harga semua produk,harga_produk,marketplace,belum
+harga produk saya di toko,harga_produk,marketplace,belum
+apakah durian musang king masih ada,stok_produk,marketplace,belum
+berapa stok produk yang saya punya,stok_produk,marketplace,belum
+produk saya yang habis stok,stok_produk,marketplace,belum
+durian apa saja yang tersedia,stok_produk,marketplace,belum
+stok durian bawor masih ada tidak,stok_produk,marketplace,belum
+produk yang bisa dipesan duluan,stok_produk,marketplace,belum
+daftar produk di toko saya,stok_produk,marketplace,belum
+berapa jumlah produk yang aktif,stok_produk,marketplace,belum
+daun durian saya kuning kenapa ya,identifikasi_gejala,hama_penyakit,belum
+di batang ada getah keluar apa penyebabnya,identifikasi_gejala,hama_penyakit,belum
+buah durian saya jatuh sebelum matang,identifikasi_gejala,hama_penyakit,belum
+pohon durian saya tiba tiba layu,identifikasi_gejala,hama_penyakit,belum
+ada bercak hitam di daun durian,identifikasi_gejala,hama_penyakit,belum
+bibit durian saya mati mendadak kenapa,identifikasi_gejala,hama_penyakit,belum
+buah durian saya ada ulatnya,identifikasi_gejala,hama_penyakit,belum
+daun durian keriting dan menggulung,identifikasi_gejala,hama_penyakit,belum
+apa saja penyakit yang menyerang tanaman durian,panduan_umum_penyakit,hama_penyakit,belum
+cara mencegah busuk akar pada durian,panduan_umum_penyakit,hama_penyakit,belum
+apa itu penyakit antraknosa,panduan_umum_penyakit,hama_penyakit,belum
+fungisida untuk penyakit durian apa,panduan_umum_penyakit,hama_penyakit,belum
+bagaimana cara mengendalikan hama durian,panduan_umum_penyakit,hama_penyakit,belum
+penyebab kanker batang durian apa,panduan_umum_penyakit,hama_penyakit,belum
+apa itu hawar daun pada durian,panduan_umum_penyakit,hama_penyakit,belum
+obat untuk jamur upas,panduan_umum_penyakit,hama_penyakit,belum
+bagaimana cara memilih bibit durian yang baik,cara_memilih_bibit,pembibitan,belum
+ciri bibit durian yang sehat,cara_memilih_bibit,pembibitan,belum
+bibit okulasi lebih baik daripada biji,cara_memilih_bibit,pembibitan,belum
+varietas durian yang cocok untuk pemula,cara_memilih_bibit,pembibitan,belum
+di mana tempat membeli bibit durian yang bagus,cara_memilih_bibit,pembibitan,belum
+umur bibit yang ideal berapa,cara_memilih_bibit,pembibitan,belum
+bibit durian unggul itu apa,cara_memilih_bibit,pembibitan,belum
+bibit durian bersertifikat bagaimana,cara_memilih_bibit,pembibitan,belum
+bagaimana cara merawat pohon durian yang benar,panduan_perawatan,pertumbuhan,belum
+jarak tanam durian berapa meter,panduan_perawatan,pertumbuhan,belum
+pupuk apa yang cocok untuk durian,panduan_perawatan,pertumbuhan,belum
+berapa kali durian disiram seminggu,panduan_perawatan,pertumbuhan,belum
+bagaimana cara memangkas durian,panduan_perawatan,pertumbuhan,belum
+kapan durian mulai berbuah,panduan_perawatan,pertumbuhan,belum
+bagaimana cara menanam bibit durian,panduan_perawatan,pertumbuhan,belum
+cara merangsang durian berbunga,panduan_perawatan,pertumbuhan,belum
+siapa presiden pertama indonesia,out_of_domain,luar_domain,belum
+cuaca besok hujan tidak,out_of_domain,luar_domain,belum
+cara membuat bakso,out_of_domain,luar_domain,belum
+harga laptop terbaru,out_of_domain,luar_domain,belum
+halo selamat siang,out_of_domain,luar_domain,belum
+terima kasih bantuannya,out_of_domain,luar_domain,belum
+kamu itu apa,out_of_domain,luar_domain,belum
+cara menanam tomat,out_of_domain,luar_domain,belum
+harga cabai merah,out_of_domain,luar_domain,belum
+jadwal pertandingan bola malam ini,out_of_domain,luar_domain,belum
+film bagus apa yang tayang,out_of_domain,luar_domain,belum
+rumus luas lingkaran,out_of_domain,luar_domain,belum
+cara install aplikasi,out_of_domain,luar_domain,belum
+obat untuk sakit gigi,out_of_domain,luar_domain,belum
+harga bitcoin saat ini,out_of_domain,luar_domain,belum
+pupuk untuk padi,out_of_domain,luar_domain,belum
+cara memelihara ayam kampung,out_of_domain,luar_domain,belum
+apa itu fotosintesis,out_of_domain,luar_domain,belum
+rekomendasi tempat makan,out_of_domain,luar_domain,belum
+bagaimana cara mendaftar akun baru,out_of_domain,luar_domain,belum
+harga emas sekarang,out_of_domain,luar_domain,belum
+lagu terbaru hari ini,out_of_domain,luar_domain,belum
+cara menanam mangga,out_of_domain,luar_domain,belum
+tolong ceritakan lelucon,out_of_domain,luar_domain,belum
+berapa 12 ditambah 30,out_of_domain,luar_domain,belum
+selamat pagi,out_of_domain,luar_domain,belum
+hama pada cabai,out_of_domain,luar_domain,belum
+resep kue,out_of_domain,luar_domain,belum
+jam berapa sekarang,out_of_domain,luar_domain,belum
+siapa penemu pesawat,out_of_domain,luar_domain,belum
+harga bensin,out_of_domain,luar_domain,belum
+cara diet cepat,out_of_domain,luar_domain,belum
+tiket pesawat murah,out_of_domain,luar_domain,belum
+pertanyaan apa saja yang bisa dijawab,out_of_domain,luar_domain,belum
+nomor telepon admin,out_of_domain,luar_domain,belum
+asdfghjkl,out_of_domain,luar_domain,belum
+wkwkwk,out_of_domain,luar_domain,belum
+123456,out_of_domain,luar_domain,belum
+??,out_of_domain,luar_domain,belum

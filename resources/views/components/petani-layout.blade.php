@@ -199,6 +199,7 @@
     setInterval(_checkNotif, 5000);
 </script>
 
+@include('partials.asisten-widget')
 </body>
 </html>
 
