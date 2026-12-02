@@ -12,6 +12,7 @@ Modul ini dipisah dari train.py agar model hasil joblib bisa dimuat dari
 aplikasi lain (mis. Flask) dengan `import preprocessing`.
 """
 
+import math
 from collections import Counter
 from functools import lru_cache
 from pathlib import Path
@@ -30,6 +31,13 @@ KEEP_WORDS = {
 
 # Normalisasi singkatan/bahasa percakapan yang umum. Ubah sesuai kebutuhan.
 SLANG = {
+    # singkatan chat umum (huruf vokal dibuang / disingkat)
+    "nanam": "tanam", "binit": "bibit", "tuh": "itu", "hrg": "harga", "bsk": "besok", "stk": "stok", "jwl": "jadwal", "jwdl": "jadwal", "jadwl": "jadwal",
+    "tnm": "tanam", "kpn": "kapan", "kpan": "kapan", "dmn": "dimana", "dmana": "dimana", "spt": "seperti",
+    "klo": "kalau", "kalo": "kalau", "gk": "tidak", "nggk": "tidak", "ngk": "tidak", "bnyk": "banyak",
+    "byk": "banyak", "thn": "tahun", "bln": "bulan", "mgg": "minggu", "hbs": "habis", "tlg": "tolong",
+    "brapa": "berapa", "brpa": "berapa", "bbrp": "beberapa", "sm": "sama", "lg": "lagi", "bs": "bisa",
+    "pdhl": "padahal", "pny": "punya", "tmpt": "tempat", "jgn": "jangan", "sblm": "sebelum", "stlh": "setelah",
     "brp": "berapa", "gmn": "bagaimana", "gimana": "bagaimana", "yg": "yang",
     "sy": "saya", "msh": "masih", "ga": "tidak", "gak": "tidak",
     "nggak": "tidak", "ngga": "tidak", "tdk": "tidak", "trs": "terus",
@@ -127,11 +135,26 @@ def load_stopwords(source: str = "auto"):
     return words - KEEP_WORDS, label
 
 
+def _muat_kosakata_tambahan(sumber):
+    """Daftar istilah domain tambahan (satu kata per baris, '#' = komentar). Dipakai hanya sebagai kandidat koreksi."""
+    path = Path(__file__).resolve().parent / "data" / "kosakata_domain.txt" if sumber == "auto" else Path(sumber) if sumber else None
+    if not path or not path.exists():
+        return set()
+    return {w.strip().lower() for l in path.read_text(encoding="utf-8").splitlines()
+            if l.strip() and not l.startswith("#") for w in l.split()}
+
+
+KONTEKS_MIN_KATA_BAKU = float("inf")   # kata baku TIDAK pernah dikoreksi: konteks tidak cukup membedakan typo (binit) dari kata sah (berubah vs berbuah)
+
+
 class TextPreprocessor(BaseEstimator, TransformerMixin):
     def __init__(self, stopwords_source="auto", use_slang=True,
                  use_typo_correction=True, use_stemming=True,
                  min_freq=2, min_len=3, max_dist_short=1, max_dist_long=1,
-                 long_len=8, typo_guard_dict=True, typo_strict=True):
+                 long_len=8, typo_guard_dict=True, typo_strict=True,
+                 typo_context=True, extra_vocab_file="auto"):
+        self.typo_context = typo_context      # seri jarak sama dipecahkan dengan kata-kata lain di kalimat (ko-okurensi data latih)
+        self.extra_vocab_file = extra_vocab_file  # kosakata tambahan istilah domain (bukan dari set uji); "auto" = data/kosakata_domain.txt
         self.typo_guard_dict = typo_guard_dict  # jangan koreksi kata yang ada di kamus Sastrawi
         self.typo_strict = typo_strict          # aturan ketat: huruf pertama sama, bukan ke stopword, Damerau
         self.stopwords_source = stopwords_source
@@ -151,27 +174,41 @@ class TextPreprocessor(BaseEstimator, TransformerMixin):
             toks = [SLANG.get(t, t) for t in toks]
         return toks
 
-    def _correct(self, tok):
+    def _ctx_skor(self, w, konteks):
+        """Seberapa sering kata kandidat w muncul sekalimat dengan kata-kata lain pada pertanyaan (data latih)."""
+        if not konteks:
+            return 0.0
+        total = 0.0
+        for t in konteks:
+            if t != w:
+                total += math.log1p(self.cooc_.get((w, t) if w < t else (t, w), 0))
+        return total
+
+    def _correct(self, tok, konteks=()):
         if tok in getattr(self, "typo_map_", {}):          # typo yang dikenali dari data latih
             return self.typo_map_[tok]
         if tok in self.vocab_ or len(tok) < self.min_len or tok.isdigit():
             return tok
-        if self.typo_guard_dict and is_known_word(tok):   # kata baku bahasa Indonesia: bukan typo
-            return tok
+        baku = self.typo_guard_dict and is_known_word(tok)   # kata baku bahasa Indonesia: umumnya bukan typo
         max_d = self.max_dist_short if len(tok) < self.long_len else self.max_dist_long
         dist = osa_distance if self.typo_strict else levenshtein
         best = None
-        for w in self.vocab_:
+        for w in getattr(self, "cand_", self.vocab_):
             if abs(len(w) - len(tok)) > max_d:
                 continue
-            if self.typo_strict and (w[0] != tok[0] or w in self.stopwords_):
-                continue   # huruf pertama jarang salah ketik; jangan "mengoreksi" ke kata fungsi (dari, yang, ...)
+            if self.typo_strict and w[0] != tok[0]:
+                continue   # huruf pertama jarang salah ketik
+            if w in self.stopwords_ and (len(tok) < 4 or baku):
+                continue   # kata fungsi (dari, yang, ...) hanya jadi tujuan koreksi untuk token tak baku >= 4 huruf ("yanng" -> "yang", lalu dibuang)
             d = dist(tok, w)
             if d <= max_d:
-                key = (d, -self.freq_[w], w)   # jarak terkecil, lalu paling sering, lalu abjad
+                ctx = self._ctx_skor(w, konteks) if (self.typo_context and getattr(self, "cooc_", None)) else 0.0
+                if baku and ctx < KONTEKS_MIN_KATA_BAKU:
+                    continue   # kata baku tidak dikoreksi (ambang bisa diturunkan, tetapi menimbulkan salah koreksi: berubah->berbuah, diberi->dibeli)
+                key = (d, -round(ctx, 3), -self.freq_.get(w, 0), w)   # jarak, lalu konteks kalimat, lalu frekuensi, lalu abjad
                 if best is None or key < best:
                     best = key
-        return best[2] if best else tok
+        return best[3] if best else tok
 
     # --- API scikit-learn ---
     def fit(self, X, y=None):
@@ -205,6 +242,16 @@ class TextPreprocessor(BaseEstimator, TransformerMixin):
         for w in self.typo_map_:
             self.freq_.pop(w, None)
         self.vocab_ = set(self.freq_)
+        self.cooc_ = {}
+        if self.typo_context:
+            for text in X:
+                uniq = sorted({t for t in self._tokens(text) if t in self.vocab_ and t not in self.stopwords_})
+                for i, a in enumerate(uniq):
+                    for b in uniq[i + 1:]:
+                        self.cooc_[(a, b)] = self.cooc_.get((a, b), 0) + 1
+        self.lex_ = frozenset(w for w in _muat_kosakata_tambahan(self.extra_vocab_file)
+                              if len(w) >= 5 and w not in self.vocab_ and w not in self.stopwords_)
+        self.cand_ = frozenset(self.vocab_ | self.lex_)
         return self
 
     def transform(self, X):
@@ -212,7 +259,8 @@ class TextPreprocessor(BaseEstimator, TransformerMixin):
         for text in X:
             toks = self._tokens(text)
             if self.use_typo_correction:
-                toks = [self._correct(t) for t in toks]
+                konteks = [t for t in toks if t in self.vocab_ and t not in self.stopwords_]
+                toks = [self._correct(t, konteks) for t in toks]
             toks = [t for t in toks
                     if t not in self.stopwords_ and (len(t) > 1 or t.isdigit())]
             if self.use_stemming:

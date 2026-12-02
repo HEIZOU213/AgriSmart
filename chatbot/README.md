@@ -28,6 +28,10 @@ perlu divalidasi tim/ahli sebelum dipakai sebagai hasil skripsi.
   Jalankan: `cd ml && python3 tools/evaluasi_txt.py tools/uji_v4.txt`.
 - Isi data dan knowledge base adalah draf AI (sumber: panduan Kementan/BSIP) dan **belum divalidasi ahli budidaya**; chatbot hanya membaca data (tidak mengubahnya).
 - Ketahanan typo: `python3 tools/uji_typo.py` (dari `chatbot/ml`) menyisipkan 1 salah ketik acak (tukar/hapus/ganda/ganti huruf) ke 304 pertanyaan uji.
-  Akurasi bersih 97,0% -> 95,6-96,3% dengan typo; typo tidak menambah pertanyaan di luar domain yang lolos. Kegagalan hampir selalu berupa penolakan
-  (fallback), bukan jawaban salah. Typo di kata pendek/jarang tetap bisa lolos dari koreksi; koreksi memakai kosakata data latih dan aturan ketat.
-
+  Akurasi bersih 97,0%; dengan typo 96,0-96,8% (sebelum perbaikan 94,1-95,7%); pertanyaan benar yang rusak karena typo turun dari 14-45 menjadi 1-16 per jenis typo.
+  Dengan 2 typo dalam satu kalimat akurasi sekitar 93-94%. Typo tidak menambah pertanyaan di luar domain yang lolos secara berarti (3 dari 355).
+  Cara kerja koreksi (`ml/preprocessing.py`): kandidat = kosakata data latih + `data/kosakata_domain.txt` (dibuat `tools/buat_kosakata.py`); jarak Damerau-Levenshtein 1,
+  huruf pertama sama; seri jarak dipecahkan oleh konteks kalimat (ko-okurensi di data latih), mis. "baang ... gudang" -> "barang" (bukan "batang");
+  typo dari augmentasi data latih tercatat di `typo_map_`; singkatan chat (jwdl, hrg, bsk, stk) lewat kamus slang.
+  Kata baku bahasa Indonesia sengaja TIDAK pernah dikoreksi (mencegah salah koreksi seperti berubah->berbuah); typo yang kebetulan menjadi kata baku
+  (mis. "datar" untuk "daftar", karena "datar" juga kata sah: lahan datar) hanya tertangkap bila ada di kamus slang.

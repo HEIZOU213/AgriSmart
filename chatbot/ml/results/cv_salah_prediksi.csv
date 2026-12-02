@@ -20,10 +20,11 @@ bagaimana mengetahui varietas bibit yang dibeli,cara_memilih_bibit,stok_bibit
 durian apa yang tahan di dataran rendah,cara_memilih_bibit,panduan_perawatan
 persiapan sebelum menanam bibit,panduan_perawatan,stok_bibit
 bibit durian busuk pangkalnya,identifikasi_gejala,cara_memilih_bibit
+hara durian sitokong di marketplace,harga_produk,panduan_perawatan
 durian apa yang lagi ada,stok_produk,panduan_perawatan
 produksi durian tahun ini,operasional,panduan_perawatan
+target pekerjaan kebun bulan ini,jadwal,operasional
 bibit durian yg ready berapa,stok_bibit,cara_memilih_bibit
-durian yang bisa lagnsung dibeli,stok_produk,panduan_perawatan
 bibit yang siap dipindah ke lahan,stok_bibit,cara_memilih_bibit
 bibit durian saya berjamur,identifikasi_gejala,cara_memilih_bibit
 to do list kebun,jadwal,operasional
@@ -60,7 +61,6 @@ bercak daun pada durian itu apa,panduan_umum_penyakit,identifikasi_gejala
 bibit durian yang sudah bisa dipindah ke lahan,cara_memilih_bibit,stok_bibit
 apa itu busuk pangkal batang pada durian,panduan_umum_penyakit,identifikasi_gejala
 ulat memakan daun durian saya,identifikasi_gejala,panduan_umum_penyakit
-apakah produk bibit durian masih ready,stok_produk,cara_memilih_bibit
 penyebab buah durian busuk,panduan_umum_penyakit,identifikasi_gejala
 hasil pemantauan tanaman,status_pertumbuhan,panduan_perawatan
 bibit durian mati sakit apa,identifikasi_gejala,cara_memilih_bibit
@@ -86,7 +86,6 @@ apa itu bercak daun pada durian,panduan_umum_penyakit,identifikasi_gejala
 kapan bibit siap dipindahkan,cara_memilih_bibit,stok_bibit
 stok pupuk organik di marketplace,stok_produk,operasional
 pohno durian saya sakit apa,identifikasi_gejala,panduan_umum_penyakit
-durian yang bisa langsung dibeli,stok_produk,panduan_perawatan
 berapa pohon durian per hektar,panduan_perawatan,status_pertumbuhan
 cara agar bunga durian tidak rontok,panduan_perawatan,identifikasi_gejala
 bibit durian dijual berapa,harga_produk,stok_produk
