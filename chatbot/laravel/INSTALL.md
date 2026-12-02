@@ -144,7 +144,19 @@ Pemasangan:
 php artisan migrate
 php artisan db:seed --class=ChatbotSeeder     # aman diulang; membaca chatbot/ml/data/dataset_latih.csv + ood_latih.csv
 ```
-Tambahan di `.env` (opsional): `CHATBOT_SESI_MENIT=60`, `CHATBOT_DATASET_DIR=` (bawaan `chatbot/ml/data`).
+Tambahan di `.env` (opsional): `CHATBOT_SESI_MENIT=60`, `CHATBOT_RIWAYAT_HARI=90`, `CHATBOT_DATASET_DIR=` (bawaan `chatbot/ml/data`).
+
+### Riwayat percakapan: penghapusan manual dan otomatis
+
+- **Manual (pengguna):** di widget, menu Riwayat -> tombol **Hapus** pada tiap percakapan, **Hapus semua riwayat** di bawah daftar, atau **Hapus percakapan ini**
+  di dalam detail. Ada konfirmasi; yang dihapus hanya milik pengguna itu (percakapan orang lain -> 403, tidak ada -> 404, tanpa CSRF -> 419).
+  Endpoint: `DELETE /portal/asisten/riwayat/{id}` dan `DELETE /portal/asisten/riwayat`.
+- **Otomatis:** perintah `php artisan chatbot:bersihkan-riwayat` menghapus percakapan yang aktivitas terakhirnya lebih lama dari `CHATBOT_RIWAYAT_HARI` (bawaan **90 hari**;
+  `0` = tidak pernah hapus otomatis). Opsi: `--hari=30`, `--dry-run` (hanya hitung). Sudah dijadwalkan **setiap hari 02:30** di `routes/console.php`,
+  sehingga server perlu cron: `* * * * * cd /path/ke/agri-web && php artisan schedule:run >> /dev/null 2>&1`.
+  Tanpa cron itu pembersihan tidak berjalan; perintahnya tetap bisa dijalankan manual.
+- Percakapan dengan pesan terakhir yang masih baru tidak dihapus walau dimulai lama. Pesan ikut terhapus bersama percakapannya. Menghapus akun pengguna juga menghapus riwayatnya.
+- Catatan: riwayat berisi pertanyaan dan jawaban pengguna, jadi sebutkan masa simpannya pada kebijakan privasi/laporan.
 Tambahan di layanan Flask (opsional): `CHATBOT_CACHE_TTL=60` (detik cache knowledge base/pemetaan).
 
 File tambahan: `app/Models/Chatbot*.php` (6 model), `database/migrations/..._create_chatbot_tables.php`,

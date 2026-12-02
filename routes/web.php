@@ -427,13 +427,17 @@ Route::middleware(['auth'])->group(function () {
 
         // ── Asisten Virtual (widget chatbot): endpoint proxy ke layanan Flask ──
         Route::post('/asisten/pesan', [\App\Http\Controllers\Portal\AsistenController::class, 'pesan'])
-            ->middleware('throttle:20,1')->name('asisten.pesan');
+            ->middleware('throttle:20,1,asisten-pesan')->name('asisten.pesan');
         Route::get('/asisten/riwayat', [\App\Http\Controllers\Portal\AsistenController::class, 'riwayat'])
-            ->middleware('throttle:60,1')->name('asisten.riwayat');
+            ->middleware('throttle:60,1,asisten-riwayat')->name('asisten.riwayat');
         Route::get('/asisten/riwayat/{percakapan}', [\App\Http\Controllers\Portal\AsistenController::class, 'riwayatDetail'])
-            ->where('percakapan', '[0-9]{1,18}')->middleware('throttle:60,1')->name('asisten.riwayat.detail');
+            ->where('percakapan', '[0-9]{1,18}')->middleware('throttle:60,1,asisten-detail')->name('asisten.riwayat.detail');
+        Route::delete('/asisten/riwayat/{percakapan}', [\App\Http\Controllers\Portal\AsistenController::class, 'hapusRiwayat'])
+            ->where('percakapan', '[0-9]{1,18}')->middleware('throttle:30,1,asisten-hapus')->name('asisten.riwayat.hapus');
+        Route::delete('/asisten/riwayat', [\App\Http\Controllers\Portal\AsistenController::class, 'hapusSemuaRiwayat'])
+            ->middleware('throttle:10,1,asisten-hapus-semua')->name('asisten.riwayat.hapus-semua');
         Route::post('/asisten/percakapan-baru', [\App\Http\Controllers\Portal\AsistenController::class, 'percakapanBaru'])
-            ->middleware('throttle:20,1')->name('asisten.baru');
+            ->middleware('throttle:20,1,asisten-baru')->name('asisten.baru');
 
         // ── Portal Pembibitan ─────────────────────────────────
         Route::prefix('pembibitan')->name('pembibitan.')->group(function () {

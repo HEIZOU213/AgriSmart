@@ -88,11 +88,16 @@
       if (x.status !== 200 || !list.length) return histNote(x.status === 200 ? "Belum ada riwayat percakapan." : "Riwayat tidak dapat dimuat.");
       hist.textContent = "";
       list.forEach(function (p) {
+        var row = el("div", "cbw-row");
         var b = el("button", "cbw-item"); b.type = "button"; b.dataset.id = p.id;
         b.appendChild(el("strong", "", p.mulai + " · " + p.jumlah + " pesan"));
         b.appendChild(el("span", "", p.cuplikan));
-        hist.appendChild(b);
+        var d = el("button", "cbw-del", "Hapus"); d.type = "button"; d.dataset.del = p.id; d.title = "Hapus percakapan ini";
+        row.appendChild(b); row.appendChild(d);
+        hist.appendChild(row);
       });
+      var all = el("button", "cbw-delall", "Hapus semua riwayat"); all.type = "button"; all.dataset.delall = "1";
+      hist.appendChild(all);
     }).catch(function () { histNote("Riwayat tidak dapat dimuat."); });
   }
   function loadDetail(id) {
@@ -101,6 +106,7 @@
       if (x.status !== 200) return histNote(x.status === 403 ? "Anda tidak berhak mengakses percakapan ini." : "Percakapan tidak dapat dimuat.");
       hist.textContent = "";
       var back = el("button", "cbw-item cbw-back", "← Daftar riwayat"); back.type = "button"; back.dataset.back = "1"; hist.appendChild(back);
+      var del1 = el("button", "cbw-delall", "Hapus percakapan ini"); del1.type = "button"; del1.dataset.del = id; del1.dataset.kembali = "1"; hist.appendChild(del1);
       x.body.pesan.forEach(function (m) {
         hist.appendChild(el("div", "cbw-msg cbw-user", m.pertanyaan));
         var a = el("div", "cbw-msg cbw-bot", m.jawaban);
@@ -112,8 +118,20 @@
   btnHist.addEventListener("click", function () {
     if (hist.classList.contains("cbw-hidden")) { showChat(false); loadList(); } else showChat(true);
   });
+  function hapus(url, pesanKonfirmasi, sesudah) {
+    if (!window.confirm(pesanKonfirmasi)) return;
+    fetch(url, {method: "DELETE", credentials: "same-origin",
+      headers: {"Accept": "application/json", "X-CSRF-TOKEN": csrf, "X-Requested-With": "XMLHttpRequest"}})
+      .then(function (r) { if (!r.ok) throw new Error(r.status); sesudah(); })
+      .catch(function () { histNote("Riwayat tidak dapat dihapus. Coba lagi."); });
+  }
   hist.addEventListener("click", function (e) {
     if (e.target.closest("[data-back]")) return loadList();
+    var d = e.target.closest("[data-del]");
+    if (d) return hapus(urlRiwayat.replace(/\/$/, "") + "/" + encodeURIComponent(d.dataset.del),
+      "Hapus percakapan ini dari riwayat? Tindakan ini tidak bisa dibatalkan.", loadList);
+    if (e.target.closest("[data-delall]")) return hapus(urlRiwayat,
+      "Hapus SEMUA riwayat percakapan Anda? Tindakan ini tidak bisa dibatalkan.", loadList);
     var b = e.target.closest("[data-id]"); if (b) loadDetail(b.dataset.id);
   });
   btnNew.addEventListener("click", function () {

@@ -36,3 +36,5 @@ perlu divalidasi tim/ahli sebelum dipakai sebagai hasil skripsi.
   Kata baku bahasa Indonesia sengaja TIDAK pernah dikoreksi (mencegah salah koreksi seperti berubah->berbuah); typo yang kebetulan menjadi kata baku
   (mis. "datar" untuk "daftar", karena "datar" juga kata sah: lahan datar) hanya tertangkap bila ada di kamus slang.
 - Audit nilai database vs filter chatbot: lihat `AUDIT-NILAI-DATABASE.md`. Perintah mengubah data (ubah/hapus/tambah ...) ditolak oleh layanan Flask (`slots.perintah_tulis`).
+- Riwayat percakapan: pengguna bisa menghapus satu atau semua riwayatnya dari widget; riwayat > `CHATBOT_RIWAYAT_HARI` (90) hari dihapus otomatis oleh `chatbot:bersihkan-riwayat` (terjadwal harian, perlu cron `schedule:run`). Lihat `laravel/INSTALL.md`.
+

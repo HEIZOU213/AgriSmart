@@ -275,6 +275,32 @@ $r3 = $kernel->handle(Request::create('/api/chatbot/mapping', 'DELETE', [], [], 
 check('DELETE ke /mapping ditolak (405)', $r3->getStatusCode() === 405, 'got ' . $r3->getStatusCode());
 \Illuminate\Support\Facades\Auth::forgetGuards();
 
+echo "\n== 8b. Pembersihan riwayat otomatis (chatbot:bersihkan-riwayat) ==\n";
+\Illuminate\Support\Facades\DB::table('chatbot_pesan')->delete(); \Illuminate\Support\Facades\DB::table('chatbot_percakapan')->delete();
+$lama = now()->subDays(200); $baru = now()->subDays(2);
+$mk = function ($uid, $mulai, $pesanDi) {
+    $id = \Illuminate\Support\Facades\DB::table('chatbot_percakapan')->insertGetId(['id_pengguna' => $uid, 'waktu_mulai' => $mulai, 'status' => 'selesai']);
+    foreach ((array) $pesanDi as $t) {
+        \Illuminate\Support\Facades\DB::table('chatbot_pesan')->insert(['id_percakapan' => $id, 'teks_pertanyaan' => 'q', 'teks_jawaban' => 'a', 'timestamp' => $t]);
+    }
+    return $id;
+};
+$cLama   = $mk($A, $lama, [$lama]);                 // semua pesan lama -> dihapus
+$cKosong = $mk($A, $lama, []);                      // tanpa pesan & lama -> dihapus
+$cSambung = $mk($A, $lama, [$lama, $baru]);         // dimulai lama tetapi ada pesan baru -> dipertahankan
+$cBaru   = $mk($B, $baru, [$baru]);                 // baru -> dipertahankan
+$ada = fn ($id) => \Illuminate\Support\Facades\DB::table('chatbot_percakapan')->where('id_percakapan', $id)->exists();
+\Illuminate\Support\Facades\Artisan::call('chatbot:bersihkan-riwayat', ['--hari' => 90, '--dry-run' => true]);
+check('--dry-run tidak menghapus apa pun', $ada($cLama) && $ada($cKosong) && $ada($cSambung) && $ada($cBaru));
+\Illuminate\Support\Facades\Artisan::call('chatbot:bersihkan-riwayat', ['--hari' => 0]);
+check('--hari=0 -> pembersihan nonaktif (tidak ada yang dihapus)', $ada($cLama) && $ada($cKosong));
+\Illuminate\Support\Facades\Artisan::call('chatbot:bersihkan-riwayat', ['--hari' => 90]);
+check('percakapan lama (>90 hari) dihapus', !$ada($cLama) && !$ada($cKosong));
+check('percakapan lama yang masih punya pesan baru dipertahankan', $ada($cSambung));
+check('percakapan baru milik pengguna lain dipertahankan', $ada($cBaru));
+check('pesan percakapan terhapus ikut hilang (cascade)', \Illuminate\Support\Facades\DB::table('chatbot_pesan')->where('id_percakapan', $cLama)->count() === 0);
+check('terjadwal harian di scheduler', str_contains(\Illuminate\Support\Facades\Artisan::call('schedule:list') . \Illuminate\Support\Facades\Artisan::output(), 'chatbot:bersihkan-riwayat'));
+
 \Illuminate\Support\Facades\Cache::flush(); echo "\n== 9. Rate limiting (30/menit per pengguna) ==\n";
 $codes = [];
 for ($i = 1; $i <= 32; $i++) { [$s] = call($kernel, '/api/chatbot/produk', $tD2 = $tC); $codes[] = $s; }

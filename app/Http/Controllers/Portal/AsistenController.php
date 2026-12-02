@@ -126,6 +126,34 @@ class AsistenController extends Controller
         ])->values()])->header('Cache-Control', 'no-store');
     }
 
+    /** Hapus SATU percakapan (beserta pesannya). Bukan milik pengguna -> 403; tidak ada -> 404. */
+    public function hapusRiwayat(Request $request, int $percakapan): JsonResponse
+    {
+        $p = ChatbotPercakapan::find($percakapan);
+        if (!$p) {
+            return response()->json(['jawaban' => 'Percakapan tidak ditemukan.'], 404)->header('Cache-Control', 'no-store');
+        }
+        if ((int) $p->id_pengguna !== (int) $request->user()->id) {
+            return response()->json(['jawaban' => 'Anda tidak berhak menghapus percakapan ini.'], 403)->header('Cache-Control', 'no-store');
+        }
+        $p->pesan()->delete();     // pesan dihapus eksplisit, lalu percakapannya (tidak bergantung pada cascade)
+        $p->delete();
+
+        return response()->json(['ok' => true])->header('Cache-Control', 'no-store');
+    }
+
+    /** Hapus SEMUA riwayat milik pengguna yang login (tidak menyentuh pengguna lain). */
+    public function hapusSemuaRiwayat(Request $request): JsonResponse
+    {
+        $ids = ChatbotPercakapan::where('id_pengguna', $request->user()->id)->pluck('id_percakapan');
+        foreach ($ids->chunk(500) as $potong) {
+            ChatbotPesan::whereIn('id_percakapan', $potong)->delete();
+        }
+        $jumlah = ChatbotPercakapan::where('id_pengguna', $request->user()->id)->delete();
+
+        return response()->json(['ok' => true, 'dihapus' => $jumlah])->header('Cache-Control', 'no-store');
+    }
+
     /** Akhiri percakapan aktif; pertanyaan berikutnya memulai percakapan baru. */
     public function percakapanBaru(Request $request): JsonResponse
     {

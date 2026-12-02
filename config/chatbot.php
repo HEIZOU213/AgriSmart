@@ -12,4 +12,8 @@ return [
 
     // Percakapan dianggap berakhir bila tidak ada pesan baru selama sekian menit.
     'sesi_menit' => (int) env('CHATBOT_SESI_MENIT', 60),
+
+    // Riwayat percakapan lebih lama dari sekian hari dihapus otomatis oleh `php artisan chatbot:bersihkan-riwayat`
+    // (dijadwalkan harian; butuh cron `php artisan schedule:run` tiap menit di server). 0 = tidak pernah hapus otomatis.
+    'riwayat_hari' => (int) env('CHATBOT_RIWAYAT_HARI', 90),
 ];
