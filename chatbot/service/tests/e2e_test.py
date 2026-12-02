@@ -76,6 +76,15 @@ for q in ["resep nasi goreng enak", "siapa presiden indonesia", "harga padi hari
 print("== 3. Role dan isolasi data ==")
 j = ask("jadwal pemupukan minggu ini", "Konsumen").json()
 check("konsumen ke data kebun -> pesan 'tidak berhak'", j.get("sumber") == "error" and "berhak" in j["jawaban"], str(j)[:200])
+# kategori produk: "harga durian" = buah durian saja, bukan pupuk/bibit/olahan yang namanya memuat "durian"
+j = ask("berapa harga durian", "PekebunA").json()["jawaban"]
+check("harga durian -> hanya buah (Musang King, Bawor), tanpa pupuk dan bibit", "Musang King" in j and "Bawor" in j and "Pupuk" not in j and "Bibit" not in j, j[:300])
+j = ask("harga bibit durian", "PekebunA").json()["jawaban"]
+check("harga bibit durian -> hanya bibit", "Bibit Durian Monthong" in j and "Musang" not in j and "Pupuk" not in j, j[:300])
+j = ask("harga pupuk durian", "PekebunA").json()["jawaban"]
+check("harga pupuk durian -> pupuk", "Pupuk Organik Durian" in j and "Musang" not in j, j[:300])
+j = ask("produk apa yang paling mahal", "PekebunA").json()["jawaban"]
+check("'paling mahal' -> daftar produk (tidak mencari kata 'paling')", "Rp" in j and "Tidak ada produk" not in j, j[:200])
 j = ask("berapa harga durian musang king", "Konsumen").json()
 check("konsumen boleh lihat harga produk (publik)", "150.000" in j["jawaban"], str(j)[:200])
 j = ask("produk saya yang stoknya habis", "Konsumen").json()

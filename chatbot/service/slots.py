@@ -122,7 +122,7 @@ def operasional_slots(text):
 _Q_STOP = set("""harga berapa stok produk produknya apa saja yang masih ada tersedia habis menipis murah mahal termurah termahal
 sekarang hari ini per kg kilo kilogram di ke dan atau untuk saya aku milik jual dijual menjual penjual pasar marketplace
 cek lihat tolong mohon dong ya kah nya bisa tampilkan daftar semua sisa jumlah berapakah buah item barang kebun toko
-total tersisa kosong ready booking panen sedang lagi kok sih dengan dari pada itu tolonglah sebutkan info informasi""".split())
+total tersisa kosong ready booking dibooking dipesan panen paling lebih sangat sedang lagi kok sih dengan dari pada itu tolonglah sebutkan info informasi""".split())
 
 
 def produk_slots(text, stopwords=frozenset()):
@@ -135,15 +135,39 @@ def produk_slots(text, stopwords=frozenset()):
         out["stok"] = "habis"
     elif _has(text, "menipis", "hampir habis", "sedikit"):
         out["stok"] = "menipis"
-    if _has(text, "booking", "pre order", "preorder", "pesan dulu"):
+    if _has(text, "booking", "dibooking", "pre order", "preorder", "pesan dulu", "dipesan dulu"):
         out["tipe_produk"] = "booking_panen"
     if _has(text, "produk saya", "jualan saya", "dagangan saya", "toko saya", "stok saya", "punya saya", "milik saya"):
         out["milik_saya"] = "1"
+    kat, buang = _kategori_produk(text)
+    if kat:
+        out["kategori"] = kat
     words = [t for t in tokens(text)
-             if t not in _Q_STOP and stem(t) not in _Q_STOP and t not in stopwords and len(t) >= 3 and not t.isdigit()]
+             if t not in _Q_STOP and stem(t) not in _Q_STOP and t not in stopwords and t not in buang
+             and len(t) >= 3 and not t.isdigit()]
     if words:
         out["q"] = " ".join(words[:3])[:100]
     return out
+
+
+# Kategori marketplace: "harga durian" harus buah durian, bukan pupuk/bibit/olahan yang namanya juga memuat "durian".
+_KAT_BIBIT = ("bibit", "benih", "kecambah")
+_KAT_TURUNAN = ("olahan", "turunan", "dodol", "lempok", "keripik", "pancake", "permen", "tempoyak", "kue", "es krim", "selai")
+_KAT_LAIN = ("pupuk", "kompos", "pestisida", "fungisida", "insektisida", "alat", "cangkul", "gunting", "sprayer", "polybag", "polibag", "mulsa", "dolomit")
+_KAT_BUAH = ("durian", "duren", "buah", "musang", "king", "monthong", "mon thong", "bawor", "petruk", "matahari", "kani", "otong", "ochee", "duri hitam", "black thorn")
+
+
+def _kategori_produk(text):
+    """-> (slug kategori atau None, kata yang tidak perlu dicari lagi di nama produk)."""
+    if _has(text, *_KAT_LAIN):
+        return None, set()                                  # sarana tani: cari berdasar nama, jangan dipaksa ke kategori durian
+    if _has(text, *_KAT_BIBIT):
+        return "bibit-durian", {"durian", "duren", *_KAT_BIBIT}
+    if _has(text, *_KAT_TURUNAN):
+        return "produk-turunan-durian", {"durian", "duren", "produk", *(k for k in _KAT_TURUNAN if " " not in k and k in ("olahan", "turunan"))}
+    if _has(text, *_KAT_BUAH):
+        return "buah-durian", {"durian", "duren", "buah"}
+    return None, set()
 
 
 SLOT_FUNCS = {

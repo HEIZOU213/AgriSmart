@@ -110,11 +110,13 @@ DB::table('stok_barang')->insert([
   ['user_id'=>$B,'nama_barang'=>'RAHASIA-B','kategori'=>'X','jumlah'=>1,'satuan'=>'kg','harga_satuan'=>1]+$ts,
 ]);
 // produk
-DB::table('kategori_produk')->insert(['id'=>1,'nama_kategori'=>'Buah','slug'=>'buah']+$ts);
+DB::table('kategori_produk')->insert([['id'=>1,'nama_kategori'=>'Buah Durian','slug'=>'buah-durian']+$ts,['id'=>2,'nama_kategori'=>'Bibit Durian','slug'=>'bibit-durian']+$ts,['id'=>3,'nama_kategori'=>'Produk Turunan Durian','slug'=>'produk-turunan-durian']+$ts]);
 DB::table('produk')->insert([
   ['user_id'=>$A,'kategori_produk_id'=>1,'nama_produk'=>'Durian Musang King','harga'=>150000,'satuan'=>'kg','stok'=>12,'tipe_produk'=>'ready_stock','estimasi_panen'=>null]+$ts,
   ['user_id'=>$A,'kategori_produk_id'=>1,'nama_produk'=>'Durian Monthong','harga'=>90000,'satuan'=>'kg','stok'=>0,'tipe_produk'=>'ready_stock','estimasi_panen'=>null]+$ts,
   ['user_id'=>$B,'kategori_produk_id'=>1,'nama_produk'=>'Durian Bawor','harga'=>70000,'satuan'=>'kg','stok'=>3,'tipe_produk'=>'booking_panen','estimasi_panen'=>'Januari']+$ts,
+  ['user_id'=>$B,'kategori_produk_id'=>3,'nama_produk'=>'Pupuk Organik Durian','harga'=>45000,'satuan'=>'kg','stok'=>20,'tipe_produk'=>'ready_stock','estimasi_panen'=>null]+$ts,
+  ['user_id'=>$B,'kategori_produk_id'=>2,'nama_produk'=>'Bibit Durian Monthong','harga'=>85000,'satuan'=>'bibit','stok'=>40,'tipe_produk'=>'ready_stock','estimasi_panen'=>null]+$ts,
 ]);
 
 $raw = fn($b) => json_encode($b);
@@ -199,7 +201,15 @@ check('bagian=biaya -> hanya kunci biaya', array_keys($b['data'] ?? []) === ['bi
 
 \Illuminate\Support\Facades\Cache::flush(); echo "\n== 6. /produk ==\n";
 [$s,$b] = call($kernel, '/api/chatbot/produk', $tC);
-check('konsumen melihat 3 produk (publik)', ($b['data']['jumlah_total'] ?? null) === 3, $raw($b['data'] ?? []));
+check('konsumen melihat 5 produk (publik)', ($b['data']['jumlah_total'] ?? null) === 5, $raw($b['data'] ?? []));
+[$s,$b] = call($kernel, '/api/chatbot/produk?kategori=buah-durian', $tC);
+check('kategori=buah-durian -> hanya 3 buah (tanpa pupuk/bibit)', ($b['data']['jumlah_total'] ?? null) === 3 && !in_array('Pupuk Organik Durian', array_column($b['data']['produk'] ?? [], 'nama_produk')), $raw($b['data'] ?? []));
+[$s,$b] = call($kernel, '/api/chatbot/produk?kategori=bibit-durian', $tC);
+check('kategori=bibit-durian -> bibit saja', array_column($b['data']['produk'] ?? [], 'nama_produk') === ['Bibit Durian Monthong'], $raw($b['data'] ?? []));
+[$s,$b] = call($kernel, '/api/chatbot/produk?kategori=produk-turunan-durian', $tC);
+check('kategori=produk-turunan-durian -> pupuk/olahan saja', array_column($b['data']['produk'] ?? [], 'nama_produk') === ['Pupuk Organik Durian'], $raw($b['data'] ?? []));
+[$s,$b] = call($kernel, "/api/chatbot/produk?kategori=' OR 1=1 --", $tC);
+check('kategori di luar daftar -> 422/400, bukan data', $s >= 400 && $s < 500, "got $s");
 [$s,$b] = call($kernel, '/api/chatbot/produk?q=musang', $tC);
 check('q=musang -> 1 produk, harga 150000', ($b['data']['jumlah_total'] ?? null) === 1 && ($b['data']['produk'][0]['harga'] ?? 0) == 150000.0, $raw($b['data'] ?? []));
 [$s,$b] = call($kernel, '/api/chatbot/produk?stok=habis', $tC);
@@ -207,7 +217,9 @@ check('stok=habis -> Monthong', array_column($b['data']['produk'] ?? [], 'nama_p
 [$s,$b] = call($kernel, '/api/chatbot/produk?tipe_produk=booking_panen', $tC);
 check('booking_panen -> Bawor + estimasi Januari', ($b['data']['produk'][0]['nama_produk'] ?? '') === 'Durian Bawor' && ($b['data']['produk'][0]['estimasi_panen'] ?? '') === 'Januari');
 [$s,$b] = call($kernel, '/api/chatbot/produk?urut=termurah', $tC);
-check('urut termurah -> Bawor lebih dulu', ($b['data']['produk'][0]['nama_produk'] ?? '') === 'Durian Bawor');
+check('urut termurah -> Pupuk (45.000) lebih dulu', ($b['data']['produk'][0]['nama_produk'] ?? '') === 'Pupuk Organik Durian');
+[$s,$b] = call($kernel, '/api/chatbot/produk?q=pupuk durian', $tC);
+check('q berkata banyak: setiap kata harus cocok', array_column($b['data']['produk'] ?? [], 'nama_produk') === ['Pupuk Organik Durian'], $raw($b['data'] ?? []));
 [$s,$b] = call($kernel, '/api/chatbot/produk?milik_saya=1', $tA);
 check('pekebun A milik_saya -> 2 produk', ($b['data']['jumlah_total'] ?? null) === 2, $raw($b['data'] ?? []));
 [$s,$b] = call($kernel, '/api/chatbot/produk?milik_saya=1', $tC);

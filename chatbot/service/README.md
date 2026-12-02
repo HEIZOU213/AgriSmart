@@ -84,3 +84,7 @@ python tests/e2e_test.py --chat http://127.0.0.1:5000 --tokens tokens.json   # h
 ```
 Jalankan Flask dengan `CHATBOT_RATE_PER_MIN=1000` dan limiter Laravel dilonggarkan pada salinan uji agar banyaknya
 pertanyaan uji tidak memicu 429 yang tidak diinginkan.
+- **Pencarian produk per kategori marketplace:** "harga durian" hanya menampilkan kategori Buah Durian (slug `buah-durian`), "harga bibit durian" kategori `bibit-durian`,
+  "harga dodol/olahan durian" kategori `produk-turunan-durian`; "harga pupuk durian" dicari berdasar nama saja. Endpoint `/api/chatbot/produk?kategori=` hanya menerima tiga slug itu
+  (nilai lain ditolak 422). Kata pada `q` dicari satu per satu (semua kata harus ada di nama produk). Jika slug kategori di database Anda berbeda, ubah daftar di `slots.py` (`_kategori_produk`) dan validasi `kategori` di `ChatbotDataController`.
+

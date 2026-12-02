@@ -355,7 +355,7 @@ class ChatbotDataController extends Controller
 
     // ------------------------------------------------------------------
     // Intent: harga_produk, stok_produk -> modul marketplace
-    // GET /api/chatbot/produk?q=&tipe_produk=&stok=&milik_saya=&limit=
+    // GET /api/chatbot/produk?q=&kategori=&tipe_produk=&stok=&milik_saya=&limit=
     // Boleh diakses role pekebun dan user (data produk memang publik di marketplace).
     // ------------------------------------------------------------------
     public function produk(Request $request): JsonResponse
@@ -363,6 +363,7 @@ class ChatbotDataController extends Controller
         $v = Validator::make($request->query(), [
             'q'           => ['nullable', 'string', 'max:100'],
             'tipe_produk' => ['nullable', 'in:ready_stock,booking_panen'],
+            'kategori'    => ['nullable', 'in:buah-durian,bibit-durian,produk-turunan-durian'],
             'stok'        => ['nullable', 'in:habis,menipis,tersedia'],
             'milik_saya'  => ['nullable', 'boolean'],
             'urut'        => ['nullable', 'in:termurah,termahal,terbaru'],
@@ -385,7 +386,12 @@ class ChatbotDataController extends Controller
             $query->where('user_id', $user->id);
         }
         if (!empty($in['q'])) {
-            $query->where('nama_produk', 'like', $this->like($in['q']));
+            foreach (array_slice(preg_split('/\s+/', trim($in['q'])), 0, 4) as $kata) {   // setiap kata harus ada di nama ("pupuk durian" cocok "Pupuk Organik Durian")
+                $query->where('nama_produk', 'like', $this->like($kata));
+            }
+        }
+        if (!empty($in['kategori'])) {      // "harga durian" = buah durian, bukan pupuk/bibit/olahan yang namanya memuat kata durian
+            $query->whereHas('kategoriProduk', fn ($k) => $k->where('slug', $in['kategori']));
         }
         if (!empty($in['tipe_produk'])) {
             if ($in['tipe_produk'] === 'ready_stock') {
@@ -411,6 +417,7 @@ class ChatbotDataController extends Controller
         $produk = $query->limit($limit)->get()->map(fn ($p) => [
             'id'             => $p->id,
             'nama_produk'    => $p->nama_produk,
+            'kategori'       => optional($p->kategoriProduk)->nama_kategori,
             'harga'          => (float) $p->harga,
             'satuan'         => $p->satuan ?: 'pcs',
             'stok'           => (int) $p->stok,

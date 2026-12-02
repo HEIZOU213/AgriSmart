@@ -130,5 +130,6 @@ def produk(d, mode="harga"):
         else:
             ket = f"{rp(p['harga'])}/{_clean(p['satuan'])}"
         extra = " (booking panen" + (f", est. {_clean(p['estimasi_panen'])}" if p.get("estimasi_panen") else "") + ")" if p.get("tipe_produk") == "booking_panen" else ""
-        lines.append(f"- {_clean(p['nama_produk'])}: {ket}{extra}" + (f" - penjual {_clean(p['penjual'])}" if p.get("penjual") else ""))
+        kat = f" [{_clean(p['kategori'])}]" if p.get("kategori") else ""
+        lines.append(f"- {_clean(p['nama_produk'])}{kat}: {ket}{extra}" + (f" - penjual {_clean(p['penjual'])}" if p.get("penjual") else ""))
     return "\n".join(lines)
