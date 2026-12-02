@@ -190,3 +190,10 @@ Pengujian (salinan SQLite saja): `tests/api_test.php` (73), `tests/web_e2e.js` (
 > Tambahan (terpisah, PR kedua bila disetujui): widget chatbot "Asisten Virtual" di portal pekebun, sekaligus mengaktifkan kartu
 > yang sekarang "Segera Hadir" (1 controller, 1 partial Blade yang di-include di 2 layout portal, 1 rute di `routes/web.php`,
 > 1 config, 2 file statis, dan perubahan kecil di `PortalController`). Sudah saya uji dari login sampai jawaban di salinan SQLite.
+
+
+## Header keamanan dan token chatbot
+
+- `SecurityHeaders` menambahkan CSP (`CSP_MODE=enforce|report-only|off`, daftar CDN di `config/keamanan.php`), `Permissions-Policy`, dan `Cache-Control: no-store` untuk data chatbot.
+- Token sementara chatbot (kemampuan `chatbot`) hanya berlaku untuk `/api/chatbot/*` (`BatasiTokenChatbot`, terdaftar di `bootstrap/app.php`).
+- Pengujian: `chatbot/uji-keamanan/README.md`; hasil dan pemetaan ke proposal: `chatbot/AUDIT-KEAMANAN.md`.

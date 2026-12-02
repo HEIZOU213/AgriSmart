@@ -34,6 +34,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // B. Untuk Mobile App (API) -- TAMBAHKAN BARIS INI
         $middleware->appendToGroup('api', UserActivity::class);
 
+        // C. Token sementara chatbot hanya berlaku untuk /api/chatbot/* (hak akses minimum)
+        $middleware->prependToGroup('api', \App\Http\Middleware\BatasiTokenChatbot::class);
+
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
