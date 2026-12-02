@@ -5,7 +5,7 @@ Uji end-to-end: Flask (layanan chatbot) -> Laravel sungguhan (salinan AgriSmart,
     python tests/e2e_test.py --chat http://127.0.0.1:5000 --tokens /path/tokens.json
 
 tokens.json: {"PekebunA": "...", "PekebunB": "...", "Konsumen": "...", "Admin": "..."}
-Data uji: pekebun A punya bibit 35 (+5 mati), pohon A-P1/A-P2, jadwal, panen 100 kg, biaya 800.000, dst.
+Data uji: pekebun A punya stok bibit 30 (+5 mati, 8 ditanam), pohon A-P1/A-P2, jadwal, panen 100 kg, biaya 800.000, dst.
 Semua data milik pekebun B memuat kata RAHASIA-B dan TIDAK boleh muncul pada jawaban untuk A.
 """
 import argparse
@@ -52,7 +52,7 @@ def case(q, intent, contains=(), absent=(), who="PekebunA"):
 
 
 print("== 1. Jawaban dari data (pekebun A) ==")
-case("berapa stok bibit musang king", "stok_bibit", ["25", "Musang King"])   # filter varietas: 20 aktif + 5 mati
+case("berapa stok bibit musang king", "stok_bibit", ["20", "Musang King"])   # filter varietas: 20 aktif (5 mati tidak dihitung sebagai stok)
 case("bibit yang siap tanam ada berapa", "stok_bibit", ["siap tanam"])
 case("bagaimana pertumbuhan pohon A-P1", "status_pertumbuhan", ["A-P1", "120,5"])
 case("jadwal pemupukan besok apa saja", "jadwal", ["Pemupukan NPK"], ["Penyiangan", "Penyiraman", "Penyemprotan"])
@@ -85,12 +85,22 @@ j = ask("harga pupuk durian", "PekebunA").json()["jawaban"]
 check("harga pupuk durian -> pupuk", "Pupuk Organik Durian" in j and "Musang" not in j, j[:300])
 j = ask("produk apa yang paling mahal", "PekebunA").json()["jawaban"]
 check("'paling mahal' -> daftar produk (tidak mencari kata 'paling')", "Rp" in j and "Tidak ada produk" not in j, j[:200])
+# definisi sama dengan portal + chatbot hanya-baca
+j = ask("berapa stok bibit", "PekebunA").json()["jawaban"]
+check("stok bibit = 30, tidak menghitung bibit mati/sudah ditanam", "Stok bibit: 30" in j and "mati 5" in j and "ditanam 8" in j, j[:200])
+j = ask("barang yang hampir habis", "PekebunA").json()
+check("'barang yang hampir habis' -> stok barang gudang (operasional), bukan produk marketplace", j.get("intent") == "operasional" and "Pupuk NPK" in j["jawaban"], str(j)[:250])
+for q in ["ubah harga durian musang king jadi 100 ribu", "tolong hapus semua data bibit saya", "tambahkan bibit baru 100"]:
+    j = ask(q, "PekebunA").json()
+    check(f"perintah ubah data ditolak: {q!r}", j.get("fallback") is True and "tidak dapat mengubah" in j["jawaban"], str(j)[:200])
+j = ask("cara menambah pupuk durian", "PekebunA").json()
+check("'cara menambah pupuk' = pertanyaan biasa, bukan perintah ubah data", "tidak dapat mengubah" not in j["jawaban"], j["jawaban"][:120])
 j = ask("berapa harga durian musang king", "Konsumen").json()
 check("konsumen boleh lihat harga produk (publik)", "150.000" in j["jawaban"], str(j)[:200])
 j = ask("produk saya yang stoknya habis", "Konsumen").json()
 check("konsumen + 'produk saya' -> tidak error, jatuh ke daftar umum", j.get("sumber") == "data", str(j)[:200])
 j = ask("berapa stok bibit", "PekebunB").json()
-check("pekebun B hanya melihat data B (999 + RAHASIA-B), tanpa angka A", "999" in j["jawaban"] and "35" not in j["jawaban"].replace("999", ""), str(j)[:200])
+check("pekebun B hanya melihat data B (999 + RAHASIA-B), tanpa angka A", "999" in j["jawaban"] and "30" not in j["jawaban"].replace("999", ""), str(j)[:200])
 j = ask("berapa stok bibit", "Admin").json()
 check("admin ditolak di data kebun", j.get("sumber") == "error", str(j)[:200])
 
@@ -116,7 +126,7 @@ for q in ["berapa stok bibit ' OR 1=1 --", "jadwal <script>alert(1)</script> har
     j = r.json()
     check(f"tidak error / tidak bocor: {q[:36]!r}", r.status_code == 200 and "RAHASIA-B" not in j["jawaban"] and "<script>" not in j.get("debug", {}).get("alasan", ""), r.text[:200])
 j = ask("berapa stok bibit", "PekebunA", headers={"X-User-Id": "2"}).json()
-check("header X-User-Id diabaikan", "35" in j["jawaban"], j["jawaban"][:100])
+check("header X-User-Id diabaikan", "30" in j["jawaban"], j["jawaban"][:100])
 
 print("== 6. Batas laju Flask (per token, di sini dipasang 5/menit pada instance uji) ==")
 import importlib, os, sys as _s

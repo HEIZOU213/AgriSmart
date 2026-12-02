@@ -48,7 +48,7 @@ class ChatbotDataController extends Controller
     {
         $v = Validator::make($request->query(), [
             'varietas' => ['nullable', 'string', 'max:100'],
-            'status'   => ['nullable', 'in:aktif,perawatan,siap_tanam,mati'],
+            'status'   => ['nullable', 'in:aktif,perawatan,siap_tanam,mati,ditanam'],
         ]);
         if ($v->fails()) {
             return $this->fail($v->errors()->first());
@@ -56,10 +56,13 @@ class ChatbotDataController extends Controller
         $in  = $v->validated();
         $uid = $request->user()->id;
 
+        // Definisi sama dengan portal pembibitan: stok bibit = bukan 'mati' dan bukan 'ditanam' (sudah jadi pohon), jumlah > 0.
+        // Bila pengguna menyebut status tertentu (mis. "yang mati"), status itu yang ditampilkan.
+        $stokAktif = fn ($q) => $q->whereNotIn('status', ['mati', 'ditanam'])->where('jumlah', '>', 0);
         $base = Bibit::query()
             ->where('user_id', $uid)
             ->when($in['varietas'] ?? null, fn ($q, $x) => $q->where('nama_varietas', 'like', $this->like($x)))
-            ->when($in['status'] ?? null, fn ($q, $x) => $q->where('status', $x));
+            ->when($in['status'] ?? null, fn ($q, $x) => $q->where('status', $x), $stokAktif);
 
         $perStatus = (clone $base)
             ->selectRaw('status, SUM(jumlah) as total')
@@ -80,6 +83,11 @@ class ChatbotDataController extends Controller
                 'jumlah'   => (int) $r->total,
             ]);
 
+        $mati    = (int) Bibit::where('user_id', $uid)->where('status', 'mati')
+            ->when($in['varietas'] ?? null, fn ($q, $x) => $q->where('nama_varietas', 'like', $this->like($x)))->sum('jumlah');
+        $ditanam = (int) Bibit::where('user_id', $uid)->where('status', 'ditanam')
+            ->when($in['varietas'] ?? null, fn ($q, $x) => $q->where('nama_varietas', 'like', $this->like($x)))->sum('jumlah');
+
         $pengadaan = PengadaanBibit::query()
             ->where('user_id', $uid)
             ->when($in['varietas'] ?? null, fn ($q, $x) => $q->where('nama_varietas', 'like', $this->like($x)))
@@ -87,8 +95,11 @@ class ChatbotDataController extends Controller
             ->first(['nama_supplier', 'nama_varietas', 'jumlah', 'tanggal']);
 
         return $this->ok([
-            'total_semua'       => (int) $perStatus->sum(),
+            'total_semua'       => (int) $perStatus->sum(),           // stok bibit (tanpa yang mati/sudah ditanam) kecuali status dipilih
             'total_tidak_mati'  => (int) $perStatus->except('mati')->sum(),
+            'total_mati'        => $mati,
+            'total_ditanam'     => $ditanam,
+            'status_dipilih'    => $in['status'] ?? null,
             'per_status'        => $perStatus,
             'per_varietas'      => $perVarietas,
             'pengadaan_terakhir' => $pengadaan ? [
@@ -272,7 +283,7 @@ class ChatbotDataController extends Controller
         $in     = $v->validated();
         $uid    = $request->user()->id;
         $bagian = $in['bagian'] ?? 'semua';
-        $batas  = (float) ($in['batas'] ?? 10);
+        $batas  = (float) ($in['batas'] ?? 5);        // portal: stok menipis = jumlah <= 5
         $want   = fn (string $b) => $bagian === 'semua' || $bagian === $b;
         $out    = [];
 
@@ -302,6 +313,10 @@ class ChatbotDataController extends Controller
             $terakhir = (clone $panen)->orderByDesc('tanggal_panen')->orderByDesc('id')
                 ->first(['varietas', 'jumlah_kg', 'tanggal_panen']);
             $out['panen'] = [
+                'kg_total'     => (float) (clone $panen)->sum('jumlah_kg'),
+                'pendapatan_total' => (float) (clone $panen)->selectRaw('COALESCE(SUM(jumlah_kg * harga_per_kg), 0) as total')->value('total'),
+                'pendapatan_bulan_ini' => (float) (clone $panen)->whereBetween('tanggal_panen', $bulan)
+                    ->selectRaw('COALESCE(SUM(jumlah_kg * harga_per_kg), 0) as total')->value('total'),
                 'kg_bulan_ini' => (float) (clone $panen)->whereBetween('tanggal_panen', $bulan)->sum('jumlah_kg'),
                 'kg_tahun_ini' => (float) (clone $panen)->whereBetween('tanggal_panen', $tahun)->sum('jumlah_kg'),
                 'pendapatan_tahun_ini' => (float) (clone $panen)->whereBetween('tanggal_panen', $tahun)
@@ -323,6 +338,7 @@ class ChatbotDataController extends Controller
             $lalu  = [now()->subMonthNoOverflow()->startOfMonth()->toDateString(),
                       now()->subMonthNoOverflow()->endOfMonth()->toDateString()];
             $out['biaya'] = [
+                'total_semua'      => (float) (clone $biaya)->sum('jumlah'),
                 'total_bulan_ini'  => (float) (clone $biaya)->whereBetween('tanggal', $ini)->sum('jumlah'),
                 'total_bulan_lalu' => (float) (clone $biaya)->whereBetween('tanggal', $lalu)->sum('jumlah'),
                 'terbesar_bulan_ini' => (clone $biaya)->whereBetween('tanggal', $ini)

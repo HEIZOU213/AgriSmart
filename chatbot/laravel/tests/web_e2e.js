@@ -41,7 +41,7 @@ async function ask(p, q) {
   check('HTML halaman tidak memuat token Sanctum', !/\d+\|[A-Za-z0-9]{30,}/.test(html));
   let r = await ask(A.p, 'Berapa biaya operasional bulan ini?'); check('biaya operasional: Rp 800.000', r.includes('800.000'), r);
   r = await ask(A.p, 'jadwal pemupukan besok'); check('jadwal pemupukan (hanya pemupukan)', r.includes('Pemupukan NPK') && !r.includes('Penyiraman'), r);
-  r = await ask(A.p, 'berapa stok bibit musang king'); check('stok bibit musang king = 25', r.includes('25'), r);
+  r = await ask(A.p, 'berapa stok bibit musang king'); check('stok bibit musang king = 20 (yang mati tidak dihitung)', r.includes('Stok bibit: 20'), r);
   r = await ask(A.p, 'resep nasi goreng'); check('di luar domain -> fallback', r.includes('hanya bisa membantu'), r);
   r = await ask(A.p, '<img src=x onerror=alert(1)> stok bibit'); check('tag HTML tidak menjadi elemen', (await A.p.locator('#cbw-root img').count()) === 0, r);
   const nBot = await A.p.locator('.cbw-bot').count();

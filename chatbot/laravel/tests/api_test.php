@@ -60,6 +60,8 @@ DB::table('bibit')->insert([
   ['user_id'=>$A,'kode_bibit'=>'A-B1','nama_varietas'=>'Musang King','jumlah'=>20,'status'=>'aktif','kondisi'=>'sehat']+$ts,
   ['user_id'=>$A,'kode_bibit'=>'A-B2','nama_varietas'=>'Monthong','jumlah'=>10,'status'=>'siap_tanam','kondisi'=>'sehat']+$ts,
   ['user_id'=>$A,'kode_bibit'=>'A-B3','nama_varietas'=>'Musang King','jumlah'=>5,'status'=>'mati','kondisi'=>'kritis']+$ts,
+  ['user_id'=>$A,'kode_bibit'=>'A-B4','nama_varietas'=>'Monthong','jumlah'=>8,'status'=>'ditanam','kondisi'=>'sehat']+$ts,   // sudah jadi pohon: bukan stok
+  ['user_id'=>$A,'kode_bibit'=>'A-B5','nama_varietas'=>'Bawor','jumlah'=>0,'status'=>'aktif','kondisi'=>'sehat']+$ts,        // habis: bukan stok
   ['user_id'=>$B,'kode_bibit'=>'B-B1','nama_varietas'=>'RAHASIA-B','jumlah'=>999,'status'=>'aktif','kondisi'=>'sehat']+$ts,
 ]);
 DB::table('pengadaan_bibit')->insert([
@@ -97,11 +99,13 @@ DB::table('jadwal_perawatan_bibit')->insert([
 // operasional
 DB::table('hasil_panen')->insert([
   ['user_id'=>$A,'lahan_id'=>$lA,'pohon_id'=>$pA,'varietas'=>'Musang King','jumlah_kg'=>100,'harga_per_kg'=>80000,'tanggal_panen'=>$today]+$ts,
+  ['user_id'=>$A,'lahan_id'=>$lA,'pohon_id'=>null,'varietas'=>'Monthong','jumlah_kg'=>50,'harga_per_kg'=>70000,'tanggal_panen'=>now()->subYears(2)->toDateString()]+$ts,
   ['user_id'=>$B,'lahan_id'=>null,'pohon_id'=>null,'varietas'=>'RAHASIA-B','jumlah_kg'=>5000,'harga_per_kg'=>1,'tanggal_panen'=>$today]+$ts,
 ]);
 DB::table('biaya_operasional')->insert([
   ['user_id'=>$A,'jenis_biaya'=>'Pupuk','jumlah'=>500000,'tanggal'=>$today]+$ts,
   ['user_id'=>$A,'jenis_biaya'=>'Tenaga kerja','jumlah'=>300000,'tanggal'=>$today]+$ts,
+  ['user_id'=>$A,'jenis_biaya'=>'Perbaikan','jumlah'=>200000,'tanggal'=>now()->subYears(2)->toDateString()]+$ts,
   ['user_id'=>$B,'jenis_biaya'=>'RAHASIA-B','jumlah'=>9000000,'tanggal'=>$today]+$ts,
 ]);
 DB::table('stok_barang')->insert([
@@ -132,8 +136,9 @@ $raw = fn($b) => json_encode($b);
 \Illuminate\Support\Facades\Cache::flush(); echo "\n== 2. /bibit ==\n";
 [$s,$b,$r] = call($kernel, '/api/chatbot/bibit', $tA);
 check('200 & success', $s === 200 && ($b['success'] ?? false), "got $s");
-check('total_semua = 35 (20+10+5)', ($b['data']['total_semua'] ?? null) === 35, $raw($b['data'] ?? []));
-check('total_tidak_mati = 30', ($b['data']['total_tidak_mati'] ?? null) === 30);
+check('stok bibit = 30 (20+10; tanpa mati 5, ditanam 8, jumlah 0) - sama dengan portal', ($b['data']['total_semua'] ?? null) === 30, $raw($b['data'] ?? []));
+check('total_mati = 5 dan total_ditanam = 8 dilaporkan terpisah', ($b['data']['total_mati'] ?? null) === 5 && ($b['data']['total_ditanam'] ?? null) === 8, $raw($b['data'] ?? []));
+check('per_status tidak memuat mati/ditanam', !array_key_exists('mati', $b['data']['per_status'] ?? []) && !array_key_exists('ditanam', $b['data']['per_status'] ?? []), $raw($b['data']['per_status'] ?? []));
 check('pengadaan terakhir milik A', ($b['data']['pengadaan_terakhir']['supplier'] ?? '') === 'Supplier A');
 check('tidak bocor data B', !str_contains($raw($b), 'RAHASIA-B') && !str_contains($raw($b), '999'));
 check('header Cache-Control: no-store', str_contains($r->headers->get('Cache-Control',''), 'no-store'));
@@ -141,6 +146,10 @@ check('header Cache-Control: no-store', str_contains($r->headers->get('Cache-Con
 check('filter varietas=Monthong -> total 10', ($b['data']['total_semua'] ?? null) === 10, $raw($b['data'] ?? []));
 [$s,$b] = call($kernel, '/api/chatbot/bibit?status=siap_tanam', $tA);
 check('filter status=siap_tanam -> total 10', ($b['data']['total_semua'] ?? null) === 10);
+[$s,$b] = call($kernel, '/api/chatbot/bibit?status=mati', $tA);
+check('status=mati -> 5', ($b['data']['total_semua'] ?? null) === 5, $raw($b['data'] ?? []));
+[$s,$b] = call($kernel, '/api/chatbot/bibit?status=ditanam', $tA);
+check('status=ditanam -> 8', ($b['data']['total_semua'] ?? null) === 8, $raw($b['data'] ?? []));
 [$s,$b] = call($kernel, '/api/chatbot/bibit', $tB);
 check('B hanya melihat datanya (999)', ($b['data']['total_semua'] ?? null) === 999);
 
@@ -191,9 +200,10 @@ check('wildcard % di-escape (tidak cocok semua)', count($b['data']['jadwal'] ?? 
 $d = $b['data'] ?? [];
 check('lahan: 2 lahan, 4.0 ha, 80 pohon', ($d['lahan']['jumlah_lahan'] ?? 0) === 2 && ($d['lahan']['total_luas_ha'] ?? 0) == 4.0 && ($d['lahan']['total_pohon'] ?? 0) === 80, $raw($d['lahan'] ?? []));
 check('panen bulan ini = 100 kg, pendapatan tahun ini = 8.000.000', ($d['panen']['kg_bulan_ini'] ?? 0) == 100.0 && ($d['panen']['pendapatan_tahun_ini'] ?? 0) == 8000000.0, $raw($d['panen'] ?? []));
-check('biaya bulan ini = 800.000', ($d['biaya']['total_bulan_ini'] ?? 0) == 800000.0, $raw($d['biaya'] ?? []));
+check('biaya bulan ini = 800.000, total semua = 1.000.000 (sama dengan laporan portal)', ($d['biaya']['total_bulan_ini'] ?? 0) == 800000.0 && ($d['biaya']['total_semua'] ?? 0) == 1000000.0, $raw($d['biaya'] ?? []));
+check('panen: total 150 kg, pendapatan bulan ini 8.000.000, total 11.500.000', ($d['panen']['kg_total'] ?? 0) == 150.0 && ($d['panen']['pendapatan_bulan_ini'] ?? 0) == 8000000.0 && ($d['panen']['pendapatan_total'] ?? 0) == 11500000.0, $raw($d['panen'] ?? []));
 check('stok: nilai = 3*20000 + 50*100000 = 5.060.000', ($d['stok_barang']['total_nilai'] ?? 0) == 5060000.0, $raw($d['stok_barang'] ?? []));
-check('stok menipis (<=10): hanya Pupuk NPK', array_column($d['stok_barang']['menipis'] ?? [], 'nama') === ['Pupuk NPK'], $raw($d['stok_barang']['menipis'] ?? []));
+check('stok menipis (<=5, sama dengan portal): hanya Pupuk NPK', array_column($d['stok_barang']['menipis'] ?? [], 'nama') === ['Pupuk NPK'], $raw($d['stok_barang']['menipis'] ?? []));
 check('tidak bocor data B', !str_contains($raw($b), 'RAHASIA-B') && !str_contains($raw($b), '9999') && !str_contains($raw($b), '9000000'));
 [$s,$b] = call($kernel, '/api/chatbot/operasional?bagian=biaya', $tA);
 check('bagian=biaya -> hanya kunci biaya', array_keys($b['data'] ?? []) === ['biaya'], $raw(array_keys($b['data'] ?? [])));
@@ -238,9 +248,9 @@ check('XSS di parameter tidak dipantulkan', $s === 200 && !str_contains($raw($b)
 [$s,$b] = call($kernel, '/api/chatbot/bibit?varietas=' . urlencode("' OR 1=1 --"), $tA);
 check("SQLi ' OR 1=1 -- tidak membocorkan data (total 0)", $s === 200 && ($b['data']['total_semua'] ?? null) === 0, $raw($b['data'] ?? []));
 [$s,$b] = call($kernel, '/api/chatbot/bibit?user_id=' . $B, $tA);
-check('parameter user_id=B diabaikan (tetap data A)', ($b['data']['total_semua'] ?? null) === 35, $raw($b['data'] ?? []));
+check('parameter user_id=B diabaikan (tetap data A)', ($b['data']['total_semua'] ?? null) === 30, $raw($b['data'] ?? []));
 [$s,$b] = call($kernel, '/api/chatbot/bibit', $tA, ['HTTP_X_USER_ID' => (string)$B]);
-check('header X-User-Id diabaikan', ($b['data']['total_semua'] ?? null) === 35);
+check('header X-User-Id diabaikan', ($b['data']['total_semua'] ?? null) === 30);
 \Illuminate\Support\Facades\Auth::forgetGuards();
 $r2 = $kernel->handle(Request::create('/api/chatbot/bibit', 'POST', [], [], [], ['HTTP_ACCEPT'=>'application/json','HTTP_AUTHORIZATION'=>"Bearer $tA"]));
 check('POST ke endpoint chatbot ditolak (405)', $r2->getStatusCode() === 405, 'got ' . $r2->getStatusCode());

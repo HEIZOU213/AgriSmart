@@ -135,6 +135,7 @@ def create_app(client=None, model=None, config=None):
         "stok_produk": ("produk", lambda t: slots.produk_slots(t, stopwords), lambda d: answers.produk(d, "stok")),
     }
     NO_DATA = "Maaf, informasi untuk topik ini belum tersedia di sistem."
+    PESAN_TULIS = "Maaf, saya hanya menampilkan informasi dan tidak dapat mengubah, menambah, atau menghapus data. Silakan ubah datanya langsung lewat menu di portal."
 
     def answer(intent, text, token):
         ep = mapping(token).get(intent)
@@ -217,7 +218,10 @@ def create_app(client=None, model=None, config=None):
 
         r = model.predict_one(pesan)
         kind = "ok"
-        if r["fallback"]:
+        if slots.perintah_tulis(pesan):                      # chatbot hanya-baca: tolak perintah ubah/hapus, apa pun intent hasil klasifikasi
+            r = dict(r, fallback=True)
+            jawab, sumber, intent = PESAN_TULIS, "fallback", None
+        elif r["fallback"]:
             jawab, sumber, intent = text_of("fallback"), "fallback", None
         else:
             intent = r["intent"]

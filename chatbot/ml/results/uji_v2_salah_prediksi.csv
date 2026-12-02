@@ -1,5 +1,5 @@
 teks_pertanyaan,aktual,prediksi_akhir,prediksi_model,probabilitas,kemiripan
-kenapa langit berwarna biru,out_of_domain,identifikasi_gejala,identifikasi_gejala,0.6391,0.4312
-tips wawancara kerja,out_of_domain,jadwal,jadwal,0.6865,0.3339
-berapa jarak bumi ke bulan,out_of_domain,operasional,operasional,0.4817,0.5543
-apa perbedaan ram dan rom,out_of_domain,cara_memilih_bibit,cara_memilih_bibit,0.5476,0.2619
+kenapa langit berwarna biru,out_of_domain,identifikasi_gejala,identifikasi_gejala,0.6259,0.4305
+tips wawancara kerja,out_of_domain,jadwal,jadwal,0.7104,0.334
+berapa jarak bumi ke bulan,out_of_domain,operasional,operasional,0.5413,0.5543
+apa perbedaan ram dan rom,out_of_domain,cara_memilih_bibit,cara_memilih_bibit,0.526,0.2619

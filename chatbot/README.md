@@ -35,3 +35,4 @@ perlu divalidasi tim/ahli sebelum dipakai sebagai hasil skripsi.
   typo dari augmentasi data latih tercatat di `typo_map_`; singkatan chat (jwdl, hrg, bsk, stk) lewat kamus slang.
   Kata baku bahasa Indonesia sengaja TIDAK pernah dikoreksi (mencegah salah koreksi seperti berubah->berbuah); typo yang kebetulan menjadi kata baku
   (mis. "datar" untuk "daftar", karena "datar" juga kata sah: lahan datar) hanya tertangkap bila ada di kamus slang.
+- Audit nilai database vs filter chatbot: lihat `AUDIT-NILAI-DATABASE.md`. Perintah mengubah data (ubah/hapus/tambah ...) ditolak oleh layanan Flask (`slots.perintah_tulis`).

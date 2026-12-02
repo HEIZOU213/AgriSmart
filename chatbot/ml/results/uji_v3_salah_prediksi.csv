@@ -1,4 +1,4 @@
 teks_pertanyaan,aktual,prediksi_akhir,prediksi_model,probabilitas,kemiripan
-akar duren busuk gmn,identifikasi_gejala,panduan_umum_penyakit,panduan_umum_penyakit,0.5514,0.57
-berapa tinggi bibit yang pas ditanam,cara_memilih_bibit,stok_bibit,stok_bibit,0.7893,0.5607
-berapa lama waktu durian mulai berbuah dari bibit sambung,panduan_perawatan,cara_memilih_bibit,cara_memilih_bibit,0.8059,0.6418
+akar duren busuk gmn,identifikasi_gejala,panduan_umum_penyakit,panduan_umum_penyakit,0.578,0.5706
+berapa tinggi bibit yang pas ditanam,cara_memilih_bibit,stok_bibit,stok_bibit,0.8095,0.5607
+berapa lama waktu durian mulai berbuah dari bibit sambung,panduan_perawatan,cara_memilih_bibit,cara_memilih_bibit,0.8306,0.642

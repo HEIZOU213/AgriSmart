@@ -233,10 +233,10 @@ const csrfOf = async p => (await p.content()).match(/name="csrf-token" content="
   const ex = await ADM.ctx.request.get(BASE + '/admin/chatbot/export/latih');
   const csv = await ex.text();
   check('ekspor latih: header sesuai train.py', csv.split('\n')[0].trim() === 'teks_pertanyaan,intent,sumber_modul,status_validasi', csv.split('\n')[0]);
-  check('ekspor latih: tanpa kelas out_of_domain, 2099 baris', !csv.includes(',out_of_domain,') && csv.trim().split('\n').length === 2100, csv.trim().split('\n').length);
+  check('ekspor latih: tanpa kelas out_of_domain, 2117 baris', !csv.includes(',out_of_domain,') && csv.trim().split('\n').length === 2118, csv.trim().split('\n').length);
   check('ekspor latih: header unduhan + no-store', /attachment/.test(ex.headers()['content-disposition'] || '') && /no-store/.test(ex.headers()['cache-control'] || ''));
   const eo = await (await ADM.ctx.request.get(BASE + '/admin/chatbot/export/ood')).text();
-  check('ekspor ood: hanya out_of_domain, 1075 baris', eo.trim().split('\n').length === 1076 && !eo.includes(',stok_bibit,'), eo.trim().split('\n').length);
+  check('ekspor ood: hanya out_of_domain, 1074 baris', eo.trim().split('\n').length === 1075 && !eo.includes(',stok_bibit,'), eo.trim().split('\n').length);
   x = await ADM.ctx.request.get(BASE + '/admin/chatbot/export/semua', { maxRedirects: 0 });
   check('jenis ekspor tidak dikenal -> 404', x.status() === 404, x.status());
 

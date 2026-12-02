@@ -35,13 +35,14 @@ RENTANG_RULES = [   # urutan penting: yang spesifik dulu
 # dipetakan eksplisit: pemicu -> kata kunci pencarian yang dikirim ke Laravel (pencarian substring).
 AKTIVITAS = {
     "pupuk": ({"pupuk", "pemupukan", "pupu", "memupuk", "dipupuk", "kompos"}, ["pupuk", "pemupukan"]),
-    "siram": ({"siram", "penyiraman", "menyiram", "disiram", "irigasi"}, ["siram", "penyiraman"]),
+    "siram": ({"siram", "penyiraman", "menyiram", "disiram", "irigasi"}, ["siram", "penyiraman", "irigasi"]),
     "pangkas": ({"pangkas", "pemangkasan", "mangkas", "memangkas", "dipangkas"}, ["pangkas", "pemangkasan"]),
     "semprot": ({"semprot", "penyemprotan", "menyemprot", "disemprot"}, ["semprot", "penyemprotan"]),
     "panen": ({"panen", "pemanenan", "memanen"}, ["panen", "pemanenan"]),
     "tanam": ({"tanam", "penanaman", "menanam", "ditanam"}, ["tanam", "penanaman"]),
     "siang": ({"penyiangan", "menyiangi", "gulma", "rumput"}, ["penyiangan", "gulma"]),
     "sanitasi": ({"sanitasi", "pembersihan", "bersih"}, ["sanitasi", "pembersihan"]),
+    "pindah": ({"pindah", "memindahkan", "polybag", "polibag", "repotting"}, ["pindah", "polybag"]),
     "pestisida": ({"pestisida", "fungisida", "insektisida", "obat"}, ["pestisida", "fungisida", "insektisida"]),
 }
 
@@ -83,6 +84,8 @@ def bibit_slots(text):
             break
     if _has(text, "siap tanam"):
         out["status"] = "siap_tanam"
+    elif _has(text, "sudah ditanam", "telah ditanam", "yang ditanam", "sudah tanam", "sudah dipindah", "sudah dipindahkan"):
+        out["status"] = "ditanam"
     elif _has(text, "mati", "mati", "rusak"):
         out["status"] = "mati"
     elif _has(text, "perawatan", "dirawat"):
@@ -176,3 +179,18 @@ SLOT_FUNCS = {
     "status_pertumbuhan": pertumbuhan_slots,
     "operasional": operasional_slots,
 }
+
+
+# ---- perintah mengubah data (chatbot hanya-baca) ----
+_SOPAN = {"tolong", "bisa", "coba", "mohon", "please", "dong", "ya", "kamu", "anda", "bantu", "saya", "aku", "mau", "ingin", "silakan"}
+_TULIS = {"ubah", "ganti", "hapus", "tambah", "tambahkan", "edit", "update", "naikkan", "turunkan", "masukkan", "simpan", "catat",
+          "buatkan", "hapuskan", "ubahlah", "hapusin", "delete", "remove", "insert", "drop", "set", "kosongkan", "batalkan", "selesaikan"}
+
+
+def perintah_tulis(text):
+    """True bila kalimat adalah PERINTAH mengubah data ("ubah harga ... jadi 100 ribu", "tolong hapus semua bibit").
+    Hanya kalimat yang diawali kata kerja perintah (setelah kata sopan) yang dihitung; "cara menambah pupuk" bukan perintah."""
+    toks = [t for t in tokens(text)]
+    while toks and toks[0] in _SOPAN:
+        toks.pop(0)
+    return bool(toks) and toks[0] in _TULIS

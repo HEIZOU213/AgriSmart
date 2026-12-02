@@ -253,6 +253,25 @@ pekerjaan rumah tangga yang harus dilakukan
 
 # Celah yang ditemukan pada uji v4 (v4 kemudian berstatus set pengembangan; kalimat v4 TIDAK disalin).
 CELAH = {
+"operasional": """
+barang yang hampir habis
+barang apa yang hampir habis
+barang yang stoknya sedikit lagi habis
+ada barang yang mau habis
+barang apa yang perlu dibeli lagi
+sarana yang hampir habis
+pupuk dan alat yang hampir habis
+cek barang yang menipis
+barang yang sudah habis
+barang di gudang yang tinggal sedikit
+berapa nilai semua barang di gudang
+total pendapatan saya
+total pendapatan panen
+pendapatan dari panen sampai sekarang
+total biaya keseluruhan
+total semua biaya yang pernah saya keluarkan
+total hasil panen saya
+""",
 "harga_produk": """
 berapa harga pupuk kompos di marketplace
 harga pupuk npk yang dijual di toko

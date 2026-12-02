@@ -32,12 +32,20 @@ def _clean(v):
 
 
 def bibit(d):
+    sel = d.get("status_dipilih")
     if not d.get("total_semua"):
-        return "Belum ada data bibit yang cocok di akun Anda."
+        extra = []
+        if d.get("total_mati"): extra.append(f"{num(d['total_mati'])} mati")
+        if d.get("total_ditanam"): extra.append(f"{num(d['total_ditanam'])} sudah ditanam")
+        return "Belum ada stok bibit yang cocok di akun Anda." + (f" (Bibit lain: {', '.join(extra)}.)" if extra and not sel else "")
     ps = d.get("per_status") or {}
-    lines = [f"Total bibit: {num(d['total_semua'])} (tidak termasuk yang mati: {num(d['total_tidak_mati'])})."]
-    if ps:
-        lines.append("Per status: " + ", ".join(f"{k.replace('_', ' ')} {num(v)}" for k, v in ps.items()) + ".")
+    if sel:
+        lines = [f"Bibit berstatus {sel.replace('_', ' ')}: {num(d['total_semua'])}."]
+    else:
+        lines = [f"Stok bibit: {num(d['total_semua'])} (tidak termasuk yang mati" + (f" {num(d['total_mati'])}" if d.get("total_mati") else "")
+                 + " dan yang sudah ditanam" + (f" {num(d['total_ditanam'])}" if d.get("total_ditanam") else "") + ")."]
+        if ps:
+            lines.append("Per status: " + ", ".join(f"{k.replace('_', ' ')} {num(v)}" for k, v in ps.items()) + ".")
     for r in (d.get("per_varietas") or [])[:6]:
         lines.append(f"- {_clean(r['varietas'])}: {num(r['jumlah'])} ({r['status'].replace('_', ' ')}, kondisi {_clean(r['kondisi'])})")
     p = d.get("pengadaan_terakhir")
@@ -98,13 +106,14 @@ def operasional(d):
             lines.append(f"- {_clean(r['nama'])}: {num(r['luas_ha'])} ha, {num(r['jumlah_pohon'])} pohon, kondisi {_clean(r['kondisi'])}")
     if "panen" in d:
         p = d["panen"]
-        lines.append(f"Panen: {num(p['kg_bulan_ini'])} kg bulan ini, {num(p['kg_tahun_ini'])} kg tahun ini, pendapatan tahun ini {rp(p['pendapatan_tahun_ini'])}.")
+        lines.append(f"Panen: {num(p['kg_bulan_ini'])} kg bulan ini, {num(p['kg_tahun_ini'])} kg tahun ini, total {num(p.get('kg_total', 0))} kg.")
+        lines.append(f"Pendapatan panen (kg x harga/kg): {rp(p.get('pendapatan_bulan_ini', 0))} bulan ini, {rp(p['pendapatan_tahun_ini'])} tahun ini, {rp(p.get('pendapatan_total', 0))} total.")
         if p.get("panen_terakhir"):
             t = p["panen_terakhir"]
             lines.append(f"Panen terakhir: {num(t['jumlah_kg'])} kg {_clean(t['varietas'])} ({tgl(t['tanggal'])}).")
     if "biaya" in d:
         b = d["biaya"]
-        lines.append(f"Biaya operasional: {rp(b['total_bulan_ini'])} bulan ini (bulan lalu {rp(b['total_bulan_lalu'])}).")
+        lines.append(f"Biaya operasional: {rp(b['total_bulan_ini'])} bulan ini (bulan lalu {rp(b['total_bulan_lalu'])}), total keseluruhan {rp(b.get('total_semua', 0))}.")
         for r in b.get("terbesar_bulan_ini", [])[:3]:
             lines.append(f"- {_clean(r['jenis'])}: {rp(r['total'])}")
     if "stok_barang" in d:
