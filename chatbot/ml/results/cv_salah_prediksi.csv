@@ -1,0 +1,93 @@
+teks_pertanyaan,aktual,prediksi
+druian apa yang lagi ada,stok_produk,panduan_perawatan
+bibit durian layu bisa ditanam tidak,cara_memilih_bibit,identifikasi_gejala
+durian bawor itu bagaimana,cara_memilih_bibit,panduan_perawatan
+bagaimana cara melindungi bibit durian dari jamur,panduan_umum_penyakit,cara_memilih_bibit
+penyakit pada akar durian,panduan_umum_penyakit,identifikasi_gejala
+ada bibit yang sudah siap ditanam ke lahan,stok_bibit,cara_memilih_bibit
+ulat memakan daun durian saya,identifikasi_gejala,panduan_umum_penyakit
+berapa duit durian musang king,harga_produk,panduan_perawatan
+bercak daun pada durian itu apa,panduan_umum_penyakit,identifikasi_gejala
+barang yang habis di marketplace,stok_produk,operasional
+kapan bibit siap dipindahkan,cara_memilih_bibit,stok_bibit
+bibit durian busuk pangkalnya,identifikasi_gejala,cara_memilih_bibit
+perlu penjarangan buah durian tidak,panduan_perawatan,identifikasi_gejala
+cara penjarangan buah durian,panduan_perawatan,identifikasi_gejala
+syarat tumbuh tanaman durian,panduan_perawatan,status_pertumbuhan
+bibit durian dengan polybag ukuran berapa,cara_memilih_bibit,panduan_perawatan
+cara agar bunga durian tidak rontok,panduan_perawatan,identifikasi_gejala
+ada koloni semut dan kutu putih di cabang durian,identifikasi_gejala,panduan_umum_penyakit
+berapa pohon per lahan,status_pertumbuhan,operasional
+penyebab buah durian busuk,panduan_umum_penyakit,identifikasi_gejala
+pentingnya sanitasi kebun durian,panduan_umum_penyakit,panduan_perawatan
+bibit durian dijual berapa,harga_produk,stok_produk
+perawatan yang belum dilakukan,jadwal,panduan_perawatan
+bibit durian yg ready berapa,stok_bibit,cara_memilih_bibit
+stok bibit durian yang dijual berapa,stok_produk,harga_produk
+durian apa yang siap diambil,stok_produk,panduan_perawatan
+kapan harus menyemprot,jadwal,panduan_umum_penyakit
+apa itu busuk pangkal batang pada durian,panduan_umum_penyakit,identifikasi_gejala
+mengapa pohon durian lama tidak berbuah,panduan_perawatan,identifikasi_gejala
+mending beli bibit kecil atau besar,cara_memilih_bibit,stok_bibit
+bibit yang dijual di marketplace masih ada berapa,stok_produk,stok_bibit
+bibit durian layu setelah dipindah,identifikasi_gejala,cara_memilih_bibit
+duren musang king berapaan,harga_produk,stok_produk
+bibit durian layu setelah dipindaah,identifikasi_gejala,cara_memilih_bibit
+apakah boleh memakai urea untuk durian,panduan_perawatan,panduan_umum_penyakit
+berapa pohon durian saya yang mati,status_pertumbuhan,identifikasi_gejala
+persediaan pupuk,operasional,stok_produk
+cek sisa barang yang saya jual,stok_produk,operasional
+syarat bibit layak tanam,cara_memilih_bibit,stok_bibit
+pohon di lahan utara bagaimana kondisinya,status_pertumbuhan,operasional
+penyakit pada batang durian,panduan_umum_penyakit,identifikasi_gejala
+jenis durian yang mudah dirawat,cara_memilih_bibit,panduan_perawatan
+mohon bantu cek penyakit durian saya,identifikasi_gejala,panduan_umum_penyakit
+durian bisa tumbuh di dataran rendah tidak,panduan_perawatan,cara_memilih_bibit
+hasil pemantauan tanaman,status_pertumbuhan,panduan_perawatan
+to do list kebun,jadwal,operasional
+kapan penyiraman berikutnya,jadwal,panduan_perawatan
+cabang apa yang harus dibuang dari pohon durian,panduan_perawatan,identifikasi_gejala
+jumlah lahan dan pohon di kebun,operasional,status_pertumbuhan
+sisa stok herbisida,operasional,stok_produk
+perlu ajir atau penyangga untuk bibit durian muda,panduan_perawatan,cara_memilih_bibit
+tolong diagnosa penyakit durian saya,identifikasi_gejala,panduan_umum_penyakit
+bagaimana tahu durian sudah matang di pohon,panduan_perawatan,status_pertumbuhan
+sisa stok kompos,operasional,stok_produk
+perawatan bibit durian di polybag,panduan_perawatan,cara_memilih_bibit
+insektisida apa yang cocok untuk durian,panduan_umum_penyakit,panduan_perawatan
+daun bibit durian menguning dari bawah,identifikasi_gejala,cara_memilih_bibit
+bibit yang layak tanam berapa,stok_bibit,cara_memilih_bibit
+bibit durian umur berapa bulan siap ditanam,cara_memilih_bibit,stok_bibit
+pengeluaran untuk perawatan minggu ini,operasional,jadwal
+berapaan d24,harga_produk,operasional
+bagaimana mengetahui varietas bibit yang dibeli,cara_memilih_bibit,stok_bibit
+persiapan sebelum menanam bibit,panduan_perawatan,stok_bibit
+bibit durian yang sudah bisa dipindah ke lahan,cara_memilih_bibit,stok_bibit
+durian apa yang lagi ada,stok_produk,panduan_perawatan
+penyakit pada bibit durian,panduan_umum_penyakit,cara_memilih_bibit
+umur buah durian saat dipanen,panduan_perawatan,identifikasi_gejala
+kapan waktunya memangkas,jadwal,panduan_perawatan
+berapa buah yang dibiarkan per pohon,panduan_perawatan,status_pertumbuhan
+stok pupuk organik di marketplace,stok_produk,operasional
+produk paling murah,harga_produk,stok_produk
+bibit yang siap dipindah ke lahan,stok_bibit,cara_memilih_bibit
+durian apa yang tahan di dataran rendah,cara_memilih_bibit,panduan_perawatan
+penyakit pada buah durian,panduan_umum_penyakit,identifikasi_gejala
+kapan harus menyemprot fungisida,panduan_umum_penyakit,jadwal
+apa saja yang perlu dicek dari daun bibit durian,cara_memilih_bibit,identifikasi_gejala
+produksi durian tahun ini,operasional,panduan_perawatan
+biibt yang siap dipindah ke lahan,stok_bibit,cara_memilih_bibit
+bibit yang akarnya keluar dari polybag apakah masih bagus,cara_memilih_bibit,stok_bibit
+bibit durian yang bisa ditanam bulan ini,stok_bibit,cara_memilih_bibit
+perlu naungan untuk bibit durian,panduan_perawatan,cara_memilih_bibit
+berapa harga satuan pupuk yang dibeli,operasional,harga_produk
+varietas bibit apa saja yang ada,stok_bibit,cara_memilih_bibit
+tanaman durian saya kerdil,identifikasi_gejala,panduan_perawatan
+durian paling mahal,harga_produk,panduan_perawatan
+penyebab layu fusarium pada durian,panduan_umum_penyakit,identifikasi_gejala
+ciri pohon durian terserang penyakit,identifikasi_gejala,panduan_umum_penyakit
+bibit durian saya berjamur,identifikasi_gejala,cara_memilih_bibit
+pupuk untuk buah durian,panduan_perawatan,identifikasi_gejala
+cara memastikan bibit sesuai varietas,cara_memilih_bibit,stok_bibit
+durian yang akan panen bulan depan,stok_produk,jadwal
+berapa jumlah daun bibit yang ideal,cara_memilih_bibit,stok_bibit
