@@ -363,6 +363,27 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('users', AdminUserController::class);
         Route::get('/inbox', [KontakController::class, 'index'])->name('kontak.index');
         Route::delete('/inbox/{id}', [KontakController::class, 'destroy'])->name('kontak.destroy');
+
+        // ── Chatbot: kelola intent, dataset pertanyaan, knowledge base ──
+        Route::prefix('chatbot')->name('chatbot.')->group(function () {
+            $c = \App\Http\Controllers\Admin\ChatbotController::class;
+            Route::get('/', [$c, 'index'])->name('index');
+            Route::get('/intent/create', [$c, 'intentCreate'])->name('intent.create');
+            Route::post('/intent', [$c, 'intentStore'])->name('intent.store');
+            Route::get('/intent/{id}/edit', [$c, 'intentEdit'])->whereNumber('id')->name('intent.edit');
+            Route::put('/intent/{id}', [$c, 'intentUpdate'])->whereNumber('id')->name('intent.update');
+            Route::delete('/intent/{id}', [$c, 'intentDestroy'])->whereNumber('id')->name('intent.destroy');
+            Route::get('/dataset', [$c, 'datasetIndex'])->name('dataset.index');
+            Route::get('/dataset/create', [$c, 'datasetCreate'])->name('dataset.create');
+            Route::post('/dataset', [$c, 'datasetStore'])->name('dataset.store');
+            Route::get('/dataset/{id}/edit', [$c, 'datasetEdit'])->whereNumber('id')->name('dataset.edit');
+            Route::put('/dataset/{id}', [$c, 'datasetUpdate'])->whereNumber('id')->name('dataset.update');
+            Route::delete('/dataset/{id}', [$c, 'datasetDestroy'])->whereNumber('id')->name('dataset.destroy');
+            Route::get('/kb/{idIntent}/edit', [$c, 'kbEdit'])->whereNumber('idIntent')->name('kb.edit');
+            Route::put('/kb/{idIntent}', [$c, 'kbUpdate'])->whereNumber('idIntent')->name('kb.update');
+            Route::delete('/kb/{idIntent}', [$c, 'kbDestroy'])->whereNumber('idIntent')->name('kb.destroy');
+            Route::get('/export/{jenis}', [$c, 'export'])->where('jenis', 'latih|ood')->name('export');
+        });
     });
 
     // 2. PETANI MARKETPLACE WEB ROUTES (diarahkan ke Informasi Download Aplikasi Mobile)
@@ -415,6 +436,20 @@ Route::middleware(['auth'])->group(function () {
 
         // ── Portal Selection ──────────────────────────────────
         Route::get('/', [PortalController::class, 'index'])->name('index');
+
+        // ── Asisten Virtual (widget chatbot): endpoint proxy ke layanan Flask ──
+        Route::post('/asisten/pesan', [\App\Http\Controllers\Portal\AsistenController::class, 'pesan'])
+            ->middleware('throttle:20,1,asisten-pesan')->name('asisten.pesan');
+        Route::get('/asisten/riwayat', [\App\Http\Controllers\Portal\AsistenController::class, 'riwayat'])
+            ->middleware('throttle:60,1,asisten-riwayat')->name('asisten.riwayat');
+        Route::get('/asisten/riwayat/{percakapan}', [\App\Http\Controllers\Portal\AsistenController::class, 'riwayatDetail'])
+            ->where('percakapan', '[0-9]{1,18}')->middleware('throttle:60,1,asisten-detail')->name('asisten.riwayat.detail');
+        Route::delete('/asisten/riwayat/{percakapan}', [\App\Http\Controllers\Portal\AsistenController::class, 'hapusRiwayat'])
+            ->where('percakapan', '[0-9]{1,18}')->middleware('throttle:30,1,asisten-hapus')->name('asisten.riwayat.hapus');
+        Route::delete('/asisten/riwayat', [\App\Http\Controllers\Portal\AsistenController::class, 'hapusSemuaRiwayat'])
+            ->middleware('throttle:10,1,asisten-hapus-semua')->name('asisten.riwayat.hapus-semua');
+        Route::post('/asisten/percakapan-baru', [\App\Http\Controllers\Portal\AsistenController::class, 'percakapanBaru'])
+            ->middleware('throttle:20,1,asisten-baru')->name('asisten.baru');
 
         // ── Portal Pembibitan ─────────────────────────────────
         Route::prefix('pembibitan')->name('pembibitan.')->group(function () {
