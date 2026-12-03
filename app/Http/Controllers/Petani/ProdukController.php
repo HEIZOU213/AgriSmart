@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Petani;
 use App\Http\Controllers\Controller;
 use App\Models\Produk;
 use App\Models\KategoriProduk;
+use App\Models\MutasiStok;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
@@ -130,6 +131,10 @@ class ProdukController extends Controller
         $produk->foto_produk = $path;
         $produk->save();
 
+        if ((int) $produk->stok > 0) {
+            MutasiStok::record($produk, 'in', (int) $produk->stok, 0, (int) $produk->stok, 'Stok awal produk baru');
+        }
+
         return redirect()->route('petani.produk.index')
                          ->with('success', 'Produk panen durian berhasil ditambahkan.');
     }
@@ -192,6 +197,7 @@ class ProdukController extends Controller
         $kategori = KategoriProduk::find($request->kategori_produk_id);
         $satuan = $request->input('satuan') ?: ($produk->satuan ?: ($kategori?->satuan_default ?? 'pcs'));
 
+        $oldStok = (int) $produk->stok;
         $produk->kategori_produk_id = $request->kategori_produk_id;
         $produk->nama_produk = $request->nama_produk;
         $produk->deskripsi = $request->deskripsi;
@@ -202,6 +208,19 @@ class ProdukController extends Controller
         $produk->estimasi_panen = $request->input('estimasi_panen');
         $produk->foto_produk = $path;
         $produk->save();
+
+        $newStok = (int) $produk->stok;
+        if ($newStok !== $oldStok) {
+            $diff = $newStok - $oldStok;
+            MutasiStok::record(
+                $produk,
+                $diff > 0 ? 'in' : 'out',
+                abs($diff),
+                $oldStok,
+                $newStok,
+                'Pembaruan stok dari data produk'
+            );
+        }
 
         return redirect()->route('petani.produk.index')
                          ->with('success', 'Produk panen durian berhasil diperbarui.');
@@ -353,6 +372,17 @@ class ProdukController extends Controller
             $produk = Produk::create($data);
             $produk->load(['user', 'kategoriProduk']);
 
+            if ((int) $produk->stok > 0) {
+                MutasiStok::record(
+                    $produk,
+                    'in',
+                    (int) $produk->stok,
+                    0,
+                    (int) $produk->stok,
+                    'Stok awal produk baru'
+                );
+            }
+
             return response()->json([
                 'success' => true,
                 'message' => 'Produk Durian Berhasil Ditambahkan',
@@ -409,6 +439,7 @@ class ProdukController extends Controller
         }
 
         try {
+            $oldStok = (int) $produk->stok;
             // Update Data Teks
             $produk->nama_produk = $request->nama_produk;
             $produk->deskripsi   = $request->deskripsi;
@@ -441,6 +472,19 @@ class ProdukController extends Controller
 
             $produk->save();
             $produk->load(['user', 'kategoriProduk']);
+
+            $newStok = (int) $produk->stok;
+            if ($newStok !== $oldStok) {
+                $diff = $newStok - $oldStok;
+                MutasiStok::record(
+                    $produk,
+                    $diff > 0 ? 'in' : 'out',
+                    abs($diff),
+                    $oldStok,
+                    $newStok,
+                    'Pembaruan stok dari menu Produk'
+                );
+            }
 
             return response()->json([
                 'success' => true,
@@ -521,24 +565,62 @@ class ProdukController extends Controller
         }
 
         $qty = (int) $request->quantity;
+        $oldStok = (int) $produk->stok;
         if ($request->type === 'in') {
-            $produk->stok = $produk->stok + $qty;
+            $produk->stok = $oldStok + $qty;
         } else {
-            if ($produk->stok < $qty) {
+            if ($oldStok < $qty) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Stok tidak mencukupi untuk pengurangan sejumlah ' . $qty . ' ' . ($produk->satuan ?? 'kg') . '.',
                 ], 422);
             }
-            $produk->stok = $produk->stok - $qty;
+            $produk->stok = $oldStok - $qty;
         }
 
         $produk->save();
+        $newStok = (int) $produk->stok;
+
+        $notes = trim((string) $request->input('notes', ''));
+        $mutasi = MutasiStok::record(
+            $produk,
+            $request->type,
+            $qty,
+            $oldStok,
+            $newStok,
+            $notes !== '' ? $notes : ($request->type === 'in' ? 'Restok panen kebun' : 'Penjualan kebun langsung')
+        );
 
         return response()->json([
             'success' => true,
             'message' => 'Stok produk berhasil diperbarui.',
             'data' => $produk,
+            'mutasi' => $mutasi,
+        ]);
+    }
+
+    /**
+     * API: Ambil Riwayat Mutasi Stok Milik Pekebun
+     */
+    public function apiStockHistories(Request $request)
+    {
+        $user = $request->user() ?: Auth::user();
+        if (!$user) {
+            return response()->json(['success' => false, 'message' => 'Unauthorized'], 401);
+        }
+
+        MutasiStok::ensureTableExists();
+
+        $query = MutasiStok::with('produk')->orderByDesc('id');
+        if ($user->role !== 'admin') {
+            $query->where('user_id', $user->id);
+        }
+
+        $histories = $query->limit(200)->get();
+
+        return response()->json([
+            'success' => true,
+            'histories' => $histories,
         ]);
     }
 }

@@ -141,6 +141,7 @@ Route::middleware('auth:sanctum')->group(function () {
         
         // Manajemen Produk Petani
         Route::get('/petani/produk', [PetaniProdukController::class, 'apiIndex']);
+        Route::get('/petani/stock-histories', [PetaniProdukController::class, 'apiStockHistories']);
         Route::post('/petani/produk/store', [PetaniProdukController::class, 'apiStore']);
         Route::post('/petani/produk/{id}/adjust-stock', [PetaniProdukController::class, 'apiAdjustStock']);
         Route::post('/petani/produk/{id}', [PetaniProdukController::class, 'apiUpdate']); 
