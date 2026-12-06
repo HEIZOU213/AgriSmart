@@ -1,0 +1,18 @@
+# Contoh untuk Nginx (padanan blok di public/.htaccess). Letakkan di dalam server { ... }.
+# Tujuan: header keamanan untuk berkas statis (/build, /images, /chatbot, /storage) dan
+# menyembunyikan versi PHP/server (temuan OWASP ZAP).
+
+server_tokens off;                # sembunyikan versi nginx di header Server
+fastcgi_hide_header X-Powered-By; # sembunyikan versi PHP (atau expose_php = Off di php.ini)
+
+location ~* \.(?:css|js|mjs|map|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|eot|otf|mp3|mp4|webm|json|txt|pdf)$ {
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Content-Security-Policy "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    expires 7d;
+    try_files $uri =404;
+}
+
+# Setelah memakai HTTPS, aktifkan HSTS juga di sini (Laravel sudah mengirimnya untuk halaman dinamis):
+# add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
