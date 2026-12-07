@@ -26,6 +26,9 @@ class Pesanan extends Model
         'total_harga',
         'status',
         'bukti_pembayaran',
+        'payment_method',
+        'shipping_type',
+        'ongkir',
         'is_seen', // <--- WAJIB ADA UNTUK NOTIFIKASI
 
         // JANGAN LUPA DUA KOLOM INI:
@@ -62,6 +65,7 @@ class Pesanan extends Model
         'sisa_pelunasan' => 'float',
         'admin_fee' => 'float',
         'seller_income' => 'float',
+        'ongkir' => 'float',
     ];
 
     /**
@@ -86,6 +90,11 @@ class Pesanan extends Model
     public function pesanOrders()
     {
         return $this->hasMany(PesanOrder::class);
+    }
+
+    public function ulasan(): HasMany
+    {
+        return $this->hasMany(UlasanProduk::class, 'pesanan_id');
     }
 
     /**

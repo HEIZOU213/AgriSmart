@@ -11,7 +11,7 @@
                 </a>
                 <!-- Deskripsi Singkat -->
                 <p class="text-slate-500 leading-relaxed mb-8 pr-0 lg:pr-12">
-                    Platform digital perkebunan durian cerdas terintegrasi — dari monitoring kebun hingga marketplace durian premium.
+                    Platform digital perkebunan durian cerdas terintegrasi ï¿½ dari monitoring kebun hingga marketplace durian premium.
                     pangan Indonesia yang berkelanjutan.
                 </p>
                 <!-- Media Sosial -->
@@ -45,7 +45,7 @@
             <div class="lg:col-span-2">
                 <h5 class="font-bold text-slate-900 mb-6">Menu Utama</h5>
                 <ul class="space-y-4">
-                    @foreach(['Beranda' => '/', 'Tentang Kami' => '#tentang-kami', 'Layanan' => '#layanan', 'Produk' => route('produk.index'), 'Kontak' => '#kontak'] as $label => $link)
+                    @foreach(['Beranda' => '/', 'Tentang Kami' => route('tentang.index'), 'Layanan IoT' => route('layanan.index'), 'Aplikasi Mobile' => route('mobile.app'), 'Kontak' => route('kontak.show')] as $label => $link)
                         <li>
                             <a href="{{ $link }}"
                                 class="text-slate-500 text-sm font-medium hover:text-green-600 transition-all duration-200 block hover:translate-x-1">
@@ -60,7 +60,7 @@
             <div class="lg:col-span-2">
                 <h5 class="font-bold text-slate-900 mb-6">Layanan</h5>
                 <ul class="space-y-4">
-                    @foreach(['Konsultasi Durian' => '#', 'Marketplace Panen Durian' => '#', 'Monitoring IoT' => '#', 'Edukasi & Pelatihan' => route('edukasi.index')] as $label => $link)
+                    @foreach(['Marketplace (Aplikasi Mobile)' => route('mobile.app'), 'Monitoring IoT' => route('layanan.index'), 'Edukasi & Pelatihan' => route('edukasi.index')] as $label => $link)
                         <li>
                             <a href="{{ $link }}"
                                 class="text-slate-500 text-sm font-medium hover:text-green-600 transition-all duration-200 block hover:translate-x-1">
@@ -123,4 +123,3 @@
         </div>
     </div>
 </footer>
-

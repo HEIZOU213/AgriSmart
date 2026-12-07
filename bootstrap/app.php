@@ -23,6 +23,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         // 1.5 Global Security Middleware
+        // Cookie XSRF-TOKEN dibuat HttpOnly (temuan ZAP "Cookie No HttpOnly Flag")
+        $middleware->web(replace: [
+            \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class => \App\Http\Middleware\ValidateCsrfTokenHttpOnly::class,
+        ]);
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->append(\App\Http\Middleware\XssSanitization::class);
 
@@ -33,6 +37,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // B. Untuk Mobile App (API) -- TAMBAHKAN BARIS INI
         $middleware->appendToGroup('api', UserActivity::class);
+
+        // C. Token sementara chatbot hanya berlaku untuk /api/chatbot/* (hak akses minimum)
+        $middleware->prependToGroup('api', \App\Http\Middleware\BatasiTokenChatbot::class);
 
     })
     ->withExceptions(function (Exceptions $exceptions) {

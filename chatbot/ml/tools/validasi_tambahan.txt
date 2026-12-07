@@ -1,0 +1,121 @@
+# VALIDASI tambahan (dipakai memilih ambang, bukan melatih). intent|pertanyaan
+stok_bibit|bibit saya yang masih bisa ditanam ada berapa
+stok_bibit|jumlah bibit durian di pembibitan sekarang
+stok_bibit|apakah bibit bawor tinggal sedikit
+stok_bibit|pengadaan bibit paling akhir kapan
+stok_bibit|bibit yang layu atau mati berapa
+stok_bibit|rincian bibit per jenis durian
+stok_bibit|ada bibit matahari tidak
+stok_bibit|tolong lihat jumlah bibit yang dirawat
+status_pertumbuhan|bagaimana keadaan tanaman durian saya sekarang
+status_pertumbuhan|pohon saya sudah masuk fase apa
+status_pertumbuhan|ada pohon yang butuh penanganan
+status_pertumbuhan|hasil pengukuran pohon terbaru apa
+status_pertumbuhan|berapa banyak pohon yang berbuah tahun ini
+status_pertumbuhan|pohon P-02 tingginya berapa
+status_pertumbuhan|umur seluruh pohon saya
+status_pertumbuhan|jumlah pohon yang sehat dan sakit
+jadwal|ada kegiatan apa di kebun hari ini
+jadwal|kapan jadwal penyiraman selanjutnya
+jadwal|tampilkan kegiatan yang terlambat
+jadwal|jadwal pemupukan pekan ini
+jadwal|apa agenda besok di kebun
+jadwal|kegiatan yang sudah selesai kemarin
+jadwal|kapan jadwal penyemprotan hama
+jadwal|rencana panen bulan ini
+operasional|luas lahan yang saya kelola berapa
+operasional|biaya kebun bulan ini sudah berapa
+operasional|jumlah panen terakhir berapa kilo
+operasional|pupuk di gudang tinggal berapa
+operasional|total pengeluaran selama setahun
+operasional|pendapatan panen durian saya
+operasional|stok barang yang hampir habis
+operasional|lokasi dan luas semua lahan
+harga_produk|berapa harga durian yang dijual
+harga_produk|durian termurah di marketplace berapa
+harga_produk|harga musang king sekarang
+harga_produk|harga durian monthong berapa per kg
+harga_produk|durian yang paling mahal yang mana
+harga_produk|berapa harga durian petruk
+harga_produk|cek harga semua produk
+harga_produk|harga produk saya di toko
+stok_produk|apakah durian musang king masih ada
+stok_produk|berapa stok produk yang saya punya
+stok_produk|produk saya yang habis stok
+stok_produk|durian apa saja yang tersedia
+stok_produk|stok durian bawor masih ada tidak
+stok_produk|produk yang bisa dipesan duluan
+stok_produk|daftar produk di toko saya
+stok_produk|berapa jumlah produk yang aktif
+identifikasi_gejala|daun durian saya kuning kenapa ya
+identifikasi_gejala|di batang ada getah keluar apa penyebabnya
+identifikasi_gejala|buah durian saya jatuh sebelum matang
+identifikasi_gejala|pohon durian saya tiba tiba layu
+identifikasi_gejala|ada bercak hitam di daun durian
+identifikasi_gejala|bibit durian saya mati mendadak kenapa
+identifikasi_gejala|buah durian saya ada ulatnya
+identifikasi_gejala|daun durian keriting dan menggulung
+panduan_umum_penyakit|apa saja penyakit yang menyerang tanaman durian
+panduan_umum_penyakit|cara mencegah busuk akar pada durian
+panduan_umum_penyakit|apa itu penyakit antraknosa
+panduan_umum_penyakit|fungisida untuk penyakit durian apa
+panduan_umum_penyakit|bagaimana cara mengendalikan hama durian
+panduan_umum_penyakit|penyebab kanker batang durian apa
+panduan_umum_penyakit|apa itu hawar daun pada durian
+panduan_umum_penyakit|obat untuk jamur upas
+cara_memilih_bibit|bagaimana cara memilih bibit durian yang baik
+cara_memilih_bibit|ciri bibit durian yang sehat
+cara_memilih_bibit|bibit okulasi lebih baik daripada biji
+cara_memilih_bibit|varietas durian yang cocok untuk pemula
+cara_memilih_bibit|di mana tempat membeli bibit durian yang bagus
+cara_memilih_bibit|umur bibit yang ideal berapa
+cara_memilih_bibit|bibit durian unggul itu apa
+cara_memilih_bibit|bibit durian bersertifikat bagaimana
+panduan_perawatan|bagaimana cara merawat pohon durian yang benar
+panduan_perawatan|jarak tanam durian berapa meter
+panduan_perawatan|pupuk apa yang cocok untuk durian
+panduan_perawatan|berapa kali durian disiram seminggu
+panduan_perawatan|bagaimana cara memangkas durian
+panduan_perawatan|kapan durian mulai berbuah
+panduan_perawatan|bagaimana cara menanam bibit durian
+panduan_perawatan|cara merangsang durian berbunga
+out_of_domain|siapa presiden pertama indonesia
+out_of_domain|cuaca besok hujan tidak
+out_of_domain|cara membuat bakso
+out_of_domain|harga laptop terbaru
+out_of_domain|halo selamat siang
+out_of_domain|terima kasih bantuannya
+out_of_domain|kamu itu apa
+out_of_domain|cara menanam tomat
+out_of_domain|harga cabai merah
+out_of_domain|jadwal pertandingan bola malam ini
+out_of_domain|film bagus apa yang tayang
+out_of_domain|rumus luas lingkaran
+out_of_domain|cara install aplikasi
+out_of_domain|obat untuk sakit gigi
+out_of_domain|harga bitcoin saat ini
+out_of_domain|pupuk untuk padi
+out_of_domain|cara memelihara ayam kampung
+out_of_domain|apa itu fotosintesis
+out_of_domain|rekomendasi tempat makan
+out_of_domain|bagaimana cara mendaftar akun baru
+out_of_domain|harga emas sekarang
+out_of_domain|lagu terbaru hari ini
+out_of_domain|cara menanam mangga
+out_of_domain|tolong ceritakan lelucon
+out_of_domain|apa ibu kota australia
+out_of_domain|berapa 12 ditambah 30
+out_of_domain|selamat pagi
+out_of_domain|hama pada cabai
+out_of_domain|resep kue
+out_of_domain|jam berapa sekarang
+out_of_domain|siapa penemu pesawat
+out_of_domain|harga bensin
+out_of_domain|cara diet cepat
+out_of_domain|tiket pesawat murah
+out_of_domain|pertanyaan apa saja yang bisa dijawab
+out_of_domain|nomor telepon admin
+out_of_domain|asdfghjkl
+out_of_domain|wkwkwk
+out_of_domain|123456
+out_of_domain|??

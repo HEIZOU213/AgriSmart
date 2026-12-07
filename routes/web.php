@@ -64,8 +64,11 @@ Route::get('/', [HomepageController::class, 'index'])->name('homepage');
 Route::get('/tentang', [AboutController::class, 'index'])->name('tentang.index');
 Route::get('/edukasi', [EdukasiController::class, 'index'])->name('edukasi.index');
 Route::get('/edukasi/{slug}', [EdukasiController::class, 'show'])->name('edukasi.show');
-Route::get('/produk', [ProdukController::class, 'index'])->name('produk.index');
-Route::get('/produk/{id}', [ProdukController::class, 'show'])->whereNumber('id')->name('produk.show');
+Route::view('/aplikasi-mobile', 'mobile-app')->name('mobile.app');
+
+// Pembelian & Katalog Produk Web diarahkan ke Informasi Download Aplikasi Mobile
+Route::get('/produk', fn() => redirect()->route('mobile.app'))->name('produk.index');
+Route::get('/produk/{id}', fn() => redirect()->route('mobile.app'))->whereNumber('id')->name('produk.show');
 
 // --- LAYANAN SMART GARDEN IOT (FRONTEND BARU) ---
 Route::get('/layanan/smart-garden', [IotController::class, 'serviceIndex'])->name('layanan.index');
@@ -266,18 +269,15 @@ Route::middleware(['auth'])->group(function () {
     })->name('layanan.auth.check');
     // ------------------------------------------------------------
 
-    // Keranjang & Checkout
-    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
-    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    // Keranjang & Checkout Web diarahkan ke Informasi Download Aplikasi Mobile
+    Route::get('/checkout', fn() => redirect()->route('mobile.app'))->name('checkout.index');
+    Route::post('/checkout', fn() => redirect()->route('mobile.app'))->name('checkout.store');
 
-    // --- ROUTES CART (UPDATED) ---
-    Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
-    Route::post('/cart/add/{id}', [CartController::class, 'store'])->name('cart.store');
-
-    // [PENTING] Route Baru untuk AJAX Update Quantity
-    Route::post('/cart/update-quantity/{id}', [CartController::class, 'updateQuantityAjax'])->name('cart.update.ajax');
-
-    Route::delete('/cart/{id}', [CartController::class, 'destroy'])->name('cart.destroy');
+    // --- ROUTES CART (REDIRECT TO MOBILE APP INFO) ---
+    Route::get('/cart', fn() => redirect()->route('mobile.app'))->name('cart.index');
+    Route::post('/cart/add/{id}', fn() => redirect()->route('mobile.app'))->name('cart.store');
+    Route::post('/cart/update-quantity/{id}', fn() => response()->json(['redirect' => route('mobile.app')], 410))->name('cart.update.ajax');
+    Route::delete('/cart/{id}', fn() => redirect()->route('mobile.app'))->name('cart.destroy');
     // -----------------------------
 
     // Profil
@@ -363,29 +363,62 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('users', AdminUserController::class);
         Route::get('/inbox', [KontakController::class, 'index'])->name('kontak.index');
         Route::delete('/inbox/{id}', [KontakController::class, 'destroy'])->name('kontak.destroy');
+
+        // ── Chatbot: kelola intent, dataset pertanyaan, knowledge base ──
+        Route::prefix('chatbot')->name('chatbot.')->group(function () {
+            $c = \App\Http\Controllers\Admin\ChatbotController::class;
+            Route::get('/', [$c, 'index'])->name('index');
+            Route::get('/intent/create', [$c, 'intentCreate'])->name('intent.create');
+            Route::post('/intent', [$c, 'intentStore'])->name('intent.store');
+            Route::get('/intent/{id}/edit', [$c, 'intentEdit'])->whereNumber('id')->name('intent.edit');
+            Route::put('/intent/{id}', [$c, 'intentUpdate'])->whereNumber('id')->name('intent.update');
+            Route::delete('/intent/{id}', [$c, 'intentDestroy'])->whereNumber('id')->name('intent.destroy');
+            Route::get('/dataset', [$c, 'datasetIndex'])->name('dataset.index');
+            Route::get('/dataset/create', [$c, 'datasetCreate'])->name('dataset.create');
+            Route::post('/dataset', [$c, 'datasetStore'])->name('dataset.store');
+            Route::get('/dataset/{id}/edit', [$c, 'datasetEdit'])->whereNumber('id')->name('dataset.edit');
+            Route::put('/dataset/{id}', [$c, 'datasetUpdate'])->whereNumber('id')->name('dataset.update');
+            Route::delete('/dataset/{id}', [$c, 'datasetDestroy'])->whereNumber('id')->name('dataset.destroy');
+            Route::get('/kb/{idIntent}/edit', [$c, 'kbEdit'])->whereNumber('idIntent')->name('kb.edit');
+            Route::put('/kb/{idIntent}', [$c, 'kbUpdate'])->whereNumber('idIntent')->name('kb.update');
+            Route::delete('/kb/{idIntent}', [$c, 'kbDestroy'])->whereNumber('idIntent')->name('kb.destroy');
+            Route::get('/export/{jenis}', [$c, 'export'])->where('jenis', 'latih|ood')->name('export');
+        });
     });
 
-    // 2. PETANI ROUTES (existing — tetap dipertahankan)
+    // 2. PETANI MARKETPLACE WEB ROUTES (diarahkan ke Informasi Download Aplikasi Mobile)
     Route::middleware(['role:pekebun'])->prefix('petani')->name('petani.')->group(function () {
-        Route::get('/dashboard', [PetaniDashboard::class, 'index'])->name('dashboard');
-        Route::resource('produk', PetaniProduk::class);
-        Route::resource('pesanan', PetaniPesananController::class)->only(['index', 'show', 'update']);
-        Route::post('/pesanan/{id}/timbangan', [PetaniPesananController::class, 'inputTimbangan'])->name('pesanan.timbangan');
-        Route::get('/midtrans', [PetaniMidtransController::class, 'index'])->name('midtrans.index');
-        Route::post('/midtrans', [PetaniMidtransController::class, 'update'])->name('midtrans.update');
-        Route::get('/scan', [PetaniScanController::class, 'index'])->name('scan.index');
-        Route::post('/scan/verify', [PetaniScanController::class, 'verify'])->name('scan.verify');
-        Route::get('/dompet', fn() => redirect()->route('petani.midtrans.index')->with('info', 'Sistem dompet internal sudah tidak digunakan. Pembayaran dari konsumen kini langsung masuk ke akun Midtrans Anda.'))->name('dompet.index');
+        $toMobileFarmer = fn() => redirect()->route('mobile.app', ['context' => 'petani']);
+        Route::get('/dashboard', $toMobileFarmer)->name('dashboard');
+        Route::get('/produk', $toMobileFarmer)->name('produk.index');
+        Route::get('/produk/create', $toMobileFarmer)->name('produk.create');
+        Route::post('/produk', $toMobileFarmer)->name('produk.store');
+        Route::get('/produk/{id}', $toMobileFarmer)->name('produk.show');
+        Route::get('/produk/{id}/edit', $toMobileFarmer)->name('produk.edit');
+        Route::match(['put', 'patch'], '/produk/{id}', $toMobileFarmer)->name('produk.update');
+        Route::delete('/produk/{id}', $toMobileFarmer)->name('produk.destroy');
+        Route::get('/pesanan', $toMobileFarmer)->name('pesanan.index');
+        Route::get('/pesanan/{id}', $toMobileFarmer)->name('pesanan.show');
+        Route::match(['put', 'patch'], '/pesanan/{id}', $toMobileFarmer)->name('pesanan.update');
+        Route::post('/pesanan/{id}/timbangan', $toMobileFarmer)->name('pesanan.timbangan');
+        Route::get('/midtrans', $toMobileFarmer)->name('midtrans.index');
+        Route::post('/midtrans', $toMobileFarmer)->name('midtrans.update');
+        Route::get('/scan', $toMobileFarmer)->name('scan.index');
+        Route::post('/scan/verify', $toMobileFarmer)->name('scan.verify');
+        Route::get('/dompet', $toMobileFarmer)->name('dompet.index');
         Route::get('/iot', fn() => redirect()->route('layanan.index'))->name('iot.index');
     });
 
-    // 3. KONSUMEN ROUTES
+    // 3. KONSUMEN WEB ROUTES (pesanan & pembelian diarahkan ke Aplikasi Mobile)
     Route::middleware(['role:user'])->prefix('konsumen')->name('konsumen.')->group(function () {
-        Route::resource('pesanan', KonsumenPesanan::class)->only(['index', 'show', 'destroy']);
-        Route::put('/pesanan/{id}/cancel', [KonsumenPesanan::class, 'cancel'])->name('pesanan.cancel');
-        Route::patch('/pesanan/{id}/selesai', [KonsumenPesanan::class, 'selesai'])->name('pesanan.selesai');
-        Route::post('/pesanan/{id}/bayar-pelunasan', [KonsumenPesanan::class, 'bayarPelunasan'])->name('pesanan.bayar-pelunasan');
-        Route::post('/pesanan/{id}/refresh-snap-token', [KonsumenPesanan::class, 'refreshSnapToken'])->name('pesanan.refresh-snap-token');
+        $toMobileKonsumen = fn() => redirect()->route('mobile.app');
+        Route::get('/pesanan', $toMobileKonsumen)->name('pesanan.index');
+        Route::get('/pesanan/{id}', $toMobileKonsumen)->name('pesanan.show');
+        Route::delete('/pesanan/{id}', $toMobileKonsumen)->name('pesanan.destroy');
+        Route::put('/pesanan/{id}/cancel', $toMobileKonsumen)->name('pesanan.cancel');
+        Route::patch('/pesanan/{id}/selesai', $toMobileKonsumen)->name('pesanan.selesai');
+        Route::post('/pesanan/{id}/bayar-pelunasan', $toMobileKonsumen)->name('pesanan.bayar-pelunasan');
+        Route::post('/pesanan/{id}/refresh-snap-token', $toMobileKonsumen)->name('pesanan.refresh-snap-token');
     });
 
     // E-Kwitansi dengan QR Code (Bisa diakses oleh Konsumen pemilik, Pekebun penjual, & Admin)
@@ -403,6 +436,20 @@ Route::middleware(['auth'])->group(function () {
 
         // ── Portal Selection ──────────────────────────────────
         Route::get('/', [PortalController::class, 'index'])->name('index');
+
+        // ── Asisten Virtual (widget chatbot): endpoint proxy ke layanan Flask ──
+        Route::post('/asisten/pesan', [\App\Http\Controllers\Portal\AsistenController::class, 'pesan'])
+            ->middleware('throttle:20,1,asisten-pesan')->name('asisten.pesan');
+        Route::get('/asisten/riwayat', [\App\Http\Controllers\Portal\AsistenController::class, 'riwayat'])
+            ->middleware('throttle:60,1,asisten-riwayat')->name('asisten.riwayat');
+        Route::get('/asisten/riwayat/{percakapan}', [\App\Http\Controllers\Portal\AsistenController::class, 'riwayatDetail'])
+            ->where('percakapan', '[0-9]{1,18}')->middleware('throttle:60,1,asisten-detail')->name('asisten.riwayat.detail');
+        Route::delete('/asisten/riwayat/{percakapan}', [\App\Http\Controllers\Portal\AsistenController::class, 'hapusRiwayat'])
+            ->where('percakapan', '[0-9]{1,18}')->middleware('throttle:30,1,asisten-hapus')->name('asisten.riwayat.hapus');
+        Route::delete('/asisten/riwayat', [\App\Http\Controllers\Portal\AsistenController::class, 'hapusSemuaRiwayat'])
+            ->middleware('throttle:10,1,asisten-hapus-semua')->name('asisten.riwayat.hapus-semua');
+        Route::post('/asisten/percakapan-baru', [\App\Http\Controllers\Portal\AsistenController::class, 'percakapanBaru'])
+            ->middleware('throttle:20,1,asisten-baru')->name('asisten.baru');
 
         // ── Portal Pembibitan ─────────────────────────────────
         Route::prefix('pembibitan')->name('pembibitan.')->group(function () {
@@ -532,9 +579,9 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/laporan', [ManajemenController::class, 'laporan'])->name('laporan');
         });
 
-        // ── Portal Marketplace ────────────────────────────────
+        // ── Portal Marketplace (dialihkan ke Informasi Aplikasi Mobile) ──
         Route::prefix('marketplace')->name('marketplace.')->group(function () {
-            Route::get('/', [MarketplacePortalController::class, 'dashboard'])->name('dashboard');
+            Route::get('/', fn() => redirect()->route('mobile.app', ['context' => 'petani']))->name('dashboard');
         });
     });
 
