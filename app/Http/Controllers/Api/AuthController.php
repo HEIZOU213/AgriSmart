@@ -86,12 +86,18 @@ class AuthController extends Controller
 
     private function dispatchRegisterOtpEmail(string $email, string $otp): ?string
     {
+        $mailer = (string) config('mail.default', 'log');
+        if (!app()->environment(['local', 'testing']) && in_array($mailer, ['log', 'array'], true)) {
+            \Log::error("OTP registrasi gagal: MAIL_MAILER masih '{$mailer}' pada environment non-lokal.");
+            return "Layanan email server belum aktif (MAIL_MAILER masih '{$mailer}'). Silakan atur SMTP di .env hosting.";
+        }
+
         try {
             Mail::to($email)->send(new OtpLoginMail($otp));
             return null;
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             \Log::error('Gagal mengirim email OTP registrasi: ' . $e->getMessage());
-            return 'Gagal mengirim kode OTP ke email. Pastikan alamat email valid dan aktif.';
+            return 'Gagal mengirim kode OTP ke email. Pastikan konfigurasi SMTP server & alamat email aktif.';
         }
     }
 

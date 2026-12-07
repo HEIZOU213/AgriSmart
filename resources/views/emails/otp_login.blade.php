@@ -15,7 +15,7 @@
     <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff;">
 
         <div style="padding-bottom: 30px; border-bottom: 1px solid #f1f5f9; margin-bottom: 30px;">
-            <img src="https://agrismart.my.id/images/nav-logo.png" alt="AgriSmart" height="60" style="display: block; border: 0;" />
+            <img src="https://agrismart.biz.id/images/nav-logo.png" alt="AgriSmart" height="60" style="display: block; border: 0;" />
         </div>
 
         <div style="padding-bottom: 20px;">

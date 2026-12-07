@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Konsumen;
 
 use App\Http\Controllers\Controller;
+use App\Models\MutasiStok;
 use App\Models\Pesanan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -83,7 +84,16 @@ class PesananController extends Controller
             // Kembalikan stok produk
             foreach ($pesanan->detailPesanan as $detail) {
                 if ($detail->produk) {
+                    $oldStok = (int) $detail->produk->stok;
                     $detail->produk->increment('stok', $detail->jumlah);
+                    MutasiStok::record(
+                        $detail->produk,
+                        'in',
+                        (int) $detail->jumlah,
+                        $oldStok,
+                        $oldStok + (int) $detail->jumlah,
+                        'Pengembalian stok (Pesanan #' . ($pesanan->kode_pesanan ?? $pesanan->id) . ' dibatalkan)'
+                    );
                 }
             }
 
@@ -236,7 +246,16 @@ class PesananController extends Controller
             foreach ($pesanan->detailPesanan as $detail) {
                 $produk = $detail->produk;
                 if ($produk) {
+                    $oldStok = (int) $produk->stok;
                     $produk->increment('stok', $detail->jumlah);
+                    MutasiStok::record(
+                        $produk,
+                        'in',
+                        (int) $detail->jumlah,
+                        $oldStok,
+                        $oldStok + (int) $detail->jumlah,
+                        'Pengembalian stok (Pesanan #' . ($pesanan->kode_pesanan ?? $pesanan->id) . ' dibatalkan)'
+                    );
                 }
             }
 

@@ -592,7 +592,7 @@ Route::middleware(['auth'])->group(function () {
 | ASSET & STORAGE FALLBACK ROUTES (CPANEL HOSTING COMPATIBILITY)
 |--------------------------------------------------------------------------
 | Memastikan semua gambar static, asset build Vite, dan gambar storage
-| tetap muncul sempurna di cPanel hosting agrismart.my.id
+| tetap muncul sempurna di cPanel hosting agrismart.biz.id
 */
 
 // 1. Fallback untuk file storage jika symlink cPanel belum ada / terputus

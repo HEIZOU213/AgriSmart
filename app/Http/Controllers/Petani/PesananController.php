@@ -8,6 +8,7 @@ use App\Models\Produk;
 use App\Models\DetailPesanan;
 use App\Models\User;
 use App\Models\Notifikasi;
+use App\Models\MutasiStok;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB; // Import DB untuk transaksi
@@ -139,8 +140,17 @@ class PesananController extends Controller
              foreach ($pesanan->detailPesanan as $detail) {
                 $produk = $detail->produk;
                 if ($produk && $produk->user_id == $petaniId) {
-                    $produk->stok = $produk->stok + $detail->jumlah;
+                    $oldStok = (int) $produk->stok;
+                    $produk->stok = $oldStok + $detail->jumlah;
                     $produk->save();
+                    MutasiStok::record(
+                        $produk,
+                        'in',
+                        (int) $detail->jumlah,
+                        $oldStok,
+                        (int) $produk->stok,
+                        'Pengembalian stok (Pesanan #' . ($pesanan->kode_pesanan ?? $pesanan->id) . ' dibatalkan)'
+                    );
                 }
             }
         }
@@ -279,8 +289,17 @@ class PesananController extends Controller
                 foreach ($pesanan->detailPesanan as $detail) {
                     $produk = $detail->produk;
                     if ($produk && $produk->user_id == $user->id) {
-                        $produk->stok = $produk->stok + $detail->jumlah;
+                        $oldStok = (int) $produk->stok;
+                        $produk->stok = $oldStok + $detail->jumlah;
                         $produk->save();
+                        MutasiStok::record(
+                            $produk,
+                            'in',
+                            (int) $detail->jumlah,
+                            $oldStok,
+                            (int) $produk->stok,
+                            'Pengembalian stok (Pesanan #' . ($pesanan->kode_pesanan ?? $pesanan->id) . ' dibatalkan)'
+                        );
                     }
                 }
             }
