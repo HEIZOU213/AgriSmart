@@ -23,6 +23,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         // 1.5 Global Security Middleware
+        // Cookie XSRF-TOKEN dibuat HttpOnly (temuan ZAP "Cookie No HttpOnly Flag")
+        $middleware->web(replace: [
+            \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class => \App\Http\Middleware\ValidateCsrfTokenHttpOnly::class,
+        ]);
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->append(\App\Http\Middleware\XssSanitization::class);
 
