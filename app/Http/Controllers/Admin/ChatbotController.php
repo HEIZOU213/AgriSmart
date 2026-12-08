@@ -50,7 +50,7 @@ class ChatbotController extends Controller
         ], ['nama_intent.regex' => 'Nama intent hanya huruf kecil dan garis bawah (2-50 karakter), diawali huruf.']);
         ChatbotIntent::create(['nama_intent' => $d['nama_intent'], 'deskripsi' => $d['deskripsi'] ?? null]);
 
-        return redirect()->route('admin.chatbot.index')->with('success', 'Intent ditambahkan. Intent baru baru dikenali model setelah dilatih ulang.');
+        return redirect()->route('admin.chatbot.index')->with('success', 'Intent ditambahkan. Intent baru dikenali model setelah dilatih lewat menu Latih Model.');
     }
 
     public function intentEdit(int $id)

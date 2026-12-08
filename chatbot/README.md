@@ -20,6 +20,34 @@ dan `web_e2e_lengkap.js`.
 Pemindaian OWASP ZAP dilakukan terpisah oleh penguji (tidak termasuk di sini). Data di `ml/data/` dan teks knowledge base masih draf:
 perlu divalidasi tim/ahli sebelum dipakai sebagai hasil skripsi.
 
+## Latih ulang model dari panel admin
+
+Menu **Latih Model** (paling bawah di sidebar admin) menggantikan alur manual ekspor CSV + `train.py` + restart Flask.
+
+1. Admin menambah/mengubah/menghapus dataset pertanyaan atau intent. Menu *Latih Model* mendapat **lencana merah** berisi
+   jumlah perubahan yang belum dilatih (knowledge base tidak dihitung: langsung dipakai).
+2. Admin membuka menu itu dan menekan **Latih Model Sekarang**. Pelatihan masuk antrean (koneksi `database`, antrean `chatbot`)
+   dan berjalan di latar belakang: data latih diekspor dari database, `train.py` dijalankan (sekitar 25 detik untuk ±3.000 baris).
+3. **Gerbang mutu:** model baru hanya dipakai bila F1 uji utama (end-to-end) tidak turun lebih dari `CHATBOT_LATIH_TOLERANSI_F1`
+   (bawaan 0,02) dibanding model aktif. Bila tidak lolos, status `ditolak`, model lama tetap jalan, penanda merah tetap menyala.
+4. Model lama dicadangkan di `storage/app/chatbot-latih/riwayat-model/`; model baru ditulis atomik ke folder model aktif.
+5. Layanan Flask memeriksa berkas model tiap ≤5 detik dan memuat model baru **tanpa restart** (semua worker gunicorn);
+   bila berkas rusak, model lama tetap dipakai. `GET /health` mengembalikan `model` (16 karakter SHA-256) untuk verifikasi.
+
+Yang tidak diubah otomatis: data **validasi dan uji** (`chatbot/ml/data/validasi_threshold.csv`, `uji_akhir*.csv`), sehingga F1 antar
+pelatihan sebanding. Pertanyaan admin yang sama dengan data validasi/uji dilewati (dicatat di riwayat), bukan membuat pelatihan gagal.
+Intent yang punya data wajib memuat minimal `CHATBOT_LATIH_MIN_PER_INTENT` (5) pertanyaan, dan contoh `out_of_domain` harus ada.
+
+Menjalankan worker (wajib; tanpa worker status tetap "antre"):
+
+```bash
+php artisan migrate
+php artisan queue:work database --queue=chatbot --timeout=1000     # produksi: jalankan lewat supervisor/Task Scheduler
+```
+
+Catatan untuk skripsi: model yang dilaporkan di Bab 4 sebaiknya **dibekukan** (simpan `models/` dan `results/` saat angka diambil).
+Pelatihan dari panel mengubah model aktif, tetapi tidak menimpa `chatbot/ml/results/`.
+
 ## Catatan hasil evaluasi (jujur)
 - Data latih (`ml/data/`) dibangkitkan dari daftar tulisan tangan + templat oleh `ml/tools/buat_dataset.py` (ulang dengan `python3 tools/buat_dataset.py`).
   Karena sebagian dari templat, **akurasi cross-validation terlalu optimis**; angka yang lebih jujur datang dari set uji tulisan tangan di luar data latih.
