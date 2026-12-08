@@ -11,8 +11,11 @@ class Bibit extends Model
 
     public function user() { return $this->belongsTo(User::class); }
     public function pengadaan() { return $this->hasMany(PengadaanBibit::class); }
+    public function okulasi() { return $this->hasMany(HasilOkulasi::class); }
     public function jadwal() { return $this->hasMany(JadwalPerawatanBibit::class); }
     public function monitoring() { return $this->hasMany(MonitoringBibit::class); }
+    public function latestMonitoring() { return $this->hasOne(MonitoringBibit::class)->latestOfMany('tanggal'); }
+    public function auditTrails() { return $this->hasMany(AuditTrail::class, 'bibit_id'); }
     
     // Relasi ke pohon (setelah ditanam)
     public function pohon() { return $this->hasMany(PohonDurian::class, 'bibit_id'); }

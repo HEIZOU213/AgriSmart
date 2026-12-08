@@ -34,10 +34,10 @@
                 @csrf
                 
                 <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Email Administrator</label>
-                    <input type="email" name="email" required 
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Email / Username Administrator</label>
+                    <input type="text" name="email" value="{{ old('email') }}" required 
                         class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-lg focus:ring-2 focus:ring-slate-800 focus:border-slate-800 outline-none transition-all font-medium text-slate-800 placeholder-slate-400"
-                        placeholder="admin@agrismart.id">
+                        placeholder="admin@agrismart.id atau username">
                 </div>
 
                 <div>

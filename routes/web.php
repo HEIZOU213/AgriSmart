@@ -9,48 +9,61 @@ use Laravel\Socialite\Facades\Socialite;
 use App\Models\User;
 // -------------------------------------
 
-// --- Impor Controller ---
-use App\Http\Controllers\CustomAuthController;
-use App\Http\Controllers\AuthOtpController; // <--- IMPOR CONTROLLER OTP (BARU)
-use App\Http\Controllers\HomepageController;
-use App\Http\Controllers\AboutController;
-use App\Http\Controllers\EdukasiController;
-use App\Http\Controllers\ProdukController;
-use App\Http\Controllers\CartController;
-use App\Http\Controllers\CheckoutController;
-use App\Http\Controllers\ChatController;
-use App\Http\Controllers\MarketChatController;
-use App\Http\Controllers\KontakController;
+// --- Impor Controller (Terorganisir Berdasarkan Modul) ---
+// AUTH
+use App\Http\Controllers\AUTH\AuthCustomController as CustomAuthController;
+use App\Http\Controllers\AUTH\AuthForgotPasswordController;
+use App\Http\Controllers\AUTH\AuthOtpController;
 
-// --- IMPOR IOT CONTROLLER (BARU) ---
-use App\Http\Controllers\IotController;
+// PUB
+use App\Http\Controllers\PUB\PubAboutController as AboutController;
+use App\Http\Controllers\PUB\PubEdukasiController as EdukasiController;
+use App\Http\Controllers\PUB\PubHomepageController as HomepageController;
+use App\Http\Controllers\PUB\PubKontakController as KontakController;
+use App\Http\Controllers\PUB\PubPortalController as PortalController;
+
+// MKP
+use App\Http\Controllers\MKP\MkpCartController as CartController;
+use App\Http\Controllers\MKP\MkpChatController as MarketChatController;
+use App\Http\Controllers\MKP\MkpCheckoutController as CheckoutController;
+use App\Http\Controllers\MKP\MkpMidtransController as PetaniMidtransController;
+use App\Http\Controllers\MKP\MkpOrderChatController as ChatController;
+use App\Http\Controllers\MKP\MkpPesananKonsumenController as KonsumenPesanan;
+use App\Http\Controllers\MKP\MkpPesananPetaniController as PetaniPesananController;
+use App\Http\Controllers\MKP\MkpPetaniDashboardController as PetaniDashboard;
+use App\Http\Controllers\MKP\MkpPortalController as MarketplacePortalController;
+use App\Http\Controllers\MKP\MkpProdukPetaniController as PetaniProduk;
+use App\Http\Controllers\MKP\MkpProdukPublikController as ProdukController;
+use App\Http\Controllers\MKP\MkpScanController as PetaniScanController;
+
+// IOT
+use App\Http\Controllers\IOT\IotController;
 
 // --- [PERBAIKAN 1] IMPOR MIDDLEWARE ACTIVITY ---
 use App\Http\Middleware\UserActivity;
 
-// Admin
-use App\Http\Controllers\Admin\DashboardController as AdminDashboard;
-use App\Http\Controllers\Admin\KontenEdukasiController as AdminKontenEdukasi;
-use App\Http\Controllers\Admin\UserController as AdminUserController;
-use App\Http\Controllers\Admin\AdminAuthController;
-use App\Http\Controllers\Admin\AdminController;
+// ADM
+use App\Http\Controllers\ADM\AdmAuditTrailController as AdminAuditTrailController;
+use App\Http\Controllers\ADM\AdmAuthController as AdminAuthController;
+use App\Http\Controllers\ADM\AdmController as AdminController;
+use App\Http\Controllers\ADM\AdmDashboardController as AdminDashboard;
+use App\Http\Controllers\ADM\AdmEdukasiController as AdminKontenEdukasi;
+use App\Http\Controllers\ADM\AdmUserController as AdminUserController;
 
-// Petani
-use App\Http\Controllers\Petani\DashboardController as PetaniDashboard;
-use App\Http\Controllers\Petani\ProdukController as PetaniProduk;
-use App\Http\Controllers\Petani\PesananController as PetaniPesananController;
-use App\Http\Controllers\Petani\MidtransController as PetaniMidtransController;
-use App\Http\Controllers\Petani\ScanController as PetaniScanController;
+// PMB (Pembibitan)
+use App\Http\Controllers\PMB\PmbBibitController;
+use App\Http\Controllers\PMB\PmbDashboardController;
+use App\Http\Controllers\PMB\PmbJadwalController;
+use App\Http\Controllers\PMB\PmbKatalogDaunController;
+use App\Http\Controllers\PMB\PmbLaporanController;
+use App\Http\Controllers\PMB\PmbMonitoringController;
+use App\Http\Controllers\PMB\PmbOkulasiController;
+use App\Http\Controllers\PMB\PmbPengadaanController;
+use App\Http\Controllers\PMB\PmbRiwayatController;
 
-// Konsumen
-use App\Http\Controllers\Konsumen\PesananController as KonsumenPesanan;
-
-// Portal
-use App\Http\Controllers\Portal\PortalController;
-use App\Http\Controllers\Portal\PembibitanController;
-use App\Http\Controllers\Portal\PertumbuhanController;
-use App\Http\Controllers\Portal\ManajemenController;
-use App\Http\Controllers\Portal\MarketplacePortalController;
+// PTB & MNJ
+use App\Http\Controllers\PTB\PtbPertumbuhanController as PertumbuhanController;
+use App\Http\Controllers\MNJ\MnjManajemenController as ManajemenController;
 
 /*
 |--------------------------------------------------------------------------
@@ -94,12 +107,12 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [CustomAuthController::class, 'processLogin'])->middleware('throttle:auth');
 
     // --- LUPA PASSWORD OTP ROUTES (BARU) ---
-    Route::get('/forgot-password', [\App\Http\Controllers\ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
-    Route::post('/forgot-password', [\App\Http\Controllers\ForgotPasswordController::class, 'sendResetOtp'])->name('password.email')->middleware('throttle:auth');
-    Route::get('/reset-password-verify', [\App\Http\Controllers\ForgotPasswordController::class, 'showVerifyForm'])->name('password.verify');
-    Route::post('/reset-password-verify', [\App\Http\Controllers\ForgotPasswordController::class, 'verifyOtp'])->name('password.verify.submit')->middleware('throttle:auth');
-    Route::get('/reset-password', [\App\Http\Controllers\ForgotPasswordController::class, 'showResetForm'])->name('password.reset');
-    Route::post('/reset-password', [\App\Http\Controllers\ForgotPasswordController::class, 'resetPassword'])->name('password.reset.update');
+    Route::get('/forgot-password', [AuthForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
+    Route::post('/forgot-password', [AuthForgotPasswordController::class, 'sendResetOtp'])->name('password.email')->middleware('throttle:auth');
+    Route::get('/reset-password-verify', [AuthForgotPasswordController::class, 'showVerifyForm'])->name('password.verify');
+    Route::post('/reset-password-verify', [AuthForgotPasswordController::class, 'verifyOtp'])->name('password.verify.submit')->middleware('throttle:auth');
+    Route::get('/reset-password', [AuthForgotPasswordController::class, 'showResetForm'])->name('password.reset');
+    Route::post('/reset-password', [AuthForgotPasswordController::class, 'resetPassword'])->name('password.reset.update');
     // ---------------------------------------
 
     // Socialite Google
@@ -139,6 +152,7 @@ Route::middleware('guest')->group(function () {
         }
 
         Auth::login($user, true);
+        \App\Services\AuditTrailService::logLogin($user, 'google_oauth', request());
         return redirect('/dashboard');
     })->name('socialite.google.callback');
 
@@ -260,6 +274,11 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('users', AdminUserController::class);
         Route::get('/inbox', [KontakController::class, 'index'])->name('kontak.index');
         Route::delete('/inbox/{id}', [KontakController::class, 'destroy'])->name('kontak.destroy');
+
+        // Audit Trail (Monitoring Aktivitas Pengguna)
+        Route::get('/audit-trail', [AdminAuditTrailController::class, 'index'])->name('audit-trail.index');
+        Route::get('/audit-trail/export', [AdminAuditTrailController::class, 'export'])->name('audit-trail.export');
+        Route::get('/audit-trail/{auditTrail}', [AdminAuditTrailController::class, 'show'])->name('audit-trail.show');
     });
 
     // 2. PETANI ROUTES (existing — tetap dipertahankan)
@@ -301,47 +320,66 @@ Route::middleware(['auth'])->group(function () {
         // ── Portal Selection ──────────────────────────────────
         Route::get('/', [PortalController::class, 'index'])->name('index');
 
-        // ── Portal Pembibitan ─────────────────────────────────
+        // ── Portal Pembibitan (PMB) ───────────────────────────
         Route::prefix('pembibitan')->name('pembibitan.')->group(function () {
-            Route::get('/', [PembibitanController::class, 'dashboard'])->name('dashboard');
+            Route::get('/', [PmbDashboardController::class, 'index'])->name('dashboard');
 
             // Data Bibit
-            Route::get('/bibit', [PembibitanController::class, 'bibitIndex'])->name('bibit.index');
-            Route::get('/bibit/create', [PembibitanController::class, 'bibitCreate'])->name('bibit.create');
-            Route::post('/bibit', [PembibitanController::class, 'bibitStore'])->name('bibit.store');
-            Route::get('/bibit/{bibit}/edit', [PembibitanController::class, 'bibitEdit'])->name('bibit.edit');
-            Route::put('/bibit/{bibit}', [PembibitanController::class, 'bibitUpdate'])->name('bibit.update');
-            Route::delete('/bibit/{bibit}', [PembibitanController::class, 'bibitDestroy'])->name('bibit.destroy');
-            Route::get('/bibit/{bibit}/tanam', [PembibitanController::class, 'tanamCreate'])->name('bibit.tanam.create');
-            Route::post('/bibit/{bibit}/tanam', [PembibitanController::class, 'tanamStore'])->name('bibit.tanam.store');
+            Route::get('/bibit', [PmbBibitController::class, 'index'])->name('bibit.index');
+            Route::get('/bibit/create', [PmbBibitController::class, 'create'])->name('bibit.create');
+            Route::post('/bibit', [PmbBibitController::class, 'store'])->name('bibit.store');
+            Route::get('/bibit/{bibit}/edit', [PmbBibitController::class, 'edit'])->name('bibit.edit');
+            Route::put('/bibit/{bibit}', [PmbBibitController::class, 'update'])->name('bibit.update');
+            Route::delete('/bibit/{bibit}', [PmbBibitController::class, 'destroy'])->name('bibit.destroy');
+            Route::get('/bibit/{bibit}/tanam', [PmbBibitController::class, 'tanamCreate'])->name('bibit.tanam.create');
+            Route::post('/bibit/{bibit}/tanam', [PmbBibitController::class, 'tanamStore'])->name('bibit.tanam.store');
 
             // Pengadaan
-            Route::get('/pengadaan', [PembibitanController::class, 'pengadaanIndex'])->name('pengadaan.index');
-            Route::get('/pengadaan/create', [PembibitanController::class, 'pengadaanCreate'])->name('pengadaan.create');
-            Route::post('/pengadaan', [PembibitanController::class, 'pengadaanStore'])->name('pengadaan.store');
-            Route::get('/pengadaan/{pengadaan}/edit', [PembibitanController::class, 'pengadaanEdit'])->name('pengadaan.edit');
-            Route::put('/pengadaan/{pengadaan}', [PembibitanController::class, 'pengadaanUpdate'])->name('pengadaan.update');
-            Route::delete('/pengadaan/{pengadaan}', [PembibitanController::class, 'pengadaanDestroy'])->name('pengadaan.destroy');
+            Route::get('/pengadaan', [PmbPengadaanController::class, 'index'])->name('pengadaan.index');
+            Route::get('/pengadaan/create', [PmbPengadaanController::class, 'create'])->name('pengadaan.create');
+            Route::post('/pengadaan', [PmbPengadaanController::class, 'store'])->name('pengadaan.store');
+            Route::get('/pengadaan/{pengadaan}/edit', [PmbPengadaanController::class, 'edit'])->name('pengadaan.edit');
+            Route::put('/pengadaan/{pengadaan}', [PmbPengadaanController::class, 'update'])->name('pengadaan.update');
+            Route::delete('/pengadaan/{pengadaan}', [PmbPengadaanController::class, 'destroy'])->name('pengadaan.destroy');
+
+            // Hasil Okulasi
+            Route::get('/okulasi', [PmbOkulasiController::class, 'index'])->name('okulasi.index');
+            Route::get('/okulasi/create', [PmbOkulasiController::class, 'create'])->name('okulasi.create');
+            Route::post('/okulasi', [PmbOkulasiController::class, 'store'])->name('okulasi.store');
+            Route::get('/okulasi/{okulasi}/edit', [PmbOkulasiController::class, 'edit'])->name('okulasi.edit');
+            Route::put('/okulasi/{okulasi}', [PmbOkulasiController::class, 'update'])->name('okulasi.update');
+            Route::delete('/okulasi/{okulasi}', [PmbOkulasiController::class, 'destroy'])->name('okulasi.destroy');
 
             // Monitoring
-            Route::get('/monitoring', [PembibitanController::class, 'monitoringIndex'])->name('monitoring.index');
-            Route::get('/monitoring/create', [PembibitanController::class, 'monitoringCreate'])->name('monitoring.create');
-            Route::post('/monitoring', [PembibitanController::class, 'monitoringStore'])->name('monitoring.store');
-            Route::get('/monitoring/{monitoring}/edit', [PembibitanController::class, 'monitoringEdit'])->name('monitoring.edit');
-            Route::put('/monitoring/{monitoring}', [PembibitanController::class, 'monitoringUpdate'])->name('monitoring.update');
-            Route::delete('/monitoring/{monitoring}', [PembibitanController::class, 'monitoringDestroy'])->name('monitoring.destroy');
+            Route::get('/monitoring', [PmbMonitoringController::class, 'index'])->name('monitoring.index');
+            Route::get('/monitoring/create', [PmbMonitoringController::class, 'create'])->name('monitoring.create');
+            Route::post('/monitoring', [PmbMonitoringController::class, 'store'])->name('monitoring.store');
+            Route::get('/monitoring/{monitoring}/edit', [PmbMonitoringController::class, 'edit'])->name('monitoring.edit');
+            Route::put('/monitoring/{monitoring}', [PmbMonitoringController::class, 'update'])->name('monitoring.update');
+            Route::delete('/monitoring/{monitoring}', [PmbMonitoringController::class, 'destroy'])->name('monitoring.destroy');
 
             // Jadwal
-            Route::get('/jadwal', [PembibitanController::class, 'jadwalIndex'])->name('jadwal.index');
-            Route::get('/jadwal/create', [PembibitanController::class, 'jadwalCreate'])->name('jadwal.create');
-            Route::post('/jadwal', [PembibitanController::class, 'jadwalStore'])->name('jadwal.store');
-            Route::get('/jadwal/{jadwal}/edit', [PembibitanController::class, 'jadwalEdit'])->name('jadwal.edit');
-            Route::put('/jadwal/{jadwal}', [PembibitanController::class, 'jadwalUpdate'])->name('jadwal.update');
-            Route::delete('/jadwal/{jadwal}', [PembibitanController::class, 'jadwalDestroy'])->name('jadwal.destroy');
-            Route::patch('/jadwal/{jadwal}/selesai', [PembibitanController::class, 'jadwalSelesai'])->name('jadwal.selesai');
+            Route::get('/jadwal', [PmbJadwalController::class, 'index'])->name('jadwal.index');
+            Route::get('/jadwal/create', [PmbJadwalController::class, 'create'])->name('jadwal.create');
+            Route::post('/jadwal', [PmbJadwalController::class, 'store'])->name('jadwal.store');
+            Route::get('/jadwal/{jadwal}/edit', [PmbJadwalController::class, 'edit'])->name('jadwal.edit');
+            Route::put('/jadwal/{jadwal}', [PmbJadwalController::class, 'update'])->name('jadwal.update');
+            Route::delete('/jadwal/{jadwal}', [PmbJadwalController::class, 'destroy'])->name('jadwal.destroy');
+            Route::patch('/jadwal/{jadwal}/selesai', [PmbJadwalController::class, 'selesai'])->name('jadwal.selesai');
+
+            // Riwayat Perkembangan Bibit (berbasis Audit Trail)
+            Route::get('/riwayat-perkembangan', [PmbRiwayatController::class, 'index'])->name('riwayat.index');
+
+            // Katalog Daun
+            Route::get('/katalog-daun', [PmbKatalogDaunController::class, 'index'])->name('katalog.index');
+            Route::get('/katalog-daun/create', [PmbKatalogDaunController::class, 'create'])->name('katalog.create');
+            Route::post('/katalog-daun', [PmbKatalogDaunController::class, 'store'])->name('katalog.store');
+            Route::get('/katalog-daun/{katalog}/edit', [PmbKatalogDaunController::class, 'edit'])->name('katalog.edit');
+            Route::put('/katalog-daun/{katalog}', [PmbKatalogDaunController::class, 'update'])->name('katalog.update');
+            Route::delete('/katalog-daun/{katalog}', [PmbKatalogDaunController::class, 'destroy'])->name('katalog.destroy');
 
             // Laporan
-            Route::get('/laporan', [PembibitanController::class, 'laporan'])->name('laporan');
+            Route::get('/laporan', [PmbLaporanController::class, 'index'])->name('laporan');
         });
 
         // ── Portal Pertumbuhan ────────────────────────────────

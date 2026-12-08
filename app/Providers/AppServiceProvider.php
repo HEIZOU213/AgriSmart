@@ -9,7 +9,12 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Http\Request;
 use Illuminate\Cache\RateLimiting\Limit;
+use App\Models\Bibit;
+use App\Models\HasilOkulasi;
+use App\Models\JadwalPerawatanBibit;
 use App\Models\Keranjang;
+use App\Models\MonitoringBibit;
+use App\Observers\PembibitanAuditObserver;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -46,5 +51,10 @@ class AppServiceProvider extends ServiceProvider
 
             $view->with('cartCount', $cartCount);
         });
+
+        Bibit::observe(PembibitanAuditObserver::class);
+        HasilOkulasi::observe(PembibitanAuditObserver::class);
+        MonitoringBibit::observe(PembibitanAuditObserver::class);
+        JadwalPerawatanBibit::observe(PembibitanAuditObserver::class);
     }
 }

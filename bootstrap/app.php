@@ -5,6 +5,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 
 // Impor middleware
+use App\Http\Middleware\AuditContextMiddleware;
 use App\Http\Middleware\CheckRole;
 use App\Http\Middleware\UserActivity; 
 
@@ -30,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         
         // A. Untuk Website (Browser)
         $middleware->appendToGroup('web', UserActivity::class);
+        $middleware->appendToGroup('web', AuditContextMiddleware::class);
 
         // B. Untuk Mobile App (API) -- TAMBAHKAN BARIS INI
         $middleware->appendToGroup('api', UserActivity::class);
