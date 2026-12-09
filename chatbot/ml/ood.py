@@ -49,16 +49,26 @@ def reference_matrix(pipe, in_domain_texts):
 
 def features(pipe, texts, ref):
     """-> (kelas prediksi, prob maks. semua kelas, prob maks. kelas in-domain, kemiripan kosinus maks. ke ref)."""
-    prep, tfidf, svm = pipe.named_steps["prep"], pipe.named_steps["tfidf"], pipe.named_steps["svm"]
+    return features_bersih(pipe, pipe.named_steps["prep"].transform(list(texts)), ref)
+
+
+def features_bersih(pipe, cleaned, ref):
+    """Seperti features(), tetapi teks SUDAH melewati prapemrosesan (tidak diulang)."""
+    pred, pmax, p_in, sim, _ = _skor(pipe, cleaned, ref)
+    return pred, pmax, p_in, sim
+
+
+def _skor(pipe, cleaned, ref):
+    tfidf, svm = pipe.named_steps["tfidf"], pipe.named_steps["svm"]
     classes = list(svm.classes_)
-    q = tfidf.transform(prep.transform(list(texts)))
+    q = tfidf.transform(list(cleaned))
     proba = svm.predict_proba(q)
     arg = proba.argmax(axis=1)
     pred = np.array([classes[i] for i in arg])
     in_idx = [i for i, c in enumerate(classes) if c != OOD]
     p_in = proba[:, in_idx].max(axis=1)
     sim = np.asarray((q @ ref.T).max(axis=1).todense()).ravel()
-    return pred, proba.max(axis=1), p_in, sim
+    return pred, proba.max(axis=1), p_in, sim, proba
 
 
 def decide(method, pred, pmax, sim, tp, ts):
@@ -126,8 +136,10 @@ class ChatbotModel:
         if len(toks) == 1 and toks[0] in KATA_TANYA_SAJA:      # hanya kata tanya/ajakan tanpa isi: tidak ada yang bisa dijawab
             return {"input": text, "prapemrosesan": cleaned, "intent": None, "confidence": 0.0, "similarity": 0.0,
                     "fallback": True, "alasan": "hanya kata tanya tanpa topik", "top": []}
-        pred, pmax, sim, ok = self.accept([text])
-        proba = self.pipe.predict_proba([text])[0]
+        # Prapemrosesan (koreksi typo + stemming) hanya dijalankan SEKALI per pertanyaan; hasilnya dipakai ulang di bawah.
+        pred, pmax, _, sim, proba_all = _skor(self.pipe, [cleaned], self.ref)
+        ok = decide(self.method, pred, pmax, sim, self.tau_p, self.tau_s)
+        proba = proba_all[0]
         classes = self.pipe.named_steps["svm"].classes_
         order = np.argsort(proba)[::-1]
         reasons = []

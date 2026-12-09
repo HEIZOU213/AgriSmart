@@ -28,8 +28,20 @@ class AsistenController extends Controller
 
     public function pesan(Request $request): JsonResponse
     {
-        $data = $request->validate(['pesan' => ['required', 'string', 'max:300']]);
+        $data = $request->validate([
+            'pesan' => ['required', 'string', 'max:300'],
+            // Melanjutkan percakapan dari riwayat. Tanpa ini, pesan masuk ke percakapan aktif (atau percakapan baru).
+            'percakapan_id' => ['nullable', 'integer', 'min:1'],
+        ]);
         $user = $request->user();
+
+        $lanjut = null;
+        if (!empty($data['percakapan_id'])) {
+            $lanjut = ChatbotPercakapan::find($data['percakapan_id']);
+            if (!$lanjut || (int) $lanjut->id_pengguna !== (int) $user->id) {   // bukan milik pengguna: tolak sebelum memanggil layanan
+                return $this->galat('Percakapan tidak ditemukan atau bukan milik Anda.', 403);
+            }
+        }
 
         $token = $user->createToken('chatbot-sementara', ['chatbot'], now()->addMinutes(5));
         try {
@@ -62,7 +74,7 @@ class AsistenController extends Controller
         $idPercakapan = null;
         if ($sukses) {
             try {
-                $p = $this->percakapanAktif($user);
+                $p = $lanjut ? $this->aktifkan($lanjut) : $this->percakapanAktif($user);
                 ChatbotPesan::create([
                     'id_percakapan' => $p->id_percakapan,
                     'id_intent' => $intent ? ChatbotIntent::where('nama_intent', $intent)->value('id_intent') : null,
@@ -91,18 +103,26 @@ class AsistenController extends Controller
     public function riwayat(Request $request): JsonResponse
     {
         $uid = $request->user()->id;
-        $daftar = ChatbotPercakapan::where('id_pengguna', $uid)->withCount('pesan')
+        $daftar = ChatbotPercakapan::where('id_pengguna', $uid)->withCount('pesan')->withMax('pesan', 'timestamp')
             ->orderByDesc('id_percakapan')->limit(self::MAKS_RIWAYAT)->get();
         $pertama = ChatbotPesan::whereIn('id_percakapan', $daftar->pluck('id_percakapan'))
             ->orderBy('id_pesan')->get(['id_percakapan', 'teks_pertanyaan'])->unique('id_percakapan')
             ->pluck('teks_pertanyaan', 'id_percakapan');
+        $batas = now()->subMinutes((int) config('chatbot.sesi_menit', 60));
 
-        return response()->json(['percakapan' => $daftar->filter(fn ($p) => $p->pesan_count > 0)->map(fn ($p) => [
-            'id' => $p->id_percakapan,
-            'mulai' => $p->waktu_mulai->timezone(config('app.timezone'))->format('d M Y H:i'),
-            'jumlah' => $p->pesan_count,
-            'cuplikan' => mb_substr((string) ($pertama[$p->id_percakapan] ?? ''), 0, 60),
-        ])->values()])->header('Cache-Control', 'no-store');
+        return response()->json(['percakapan' => $daftar->filter(fn ($p) => $p->pesan_count > 0)->map(function ($p) use ($pertama, $batas) {
+            $terakhir = Carbon::parse($p->pesan_max_timestamp ?? $p->waktu_mulai)->timezone(config('app.timezone'));
+
+            return [
+                'id' => $p->id_percakapan,
+                'mulai' => $p->waktu_mulai->timezone(config('app.timezone'))->format('d M Y H:i'),
+                'terakhir' => $terakhir->toIso8601String(),
+                'jumlah' => $p->pesan_count,
+                'cuplikan' => mb_substr((string) ($pertama[$p->id_percakapan] ?? ''), 0, 60),
+                // percakapan yang masih "berjalan" (status aktif dan belum melewati batas tak aktif): widget memulihkannya saat dibuka
+                'aktif' => $p->status === 'aktif' && $terakhir->gte($batas),
+            ];
+        })->values()])->header('Cache-Control', 'no-store');
     }
 
     /** Isi satu percakapan. Bukan milik pengguna -> 403 (mis. IDOR dengan menebak ID). */
@@ -160,6 +180,18 @@ class AsistenController extends Controller
         ChatbotPercakapan::where('id_pengguna', $request->user()->id)->where('status', 'aktif')->update(['status' => 'selesai']);
 
         return response()->json(['ok' => true])->header('Cache-Control', 'no-store');
+    }
+
+    /** Jadikan percakapan lama sebagai percakapan aktif (yang lain diakhiri), supaya pesan baru menyambung ke sana. */
+    private function aktifkan(ChatbotPercakapan $p): ChatbotPercakapan
+    {
+        ChatbotPercakapan::where('id_pengguna', $p->id_pengguna)->where('id_percakapan', '!=', $p->id_percakapan)
+            ->where('status', 'aktif')->update(['status' => 'selesai']);
+        if ($p->status !== 'aktif') {
+            $p->update(['status' => 'aktif']);
+        }
+
+        return $p;
     }
 
     private function percakapanAktif(User $user): ChatbotPercakapan

@@ -16,6 +16,9 @@ use App\Models\Keranjang;
 use App\Models\MonitoringBibit;
 use App\Models\PengadaanBibit;
 use App\Observers\PembibitanAuditObserver;
+use App\Models\ChatbotDataset;
+use App\Models\ChatbotIntent;
+use App\Observers\ChatbotDataObserver;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -36,6 +39,10 @@ class AppServiceProvider extends ServiceProvider
         if (config('app.env') === 'production' || request()->isSecure() || request()->header('X-Forwarded-Proto') === 'https') {
             URL::forceScheme('https');
         }
+
+        // Penanda "perlu latih ulang model" (menu Latih Model di panel admin)
+        ChatbotDataset::observe(ChatbotDataObserver::class);
+        ChatbotIntent::observe(ChatbotDataObserver::class);
 
         // PENCEGAHAN BRUTE FORCE LOGIN & OTP
         RateLimiter::for('auth', function (Request $request) {

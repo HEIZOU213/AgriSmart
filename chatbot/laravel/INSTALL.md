@@ -103,7 +103,7 @@ php tests/api_test.php          # harus berakhir: "HASIL: 61 lulus, 0 gagal"
 ## Widget web "Asisten Virtual" (opsional, setelah endpoint API terpasang)
 
 Tombol **Asisten Virtual** mengambang di pojok kanan bawah semua halaman portal pekebun (`/portal` dan semua modulnya).
-Kartu "Asisten Virtual" di `/portal` (yang sebelumnya "Segera Hadir") kini aktif dan membuka widget yang sama.
+Chatbot hanya berupa widget; tidak ada kartu portal tersendiri untuk chatbot.
 
 | File | Perubahan |
 |---|---|
@@ -113,7 +113,6 @@ Kartu "Asisten Virtual" di `/portal` (yang sebelumnya "Segera Hadir") kini aktif
 | `resources/views/partials/asisten-widget.blade.php` | **baru**: pemasangan widget (hanya untuk pengguna login) |
 | `resources/views/components/portal-layout.blade.php`, `portal-selection-layout.blade.php` | +1 baris `@include('partials.asisten-widget')` di tiap file |
 | `routes/web.php` | +1 rute di grup portal (`role:pekebun`): `POST /portal/asisten/pesan` (throttle 20/menit) |
-| `app/Http/Controllers/Portal/PortalController.php` | kartu `chatbot`: `route` ke `#asisten`, `active => true` |
 
 Alur: widget di browser -> Laravel (sesi login + CSRF) -> Flask -> `/api/chatbot/*` (Laravel). Token Sanctum dibuat **di server**
 untuk satu pertanyaan (berlaku 5 menit, dihapus setelah dipakai) dan **tidak pernah dikirim ke browser**; browser hanya menerima
@@ -160,7 +159,7 @@ Tambahan di `.env` (opsional): `CHATBOT_SESI_MENIT=60`, `CHATBOT_RIWAYAT_HARI=90
 Tambahan di layanan Flask (opsional): `CHATBOT_CACHE_TTL=60` (detik cache knowledge base/pemetaan).
 
 File tambahan: `app/Models/Chatbot*.php` (6 model), `database/migrations/..._create_chatbot_tables.php`,
-`database/seeders/ChatbotSeeder.php`, `app/Http/Controllers/Admin/ChatbotController.php`, `resources/views/admin/chatbot/*` (5 tampilan),
+`database/seeders/ChatbotSeeder.php`, `app/Http/Controllers/ADM/ChatbotController.php`, `resources/views/admin/chatbot/*` (5 tampilan),
 `resources/views/partials/asisten-widget.blade.php` + `@include` di `petani-layout.blade.php`, menu "Chatbot" di `admin-layout.blade.php`,
 rute: 2 di `routes/api.php` (`knowledge/{intent}`, `mapping`), 3 riwayat + 16 admin di `routes/web.php`.
 
@@ -187,9 +186,9 @@ Pengujian (salinan SQLite saja): `tests/api_test.php` (73), `tests/web_e2e.js` (
 > chatbot untuk membaca data modul pembibitan, pertumbuhan, manajemen kebun, dan marketplace. Boleh saya buat
 > branch/PR untuk ini? Untuk modul hama dan penyakit saya buat stub dulu sampai modulnya siap.
 >
-> Tambahan (terpisah, PR kedua bila disetujui): widget chatbot "Asisten Virtual" di portal pekebun, sekaligus mengaktifkan kartu
-> yang sekarang "Segera Hadir" (1 controller, 1 partial Blade yang di-include di 2 layout portal, 1 rute di `routes/web.php`,
-> 1 config, 2 file statis, dan perubahan kecil di `PortalController`). Sudah saya uji dari login sampai jawaban di salinan SQLite.
+> Tambahan (terpisah, PR kedua bila disetujui): widget chatbot "Asisten Virtual" di halaman pekebun, berupa widget saja tanpa kartu
+> portal tersendiri (1 controller, 1 partial Blade yang di-include di layout pekebun, 1 rute di `routes/web.php`,
+> 1 config, dan 2 file statis). Sudah saya uji dari login sampai jawaban di salinan SQLite.
 
 
 ## Header keamanan dan token chatbot
