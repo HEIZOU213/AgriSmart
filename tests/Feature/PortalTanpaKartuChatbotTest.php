@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Http\Controllers\Portal\PortalController;
+use App\Http\Controllers\PUB\PubPortalController;
 use Tests\TestCase;
 
 /** Chatbot hanya berupa widget; tidak ada kartu/portal tersendiri di halaman pemilihan portal. */
@@ -10,7 +10,7 @@ class PortalTanpaKartuChatbotTest extends TestCase
 {
     public function test_daftar_portal_tidak_memuat_kartu_chatbot(): void
     {
-        $portals = app(PortalController::class)->index()->getData()['portals'];
+        $portals = app(PubPortalController::class)->index()->getData()['portals'];
 
         $this->assertNotEmpty($portals);
         $this->assertNotContains('chatbot', array_column($portals, 'key'));
