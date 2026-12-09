@@ -14,6 +14,7 @@ use App\Models\HasilOkulasi;
 use App\Models\JadwalPerawatanBibit;
 use App\Models\Keranjang;
 use App\Models\MonitoringBibit;
+use App\Models\PengadaanBibit;
 use App\Observers\PembibitanAuditObserver;
 
 class AppServiceProvider extends ServiceProvider
@@ -61,5 +62,6 @@ RateLimiter::for('chatbot', function (Request $request) {
         HasilOkulasi::observe(PembibitanAuditObserver::class);
         MonitoringBibit::observe(PembibitanAuditObserver::class);
         JadwalPerawatanBibit::observe(PembibitanAuditObserver::class);
+        PengadaanBibit::observe(PembibitanAuditObserver::class);
     }
 }

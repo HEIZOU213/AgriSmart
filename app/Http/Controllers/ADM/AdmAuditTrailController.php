@@ -20,29 +20,99 @@ class AdmAuditTrailController extends Controller
             ->withQueryString();
 
         $stats = [
-            'total'    => AuditTrail::count(),
-            'hari_ini' => AuditTrail::whereDate('waktu_aktivitas', today())->count(),
-            'mutasi'   => AuditTrail::whereIn('jenis_aktivitas', ['INSERT', 'UPDATE', 'DELETE'])->count(),
-            'auth'     => AuditTrail::whereIn('jenis_aktivitas', ['LOGIN', 'LOGOUT', 'AKSES'])->count(),
+            'total'       => AuditTrail::count(),
+            'hari_ini'    => AuditTrail::whereDate('waktu_aktivitas', today())->count(),
+            'mutasi'      => AuditTrail::whereIn('jenis_aktivitas', ['INSERT', 'UPDATE', 'DELETE'])->count(),
+            'auth'        => AuditTrail::whereIn('jenis_aktivitas', ['LOGIN', 'LOGOUT', 'AKSES', 'LOGIN_GAGAL', 'RESET_PASSWORD'])->count(),
+            'mencurigakan'=> AuditTrail::where('jenis_aktivitas', 'LOGIN_GAGAL')->where('waktu_aktivitas', '>=', now()->subDay())->count(),
         ];
+
+        $suspiciousAlerts = $this->detectSuspiciousActivities();
 
         $users = User::orderBy('name')->get(['id', 'name', 'username', 'email', 'role']);
 
         $modulList = [
             'autentikasi'          => 'Autentikasi',
+            'dashboard_pembibitan' => 'Dashboard Pembibitan',
             'data_bibit'           => 'Data Bibit',
+            'pengadaan_bibit'      => 'Pengadaan Bibit',
             'hasil_okulasi'        => 'Hasil Okulasi',
             'kondisi_pertumbuhan'  => 'Kondisi Pertumbuhan',
             'jadwal_perawatan'     => 'Jadwal Perawatan',
             'riwayat_perkembangan' => 'Riwayat Perkembangan',
             'katalog_daun'         => 'Katalog Daun',
+            'laporan_pembibitan'   => 'Laporan Pembibitan',
             'manajemen_pengguna'   => 'Manajemen Pengguna',
             'audit_trail'          => 'Audit Trail',
         ];
 
-        $jenisList = ['LOGIN', 'LOGOUT', 'AKSES', 'INSERT', 'UPDATE', 'DELETE'];
+        $jenisList = ['LOGIN', 'LOGIN_GAGAL', 'LOGOUT', 'RESET_PASSWORD', 'AKSES', 'INSERT', 'UPDATE', 'DELETE'];
 
-        return view('adm.adm_audit_trail.index', compact('logs', 'stats', 'users', 'modulList', 'jenisList'));
+        return view('adm.adm_audit_trail.index', compact('logs', 'stats', 'suspiciousAlerts', 'users', 'modulList', 'jenisList'));
+    }
+
+    /**
+     * Segmentasi & deteksi aktivitas yang berpotensi mencurigakan (24 jam terakhir).
+     *
+     * @return array<int, array{level: string, title: string, detail: string, filter: array<string, mixed>}>
+     */
+    private function detectSuspiciousActivities(): array
+    {
+        $alerts = [];
+        $since = now()->subDay();
+
+        // 1. Deteksi percobaan login gagal berulang (>= 3 kali dalam 24 jam)
+        $failedByIp = AuditTrail::where('jenis_aktivitas', 'LOGIN_GAGAL')
+            ->where('waktu_aktivitas', '>=', $since)
+            ->selectRaw('ip_address, COUNT(*) as total')
+            ->groupBy('ip_address')
+            ->havingRaw('COUNT(*) >= 3')
+            ->get();
+
+        foreach ($failedByIp as $row) {
+            $alerts[] = [
+                'level'  => 'high',
+                'title'  => 'Percobaan Login Gagal Berulang',
+                'detail' => "IP {$row->ip_address} tercatat {$row->total}x gagal login dalam 24 jam terakhir.",
+                'filter' => ['jenis_aktivitas' => 'LOGIN_GAGAL'],
+            ];
+        }
+
+        // 2. Deteksi percobaan login admin lewat jalur umum / ditolak
+        $adminRejects = AuditTrail::where('jenis_aktivitas', 'LOGIN_GAGAL')
+            ->where('waktu_aktivitas', '>=', $since)
+            ->where('keterangan', 'like', '%Admin%')
+            ->count();
+
+        if ($adminRejects > 0) {
+            $alerts[] = [
+                'level'  => 'medium',
+                'title'  => 'Upaya Akses Admin Tidak Sah / Ditolak',
+                'detail' => "Tercatat {$adminRejects}x upaya login akun Admin di luar jalur resmi dalam 24 jam terakhir.",
+                'filter' => ['jenis_aktivitas' => 'LOGIN_GAGAL'],
+            ];
+        }
+
+        // 3. Deteksi penghapusan data massal (>= 3 operasi DELETE oleh 1 pengguna dalam 24 jam)
+        $bulkDeletes = AuditTrail::with('user')
+            ->where('jenis_aktivitas', 'DELETE')
+            ->where('waktu_aktivitas', '>=', $since)
+            ->selectRaw('user_id, COUNT(*) as total')
+            ->groupBy('user_id')
+            ->havingRaw('COUNT(*) >= 3')
+            ->get();
+
+        foreach ($bulkDeletes as $row) {
+            $userName = $row->user?->name ?? 'Pengguna #' . $row->user_id;
+            $alerts[] = [
+                'level'  => 'medium',
+                'title'  => 'Aktivitas Penghapusan Data Tinggi',
+                'detail' => "{$userName} melakukan {$row->total}x penghapusan data dalam 24 jam terakhir.",
+                'filter' => ['jenis_aktivitas' => 'DELETE', 'user_id' => $row->user_id],
+            ];
+        }
+
+        return $alerts;
     }
 
     public function show(AuditTrail $auditTrail)

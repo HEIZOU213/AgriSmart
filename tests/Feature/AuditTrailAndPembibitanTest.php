@@ -44,6 +44,18 @@ class AuditTrailAndPembibitanTest extends TestCase
     {
         $petani = $this->makePetani();
 
+        // Login gagal tercatat sebagai LOGIN_GAGAL
+        $this->post('/login-otp', [
+            'email'    => 'syahri_petani',
+            'password' => 'salah_password',
+        ])->assertSessionHasErrors('password');
+
+        $this->assertDatabaseHas('audit_trail', [
+            'user_id'         => $petani->id,
+            'modul'           => 'autentikasi',
+            'jenis_aktivitas' => 'LOGIN_GAGAL',
+        ]);
+
         $this->post('/login-otp', [
             'email'    => 'syahri_petani',
             'password' => 'password123',
@@ -84,6 +96,14 @@ class AuditTrailAndPembibitanTest extends TestCase
             'kondisi'       => 'sehat',
             'tanggal_semai' => '2026-06-10',
         ])->assertRedirect(route('portal.pembibitan.bibit.index'));
+
+        // Duplikat kode_bibit ditolak validasi
+        $this->actingAs($petani)->post(route('portal.pembibitan.bibit.store'), [
+            'kode_bibit'    => 'BIB-001',
+            'nama_varietas' => 'Bawor',
+            'status'        => 'aktif',
+            'kondisi'       => 'sehat',
+        ])->assertSessionHasErrors('kode_bibit');
 
         $bibit = Bibit::where('kode_bibit', 'BIB-001')->firstOrFail();
 
@@ -139,9 +159,23 @@ class AuditTrailAndPembibitanTest extends TestCase
             'jenis_aktivitas' => 'UPDATE',
             'id_record'       => $jadwal->id,
         ]);
+
+        // 5. Pengadaan Bibit tercatat di audit_trail
+        $this->actingAs($petani)->post(route('portal.pembibitan.pengadaan.store'), [
+            'nama_supplier' => 'CV Bibit Unggul',
+            'nama_varietas' => 'Bawor',
+            'jumlah'        => 5,
+            'harga_satuan'  => 50000,
+            'tanggal'       => '2026-07-10',
+        ])->assertRedirect(route('portal.pembibitan.pengadaan.index'));
+
+        $this->assertDatabaseHas('audit_trail', [
+            'modul'           => 'pengadaan_bibit',
+            'jenis_aktivitas' => 'INSERT',
+        ]);
     }
 
-    public function test_satu_bibit_satu_kondisi_filter_anomaly_guard_dan_koreksi_grafik(): void
+    public function test_satu_bibit_satu_kondisi_filter_anomaly_guard_ketat_dan_riwayat_terpisah(): void
     {
         $petani = $this->makePetani();
         $bibit = Bibit::create([
@@ -154,11 +188,11 @@ class AuditTrailAndPembibitanTest extends TestCase
             'tanggal_semai' => '2026-06-10',
         ]);
 
-        // Input kondisi awal pertama: normal 20 cm, 10 daun
+        // Input kondisi awal pertama: normal 14 cm, 8 daun
         $this->actingAs($petani)->post(route('portal.pembibitan.monitoring.store'), [
             'bibit_id'    => $bibit->id,
-            'tinggi_cm'   => 20,
-            'jumlah_daun' => 10,
+            'tinggi_cm'   => 14,
+            'jumlah_daun' => 8,
             'kondisi'     => 'sehat',
             'tanggal'     => '2026-07-01',
         ])->assertRedirect(route('portal.pembibitan.monitoring.index'));
@@ -168,8 +202,8 @@ class AuditTrailAndPembibitanTest extends TestCase
         // Tidak boleh membuat baris kedua untuk bibit yang sama (1 bibit = 1 kondisi aktif)
         $this->actingAs($petani)->post(route('portal.pembibitan.monitoring.store'), [
             'bibit_id'    => $bibit->id,
-            'tinggi_cm'   => 22,
-            'jumlah_daun' => 11,
+            'tinggi_cm'   => 16,
+            'jumlah_daun' => 10,
             'kondisi'     => 'sehat',
             'tanggal'     => '2026-07-05',
         ])->assertSessionHasErrors('bibit_id');
@@ -180,61 +214,73 @@ class AuditTrailAndPembibitanTest extends TestCase
             ->get(route('portal.pembibitan.monitoring.create', ['bibit_id' => $bibit->id]))
             ->assertRedirect(route('portal.pembibitan.monitoring.edit', $monitoring));
 
-        // Update kondisi pada tanggal baru dengan salah ketik ekstrem (250 cm) -> ditahan anomaly_warning
+        // Update kondisi salah ketik 14 -> 160 cm -> WAJIB ditolak walaupun mencoba kirim confirm_anomaly
         $res = $this->actingAs($petani)->put(route('portal.pembibitan.monitoring.update', $monitoring), [
-            'bibit_id'    => $bibit->id,
-            'tinggi_cm'   => 250,
-            'jumlah_daun' => 12,
-            'kondisi'     => 'sehat',
-            'tanggal'     => '2026-07-10',
-        ]);
-        $res->assertSessionHas('anomaly_warning');
-        $this->assertEquals(20.0, (float) $monitoring->fresh()->tinggi_cm);
-
-        // Simulasi jika terlanjur disimpan dengan confirm_anomaly=1 pada 2026-07-10 lalu dikoreksi menjadi 25 cm
-        $this->actingAs($petani)->put(route('portal.pembibitan.monitoring.update', $monitoring), [
             'bibit_id'        => $bibit->id,
-            'tinggi_cm'       => 250,
-            'jumlah_daun'     => 12,
+            'tinggi_cm'       => 160,
+            'jumlah_daun'     => 10,
             'kondisi'         => 'sehat',
             'tanggal'         => '2026-07-10',
             'confirm_anomaly' => '1',
-        ])->assertRedirect(route('portal.pembibitan.monitoring.index'));
+        ]);
+        $res->assertSessionHas('anomaly_warning');
+        $res->assertSessionHasErrors('tinggi_cm');
+        $this->assertEquals(14.0, (float) $monitoring->fresh()->tinggi_cm);
 
-        // Koreksi ke 25 cm pada tanggal yang sama (2026-07-10)
+        // Input wajar 14 -> 16 cm pada 2026-07-10 berhasil disimpan
         $this->actingAs($petani)->put(route('portal.pembibitan.monitoring.update', $monitoring), [
             'bibit_id'    => $bibit->id,
-            'tinggi_cm'   => 25,
-            'jumlah_daun' => 12,
+            'tinggi_cm'   => 16,
+            'jumlah_daun' => 10,
             'kondisi'     => 'sehat',
             'tanggal'     => '2026-07-10',
         ])->assertRedirect(route('portal.pembibitan.monitoring.index'));
 
-        // Grafik dari audit_trail tetap punya 2 titik (2026-07-01: 20cm & 2026-07-10: 25cm terkoreksi)
+        // Grafik dari audit_trail punya 2 titik (14cm -> 16cm) dan summary laju pertumbuhan (+2 cm, +2 daun)
         $chart = AuditTrailService::buildGrowthChartFromAuditTrail($bibit->id);
-        $this->assertEquals([20.0, 25.0], $chart['tinggi']);
-        $this->assertEquals([10, 12], $chart['daun']);
-        $this->assertEquals(1, $chart['corrected_count']);
+        $this->assertEquals([14.0, 16.0], $chart['tinggi']);
+        $this->assertEquals([8, 10], $chart['daun']);
+        $this->assertEquals(2.0, $chart['summary']['selisih_tinggi']);
+        $this->assertEquals(2, $chart['summary']['selisih_daun']);
         $this->assertEmpty($chart['anomalies']);
+
+        // Tambah 1 hasil okulasi untuk menguji pemisahan Timeline Perkembangan vs Aktivitas yang Dilakukan
+        HasilOkulasi::create([
+            'user_id'         => $petani->id,
+            'bibit_id'        => $bibit->id,
+            'tanggal_okulasi' => '2026-07-12',
+            'batang_bawah'    => 'Durian Lokal',
+            'batang_atas'     => 'Entres Bawor',
+            'status_okulasi'  => 'berhasil',
+        ]);
 
         // Uji filter di halaman Kondisi Pertumbuhan
         $this->actingAs($petani)
             ->get(route('portal.pembibitan.monitoring.index', ['kondisi' => 'sehat', 'search' => 'BIB-002']))
             ->assertOk()
             ->assertSee('BIB-002')
-            ->assertSee('25 cm');
+            ->assertSee('16 cm');
 
         $this->actingAs($petani)
             ->get(route('portal.pembibitan.monitoring.index', ['kondisi' => 'kritis']))
             ->assertOk()
             ->assertDontSee('BIB-002');
 
-        // Halaman Riwayat Perkembangan dapat diakses & menampilkan kode bibit
+        // Halaman Riwayat Perkembangan (mode per-bibit & spesifik bibit) menampilkan timeline, aktivitas terpisah, & grafik
+        $this->actingAs($petani)
+            ->get(route('portal.pembibitan.riwayat.index'))
+            ->assertOk()
+            ->assertSee('BIB-002')
+            ->assertSee('Timeline Perkembangan Bibit')
+            ->assertSee('Aktivitas yang Dilakukan')
+            ->assertSee('Entres Bawor')
+            ->assertSee('Grafik Pertumbuhan Bibit');
+
         $this->actingAs($petani)
             ->get(route('portal.pembibitan.riwayat.index', ['bibit_id' => $bibit->id]))
             ->assertOk()
             ->assertSee('BIB-002')
-            ->assertSee('Grafik Pertumbuhan Bibit');
+            ->assertSee('Laju Tinggi');
     }
 
     public function test_katalog_daun_dan_admin_audit_trail_monitoring(): void

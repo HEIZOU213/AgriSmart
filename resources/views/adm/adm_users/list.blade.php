@@ -56,7 +56,12 @@
                                         </div>
                                         <div class="ml-4">
                                             <div class="text-sm font-bold text-slate-900">{{ $user->name }}</div>
-                                            <div class="text-xs text-slate-500 capitalize">{{ $user->role }}</div>
+                                            <div class="text-xs text-slate-500">
+                                                @if($user->username)
+                                                    <span class="font-mono text-emerald-700 font-semibold">{{ '@' . $user->username }}</span> &bull;
+                                                @endif
+                                                <span class="capitalize">{{ $user->role }}</span>
+                                            </div>
                                         </div>
                                     </div>
                                 </td>

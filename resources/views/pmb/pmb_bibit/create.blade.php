@@ -31,7 +31,7 @@
     @endif
 
     <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-8">
-        <form action="{{ route('portal.pembibitan.bibit.store') }}" method="POST" class="space-y-4">
+        <form action="{{ route('portal.pembibitan.bibit.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
             @csrf
             {{-- Default 1 bibit per kode tag --}}
             <input type="hidden" name="jumlah" value="1">
@@ -131,6 +131,14 @@
                     <input type="date" name="tanggal_semai" value="{{ old('tanggal_semai', date('Y-m-d')) }}" 
                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-green-500 outline-none text-sm font-semibold text-slate-800">
                 </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Foto Bibit (Opsional)</label>
+                <input type="file" name="foto_bibit" accept="image/jpeg,image/png,image/jpg,image/webp"
+                       class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-green-500 outline-none text-xs text-slate-700 bg-slate-50 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-green-100 file:text-green-700 hover:file:bg-green-200">
+                <p class="text-[11px] text-slate-400 mt-1">Format JPG, PNG, atau WEBP (maks. 2 MB). Ditampilkan pada Detail Bibit di Riwayat Perkembangan.</p>
+                @error('foto_bibit')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
             </div>
 
             <div>

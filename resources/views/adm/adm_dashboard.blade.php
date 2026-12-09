@@ -16,7 +16,7 @@
                     Admin Panel
                 </div>
                 <h2 class="text-3xl md:text-4xl font-extrabold text-slate-900 leading-tight">
-                    Halo, <span class="text-green-600">{{ Auth::user()->nama }}</span> 
+                    Halo, <span class="text-green-600">{{ Auth::user()->name }}</span> 
                 </h2>
                 <p class="text-slate-500 mt-2 text-lg font-medium">
                     Pantau pertumbuhan ekosistem AgriSmart hari ini.

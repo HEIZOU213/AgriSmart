@@ -38,8 +38,12 @@ class AuditContextMiddleware
             return;
         }
 
-        // Hindari spam log jika pengguna me-refresh halaman yang sama dalam 45 detik
-        $cacheKey = 'audit_access_' . Auth::id() . '_' . $routeName;
+        // Hindari spam log jika pengguna me-refresh halaman yang sama dalam 45 detik (sertakan target bibit/record)
+        $targetParam = $request->input('bibit_id') ?? implode('_', array_map(
+            fn ($p) => $p instanceof \Illuminate\Database\Eloquent\Model ? (string) $p->getKey() : (string) $p,
+            $request->route()?->parameters() ?? []
+        ));
+        $cacheKey = 'audit_access_' . Auth::id() . '_' . $routeName . '_' . $targetParam;
         if (session()->has($cacheKey) && now()->timestamp - (int) session($cacheKey) < 45) {
             return;
         }
@@ -47,8 +51,15 @@ class AuditContextMiddleware
 
         $bibitId = null;
         $kodeBibit = null;
-        if ($routeName === 'portal.pembibitan.riwayat.index' && $request->filled('bibit_id')) {
+        if ($request->filled('bibit_id')) {
             $bibitId = (int) $request->input('bibit_id');
+            $kodeBibit = \App\Models\Bibit::where('id', $bibitId)->value('kode_bibit');
+        } else {
+            $routeBibit = $request->route('bibit');
+            if ($routeBibit instanceof \App\Models\Bibit) {
+                $bibitId = $routeBibit->id;
+                $kodeBibit = $routeBibit->kode_bibit;
+            }
         }
 
         AuditTrailService::log(

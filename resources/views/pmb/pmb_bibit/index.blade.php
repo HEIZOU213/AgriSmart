@@ -116,7 +116,14 @@
                 $cc = ['sehat'=>'bg-green-100 text-green-700','kurang_sehat'=>'bg-yellow-100 text-yellow-700','kritis'=>'bg-red-100 text-red-700'][$b->kondisi] ?? 'bg-slate-100 text-slate-600';
             @endphp
             <tr class="hover:bg-slate-50 transition-colors">
-                <td class="px-5 py-3 font-mono font-bold text-slate-700 whitespace-nowrap">{{ $b->kode_bibit }}</td>
+                <td class="px-5 py-3 font-mono font-bold text-slate-700 whitespace-nowrap">
+                    <div class="flex items-center gap-2.5">
+                        @if($b->foto_bibit)
+                            <img src="{{ asset('storage/' . $b->foto_bibit) }}" alt="{{ $b->kode_bibit }}" class="w-8 h-8 rounded-lg object-cover border border-slate-200 flex-shrink-0">
+                        @endif
+                        <span>{{ $b->kode_bibit }}</span>
+                    </div>
+                </td>
                 <td class="px-5 py-3 font-semibold text-slate-800 whitespace-nowrap">
                     {{ $b->nama_varietas }}
                     @if($b->jumlah > 1)

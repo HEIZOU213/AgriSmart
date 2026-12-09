@@ -35,17 +35,20 @@ class AuthOtpController extends Controller
         $user = User::where('email', $login)->orWhere('username', $login)->first();
 
         if (!$user) {
+            AuditTrailService::logFailedLogin($login, null, 'Akun tidak ditemukan (OTP/Web)', $request);
             return back()->withErrors(['email' => 'Email atau username ini belum terdaftar.'])->withInput();
         }
 
         // Cek Password
         if (!Hash::check($request->password, $user->password)) {
+            AuditTrailService::logFailedLogin($login, $user, 'Kata sandi salah (OTP/Web)', $request);
             return back()->withErrors(['password' => 'Kata sandi salah.']);
         }
 
         // --- 🛡️ SATPAM (LOGIKA KEAMANAN ADMIN) ---
         // Akun Admin DILARANG masuk lewat form login umum / OTP
         if ($user->role === 'admin') {
+            AuditTrailService::logFailedLogin($login, $user, 'Admin mencoba login melalui jalur umum', $request);
             return back()->withErrors([
                 'email' => 'Akun Admin DILARANG masuk lewat sini! Gunakan jalur khusus Master Control.',
             ])->withInput();
@@ -128,6 +131,7 @@ class AuthOtpController extends Controller
             return $this->redirectBasedOnRole($user);
         }
 
+        AuditTrailService::logFailedLogin((string) $email, $user, 'Kode OTP salah atau kedaluwarsa', $request);
         return back()->withErrors(['otp' => 'Kode salah atau sudah kedaluwarsa.']);
     }
 

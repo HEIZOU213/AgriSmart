@@ -14,7 +14,7 @@
     </x-slot>
 
     {{-- Kartu Statistik Ringkas --}}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
             <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Log Aktivitas</p>
             <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ number_format($stats['total']) }}</p>
@@ -28,10 +28,40 @@
             <p class="text-2xl font-extrabold text-blue-700 mt-1">{{ number_format($stats['mutasi']) }}</p>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-            <p class="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">Login / Logout / Akses</p>
+            <p class="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">Autentikasi & Akses</p>
             <p class="text-2xl font-extrabold text-emerald-700 mt-1">{{ number_format($stats['auth']) }}</p>
         </div>
+        <div class="bg-white rounded-2xl border {{ ($stats['mencurigakan'] ?? 0) > 0 ? 'border-red-200 bg-red-50/40' : 'border-slate-200' }} shadow-sm p-4 col-span-2 lg:col-span-1">
+            <p class="text-[11px] font-bold {{ ($stats['mencurigakan'] ?? 0) > 0 ? 'text-red-600' : 'text-slate-400' }} uppercase tracking-wider">Login Gagal (24 Jam)</p>
+            <p class="text-2xl font-extrabold {{ ($stats['mencurigakan'] ?? 0) > 0 ? 'text-red-700' : 'text-slate-700' }} mt-1">{{ number_format($stats['mencurigakan'] ?? 0) }}</p>
+        </div>
     </div>
+
+    {{-- Panel Deteksi Aktivitas Mencurigakan (Segmentasi Log) --}}
+    @if(!empty($suspiciousAlerts))
+        <div class="mb-6 bg-red-50/90 border border-red-200 rounded-2xl p-4 space-y-2.5 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+                <h3 class="text-xs font-extrabold text-red-800 uppercase tracking-wider flex items-center gap-2">
+                    <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    Deteksi Aktivitas Berpotensi Mencurigakan (24 Jam Terakhir)
+                </h3>
+                <span class="px-2.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-bold">{{ count($suspiciousAlerts) }} Temuan</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                @foreach($suspiciousAlerts as $alert)
+                    <div class="bg-white border border-red-200 rounded-xl p-3 flex items-center justify-between gap-3">
+                        <div class="text-xs">
+                            <p class="font-bold text-red-800">{{ $alert['title'] }}</p>
+                            <p class="text-slate-600 mt-0.5">{{ $alert['detail'] }}</p>
+                        </div>
+                        <a href="{{ route('admin.audit-trail.index', $alert['filter']) }}" class="px-3 py-1.5 bg-red-100 hover:bg-red-600 hover:text-white text-red-700 text-[11px] font-bold rounded-lg whitespace-nowrap transition">
+                            Telusuri
+                        </a>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
 
     {{-- Filter & Segmentasi Log --}}
     <form method="GET" action="{{ route('admin.audit-trail.index') }}" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-6">
@@ -108,13 +138,15 @@
                     @forelse($logs as $log)
                         @php
                             $badge = match($log->jenis_aktivitas) {
-                                'LOGIN'  => 'bg-emerald-100 text-emerald-700',
-                                'LOGOUT' => 'bg-slate-200 text-slate-700',
-                                'AKSES'  => 'bg-sky-100 text-sky-700',
-                                'INSERT' => 'bg-green-100 text-green-700',
-                                'UPDATE' => 'bg-blue-100 text-blue-700',
-                                'DELETE' => 'bg-red-100 text-red-700',
-                                default  => 'bg-slate-100 text-slate-600',
+                                'LOGIN'          => 'bg-emerald-100 text-emerald-700',
+                                'LOGIN_GAGAL'    => 'bg-rose-100 text-rose-800 ring-1 ring-rose-300',
+                                'RESET_PASSWORD' => 'bg-amber-100 text-amber-800',
+                                'LOGOUT'         => 'bg-slate-200 text-slate-700',
+                                'AKSES'          => 'bg-sky-100 text-sky-700',
+                                'INSERT'         => 'bg-green-100 text-green-700',
+                                'UPDATE'         => 'bg-blue-100 text-blue-700',
+                                'DELETE'         => 'bg-red-100 text-red-700',
+                                default          => 'bg-slate-100 text-slate-600',
                             };
                         @endphp
                         <tr class="hover:bg-slate-50/80 transition-colors">

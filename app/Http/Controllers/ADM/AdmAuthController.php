@@ -38,6 +38,8 @@ class AdmAuthController extends Controller
         }
 
         // 3. Jika Gagal Login
+        $targetUser = \App\Models\User::where($loginField, $request->email)->first();
+        AuditTrailService::logFailedLogin((string) $request->email, $targetUser, 'Login Master Control Admin gagal', $request);
         return back()->withErrors([
             'email' => 'Kredensial tidak cocok atau akun bukan admin.',
         ]);

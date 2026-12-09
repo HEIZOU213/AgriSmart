@@ -72,7 +72,7 @@ class PmbMonitoringController extends PmbBaseController
         }
 
         $bibitList = Bibit::where('user_id', $userId)
-            ->where('status', '!=', 'mati')
+            ->whereNotIn('status', ['mati', 'ditanam'])
             ->whereDoesntHave('monitoring')
             ->orderBy('kode_bibit')
             ->get();
@@ -140,19 +140,18 @@ class PmbMonitoringController extends PmbBaseController
             'tanggal'     => 'required|date',
         ]);
 
-        if (!$request->boolean('confirm_anomaly')) {
-            [$baselineTinggi, $baselineDaun] = $this->resolveAnomalyBaseline($monitoring, $data['tanggal']);
-            $anomalyMessage = $this->detectInputAnomaly(
-                $baselineTinggi,
-                $baselineDaun,
-                $data['tinggi_cm'] ?? null,
-                $data['jumlah_daun'] ?? null
-            );
-            if ($anomalyMessage !== null) {
-                return back()
-                    ->withInput()
-                    ->with('anomaly_warning', $anomalyMessage);
-            }
+        [$baselineTinggi, $baselineDaun] = $this->resolveAnomalyBaseline($monitoring, $data['tanggal']);
+        $anomalyMessage = $this->detectInputAnomaly(
+            $baselineTinggi,
+            $baselineDaun,
+            $data['tinggi_cm'] ?? null,
+            $data['jumlah_daun'] ?? null
+        );
+        if ($anomalyMessage !== null) {
+            return back()
+                ->withInput()
+                ->withErrors(['tinggi_cm' => $anomalyMessage])
+                ->with('anomaly_warning', $anomalyMessage);
         }
 
         $monitoring->update($data);
@@ -219,19 +218,19 @@ class PmbMonitoringController extends PmbBaseController
 
         if ($newTinggi !== null && $oldT !== null && $oldT > 0) {
             $curT = (float) $newTinggi;
-            if ($curT >= $oldT * 2.2 && ($curT - $oldT) > 25) {
-                $warnings[] = "Tinggi bibit melonjak drastis dari {$oldT} cm menjadi {$curT} cm.";
-            } elseif ($curT < $oldT * 0.65 && ($oldT - $curT) > 5) {
-                $warnings[] = "Tinggi bibit turun drastis dari {$oldT} cm menjadi {$curT} cm.";
+            if (($curT >= $oldT * 2.0 && ($curT - $oldT) >= 15) || ($curT - $oldT) >= 50) {
+                $warnings[] = "Tinggi bibit melonjak terlalu jauh dari {$oldT} cm menjadi {$curT} cm.";
+            } elseif ($curT < $oldT * 0.65 && ($oldT - $curT) >= 5) {
+                $warnings[] = "Tinggi bibit turun terlalu drastis dari {$oldT} cm menjadi {$curT} cm.";
             }
         }
 
         if ($newDaun !== null && $oldD !== null && $oldD > 0) {
             $curD = (int) $newDaun;
-            if ($curD >= $oldD * 3 && ($curD - $oldD) > 20) {
-                $warnings[] = "Jumlah daun melonjak drastis dari {$oldD} helai menjadi {$curD} helai.";
-            } elseif ($curD < $oldD * 0.5 && ($oldD - $curD) > 5) {
-                $warnings[] = "Jumlah daun turun drastis dari {$oldD} helai menjadi {$curD} helai.";
+            if (($curD >= $oldD * 2.5 && ($curD - $oldD) >= 15) || ($curD - $oldD) >= 50) {
+                $warnings[] = "Jumlah daun melonjak terlalu jauh dari {$oldD} helai menjadi {$curD} helai.";
+            } elseif ($curD < $oldD * 0.5 && ($oldD - $curD) >= 5) {
+                $warnings[] = "Jumlah daun turun terlalu drastis dari {$oldD} helai menjadi {$curD} helai.";
             }
         }
 
@@ -239,6 +238,6 @@ class PmbMonitoringController extends PmbBaseController
             return null;
         }
 
-        return implode(' ', $warnings) . ' Pastikan bukan salah ketik agar grafik tidak jomplang. Jika data ini memang benar, centang konfirmasi lalu simpan ulang.';
+        return implode(' ', $warnings) . ' Periksa kembali angka yang dimasukkan agar tidak terjadi kesalahan input (contoh salah ketik 16 menjadi 160).';
     }
 }

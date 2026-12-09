@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rules\Password;
 use App\Mail\OtpResetPasswordMail;
+use App\Services\AuditTrailService;
 use Carbon\Carbon;
 
 class AuthForgotPasswordController extends Controller
@@ -146,6 +147,8 @@ class AuthForgotPasswordController extends Controller
         $user->update([
             'password' => Hash::make($request->password),
         ]);
+
+        AuditTrailService::logPasswordReset($user, $request);
 
         // Bersihkan session
         session()->forget(['reset_email', 'can_reset_password']);

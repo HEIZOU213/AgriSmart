@@ -33,7 +33,7 @@
     @endif
 
     <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-8">
-        <form action="{{ route('portal.pembibitan.monitoring.update', $monitoring) }}" method="POST" class="space-y-4">
+        <form id="monitoringEditForm" action="{{ route('portal.pembibitan.monitoring.update', $monitoring) }}" method="POST" class="space-y-4">
             @csrf
             @method('PUT')
             <input type="hidden" name="bibit_id" value="{{ $monitoring->bibit_id }}">
@@ -78,17 +78,13 @@
                 </div>
             </div>
 
-            <div id="liveAnomalyAlert" class="hidden p-3.5 bg-amber-50 border border-amber-300 rounded-xl text-amber-900 text-xs">
-                <p class="font-bold mb-1">Perubahan nilai terlihat sangat jauh dari pencatatan sebelumnya:</p>
+            <div id="liveAnomalyAlert" class="hidden p-4 bg-red-50 border border-red-300 rounded-xl text-red-900 text-xs shadow-sm">
+                <p class="font-extrabold text-sm mb-1 flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-red-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                    Input Terlalu Jauh — Simpan Dinonaktifkan
+                </p>
                 <p id="liveAnomalyText"></p>
             </div>
-
-            @if(session('anomaly_warning'))
-            <label class="flex items-start gap-2.5 p-3 bg-amber-50/70 border border-amber-200 rounded-xl cursor-pointer">
-                <input type="checkbox" name="confirm_anomaly" value="1" class="mt-0.5 rounded border-amber-400 text-green-600 focus:ring-green-500">
-                <span class="text-xs font-semibold text-amber-900">Saya sudah memeriksa ulang angka di atas dan memastikan nilainya benar.</span>
-            </label>
-            @endif
 
             <div>
                 <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Tanggal Pencatatan *</label>
@@ -101,7 +97,7 @@
                 <textarea name="catatan" rows="3" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-green-400 outline-none text-sm resize-none">{{ old('catatan', $monitoring->catatan) }}</textarea>
             </div>
             <div class="flex items-center gap-3 pt-2">
-                <button type="submit" class="flex-1 py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl transition-colors">Simpan Pembaruan Kondisi</button>
+                <button type="submit" id="submitBtn" class="flex-1 py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl transition-colors">Simpan Pembaruan Kondisi</button>
                 <a href="{{ route('portal.pembibitan.monitoring.index') }}" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-xl transition-colors">Batal</a>
             </div>
         </form>
@@ -113,36 +109,55 @@
 (function() {
     const prevT = {{ $monitoring->tinggi_cm !== null ? (float) $monitoring->tinggi_cm : 'null' }};
     const prevD = {{ $monitoring->jumlah_daun !== null ? (int) $monitoring->jumlah_daun : 'null' }};
+    const form = document.getElementById('monitoringEditForm');
     const tinggiInput = document.getElementById('tinggiInput');
     const daunInput = document.getElementById('daunInput');
     const alertBox = document.getElementById('liveAnomalyAlert');
     const alertText = document.getElementById('liveAnomalyText');
+    const submitBtn = document.getElementById('submitBtn');
+    let hasAnomaly = false;
 
     function checkLive() {
         const msgs = [];
         const t = parseFloat(tinggiInput.value);
         if (prevT && !isNaN(t) && prevT > 0) {
-            if (t >= prevT * 2.2 && (t - prevT) > 25) {
-                msgs.push(`Tinggi naik drastis (${prevT} cm → ${t} cm).`);
-            } else if (t < prevT * 0.65 && (prevT - t) > 5) {
-                msgs.push(`Tinggi turun drastis (${prevT} cm → ${t} cm).`);
+            if ((t >= prevT * 2.0 && (t - prevT) >= 15) || (t - prevT) >= 50) {
+                msgs.push(`Tinggi bibit melonjak terlalu jauh (${prevT} cm → ${t} cm).`);
+            } else if (t < prevT * 0.65 && (prevT - t) >= 5) {
+                msgs.push(`Tinggi bibit turun terlalu drastis (${prevT} cm → ${t} cm).`);
             }
         }
         const d = parseInt(daunInput.value, 10);
         if (prevD && !isNaN(d) && prevD > 0) {
-            if (d >= prevD * 3 && (d - prevD) > 20) {
-                msgs.push(`Jumlah daun naik drastis (${prevD} → ${d} helai).`);
-            } else if (d < prevD * 0.5 && (prevD - d) > 5) {
-                msgs.push(`Jumlah daun turun drastis (${prevD} → ${d} helai).`);
+            if ((d >= prevD * 2.5 && (d - prevD) >= 15) || (d - prevD) >= 50) {
+                msgs.push(`Jumlah daun melonjak terlalu jauh (${prevD} → ${d} helai).`);
+            } else if (d < prevD * 0.5 && (prevD - d) >= 5) {
+                msgs.push(`Jumlah daun turun terlalu drastis (${prevD} → ${d} helai).`);
             }
         }
-        if (msgs.length > 0) {
-            alertText.textContent = msgs.join(' ') + ' Mohon cek ulang agar grafik tidak jomplang.';
+        hasAnomaly = msgs.length > 0;
+        if (hasAnomaly) {
+            alertText.textContent = msgs.join(' ') + ' Periksa dan perbaiki angka input (misal salah ketik 16 menjadi 160) agar tombol Simpan aktif kembali.';
             alertBox.classList.remove('hidden');
+            submitBtn.disabled = true;
+            submitBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+            submitBtn.classList.add('bg-slate-400', 'opacity-60', 'cursor-not-allowed');
+            submitBtn.textContent = 'Simpan Dinonaktifkan (Perbaiki Input)';
         } else {
             alertBox.classList.add('hidden');
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('bg-slate-400', 'opacity-60', 'cursor-not-allowed');
+            submitBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+            submitBtn.textContent = 'Simpan Pembaruan Kondisi';
         }
     }
+
+    form?.addEventListener('submit', function(e) {
+        checkLive();
+        if (hasAnomaly) {
+            e.preventDefault();
+        }
+    });
 
     tinggiInput?.addEventListener('input', checkLive);
     daunInput?.addEventListener('input', checkLive);

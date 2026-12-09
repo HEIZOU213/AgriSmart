@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use App\Mail\OtpLoginMail;
 use App\Models\User; // Wajib import Model User
+use App\Services\AuditTrailService;
 
 class AuthController extends Controller
 {
@@ -35,6 +36,7 @@ class AuthController extends Controller
 
         // 2. Cek Kredensial (Email & Password)
         if (!Auth::attempt($request->only('email', 'password'))) {
+            AuditTrailService::logFailedLogin((string) $request->email, User::where('email', $request->email)->first(), 'Login API mobile gagal', $request);
             return response()->json([
                 'success' => false,
                 'message' => 'Email atau Password salah'
@@ -46,6 +48,7 @@ class AuthController extends Controller
             $user = User::where('email', $request->email)->firstOrFail();
 
             if ($user->role === 'admin') {
+                AuditTrailService::logFailedLogin((string) $request->email, $user, 'Admin ditolak mengakses API publik', $request);
                 return response()->json([
                     'success' => false,
                     'message' => 'Akun Admin dilarang mengakses API publik.',
@@ -54,6 +57,7 @@ class AuthController extends Controller
             
             // INI YANG SERING BIKIN ERROR 500 KALAU MODEL USER BELUM DIEDIT
             $token = $user->createToken('auth_token')->plainTextToken;
+            AuditTrailService::logLogin($user, 'mobile_api', $request);
 
             return response()->json([
                 'success' => true,
@@ -75,6 +79,7 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        AuditTrailService::logLogout($request->user(), $request);
         $request->user()->currentAccessToken()->delete();
         return response()->json(['message' => 'Logout berhasil']);
     }
@@ -532,6 +537,7 @@ class AuthController extends Controller
 
         // 3. Buat Personal Access Token Sanctum untuk sesi mobile
         $token = $user->createToken('auth_token')->plainTextToken;
+        AuditTrailService::logLogin($user, 'mobile_google', $request);
 
         return response()->json([
             'success' => true,

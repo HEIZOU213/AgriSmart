@@ -6,6 +6,7 @@ use App\Models\Bibit;
 use App\Models\HasilOkulasi;
 use App\Models\JadwalPerawatanBibit;
 use App\Models\MonitoringBibit;
+use App\Models\PengadaanBibit;
 use App\Services\AuditTrailService;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -90,6 +91,10 @@ class PembibitanAuditObserver
     {
         if ($model instanceof Bibit) {
             return ['data_bibit', $model->id, $model->kode_bibit];
+        }
+
+        if ($model instanceof PengadaanBibit) {
+            return ['pengadaan_bibit', $model->id, null];
         }
 
         $bibitId = $model->bibit_id ?? null;

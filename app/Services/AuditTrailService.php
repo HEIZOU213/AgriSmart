@@ -85,6 +85,37 @@ class AuditTrailService
     }
 
     /**
+     * Catat percobaan login gagal atau ditolak untuk deteksi aktivitas mencurigakan.
+     */
+    public static function logFailedLogin(string $identifier, ?User $user = null, string $reason = 'Kredensial salah', ?Request $request = null): void
+    {
+        self::log(
+            modul: 'autentikasi',
+            jenisAktivitas: 'LOGIN_GAGAL',
+            userId: $user?->id,
+            idRecord: $user?->id,
+            dataBaru: ['identifier' => mb_substr($identifier, 0, 120)],
+            keterangan: "Percobaan login gagal untuk '{$identifier}': {$reason}.",
+            ipAddress: $request?->ip()
+        );
+    }
+
+    /**
+     * Catat aktivitas reset password pengguna.
+     */
+    public static function logPasswordReset(User $user, ?Request $request = null): void
+    {
+        self::log(
+            modul: 'autentikasi',
+            jenisAktivitas: 'RESET_PASSWORD',
+            userId: $user->id,
+            idRecord: $user->id,
+            keterangan: "Pengguna {$user->name} ({$user->role}) berhasil mereset kata sandi melalui OTP.",
+            ipAddress: $request?->ip()
+        );
+    }
+
+    /**
      * Set variabel sesi MySQL agar trigger database mengetahui aktor yang sedang aktif.
      */
     public static function setDatabaseActorContext(?int $userId, ?string $ipAddress): void
@@ -246,20 +277,62 @@ class AuditTrailService
         $labels = [];
         $tinggi = [];
         $daun = [];
+        $prevT = null;
+        $prevD = null;
+        $enrichedPoints = [];
 
         foreach ($pointsWithFlags as $pt) {
+            $pt['delta_tinggi'] = ($prevT !== null && $pt['tinggi_cm'] !== null) ? round($pt['tinggi_cm'] - $prevT, 2) : null;
+            $pt['delta_daun'] = ($prevD !== null && $pt['jumlah_daun'] !== null) ? ($pt['jumlah_daun'] - $prevD) : null;
+            if ($pt['tinggi_cm'] !== null) {
+                $prevT = $pt['tinggi_cm'];
+            }
+            if ($pt['jumlah_daun'] !== null) {
+                $prevD = $pt['jumlah_daun'];
+            }
+
             $labels[] = \Carbon\Carbon::parse($pt['tanggal'])->translatedFormat('d M Y');
             $tinggi[] = $pt['tinggi_cm'];
             $daun[] = $pt['jumlah_daun'];
+            $enrichedPoints[] = $pt;
         }
+
+        // Hitung ringkasan laju pertumbuhan (Bab 2.2.6)
+        $validTinggi = collect($enrichedPoints)->pluck('tinggi_cm')->filter(fn ($v) => $v !== null)->values();
+        $validDaun = collect($enrichedPoints)->pluck('jumlah_daun')->filter(fn ($v) => $v !== null)->values();
+
+        $tinggiAwal = $validTinggi->first();
+        $tinggiAkhir = $validTinggi->last();
+        $selisihTinggi = ($tinggiAwal !== null && $tinggiAkhir !== null) ? round($tinggiAkhir - $tinggiAwal, 2) : null;
+        $persenTinggi = ($tinggiAwal !== null && $tinggiAwal > 0 && $selisihTinggi !== null)
+            ? round(($selisihTinggi / $tinggiAwal) * 100, 1)
+            : null;
+
+        $daunAwal = $validDaun->first();
+        $daunAkhir = $validDaun->last();
+        $selisihDaun = ($daunAwal !== null && $daunAkhir !== null) ? ($daunAkhir - $daunAwal) : null;
+        $persenDaun = ($daunAwal !== null && $daunAwal > 0 && $selisihDaun !== null)
+            ? round(($selisihDaun / $daunAwal) * 100, 1)
+            : null;
 
         return [
             'labels'          => $labels,
             'tinggi'          => $tinggi,
             'daun'            => $daun,
-            'points'          => $pointsWithFlags,
-            'corrected_count' => collect($pointsWithFlags)->where('corrected', true)->count(),
+            'points'          => $enrichedPoints,
+            'corrected_count' => collect($enrichedPoints)->where('corrected', true)->count(),
             'anomalies'       => $anomalies,
+            'summary'         => [
+                'tinggi_awal'    => $tinggiAwal,
+                'tinggi_akhir'   => $tinggiAkhir,
+                'selisih_tinggi' => $selisihTinggi,
+                'persen_tinggi'  => $persenTinggi,
+                'daun_awal'      => $daunAwal,
+                'daun_akhir'     => $daunAkhir,
+                'selisih_daun'   => $selisihDaun,
+                'persen_daun'    => $persenDaun,
+                'total_titik'    => count($enrichedPoints),
+            ],
         ];
     }
 

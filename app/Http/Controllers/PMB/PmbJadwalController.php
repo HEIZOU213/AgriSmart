@@ -10,15 +10,36 @@ use Illuminate\Validation\Rule;
 
 class PmbJadwalController extends PmbBaseController
 {
-    public function index()
+    public function index(Request $request)
     {
-        $jadwal = JadwalPerawatanBibit::where('user_id', Auth::id())->with('bibit')->latest()->paginate(15);
-        return view('pmb.pmb_jadwal.index', ['menuItems' => $this->menuItems(), 'jadwal' => $jadwal]);
+        $query = JadwalPerawatanBibit::where('user_id', Auth::id())->with('bibit');
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(function ($q) use ($s) {
+                $q->where('jenis_perawatan', 'like', "%{$s}%")
+                  ->orWhere('catatan', 'like', "%{$s}%")
+                  ->orWhereHas('bibit', fn ($bq) => $bq->where('kode_bibit', 'like', "%{$s}%")->orWhere('nama_varietas', 'like', "%{$s}%"));
+            });
+        }
+
+        $jadwal = $query->orderBy('tanggal_jadwal', 'desc')->latest('id')->paginate(15)->withQueryString();
+
+        return view('pmb.pmb_jadwal.index', [
+            'menuItems'     => $this->menuItems(),
+            'jadwal'        => $jadwal,
+            'currentStatus' => $request->status,
+            'search'        => $request->search,
+        ]);
     }
 
     public function create()
     {
-        $bibitList = Bibit::where('user_id', Auth::id())->where('status', '!=', 'mati')->get();
+        $bibitList = Bibit::where('user_id', Auth::id())->whereNotIn('status', ['mati', 'ditanam'])->orderBy('kode_bibit')->get();
         return view('pmb.pmb_jadwal.create', ['menuItems' => $this->menuItems(), 'bibitList' => $bibitList]);
     }
 
@@ -44,7 +65,7 @@ class PmbJadwalController extends PmbBaseController
     public function edit(JadwalPerawatanBibit $jadwal)
     {
         abort_if($jadwal->user_id !== Auth::id(), 403);
-        $bibitList = Bibit::where('user_id', Auth::id())->where('status', '!=', 'mati')->get();
+        $bibitList = Bibit::where('user_id', Auth::id())->whereNotIn('status', ['mati', 'ditanam'])->orderBy('kode_bibit')->get();
         return view('pmb.pmb_jadwal.edit', [
             'menuItems' => $this->menuItems(),
             'jadwal'    => $jadwal,

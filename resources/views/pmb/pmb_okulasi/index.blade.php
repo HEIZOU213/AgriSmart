@@ -57,6 +57,9 @@
                     <td class="px-5 py-3 text-slate-500 max-w-xs truncate">{{ $o->keterangan ?? '-' }}</td>
                     <td class="px-5 py-3 whitespace-nowrap">
                         <div class="flex items-center gap-1.5">
+                            @if($o->bibit)
+                            <a href="{{ route('portal.pembibitan.riwayat.index', ['bibit_id' => $o->bibit_id]) }}" class="text-xs px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-lg hover:bg-emerald-100 font-semibold">Riwayat</a>
+                            @endif
                             <a href="{{ route('portal.pembibitan.okulasi.edit', $o) }}" class="text-xs px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 font-semibold">Edit</a>
                             <form action="{{ route('portal.pembibitan.okulasi.destroy', $o) }}" method="POST" onsubmit="return confirm('Hapus data okulasi ini?')">
                                 @csrf @method('DELETE')

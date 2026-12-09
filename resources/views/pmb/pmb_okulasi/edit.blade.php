@@ -10,6 +10,12 @@
         </div>
     </div>
 
+    @if($errors->any())
+        <div class="mb-5 p-4 bg-red-50 border border-red-200 rounded-2xl text-red-700 text-xs space-y-1">
+            @foreach($errors->all() as $error)<p>&bull; {{ $error }}</p>@endforeach
+        </div>
+    @endif
+
     <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-8">
         <form action="{{ route('portal.pembibitan.okulasi.update', $okulasi) }}" method="POST" class="space-y-4">
             @csrf @method('PUT')

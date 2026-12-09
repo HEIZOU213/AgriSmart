@@ -115,6 +115,7 @@ class AuthCustomController extends Controller
 
             // Jika ternyata dia adalah ADMIN
             if ($user->role === 'admin') {
+                AuditTrailService::logFailedLogin((string) $request->email, $user, 'Admin mencoba login melalui jalur umum', $request);
                 
                 // TENDANG KELUAR (Logout Paksa)
                 Auth::logout();
@@ -137,6 +138,7 @@ class AuthCustomController extends Controller
         }
 
         // 4. Jika Email/Password Salah
+        AuditTrailService::logFailedLogin((string) $request->email, User::where($loginField, $request->email)->first(), 'Email/username atau password salah', $request);
         return back()->withErrors([
             'email' => 'Email/username atau password salah.',
         ])->withInput();
