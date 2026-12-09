@@ -66,3 +66,30 @@ Pelatihan dari panel mengubah model aktif, tetapi tidak menimpa `chatbot/ml/resu
 - Audit nilai database vs filter chatbot: lihat `AUDIT-NILAI-DATABASE.md`. Perintah mengubah data (ubah/hapus/tambah ...) ditolak oleh layanan Flask (`slots.perintah_tulis`).
 - Riwayat percakapan: pengguna bisa menghapus satu atau semua riwayatnya dari widget; riwayat > `CHATBOT_RIWAYAT_HARI` (90) hari dihapus otomatis oleh `chatbot:bersihkan-riwayat` (terjadwal harian, perlu cron `schedule:run`). Lihat `laravel/INSTALL.md`.
 
+
+## Kinerja (waktu respons)
+
+Diukur pada data contoh ±200 ribu baris (20 pekebun), SQLite, PHP tanpa OPcache (kondisi paling lambat), Flask + Laravel di satu mesin:
+
+| Tahap | Sebelum (p50 / p95) | Sesudah (p50 / p95) |
+|---|---|---|
+| Klasifikasi model (`predict_one`) | 3,5 / 6,5 ms | 1,7 / 2,7 ms |
+| API `/api/chatbot/operasional` | 65 / 84 ms | 25 / 32 ms |
+| API `/api/chatbot/pertumbuhan` | 34 / 62 ms | 19 / 26 ms |
+| API `/api/chatbot/jadwal` | 32 / 58 ms | 21 / 25 ms |
+| Jawaban chatbot berdata lewat Flask (operasional) | 46 / 58 ms | 26 / 31 ms |
+| Jawaban tanpa data (panduan, sapaan) | 5 / 7 ms | 5 / 7 ms |
+| Alur penuh browser → Laravel → Flask → API | 51 / 88 ms | 49 / 64 ms |
+
+Perubahan: (1) prapemrosesan teks dijalankan sekali per pertanyaan (sebelumnya 3 kali); (2) indeks gabungan `user_id + status/tanggal`
+(migrasi `..._tambah_indeks_kinerja_data_chatbot`); (3) endpoint operasional memakai SUM bersyarat (20 → 10 query); (4) filter tanggal jadwal
+tanpa `DATE()` agar indeks terpakai. Isi jawaban tidak berubah (diuji identik). Ukur ulang di komputer sendiri:
+`python chatbot/service/tests/ukur_kinerja.py --token <token> --n 50`.
+
+### Penting untuk penerapan: permintaan bersarang
+Satu pertanyaan memakai DUA permintaan ke Laravel pada saat yang sama: `POST /asisten/pesan` (menunggu Flask) dan `GET /api/chatbot/*`
+(dipanggil Flask). Bila semua pekerja PHP sedang menunggu Flask, panggilan data tidak kebagian pekerja → macet sampai timeout (5 detik) dan
+jawaban "layanan data tidak tersedia". Terukur: `php artisan serve` biasa (1 pekerja) → ±5 detik per pertanyaan berdata; 4 pekerja dengan 8 pengguna
+serentak → 10–20 detik. Pencegahan:
+- Lokal: `PHP_CLI_SERVER_WORKERS=8 php artisan serve --no-reload` (pekerja ≥ 2× jumlah pengguna serentak).
+- Produksi: PHP-FPM/Apache dengan `pm.max_children` yang memadai, atau arahkan `LARAVEL_URL` Flask ke virtual host/pool terpisah khusus `/api/chatbot`.
