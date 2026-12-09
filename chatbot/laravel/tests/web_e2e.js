@@ -23,7 +23,7 @@ async function ask(p, q) {
   const n = await p.locator('.cbw-bot').count();
   await p.fill('.cbw-input', q);
   await p.press('.cbw-input', 'Enter');
-  await p.waitForFunction(k => { const b = document.querySelectorAll('.cbw-bot'); return b.length > k && !b[k].textContent.startsWith('Sedang mencari'); }, n, { timeout: 20000 });
+  await p.waitForFunction(k => { const b = document.querySelectorAll('.cbw-bot'); return b.length > k && !b[k].querySelector('.cbw-typing'); }, n, { timeout: 20000 });
   return (await p.locator('.cbw-bot').nth(n).textContent()).trim();
 }
 (async () => {
@@ -44,10 +44,11 @@ async function ask(p, q) {
   r = await ask(A.p, 'resep nasi goreng'); check('di luar domain -> fallback', r.includes('hanya bisa membantu'), r);
   r = await ask(A.p, '<img src=x onerror=alert(1)> stok bibit'); check('tag HTML tidak menjadi elemen', (await A.p.locator('#cbw-root img').count()) === 0, r);
   const nBot = await A.p.locator('.cbw-bot').count();
-  await A.p.click('.cbw-chip >> nth=0'); await A.p.waitForFunction(k => document.querySelectorAll('.cbw-bot').length > k && !document.querySelectorAll('.cbw-bot')[k].textContent.startsWith('Sedang mencari'), nBot, { timeout: 20000 });
+  await A.p.click('.cbw-chip >> nth=0'); await A.p.waitForFunction(k => document.querySelectorAll('.cbw-bot').length > k && !document.querySelectorAll('.cbw-bot')[k].querySelector('.cbw-typing'), nBot, { timeout: 20000 });
   check('tombol contoh pertanyaan bekerja', true);
   await A.p.screenshot({ path: S + '/widget_open.png' });
   await A.p.keyboard.press('Escape');
+  await A.p.locator('.cbw-box').waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});   // widget baru menutup dengan animasi
   check('tombol Esc menutup widget', await A.p.locator('.cbw-box').isHidden());
   const resp0 = await A.p.goto(BASE + '/portal/pertumbuhan');
   check('widget juga ada di halaman modul portal lain', resp0.status() < 400 && await A.p.locator('.cbw-fab').count() === 1, resp0.status());

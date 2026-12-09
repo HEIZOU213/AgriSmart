@@ -26,7 +26,7 @@ async function ask(p, q) {
   const n = await p.locator('.cbw-log .cbw-bot').count();
   await p.fill('.cbw-input', q);
   await p.press('.cbw-input', 'Enter');
-  await p.waitForFunction(k => { const b = document.querySelectorAll('.cbw-log .cbw-bot'); return b.length > k && !b[k].textContent.startsWith('Sedang mencari'); }, n, { timeout: 20000 });
+  await p.waitForFunction(k => { const b = document.querySelectorAll('.cbw-log .cbw-bot'); return b.length > k && !b[k].querySelector('.cbw-typing'); }, n, { timeout: 20000 });
   return (await p.locator('.cbw-log .cbw-bot').nth(n).textContent()).trim();
 }
 const csrfOf = async p => (await p.content()).match(/name="csrf-token" content="([^"]+)"/)?.[1] || (await p.content()).match(/data-csrf="([^"]+)"/)?.[1];
@@ -55,28 +55,30 @@ const csrfOf = async p => (await p.content()).match(/name="csrf-token" content="
   await A.p.click('.cbw-fab');
   await ask(A.p, 'berapa biaya operasional bulan ini');
   let meta = (await A.p.locator('.cbw-log .cbw-bot .cbw-meta').last().textContent()).trim();
-  check('garis meta: topik + keyakinan (%)', /^Topik: Operasional · Keyakinan: \d{1,3}%$/.test(meta), meta);
+  check('garis meta: topik + keyakinan (%)', /^Operasional\d{1,3}%\d{1,2}:\d{2}$/.test(meta), meta);
   await ask(A.p, 'siapa presiden indonesia');
   meta = (await A.p.locator('.cbw-log .cbw-bot .cbw-meta').last().textContent()).trim();
-  check('di luar domain: meta "Di luar topik" + keyakinan', /^Di luar topik kebun durian · Keyakinan: \d+%$/.test(meta), meta);
+  check('di luar domain: meta "Di luar topik" + keyakinan', /^Di luar topik kebun durian\d{1,3}%\d{1,2}:\d{2}$/.test(meta), meta);
 
   console.log('== Riwayat percakapan ==');
-  await A.p.click('.cbw-hbtn:has-text("Riwayat")');
-  await A.p.waitForSelector('.cbw-item');
-  check('riwayat menampilkan daftar percakapan', await A.p.locator('.cbw-item').count() >= 1);
-  check('area chat tersembunyi saat riwayat dibuka', await A.p.locator('.cbw-log').isHidden() && await A.p.locator('.cbw-form').isHidden());
-  await A.p.click('.cbw-item >> nth=0');
-  await A.p.waitForSelector('.cbw-back');
+  await A.p.click('.cbw-ibtn[aria-label="Riwayat percakapan"]');
+  await A.p.waitForSelector('.cbw-open-btn');
+  check('riwayat menampilkan daftar percakapan', await A.p.locator('.cbw-open-btn').count() >= 1);
+  check('panel riwayat menutupi area chat saat dibuka', await A.p.locator('.cbw-hist.cbw-show').count() === 1);
+  await A.p.click('.cbw-open-btn >> nth=0');
+  await A.p.waitForSelector('.cbw-hhead .cbw-ibtn[data-act="list"]');
+  await A.p.waitForSelector('.cbw-detail .cbw-msg');
   const det = await A.p.locator('.cbw-hist').textContent();
   check('detail riwayat memuat pertanyaan & jawaban sebelumnya', det.includes('berapa biaya operasional bulan ini') && det.includes('Rp 800.000'));
-  check('detail riwayat memuat meta intent', det.includes('Topik: Operasional'));
-  await A.p.click('.cbw-hbtn:has-text("Kembali")');
+  check('detail riwayat memuat meta intent', det.includes('Operasional'));
+  await A.p.click('.cbw-hhead .cbw-ibtn[data-act="list"]');           // detail -> daftar
+  await A.p.click('.cbw-hhead .cbw-ibtn[data-act="chat"]');           // daftar -> chat
   check('tombol Kembali menampilkan chat lagi', await A.p.locator('.cbw-log').isVisible());
   const list0 = await (await A.ctx.request.get(BASE + '/portal/asisten/riwayat', { headers: J })).json();
   const idA = list0.percakapan[0].id;
   const csrfA = await csrfOf(A.p);
-  await A.p.click('.cbw-hbtn:has-text("Baru")');
-  await A.p.waitForFunction(() => document.querySelector('.cbw-log .cbw-bot')?.textContent.includes('Percakapan baru'));
+  await A.p.click('.cbw-ibtn[aria-label="Mulai percakapan baru"]');
+  await A.p.waitForFunction(() => document.querySelector('.cbw-log .cbw-welcome'));
   await ask(A.p, 'berapa stok bibit');
   const list1 = await (await A.ctx.request.get(BASE + '/portal/asisten/riwayat', { headers: J })).json();
   check('"Baru" memulai percakapan baru (id berbeda, 2 percakapan)', list1.percakapan.length === list0.percakapan.length + 1 && list1.percakapan[0].id !== idA, JSON.stringify(list1));
@@ -116,23 +118,20 @@ const csrfOf = async p => (await p.content()).match(/name="csrf-token" content="
   check('B "hapus semua" -> 200 (hanya riwayat B)', r.status() === 200, r.status());
   const listA = await (await A.ctx.request.get(BASE + '/portal/asisten/riwayat', { headers: J })).json();
   check('"hapus semua" milik B tidak menyentuh riwayat A', listA.percakapan.length === list1.percakapan.length, JSON.stringify(listA));
-  await A.p.click('.cbw-hbtn:has-text("Riwayat")');
-  await A.p.waitForSelector('.cbw-row');
-  const n0 = await A.p.locator('.cbw-row').count();
-  A.p.once('dialog', d => d.dismiss());
-  await A.p.click('.cbw-del >> nth=0');
+  await A.p.click('.cbw-ibtn[aria-label="Riwayat percakapan"]');
+  await A.p.waitForSelector('.cbw-card');
+  const n0 = await A.p.locator('.cbw-card').count();
+  await A.p.click('.cbw-trash >> nth=0');                              // klik pertama hanya meminta konfirmasi
   await sleep(500);
-  check('tombol Hapus + batal pada konfirmasi -> tidak ada yang terhapus', (await A.p.locator('.cbw-row').count()) === n0);
-  A.p.once('dialog', d => d.accept());
-  await A.p.click('.cbw-del >> nth=0');
+  check('klik pertama tombol Hapus hanya meminta konfirmasi -> tidak ada yang terhapus', (await A.p.locator('.cbw-card').count()) === n0);
+  await A.p.click('.cbw-trash >> nth=0');                              // klik kedua = konfirmasi
   await sleep(1200);
-  const nSesudah = await A.p.locator('.cbw-row').count();
+  const nSesudah = await A.p.locator('.cbw-card').count();
   check('hapus satu percakapan lewat widget (konfirmasi OK) -> daftar berkurang 1', nSesudah === n0 - 1, `${n0} -> ${nSesudah}`);
   const listA2 = await (await A.ctx.request.get(BASE + '/portal/asisten/riwayat', { headers: J })).json();
   check('percakapan yang dihapus hilang dari server', listA2.percakapan.length === n0 - 1, JSON.stringify(listA2));
   if (nSesudah > 0) {
-    A.p.once('dialog', d => d.accept());
-    await A.p.click('.cbw-delall');
+    await A.p.click('.cbw-delall'); await A.p.click('.cbw-delall');   // dua klik: minta konfirmasi lalu hapus
     await sleep(1200);
   }
   check('"Hapus semua riwayat" lewat widget -> daftar kosong', (await A.p.locator('.cbw-hist').textContent()).includes('Belum ada riwayat percakapan'));
@@ -140,7 +139,7 @@ const csrfOf = async p => (await p.content()).match(/name="csrf-token" content="
   check('riwayat A kosong di server', listA3.percakapan.length === 0, JSON.stringify(listA3));
   const dbSisa = tinker("echo \\App\\Models\\ChatbotPesan::whereNotIn('id_percakapan', \\App\\Models\\ChatbotPercakapan::pluck('id_percakapan'))->count();");
   check('pesan yatim tidak tersisa di database (cascade)', /(^|\n)0\s*$/.test(dbSisa.trim()) || dbSisa.trim().endsWith('0'), dbSisa);
-  await A.p.click('.cbw-hbtn:has-text("Kembali")');
+  await A.p.click('.cbw-hhead .cbw-ibtn[data-act="chat"]');
   const sesudahHapus = await ask(A.p, 'berapa stok bibit');
   check('setelah riwayat dihapus, chatbot tetap bisa dipakai (percakapan baru dibuat)', sesudahHapus.includes('Stok bibit'), sesudahHapus);
   r = await K.ctx.request.get(BASE + '/portal/asisten/riwayat', { headers: J, maxRedirects: 0 });

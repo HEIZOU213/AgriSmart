@@ -159,7 +159,7 @@ Tambahan di `.env` (opsional): `CHATBOT_SESI_MENIT=60`, `CHATBOT_RIWAYAT_HARI=90
 Tambahan di layanan Flask (opsional): `CHATBOT_CACHE_TTL=60` (detik cache knowledge base/pemetaan).
 
 File tambahan: `app/Models/Chatbot*.php` (6 model), `database/migrations/..._create_chatbot_tables.php`,
-`database/seeders/ChatbotSeeder.php`, `app/Http/Controllers/Admin/ChatbotController.php`, `resources/views/admin/chatbot/*` (5 tampilan),
+`database/seeders/ChatbotSeeder.php`, `app/Http/Controllers/ADM/ChatbotController.php`, `resources/views/admin/chatbot/*` (5 tampilan),
 `resources/views/partials/asisten-widget.blade.php` + `@include` di `petani-layout.blade.php`, menu "Chatbot" di `admin-layout.blade.php`,
 rute: 2 di `routes/api.php` (`knowledge/{intent}`, `mapping`), 3 riwayat + 16 admin di `routes/web.php`.
 
