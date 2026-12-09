@@ -10,8 +10,8 @@ Urutan: `php artisan migrate` + `db:seed --class=ChatbotSeeder`, latih model (`m
 
 ## Widget di AgriSmart
 
-Tombol **Asisten Virtual** mengambang di semua halaman portal pekebun (`/portal` dan modulnya); kartu "Asisten Virtual" di
-`/portal` membuka widget yang sama. Browser berbicara ke Laravel (sesi + CSRF); Laravel membuat token sementara di server dan
+Tombol **Asisten Virtual** mengambang di semua halaman pekebun setelah login (`/portal`, modul-modulnya, dan halaman petani);
+chatbot hanya berupa widget, tanpa kartu portal tersendiri. Browser berbicara ke Laravel (sesi + CSRF); Laravel membuat token sementara di server dan
 meneruskan pertanyaan ke `service/`. Isi `CHATBOT_URL` di `.env`. Detail dan catatan server (jangan pakai `php artisan serve`
 satu worker) ada di `laravel/INSTALL.md` dan `UJI-LOCALHOST.md`. Fitur: intent + keyakinan per jawaban, riwayat percakapan per pengguna
 (tombol Riwayat/Baru), panel admin chatbot (`/admin/chatbot`: intent, dataset, knowledge base, ekspor CSV). Uji browser: `laravel/tests/web_e2e.js`

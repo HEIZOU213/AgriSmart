@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
  let dialog=false; p.on('dialog',d=>{dialog=true;d.dismiss();});
  await p.goto('' + (process.env.SEC_BASE || 'http://127.0.0.1:8000') + '/login'); await p.fill('input[name=email]','pekebuna@test.local'); await p.fill('input[name=password]','rahasia123');
  await Promise.all([p.waitForNavigation().catch(()=>{}),p.click('button[type=submit]')]);
- await p.goto('' + (process.env.SEC_BASE || 'http://127.0.0.1:8000') + '/portal'); await p.click('a[href="#asisten"]'); await p.waitForTimeout(600);
+ await p.goto('' + (process.env.SEC_BASE || 'http://127.0.0.1:8000') + '/portal'); await p.click('.cbw-fab'); await p.waitForTimeout(600);
  for (const q of ['cara memilih bibit durian', '<img src=x onerror=window.__x=1> harga durian', '<script>window.__x=1</script>']) {
    await p.fill('.cbw-input', q); await p.press('.cbw-input','Enter'); await p.waitForTimeout(1800);
  }
