@@ -403,6 +403,11 @@ Route::middleware(['auth'])->group(function () {
             Route::delete('/kb/{idIntent}', [$c, 'kbDestroy'])->whereNumber('idIntent')->name('kb.destroy');
             Route::get('/export/{jenis}', [$c, 'export'])->where('jenis', 'latih|ood')->name('export');
         });
+
+        // ── Latih Model: latih ulang model chatbot dari data terbaru (diproses antrean) ──
+        Route::get('/latih-model', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'index'])->name('latih-model.index');
+        Route::post('/latih-model', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'store'])
+            ->middleware('throttle:4,1')->name('latih-model.store');
     });
 
     // 2. PETANI MARKETPLACE WEB ROUTES (diarahkan ke Informasi Download Aplikasi Mobile)
