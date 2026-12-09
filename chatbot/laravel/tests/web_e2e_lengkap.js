@@ -36,7 +36,7 @@ const csrfOf = async p => (await p.content()).match(/name="csrf-token" content="
 
   console.log('== Widget di halaman pekebun, tidak di halaman lain ==');
   const A = await login(browser, 'pekebuna@test.local');
-  for (const path of ['/portal', '/portal/pembibitan', '/petani/dashboard', '/petani/produk', '/petani/pesanan']) {
+  for (const path of ['/portal', '/portal/pembibitan', '/portal/pertumbuhan', '/portal/manajemen']) {
     const r = await A.p.goto(BASE + path);
     check(`widget ada di ${path} (status ${r.status()})`, r.status() === 200 && await A.p.locator('.cbw-fab').count() === 1);
   }
@@ -51,7 +51,7 @@ const csrfOf = async p => (await p.content()).match(/name="csrf-token" content="
   check('widget TIDAK ada di dashboard admin', await ADM.p.locator('.cbw-fab').count() === 0);
 
   console.log('== Intent + keyakinan per jawaban ==');
-  await A.p.goto(BASE + '/petani/dashboard');
+  await A.p.goto(BASE + '/portal/pembibitan');
   await A.p.click('.cbw-fab');
   await ask(A.p, 'berapa biaya operasional bulan ini');
   let meta = (await A.p.locator('.cbw-log .cbw-bot .cbw-meta').last().textContent()).trim();
@@ -264,7 +264,7 @@ const csrfOf = async p => (await p.content()).match(/name="csrf-token" content="
   r = await ADM.ctx.request.get(BASE + `/admin/chatbot/kb/${await intentId('out_of_domain')}/edit`, { headers: J });
   check('KB untuk out_of_domain tidak ada (404)', r.status() === 404, r.status());
   await sleep(3000);                                                    // tunggu cache Flask (TTL uji = 2 dtk)
-  await A.p.goto(BASE + '/petani/dashboard'); await A.p.click('.cbw-fab');
+  await A.p.goto(BASE + '/portal/pembibitan'); await A.p.click('.cbw-fab');
   const kbJ = await ask(A.p, 'bagaimana cara memilih bibit durian yang bagus');
   check('chatbot memakai KB dari basis data', kbJ.includes('BARU-KB-123'), kbJ.slice(0, 120));
   check('HTML mentah pada KB tampil sebagai teks di widget (tanpa elemen img)', kbJ.includes('<img id="kbimg"') && await A.p.locator('#cbw-root img').count() === 0 && await A.p.evaluate(() => window.__kb) === undefined);
