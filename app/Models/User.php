@@ -26,6 +26,10 @@ class User extends Authenticatable
         'role',
         'no_telepon',
         'alamat',
+        'nama_bank',
+        'no_rekening',
+        'atas_nama_rekening',
+        'no_dana',
         'foto_profil',
 
         // --- PENAMBAHAN UNTUK LARAVEL SOCIALITE ---

@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet"/>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.17.6/dist/cdn.min.js" integrity="sha384-xIMl+lkjsjDN8G/RIDBscY4bn6EwDgUiYfxXAt02gtaARqjJCvekwd9j1fMnY6n5x" crossorigin="anonymous"></script>
     <style>body{font-family:'Figtree',sans-serif;} [x-cloak]{display:none!important}</style>
 </head>
 <body class="font-sans antialiased bg-green-50 text-slate-800">
@@ -32,13 +32,8 @@
 
             @php
                 $petaniNav = [
-                    ['label'=>'Dashboard Penjualan', 'route'=>'portal.marketplace.dashboard', 'match'=>'portal.marketplace.dashboard', 'badge'=>null, 'icon'=>'M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z'],
-                    ['label'=>'Kelola Produk',  'route'=>'petani.produk.index', 'match'=>'petani.produk.*',   'badge'=>null,                     'icon'=>'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4'],
-                    ['label'=>'Pesanan Masuk',  'route'=>'petani.pesanan.index','match'=>'petani.pesanan.*',  'badge'=>'badge-pesanan-desktop',   'icon'=>'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2'],
-                    ['label'=>'Scanner QR',     'route'=>'petani.scan.index',   'match'=>'petani.scan.*',     'badge'=>null,                     'icon'=>'M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z'],
-                    ['label'=>'Midtrans Saya',  'route'=>'petani.midtrans.index','match'=>'petani.midtrans.*','badge'=>null,                     'icon'=>'M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z'],
-                    ['label'=>'Chat',           'route'=>'chat.index',          'match'=>'chat.*',            'badge'=>'badge-chat-desktop',      'icon'=>'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z'],
-                    ['label'=>'Marketplace',    'route'=>'produk.index',        'match'=>'produk.*',          'badge'=>null,                     'icon'=>'M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z'],
+                    ['label'=>'Aplikasi Mobile', 'route'=>'mobile.app', 'match'=>'mobile.*', 'badge'=>null, 'icon'=>'M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z'],
+                    ['label'=>'Chat',            'route'=>'chat.index', 'match'=>'chat.*',   'badge'=>'badge-chat-desktop', 'icon'=>'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z'],
                 ];
             @endphp
 
@@ -204,6 +199,7 @@
     setInterval(_checkNotif, 5000);
 </script>
 
+@include('partials.asisten-widget')
 </body>
 </html>
 

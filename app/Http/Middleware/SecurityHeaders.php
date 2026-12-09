@@ -17,6 +17,10 @@ class SecurityHeaders
     {
         $response = $next($request);
 
+        if (!headers_sent()) {
+            header_remove('X-Powered-By'); // jangan membocorkan versi PHP
+        }
+
         // Pastikan ini adalah instance dari Illuminate\Http\Response sebelum memodifikasi header
         // karena kadang Response bisa berupa BinaryFileResponse (download) atau JsonResponse
         if (method_exists($response, 'header')) {
@@ -24,12 +28,61 @@ class SecurityHeaders
             $response->header('X-XSS-Protection', '1; mode=block'); // Mencegah XSS (Browser Kuno)
             $response->header('X-Content-Type-Options', 'nosniff'); // Mencegah MIME Sniffing
             $response->header('Referrer-Policy', 'strict-origin-when-cross-origin'); // Melindungi referer
-            
-            // Opsional: CSP (Content Security Policy). Kita skip CSP strict untuk menghindari pecahnya 
-            // script inline seperti tailwind CDN atau script custom. 
-            // $response->header('Content-Security-Policy', "default-src 'self'");
+            $response->header('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
+
+            // Content Security Policy (proposal 2.1.12 butir 5). Mode diatur lewat config/keamanan.php (env CSP_MODE).
+            $mode = config('keamanan.csp_mode', 'enforce');
+            if ($mode !== 'off') {
+                $nama = $mode === 'report-only' ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy';
+                $response->header($nama, $request->is('api/*') ? $this->cspApi() : $this->cspWeb());
+            }
+
+            // HSTS hanya bila koneksi sudah HTTPS (di http lokal diabaikan browser, jadi tidak berbahaya).
+            if ($request->isSecure()) {
+                $response->header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+            }
+
+            // Respons redirect tidak perlu isi: body HTML bawaan Laravel dilaporkan ZAP
+            // sebagai "Big Redirect Detected" karena bisa membocorkan isi halaman.
+            if ($response->isRedirection()) {
+                $response->setContent('');
+            }
+
+            // Data percakapan/chatbot bersifat pribadi: jangan disimpan cache browser atau proxy.
+            if ($request->is('api/chatbot/*') || $request->is('portal/asisten/*')) {
+                $response->header('Cache-Control', 'no-store, private');
+                $response->header('Pragma', 'no-cache');
+            }
         }
 
         return $response;
+    }
+
+    /** API (JSON) tidak pernah menjadi dokumen yang dirender: blokir semuanya. */
+    private function cspApi(): string
+    {
+        return "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+    }
+
+    private function cspWeb(): string
+    {
+        $c = config('keamanan.cdn');
+        $j = fn (string $k) => implode(' ', $c[$k] ?? []);
+
+        return implode('; ', [
+            "default-src 'self'",
+            // 'unsafe-inline'/'unsafe-eval' masih dibutuhkan skrip inline halaman dan Tailwind CDN (lihat config/keamanan.php)
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' " . $j('script'),
+            "style-src 'self' 'unsafe-inline' " . $j('style'),
+            "font-src 'self' data: " . $j('font'),
+            "img-src 'self' data: blob: https:",
+            "media-src 'self' " . $j('media'),
+            "connect-src 'self' " . $j('connect'),
+            "frame-src 'self' " . $j('frame'),
+            "form-action 'self' https://*.midtrans.com",
+            "frame-ancestors 'self'",
+            "base-uri 'self'",
+            "object-src 'none'",
+        ]);
     }
 }

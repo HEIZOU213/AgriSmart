@@ -7,9 +7,11 @@ use App\Models\Produk;
 use App\Models\Pesanan;
 use App\Models\DetailPesanan;
 use App\Models\Keranjang;
+use App\Models\MutasiStok;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Midtrans\Config;
 use Midtrans\Snap;
@@ -152,7 +154,19 @@ class MkpCheckoutController extends Controller
                         'jumlah' => $item->jumlah,
                         'harga_satuan' => $item->produk->harga,
                     ]);
-                    Produk::find($item->produk_id)->decrement('stok', $item->jumlah);
+                    $prodDec = Produk::find($item->produk_id);
+                    if ($prodDec) {
+                        $oldStok = (int) $prodDec->stok;
+                        $prodDec->decrement('stok', $item->jumlah);
+                        MutasiStok::record(
+                            $prodDec,
+                            'out',
+                            (int) $item->jumlah,
+                            $oldStok,
+                            max(0, $oldStok - (int) $item->jumlah),
+                            'Terjual (Pesanan #' . ($pesanan->kode_pesanan ?? $pesanan->id) . ')'
+                        );
+                    }
                 }
 
                 $params = [
@@ -355,16 +369,16 @@ class MkpCheckoutController extends Controller
                     return $it->produk && ($it->produk->isBookingDurian() || $it->produk->kategoriProduk?->slug === 'buah-durian');
                 });
 
-                // A. Hitung Total per Pekebun & Cek Stok
+                // A. Hitung Total per Pekebun & Cek Stok & Minimal Pemesanan
                 $totalPerPetani = 0;
                 foreach ($items as $item) {
-                    // Cek Stok
-                    $itemIsBookingDurian = $item->produk && ($item->produk->isBookingDurian() || $item->produk->kategoriProduk?->slug === 'buah-durian');
-                    if ($itemIsBookingDurian && $item->jumlah < 2) {
+                    $minQty = $item->produk ? $item->produk->getMinOrderQty() : 1;
+                    $unitLabel = $item->produk ? $item->produk->getSatuanDisplayAttribute() : 'kg';
+                    if ($item->jumlah < $minQty) {
                         DB::rollBack();
                         return response()->json([
                             'success' => false,
-                            'message' => 'Minimal pemesanan untuk Buah Durian (' . $item->produk->nama_produk . ') adalah 2 kg.'
+                            'message' => 'Minimal pemesanan untuk ' . ($item->produk->nama_produk ?? 'produk ini') . " adalah {$minQty} {$unitLabel}."
                         ], 400);
                     }
 
@@ -402,7 +416,7 @@ class MkpCheckoutController extends Controller
                 }
 
                 // B. Buat Order Baru (Satu Order per Pekebun)
-                $pesanan = Pesanan::create([
+                $createPayload = [
                     'user_id' => $userId,
                     'kode_pesanan' => $prefix . date('Ymd') . '-' . strtoupper(Str::random(6)),
                     'tipe_pesanan' => $tipePesanan,
@@ -414,7 +428,17 @@ class MkpCheckoutController extends Controller
                     'seller_income' => $sellerIncome, // Pendapatan pekebun langsung
                     'is_seen' => 0,
                     'konsumen_arsip' => 0
-                ]);
+                ];
+                if (Schema::hasColumn('pesanan', 'payment_method')) {
+                    $createPayload['payment_method'] = $request->input('payment_method', 'cod');
+                }
+                if (Schema::hasColumn('pesanan', 'shipping_type')) {
+                    $createPayload['shipping_type'] = $isDelivery ? 'delivery' : 'pickup';
+                }
+                if (Schema::hasColumn('pesanan', 'ongkir')) {
+                    $createPayload['ongkir'] = $ongkir;
+                }
+                $pesanan = Pesanan::create($createPayload);
 
                 // C. Simpan Detail Pesanan & POTONG STOK
                 foreach ($items as $item) {
@@ -428,47 +452,24 @@ class MkpCheckoutController extends Controller
                     // Potong Stok Produk
                     $produk = Produk::find($item->produk_id);
                     if ($produk) {
+                        $oldStok = (int) $produk->stok;
                         $produk->decrement('stok', $item->jumlah);
+                        MutasiStok::record(
+                            $produk,
+                            'out',
+                            (int) $item->jumlah,
+                            $oldStok,
+                            max(0, $oldStok - (int) $item->jumlah),
+                            'Terjual (Pesanan #' . ($pesanan->kode_pesanan ?? $pesanan->id) . ')'
+                        );
                     }
                 }
 
-                // D. Generate Midtrans Token untuk Pesanan Ini (jika bukan COD)
-                if ($request->input('payment_method') != 'cod') {
-                    $sellerServerKey = $seller?->getMidtransServerKey();
-                    $sellerIsProduction = $seller?->isMidtransProduction() ?? false;
+                // D. Tanpa Payment Gateway (COD / Langsung di Kebun): tidak memerlukan Snap Token Midtrans
+                $pesanan->snap_token = null;
+                $pesanan->save();
 
-                    $params = [
-                        'transaction_details' => [
-                            'order_id' => $pesanan->kode_pesanan,
-                            'gross_amount' => (int) $grandTotal,
-                        ],
-                        'customer_details' => [
-                            'first_name' => Auth::user()->name,
-                            'email' => Auth::user()->email,
-                        ],
-                    ];
-
-                    if (app()->environment('testing') || empty($sellerServerKey)) {
-                        $pesanan->snap_token = 'MOCK-SNAP-TOKEN-' . Str::random(12);
-                        $pesanan->save();
-                    } else {
-                        try {
-                            Config::$serverKey = $sellerServerKey;
-                            Config::$isProduction = $sellerIsProduction;
-                            Config::$isSanitized = true;
-                            Config::$is3ds = true;
-                            $snapToken = Snap::getSnapToken($params);
-                            $pesanan->snap_token = $snapToken;
-                            $pesanan->save();
-                        } catch (\Exception $e) {
-                            \Log::error('Midtrans token failed for order ' . $pesanan->kode_pesanan . ': ' . $e->getMessage());
-                            $pesanan->snap_token = 'FALLBACK-SNAP-' . Str::random(12);
-                            $pesanan->save();
-                        }
-                    }
-                }
-
-                $pesanan->load('detailPesanan.produk');
+                $pesanan->load('detailPesanan.produk.user');
                 $createdOrders[] = $pesanan;
             }
 

@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Http\Request;
 
 // --- Impor Tambahan untuk Socialite ---
@@ -76,8 +77,11 @@ Route::get('/', [HomepageController::class, 'index'])->name('homepage');
 Route::get('/tentang', [AboutController::class, 'index'])->name('tentang.index');
 Route::get('/edukasi', [EdukasiController::class, 'index'])->name('edukasi.index');
 Route::get('/edukasi/{slug}', [EdukasiController::class, 'show'])->name('edukasi.show');
-Route::get('/produk', [ProdukController::class, 'index'])->name('produk.index');
-Route::get('/produk/{id}', [ProdukController::class, 'show'])->whereNumber('id')->name('produk.show');
+Route::view('/aplikasi-mobile', 'mobile-app')->name('mobile.app');
+
+// Pembelian & Katalog Produk Web diarahkan ke Informasi Download Aplikasi Mobile
+Route::get('/produk', fn() => redirect()->route('mobile.app'))->name('produk.index');
+Route::get('/produk/{id}', fn() => redirect()->route('mobile.app'))->whereNumber('id')->name('produk.show');
 
 // --- LAYANAN SMART GARDEN IOT (FRONTEND BARU) ---
 Route::get('/layanan/smart-garden', [IotController::class, 'serviceIndex'])->name('layanan.index');
@@ -86,6 +90,127 @@ Route::get('/layanan/smart-garden/{serial_number}', [IotController::class, 'serv
 // Form Kontak
 Route::get('/kontak', [KontakController::class, 'show'])->name('kontak.show');
 Route::post('/kontak', [KontakController::class, 'store'])->name('kontak.store');
+
+// --- AUTHENTICATION (GOOGLE SOCIALITE - WEB & MOBILE HYBRID) ---
+Route::get('/auth/google/redirect', function (Request $request) {
+    $isMobile = $request->query('mobile') == '1' || $request->has('mobile');
+
+    if ($isMobile) {
+        if (Auth::check()) {
+            Auth::logout();
+        }
+        session(['is_mobile_app' => true]);
+        session()->save();
+        Cookie::queue(Cookie::make('is_mobile_app', '1', 15, '/', null, false, false));
+
+        return Socialite::driver('google')
+            ->with(['prompt' => 'select_account'])
+            ->redirect();
+    }
+
+    if (Auth::check()) {
+        return redirect('/dashboard');
+    }
+
+    return Socialite::driver('google')->redirect();
+})->name('socialite.google.redirect');
+
+Route::get('/auth/callback', function (Request $request) {
+    $isMobile = session('is_mobile_app') || $request->cookie('is_mobile_app') == '1' || $request->query('mobile') == '1';
+
+    if ($request->has('error')) {
+        if ($isMobile) {
+            return redirect(url('/auth/google/mobile-failed?error=' . urlencode('Login Google dibatalkan oleh pengguna.')));
+        }
+        return redirect('/login')->withErrors(['socialite' => 'Otentikasi Google dibatalkan. Silakan coba lagi.']);
+    }
+
+    try {
+        try {
+            $socialiteUser = Socialite::driver('google')->user();
+        } catch (\Laravel\Socialite\Two\InvalidStateException $stateEx) {
+            if ($isMobile) {
+                $socialiteUser = Socialite::driver('google')->stateless()->user();
+            } else {
+                throw $stateEx;
+            }
+        }
+    } catch (\Exception $e) {
+        if ($isMobile) {
+            return redirect(url('/auth/google/mobile-failed?error=' . urlencode('Otentikasi Google gagal. Silakan coba lagi.')));
+        }
+        return redirect('/login')->withErrors(['socialite' => 'Otentikasi Google gagal. Silakan coba lagi.']);
+    }
+
+    $email = $socialiteUser->getEmail();
+    $googleId = $socialiteUser->getId();
+    $provider = 'google';
+
+    $user = User::where('email', $email)->first();
+
+    if ($user) {
+        if ($isMobile && $user->role === 'admin') {
+            return redirect(url('/auth/google/mobile-failed?error=' . urlencode('Akun Admin dilarang masuk melalui aplikasi mobile.')));
+        }
+        $user->provider = $provider;
+        $user->provider_id = $googleId;
+        if (!empty($socialiteUser->getAvatar()) && (empty($user->foto_profil) || str_starts_with($user->foto_profil, 'http'))) {
+            $user->foto_profil = $socialiteUser->getAvatar();
+        }
+        if (empty($user->email_verified_at)) {
+            $user->email_verified_at = now();
+        }
+        $user->save();
+    } else {
+        $user = User::create([
+            'name' => $socialiteUser->getName() ?? explode('@', $email)[0],
+            'email' => $email,
+            'provider' => $provider,
+            'provider_id' => $googleId,
+            'foto_profil' => $socialiteUser->getAvatar(),
+            'role' => 'user',
+            'password' => null,
+        ]);
+        $user->email_verified_at = now();
+        $user->save();
+    }
+
+    if ($isMobile) {
+        session()->forget('is_mobile_app');
+        Cookie::queue(Cookie::forget('is_mobile_app'));
+
+        $token = $user->createToken('auth_token')->plainTextToken;
+        $userData = [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->role,
+            'foto_profil' => $user->foto_profil,
+            'no_telepon' => $user->no_telepon,
+            'alamat' => $user->alamat,
+        ];
+
+        $query = http_build_query([
+            'token' => $token,
+            'user' => json_encode($userData),
+        ]);
+
+        return redirect(url('/auth/google/mobile-success?' . $query));
+    }
+
+    Auth::login($user, true);
+    \App\Services\AuditTrailService::logLogin($user, 'google_oauth', request());
+    return redirect('/dashboard');
+})->name('socialite.google.callback');
+
+Route::get('/auth/google/mobile-success', function () {
+    return response('<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Login Berhasil</title><style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#F8FAFC;text-align:center}.card{background:#fff;padding:32px 24px;border-radius:20px;box-shadow:0 4px 15px rgba(0,0,0,0.06);max-width:320px;width:90%}.icon{width:56px;height:56px;background:#DCFCE7;color:#15803D;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 16px;font-weight:bold}h3{color:#0F172A;margin:0 0 8px}p{color:#64748B;font-size:13px;margin:0}</style></head><body><div class="card"><div class="icon">&#10003;</div><h3>Login Google Berhasil</h3><p>Sedang menghubungkan ke aplikasi AgriSmart...</p></div></body></html>', 200, ['Content-Type' => 'text/html']);
+})->name('socialite.google.mobile.success');
+
+Route::get('/auth/google/mobile-failed', function (Request $request) {
+    $error = htmlspecialchars($request->query('error', 'Login Google dibatalkan atau gagal.'));
+    return response('<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Login Gagal</title><style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#F8FAFC;text-align:center}.card{background:#fff;padding:32px 24px;border-radius:20px;box-shadow:0 4px 15px rgba(0,0,0,0.06);max-width:320px;width:90%}.icon{width:56px;height:56px;background:#FEE2E2;color:#DC2626;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 16px;font-weight:bold}h3{color:#0F172A;margin:0 0 8px}p{color:#64748B;font-size:13px;margin:0}</style></head><body><div class="card"><div class="icon">&#10005;</div><h3>Login Google Gagal</h3><p>' . $error . '</p></div></body></html>', 200, ['Content-Type' => 'text/html']);
+})->name('socialite.google.mobile.failed');
 
 // --- AUTHENTICATION (GUEST ONLY) ---
 Route::middleware('guest')->group(function () {
@@ -115,47 +240,6 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [AuthForgotPasswordController::class, 'resetPassword'])->name('password.reset.update');
     // ---------------------------------------
 
-    // Socialite Google
-    Route::get('/auth/google/redirect', function () {
-        return Socialite::driver('google')->redirect();
-    })->name('socialite.google.redirect');
-
-    Route::get('/auth/callback', function () {
-        try {
-            $socialiteUser = Socialite::driver('google')->user();
-        } catch (\Exception $e) {
-            return redirect('/login')->withErrors(['socialite' => 'Otentikasi Google gagal. Silakan coba lagi.']);
-        }
-
-        $email = $socialiteUser->getEmail();
-        $googleId = $socialiteUser->getId();
-        $provider = 'google';
-
-        $user = User::where('email', $email)->first();
-
-        if ($user) {
-            $user->provider = $provider;
-            $user->provider_id = $googleId;
-            $user->foto_profil = $socialiteUser->getAvatar();
-            $user->save();
-        } else {
-            $user = User::create([
-                'name' => $socialiteUser->getName() ?? explode('@', $email)[0],
-                'email' => $email,
-                'provider' => $provider,
-                'provider_id' => $googleId,
-                'foto_profil' => $socialiteUser->getAvatar(),
-                'email_verified_at' => now(),
-                'role' => 'user',
-                'password' => null,
-            ]);
-        }
-
-        Auth::login($user, true);
-        \App\Services\AuditTrailService::logLogin($user, 'google_oauth', request());
-        return redirect('/dashboard');
-    })->name('socialite.google.callback');
-
     // Admin Login
     Route::get('/master-control/masuk', [AdminAuthController::class, 'showLoginForm'])->name('admin.login');
     Route::post('/master-control/masuk', [AdminAuthController::class, 'login'])->name('admin.login.submit')->middleware('throttle:auth');
@@ -168,6 +252,28 @@ Route::middleware('guest')->group(function () {
 */
 Route::middleware(['auth'])->group(function () {
 
+    // Token API generator untuk sesi web (Mobile WebView Bridge)
+    Route::get('/auth/current-user-token', function (Request $request) {
+        $user = Auth::user();
+        if ($user->role === 'admin') {
+            return response()->json(['success' => false, 'message' => 'Akun Admin dilarang masuk melalui aplikasi mobile.'], 403);
+        }
+        $token = $user->createToken('auth_token')->plainTextToken;
+        return response()->json([
+            'success' => true,
+            'token' => $token,
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+                'foto_profil' => $user->foto_profil,
+                'no_telepon' => $user->no_telepon,
+                'alamat' => $user->alamat,
+            ]
+        ]);
+    })->name('auth.current.token');
+
     // Logout
     Route::post('/logout', [CustomAuthController::class, 'logout'])->name('logout');
 
@@ -177,18 +283,15 @@ Route::middleware(['auth'])->group(function () {
     })->name('layanan.auth.check');
     // ------------------------------------------------------------
 
-    // Keranjang & Checkout
-    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
-    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    // Keranjang & Checkout Web diarahkan ke Informasi Download Aplikasi Mobile
+    Route::get('/checkout', fn() => redirect()->route('mobile.app'))->name('checkout.index');
+    Route::post('/checkout', fn() => redirect()->route('mobile.app'))->name('checkout.store');
 
-    // --- ROUTES CART (UPDATED) ---
-    Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
-    Route::post('/cart/add/{id}', [CartController::class, 'store'])->name('cart.store');
-
-    // [PENTING] Route Baru untuk AJAX Update Quantity
-    Route::post('/cart/update-quantity/{id}', [CartController::class, 'updateQuantityAjax'])->name('cart.update.ajax');
-
-    Route::delete('/cart/{id}', [CartController::class, 'destroy'])->name('cart.destroy');
+    // --- ROUTES CART (REDIRECT TO MOBILE APP INFO) ---
+    Route::get('/cart', fn() => redirect()->route('mobile.app'))->name('cart.index');
+    Route::post('/cart/add/{id}', fn() => redirect()->route('mobile.app'))->name('cart.store');
+    Route::post('/cart/update-quantity/{id}', fn() => response()->json(['redirect' => route('mobile.app')], 410))->name('cart.update.ajax');
+    Route::delete('/cart/{id}', fn() => redirect()->route('mobile.app'))->name('cart.destroy');
     // -----------------------------
 
     // Profil
@@ -279,29 +382,62 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/audit-trail', [AdminAuditTrailController::class, 'index'])->name('audit-trail.index');
         Route::get('/audit-trail/export', [AdminAuditTrailController::class, 'export'])->name('audit-trail.export');
         Route::get('/audit-trail/{auditTrail}', [AdminAuditTrailController::class, 'show'])->name('audit-trail.show');
+
+        // ── Chatbot: kelola intent, dataset pertanyaan, knowledge base ──
+        Route::prefix('chatbot')->name('chatbot.')->group(function () {
+            $c = \App\Http\Controllers\ADM\ChatbotController::class;
+            Route::get('/', [$c, 'index'])->name('index');
+            Route::get('/intent/create', [$c, 'intentCreate'])->name('intent.create');
+            Route::post('/intent', [$c, 'intentStore'])->name('intent.store');
+            Route::get('/intent/{id}/edit', [$c, 'intentEdit'])->whereNumber('id')->name('intent.edit');
+            Route::put('/intent/{id}', [$c, 'intentUpdate'])->whereNumber('id')->name('intent.update');
+            Route::delete('/intent/{id}', [$c, 'intentDestroy'])->whereNumber('id')->name('intent.destroy');
+            Route::get('/dataset', [$c, 'datasetIndex'])->name('dataset.index');
+            Route::get('/dataset/create', [$c, 'datasetCreate'])->name('dataset.create');
+            Route::post('/dataset', [$c, 'datasetStore'])->name('dataset.store');
+            Route::get('/dataset/{id}/edit', [$c, 'datasetEdit'])->whereNumber('id')->name('dataset.edit');
+            Route::put('/dataset/{id}', [$c, 'datasetUpdate'])->whereNumber('id')->name('dataset.update');
+            Route::delete('/dataset/{id}', [$c, 'datasetDestroy'])->whereNumber('id')->name('dataset.destroy');
+            Route::get('/kb/{idIntent}/edit', [$c, 'kbEdit'])->whereNumber('idIntent')->name('kb.edit');
+            Route::put('/kb/{idIntent}', [$c, 'kbUpdate'])->whereNumber('idIntent')->name('kb.update');
+            Route::delete('/kb/{idIntent}', [$c, 'kbDestroy'])->whereNumber('idIntent')->name('kb.destroy');
+            Route::get('/export/{jenis}', [$c, 'export'])->where('jenis', 'latih|ood')->name('export');
+        });
     });
 
-    // 2. PETANI ROUTES (existing — tetap dipertahankan)
+    // 2. PETANI MARKETPLACE WEB ROUTES (diarahkan ke Informasi Download Aplikasi Mobile)
     Route::middleware(['role:pekebun'])->prefix('petani')->name('petani.')->group(function () {
-        Route::get('/dashboard', [PetaniDashboard::class, 'index'])->name('dashboard');
-        Route::resource('produk', PetaniProduk::class);
-        Route::resource('pesanan', PetaniPesananController::class)->only(['index', 'show', 'update']);
-        Route::post('/pesanan/{id}/timbangan', [PetaniPesananController::class, 'inputTimbangan'])->name('pesanan.timbangan');
-        Route::get('/midtrans', [PetaniMidtransController::class, 'index'])->name('midtrans.index');
-        Route::post('/midtrans', [PetaniMidtransController::class, 'update'])->name('midtrans.update');
-        Route::get('/scan', [PetaniScanController::class, 'index'])->name('scan.index');
-        Route::post('/scan/verify', [PetaniScanController::class, 'verify'])->name('scan.verify');
-        Route::get('/dompet', fn() => redirect()->route('petani.midtrans.index')->with('info', 'Sistem dompet internal sudah tidak digunakan. Pembayaran dari konsumen kini langsung masuk ke akun Midtrans Anda.'))->name('dompet.index');
+        $toMobileFarmer = fn() => redirect()->route('mobile.app', ['context' => 'petani']);
+        Route::get('/dashboard', $toMobileFarmer)->name('dashboard');
+        Route::get('/produk', $toMobileFarmer)->name('produk.index');
+        Route::get('/produk/create', $toMobileFarmer)->name('produk.create');
+        Route::post('/produk', $toMobileFarmer)->name('produk.store');
+        Route::get('/produk/{id}', $toMobileFarmer)->name('produk.show');
+        Route::get('/produk/{id}/edit', $toMobileFarmer)->name('produk.edit');
+        Route::match(['put', 'patch'], '/produk/{id}', $toMobileFarmer)->name('produk.update');
+        Route::delete('/produk/{id}', $toMobileFarmer)->name('produk.destroy');
+        Route::get('/pesanan', $toMobileFarmer)->name('pesanan.index');
+        Route::get('/pesanan/{id}', $toMobileFarmer)->name('pesanan.show');
+        Route::match(['put', 'patch'], '/pesanan/{id}', $toMobileFarmer)->name('pesanan.update');
+        Route::post('/pesanan/{id}/timbangan', $toMobileFarmer)->name('pesanan.timbangan');
+        Route::get('/midtrans', $toMobileFarmer)->name('midtrans.index');
+        Route::post('/midtrans', $toMobileFarmer)->name('midtrans.update');
+        Route::get('/scan', $toMobileFarmer)->name('scan.index');
+        Route::post('/scan/verify', $toMobileFarmer)->name('scan.verify');
+        Route::get('/dompet', $toMobileFarmer)->name('dompet.index');
         Route::get('/iot', fn() => redirect()->route('layanan.index'))->name('iot.index');
     });
 
-    // 3. KONSUMEN ROUTES
+    // 3. KONSUMEN WEB ROUTES (pesanan & pembelian diarahkan ke Aplikasi Mobile)
     Route::middleware(['role:user'])->prefix('konsumen')->name('konsumen.')->group(function () {
-        Route::resource('pesanan', KonsumenPesanan::class)->only(['index', 'show', 'destroy']);
-        Route::put('/pesanan/{id}/cancel', [KonsumenPesanan::class, 'cancel'])->name('pesanan.cancel');
-        Route::patch('/pesanan/{id}/selesai', [KonsumenPesanan::class, 'selesai'])->name('pesanan.selesai');
-        Route::post('/pesanan/{id}/bayar-pelunasan', [KonsumenPesanan::class, 'bayarPelunasan'])->name('pesanan.bayar-pelunasan');
-        Route::post('/pesanan/{id}/refresh-snap-token', [KonsumenPesanan::class, 'refreshSnapToken'])->name('pesanan.refresh-snap-token');
+        $toMobileKonsumen = fn() => redirect()->route('mobile.app');
+        Route::get('/pesanan', $toMobileKonsumen)->name('pesanan.index');
+        Route::get('/pesanan/{id}', $toMobileKonsumen)->name('pesanan.show');
+        Route::delete('/pesanan/{id}', $toMobileKonsumen)->name('pesanan.destroy');
+        Route::put('/pesanan/{id}/cancel', $toMobileKonsumen)->name('pesanan.cancel');
+        Route::patch('/pesanan/{id}/selesai', $toMobileKonsumen)->name('pesanan.selesai');
+        Route::post('/pesanan/{id}/bayar-pelunasan', $toMobileKonsumen)->name('pesanan.bayar-pelunasan');
+        Route::post('/pesanan/{id}/refresh-snap-token', $toMobileKonsumen)->name('pesanan.refresh-snap-token');
     });
 
     // E-Kwitansi dengan QR Code (Bisa diakses oleh Konsumen pemilik, Pekebun penjual, & Admin)
@@ -319,6 +455,20 @@ Route::middleware(['auth'])->group(function () {
 
         // ── Portal Selection ──────────────────────────────────
         Route::get('/', [PortalController::class, 'index'])->name('index');
+
+        // ── Asisten Virtual (widget chatbot): endpoint proxy ke layanan Flask ──
+        Route::post('/asisten/pesan', [\App\Http\Controllers\Portal\AsistenController::class, 'pesan'])
+            ->middleware('throttle:20,1,asisten-pesan')->name('asisten.pesan');
+        Route::get('/asisten/riwayat', [\App\Http\Controllers\Portal\AsistenController::class, 'riwayat'])
+            ->middleware('throttle:60,1,asisten-riwayat')->name('asisten.riwayat');
+        Route::get('/asisten/riwayat/{percakapan}', [\App\Http\Controllers\Portal\AsistenController::class, 'riwayatDetail'])
+            ->where('percakapan', '[0-9]{1,18}')->middleware('throttle:60,1,asisten-detail')->name('asisten.riwayat.detail');
+        Route::delete('/asisten/riwayat/{percakapan}', [\App\Http\Controllers\Portal\AsistenController::class, 'hapusRiwayat'])
+            ->where('percakapan', '[0-9]{1,18}')->middleware('throttle:30,1,asisten-hapus')->name('asisten.riwayat.hapus');
+        Route::delete('/asisten/riwayat', [\App\Http\Controllers\Portal\AsistenController::class, 'hapusSemuaRiwayat'])
+            ->middleware('throttle:10,1,asisten-hapus-semua')->name('asisten.riwayat.hapus-semua');
+        Route::post('/asisten/percakapan-baru', [\App\Http\Controllers\Portal\AsistenController::class, 'percakapanBaru'])
+            ->middleware('throttle:20,1,asisten-baru')->name('asisten.baru');
 
         // ── Portal Pembibitan (PMB) ───────────────────────────
         Route::prefix('pembibitan')->name('pembibitan.')->group(function () {
@@ -467,9 +617,9 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/laporan', [ManajemenController::class, 'laporan'])->name('laporan');
         });
 
-        // ── Portal Marketplace ────────────────────────────────
+        // ── Portal Marketplace (dialihkan ke Informasi Aplikasi Mobile) ──
         Route::prefix('marketplace')->name('marketplace.')->group(function () {
-            Route::get('/', [MarketplacePortalController::class, 'dashboard'])->name('dashboard');
+            Route::get('/', fn() => redirect()->route('mobile.app', ['context' => 'petani']))->name('dashboard');
         });
     });
 
@@ -480,7 +630,7 @@ Route::middleware(['auth'])->group(function () {
 | ASSET & STORAGE FALLBACK ROUTES (CPANEL HOSTING COMPATIBILITY)
 |--------------------------------------------------------------------------
 | Memastikan semua gambar static, asset build Vite, dan gambar storage
-| tetap muncul sempurna di cPanel hosting agrismart.my.id
+| tetap muncul sempurna di cPanel hosting agrismart.biz.id
 */
 
 // 1. Fallback untuk file storage jika symlink cPanel belum ada / terputus

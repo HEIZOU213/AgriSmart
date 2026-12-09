@@ -178,6 +178,10 @@ class MkpProdukPublikController extends Controller
     {
         // 1. Mulai Query
         $query = Produk::with(['user', 'kategoriProduk']);
+        if (Schema::hasTable('ulasan_produk')) {
+            $query->withAvg('ulasan as rating_avg', 'rating')
+                  ->withCount('ulasan as rating_count');
+        }
 
         // 2. Filter Pencarian (Nama Produk atau Penjual)
         if ($request->has('q') && $request->q != '') {
@@ -297,7 +301,12 @@ class MkpProdukPublikController extends Controller
      */
     public function apiShow(string $id)
     {
-        $produk = Produk::with(['user', 'kategoriProduk'])->find($id);
+        $query = Produk::with(['user', 'kategoriProduk']);
+        if (Schema::hasTable('ulasan_produk')) {
+            $query->withAvg('ulasan as rating_avg', 'rating')
+                  ->withCount('ulasan as rating_count');
+        }
+        $produk = $query->find($id);
 
         if (!$produk) {
             return response()->json([

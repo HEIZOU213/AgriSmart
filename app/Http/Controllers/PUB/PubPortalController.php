@@ -57,13 +57,14 @@ class PubPortalController extends Controller
                 'color'       => 'emerald',
             ],
             [
-                'key'         => 'marketplace',
-                'icon'        => '<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>',
-                'name'        => 'Marketplace',
-                'description' => 'Sistem transaksi hasil kebun, manajemen pesanan konsumen, dan pelacakan pembayaran.',
-                'route'       => route('portal.marketplace.dashboard'),
-                'active'      => true,
-                'color'       => 'green',
+                'key'             => 'marketplace',
+                'icon'            => '<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>',
+                'name'            => 'Marketplace',
+                'description'     => 'Sistem transaksi hasil kebun, manajemen pesanan konsumen, dan pelacakan pembayaran (Aplikasi Mobile).',
+                'route'           => route('mobile.app', ['context' => 'petani']),
+                'active'          => true,
+                'is_mobile_modal' => true,
+                'color'           => 'green',
             ],
             [
                 'key'         => 'hama',
@@ -78,9 +79,9 @@ class PubPortalController extends Controller
                 'key'         => 'chatbot',
                 'icon'        => '<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>',
                 'name'        => 'Asisten Virtual',
-                'description' => 'Layanan konsultasi pakar dan bantuan analisis perkebunan (Segera Hadir).',
-                'route'       => '#',
-                'active'      => false,
+                'description' => 'Tanya jawab seputar stok bibit, jadwal, pertumbuhan, biaya operasional, dan harga produk dari data kebun Anda.',
+                'route'       => '#asisten',   // membuka widget Asisten Virtual (public/chatbot/widget.js)
+                'active'      => true,
                 'color'       => 'green',
             ]
         ];

@@ -40,6 +40,11 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('auth', function (Request $request) {
             return Limit::perMinute(5)->by($request->ip());
         });
+        // RATE LIMITING CHATBOT: 30 permintaan per menit per pengguna (melebihi -> HTTP 429)
+RateLimiter::for('chatbot', function (Request $request) {
+    return Limit::perMinute(30)->by($request->user()?->id ?: $request->ip());
+});
+
         // PERUBAHAN DI SINI:
         // Gunakan 'components.navbar' karena file ada di folder components
         View::composer('*', function ($view) {

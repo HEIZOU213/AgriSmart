@@ -1,0 +1,321 @@
+teks_pertanyaan,intent,sumber_modul,status_validasi
+bagaimana cara memilih bibit durian yang bagus,cara_memilih_bibit,pembibitan,belum
+ciri ciri bibit durian yang berkualitas apa saja,cara_memilih_bibit,pembibitan,belum
+tips memilih bibit durian unggul,cara_memilih_bibit,pembibitan,belum
+bibit durian yang baik itu seperti apa,cara_memilih_bibit,pembibitan,belum
+apa bedanya bibit okulasi dan sambung pucuk,cara_memilih_bibit,pembibitan,belum
+lebih bagus bibit cangkok atau okulasi,cara_memilih_bibit,pembibitan,belum
+umur bibit durian yang ideal untuk ditanam berapa lama,cara_memilih_bibit,pembibitan,belum
+varietas durian apa yang cocok untuk pemula,cara_memilih_bibit,pembibitan,belum
+musang king atau monthong mana yang lebih cocok ditanam,cara_memilih_bibit,pembibitan,belum
+cara membedakan bibit durian asli dan palsu,cara_memilih_bibit,pembibitan,belum
+bagaimana mengenali bibit durian yang sehat,cara_memilih_bibit,pembibitan,belum
+bibit durian yang bagus tingginya berapa,cara_memilih_bibit,pembibitan,belum
+saya mau beli bibit durian apa yang harus diperhatikan,cara_memilih_bibit,pembibitan,belum
+kriteria bibit durian siap tanam,cara_memilih_bibit,pembibitan,belum
+memilih varietas durian untuk dataran rendah,cara_memilih_bibit,pembibitan,belum
+apakah bibit dari biji bagus untuk kebun,cara_memilih_bibit,pembibitan,belum
+cara cek akar bibit durian sebelum dibeli,cara_memilih_bibit,pembibitan,belum
+bibit durian bawor ciri cirinya bagaimana,cara_memilih_bibit,pembibitan,belum
+tolong jelaskan cara seleksi bibit durian,cara_memilih_bibit,pembibitan,belum
+gmn cara pilih bibit durian yg bagus,cara_memilih_bibit,pembibitan,belum
+pilih bibit durian yg bener gimana ya,cara_memilih_bibit,pembibitan,belum
+varietas durian apa yang cepat berbuah,cara_memilih_bibit,pembibitan,belum
+bibit durian yang tahan penyakit yang mana,cara_memilih_bibit,pembibitan,belum
+sebaiknya beli bibit durian dari mana yang terpercaya,cara_memilih_bibit,pembibitan,belum
+apa saja yang perlu dicek dari daun bibit durian,cara_memilih_bibit,pembibitan,belum
+perbedaan bibit durian musang king dan duri hitam,cara_memilih_bibit,pembibitan,belum
+tips beli bibit durian online supaya tidak tertipu,cara_memilih_bibit,pembibitan,belum
+bibit durian setinggi berapa sudah layak dipindah ke lahan,cara_memilih_bibit,pembibitan,belum
+ciri batang bibit durian yang kuat,cara_memilih_bibit,pembibitan,belum
+rekomendasi varietas durian untuk kebun baru,cara_memilih_bibit,pembibitan,belum
+berapa stok bibit durian saat ini,stok_bibit,pembibitan,belum
+jumlah bibit yang tersedia di pembibitan,stok_bibit,pembibitan,belum
+masih ada bibit musang king,stok_bibit,pembibitan,belum
+stok bibit monthong tinggal berapa,stok_bibit,pembibitan,belum
+cek ketersediaan bibit durian,stok_bibit,pembibitan,belum
+berapa bibit yang siap tanam sekarang,stok_bibit,pembibitan,belum
+bibit aktif ada berapa,stok_bibit,pembibitan,belum
+tolong tampilkan jumlah bibit saya,stok_bibit,pembibitan,belum
+total bibit yang sedang dirawat,stok_bibit,pembibitan,belum
+ada berapa bibit di pembibitan saya,stok_bibit,pembibitan,belum
+stok bibit bawor masih ada,stok_bibit,pembibitan,belum
+bibit yang statusnya siap tanam berapa batang,stok_bibit,pembibitan,belum
+berapa jumlah bibit yang mati,stok_bibit,pembibitan,belum
+bibit durian apa saja yang tersedia,stok_bibit,pembibitan,belum
+lihat daftar bibit di pembibitan,stok_bibit,pembibitan,belum
+brp stok bibit sekarang,stok_bibit,pembibitan,belum
+bibit msg king msh ada ga,stok_bibit,pembibitan,belum
+jumlah bibit varietas duri hitam,stok_bibit,pembibitan,belum
+berapa bibit yang kondisinya kritis,stok_bibit,pembibitan,belum
+tolong cek persediaan bibit,stok_bibit,pembibitan,belum
+data pengadaan bibit terakhir berapa jumlahnya,stok_bibit,pembibitan,belum
+bibit yang baru dibeli dari supplier berapa,stok_bibit,pembibitan,belum
+ada berapa bibit yang sehat,stok_bibit,pembibitan,belum
+sisa bibit di persemaian berapa,stok_bibit,pembibitan,belum
+kode bibit apa saja yang masih aktif,stok_bibit,pembibitan,belum
+bibit yang masuk bulan ini berapa banyak,stok_bibit,pembibitan,belum
+total bibit semua varietas,stok_bibit,pembibitan,belum
+bibit kurang sehat ada berapa,stok_bibit,pembibitan,belum
+tampilkan stok bibit per varietas,stok_bibit,pembibitan,belum
+apakah bibit siap tanam masih cukup untuk lahan baru,stok_bibit,pembibitan,belum
+bagaimana kondisi pohon durian saya sekarang,status_pertumbuhan,pertumbuhan,belum
+pohon saya sudah masuk fase apa,status_pertumbuhan,pertumbuhan,belum
+berapa tinggi pohon durian terakhir diukur,status_pertumbuhan,pertumbuhan,belum
+tampilkan hasil monitoring pertumbuhan terbaru,status_pertumbuhan,pertumbuhan,belum
+status pertumbuhan pohon durian saya,status_pertumbuhan,pertumbuhan,belum
+pohon durian saya sudah fase generatif belum,status_pertumbuhan,pertumbuhan,belum
+berapa diameter batang pohon terakhir,status_pertumbuhan,pertumbuhan,belum
+lihat perkembangan pohon durian,status_pertumbuhan,pertumbuhan,belum
+pohon yang kondisinya bermasalah ada berapa,status_pertumbuhan,pertumbuhan,belum
+jumlah cabang pohon saya sekarang berapa,status_pertumbuhan,pertumbuhan,belum
+kapan terakhir pohon saya dimonitoring,status_pertumbuhan,pertumbuhan,belum
+pohon durian kode pohon 001 kondisinya bagaimana,status_pertumbuhan,pertumbuhan,belum
+berapa pohon yang sudah produktif,status_pertumbuhan,pertumbuhan,belum
+pohon mana yang masih fase vegetatif,status_pertumbuhan,pertumbuhan,belum
+tinggi pohon durian saya naik berapa,status_pertumbuhan,pertumbuhan,belum
+gimana pertumbuhan pohon durian saya,status_pertumbuhan,pertumbuhan,belum
+pohon sy udah berbuah blm,status_pertumbuhan,pertumbuhan,belum
+cek status pohon durian,status_pertumbuhan,pertumbuhan,belum
+berapa pohon yang sehat,status_pertumbuhan,pertumbuhan,belum
+perkembangan tinggi tanaman bulan ini,status_pertumbuhan,pertumbuhan,belum
+pohon durian yang tanam tahun lalu sekarang bagaimana,status_pertumbuhan,pertumbuhan,belum
+laporan pertumbuhan pohon saya,status_pertumbuhan,pertumbuhan,belum
+pohon yang perlu perawatan ada berapa,status_pertumbuhan,pertumbuhan,belum
+apakah pertumbuhan pohon saya normal,status_pertumbuhan,pertumbuhan,belum
+berapa umur pohon durian saya sekarang,status_pertumbuhan,pertumbuhan,belum
+data monitoring pohon terbaru,status_pertumbuhan,pertumbuhan,belum
+fase pertumbuhan pohon yang di blok a apa,status_pertumbuhan,pertumbuhan,belum
+pohon saya tumbuh baik atau tidak,status_pertumbuhan,pertumbuhan,belum
+riwayat pengukuran tinggi pohon,status_pertumbuhan,pertumbuhan,belum
+berapa jumlah pohon pada setiap fase,status_pertumbuhan,pertumbuhan,belum
+daun durian saya menguning kenapa ya,identifikasi_gejala,hama_penyakit,belum
+ada bercak coklat di daun durian,identifikasi_gejala,hama_penyakit,belum
+batang pohon durian mengeluarkan getah apa penyebabnya,identifikasi_gejala,hama_penyakit,belum
+buah durian saya rontok sebelum matang,identifikasi_gejala,hama_penyakit,belum
+daun durian mengering dari ujung kenapa,identifikasi_gejala,hama_penyakit,belum
+pohon durian layu mendadak apa penyebabnya,identifikasi_gejala,hama_penyakit,belum
+ada bintik putih di daun durian itu apa,identifikasi_gejala,hama_penyakit,belum
+kulit batang durian mengelupas dan berair,identifikasi_gejala,hama_penyakit,belum
+daun durian berlubang lubang karena apa,identifikasi_gejala,hama_penyakit,belum
+pohon saya muncul jamur putih di akar,identifikasi_gejala,hama_penyakit,belum
+kenapa daun durian saya keriting,identifikasi_gejala,hama_penyakit,belum
+batang durian membusuk dan berbau,identifikasi_gejala,hama_penyakit,belum
+ranting durian mengering satu per satu,identifikasi_gejala,hama_penyakit,belum
+ada ulat di daun durian muda,identifikasi_gejala,hama_penyakit,belum
+buah durian muda berbintik hitam,identifikasi_gejala,hama_penyakit,belum
+daun durian bercak kuning gejalanya penyakit apa,identifikasi_gejala,hama_penyakit,belum
+pohon durian saya tidak mau berbunga kenapa,identifikasi_gejala,hama_penyakit,belum
+bunga durian gugur semua apa sebabnya,identifikasi_gejala,hama_penyakit,belum
+daun muda durian menggulung dan lengket,identifikasi_gejala,hama_penyakit,belum
+kenapa pucuk durian saya mati,identifikasi_gejala,hama_penyakit,belum
+ada serangga kecil menempel di buah durian,identifikasi_gejala,hama_penyakit,belum
+batang durian ada lubang kecil dengan serbuk kayu,identifikasi_gejala,hama_penyakit,belum
+dau durian kuning trs rontok knp ya,identifikasi_gejala,hama_penyakit,belum
+gejala pohon durian terserang jamur apa saja,identifikasi_gejala,hama_penyakit,belum
+akar durian saya coklat dan lembek penyakit apa,identifikasi_gejala,hama_penyakit,belum
+daun durian hitam seperti terbakar,identifikasi_gejala,hama_penyakit,belum
+kenapa buah durian saya busuk dari dalam,identifikasi_gejala,hama_penyakit,belum
+pohon durian saya kering padahal rutin disiram kenapa,identifikasi_gejala,hama_penyakit,belum
+ada koloni semut dan kutu putih di cabang durian,identifikasi_gejala,hama_penyakit,belum
+tolong identifikasi gejala daun yang bercak bercak,identifikasi_gejala,hama_penyakit,belum
+bagaimana cara mencegah busuk akar pada durian,panduan_umum_penyakit,hama_penyakit,belum
+cara mengatasi penyakit jamur pada pohon durian,panduan_umum_penyakit,hama_penyakit,belum
+apa itu penyakit kanker batang pada durian,panduan_umum_penyakit,hama_penyakit,belum
+obat untuk penyakit patah cabang durian apa,panduan_umum_penyakit,hama_penyakit,belum
+pengendalian hama penggerek batang durian,panduan_umum_penyakit,hama_penyakit,belum
+fungisida apa yang cocok untuk durian,panduan_umum_penyakit,hama_penyakit,belum
+cara pencegahan penyakit phytophthora,panduan_umum_penyakit,hama_penyakit,belum
+bagaimana mengendalikan ulat pemakan daun secara alami,panduan_umum_penyakit,hama_penyakit,belum
+penyakit umum yang menyerang durian apa saja,panduan_umum_penyakit,hama_penyakit,belum
+apakah ada pestisida nabati untuk durian,panduan_umum_penyakit,hama_penyakit,belum
+cara sanitasi kebun agar penyakit tidak menyebar,panduan_umum_penyakit,hama_penyakit,belum
+kapan waktu yang tepat menyemprot fungisida,panduan_umum_penyakit,hama_penyakit,belum
+bagaimana cara mengobati batang durian yang terkena jamur,panduan_umum_penyakit,hama_penyakit,belum
+penanganan serangan hama kutu putih pada durian,panduan_umum_penyakit,hama_penyakit,belum
+langkah pencegahan hama dan penyakit durian,panduan_umum_penyakit,hama_penyakit,belum
+apa itu penyakit antraknosa dan cara mengatasinya,panduan_umum_penyakit,hama_penyakit,belum
+hama utama tanaman durian apa saja,panduan_umum_penyakit,hama_penyakit,belum
+cara menggunakan trichoderma untuk durian,panduan_umum_penyakit,hama_penyakit,belum
+gmn cara basmi hama di kebun durian,panduan_umum_penyakit,hama_penyakit,belum
+cara ngobatin pohon durian yg kena jamur,panduan_umum_penyakit,hama_penyakit,belum
+apakah penyakit busuk buah bisa dicegah,panduan_umum_penyakit,hama_penyakit,belum
+pengendalian terpadu hama dan penyakit durian,panduan_umum_penyakit,hama_penyakit,belum
+dosis fungisida untuk pohon durian dewasa,panduan_umum_penyakit,hama_penyakit,belum
+bagaimana cara menyembuhkan penyakit mati pucuk,panduan_umum_penyakit,hama_penyakit,belum
+apa penyebab dan cara pencegahan penyakit layu pada durian,panduan_umum_penyakit,hama_penyakit,belum
+tindakan pertama saat pohon durian terserang hama,panduan_umum_penyakit,hama_penyakit,belum
+cara mengendalikan penggerek buah durian,panduan_umum_penyakit,hama_penyakit,belum
+bagaimana cara melindungi bibit durian dari jamur,panduan_umum_penyakit,hama_penyakit,belum
+apakah boleh memakai pestisida kimia pada durian,panduan_umum_penyakit,hama_penyakit,belum
+panduan umum penanganan penyakit tanaman durian,panduan_umum_penyakit,hama_penyakit,belum
+berapa harga durian musang king per kilo,harga_produk,marketplace,belum
+harga bibit durian di marketplace,harga_produk,marketplace,belum
+harga durian monthong sekarang berapa,harga_produk,marketplace,belum
+tolong cek harga produk durian,harga_produk,marketplace,belum
+berapa harga durian bawor,harga_produk,marketplace,belum
+harga pupuk di marketplace,harga_produk,marketplace,belum
+produk durian paling murah berapa harganya,harga_produk,marketplace,belum
+durian yang dijual harganya berapa,harga_produk,marketplace,belum
+harga satu buah durian duri hitam,harga_produk,marketplace,belum
+tampilkan daftar harga produk,harga_produk,marketplace,belum
+berapa harga bibit musang king,harga_produk,marketplace,belum
+harga durian per kg hari ini,harga_produk,marketplace,belum
+cek harga produk petani,harga_produk,marketplace,belum
+harga durian paling mahal di marketplace,harga_produk,marketplace,belum
+brp harga durian montong,harga_produk,marketplace,belum
+harganya berapa durian yg ready,harga_produk,marketplace,belum
+harga bibit durian okulasi,harga_produk,marketplace,belum
+durian kupas dijual dengan harga berapa,harga_produk,marketplace,belum
+berapa harga produk dari petani lain,harga_produk,marketplace,belum
+daftar harga bibit yang dijual,harga_produk,marketplace,belum
+harga durian grade a berapa,harga_produk,marketplace,belum
+estimasi harga durian booking panen,harga_produk,marketplace,belum
+kisaran harga durian di aplikasi ini,harga_produk,marketplace,belum
+berapa harga jual durian saya di marketplace,harga_produk,marketplace,belum
+harga olahan durian di marketplace,harga_produk,marketplace,belum
+harga bibit durian ukuran besar,harga_produk,marketplace,belum
+berapa harga durian utuh per buah,harga_produk,marketplace,belum
+tolong bandingkan harga durian di marketplace,harga_produk,marketplace,belum
+harga produk terbaru yang diupload petani,harga_produk,marketplace,belum
+bibit durian dijual berapa,harga_produk,marketplace,belum
+kapan jadwal pemupukan pohon durian saya,jadwal,manajemen_kebun,belum
+jadwal kegiatan kebun minggu ini apa saja,jadwal,manajemen_kebun,belum
+jadwal perawatan pohon hari ini,jadwal,manajemen_kebun,belum
+kapan jadwal penyiraman berikutnya,jadwal,manajemen_kebun,belum
+tampilkan jadwal perawatan bibit,jadwal,manajemen_kebun,belum
+ada jadwal apa besok di kebun,jadwal,manajemen_kebun,belum
+jadwal penyemprotan bulan ini,jadwal,manajemen_kebun,belum
+kapan jadwal pemangkasan,jadwal,manajemen_kebun,belum
+jadwal yang belum selesai apa saja,jadwal,manajemen_kebun,belum
+agenda kebun hari ini,jadwal,manajemen_kebun,belum
+kapan jadwal perawatan pohon saya selanjutnya,jadwal,manajemen_kebun,belum
+lihat jadwal aktivitas kebun,jadwal,manajemen_kebun,belum
+jadwal pemupukan bibit kapan,jadwal,manajemen_kebun,belum
+ada berapa jadwal yang pending,jadwal,manajemen_kebun,belum
+jadwal perawatan yang sudah lewat,jadwal,manajemen_kebun,belum
+jdwl pupuk kapan ya,jadwal,manajemen_kebun,belum
+kegiatan apa yg dijadwalkan minggu depan,jadwal,manajemen_kebun,belum
+jadwal penyiangan gulma,jadwal,manajemen_kebun,belum
+kapan terakhir jadwal perawatan dilakukan,jadwal,manajemen_kebun,belum
+tolong ingatkan jadwal perawatan pohon,jadwal,manajemen_kebun,belum
+jadwal panen kapan,jadwal,manajemen_kebun,belum
+jadwal kegiatan di lahan a,jadwal,manajemen_kebun,belum
+daftar jadwal perawatan pohon durian,jadwal,manajemen_kebun,belum
+jadwal kebun tanggal 15 ada apa,jadwal,manajemen_kebun,belum
+jadwal yang sudah selesai bulan ini,jadwal,manajemen_kebun,belum
+ada kegiatan perawatan apa hari ini,jadwal,manajemen_kebun,belum
+kapan jadwal pembersihan lahan,jadwal,manajemen_kebun,belum
+tampilkan semua jadwal pending,jadwal,manajemen_kebun,belum
+jadwal perawatan bibit minggu ini,jadwal,manajemen_kebun,belum
+kegiatan kebun bulan depan apa saja,jadwal,manajemen_kebun,belum
+berapa luas lahan kebun saya,operasional,manajemen_kebun,belum
+berapa jumlah pohon di semua lahan,operasional,manajemen_kebun,belum
+hasil panen bulan ini berapa kilogram,operasional,manajemen_kebun,belum
+tampilkan data lahan kebun,operasional,manajemen_kebun,belum
+total hasil panen tahun ini,operasional,manajemen_kebun,belum
+berapa biaya operasional bulan ini,operasional,manajemen_kebun,belum
+stok pupuk di gudang tinggal berapa,operasional,manajemen_kebun,belum
+lahan mana yang kondisinya buruk,operasional,manajemen_kebun,belum
+berapa kg panen durian musang king,operasional,manajemen_kebun,belum
+data stok barang kebun,operasional,manajemen_kebun,belum
+pengeluaran kebun bulan lalu berapa,operasional,manajemen_kebun,belum
+berapa jumlah lahan yang saya kelola,operasional,manajemen_kebun,belum
+lihat riwayat panen,operasional,manajemen_kebun,belum
+stok pestisida masih ada berapa,operasional,manajemen_kebun,belum
+lahan terluas yang saya punya yang mana,operasional,manajemen_kebun,belum
+total biaya operasional kebun,operasional,manajemen_kebun,belum
+brp hasil panen terakhir,operasional,manajemen_kebun,belum
+berapa pendapatan dari hasil panen,operasional,manajemen_kebun,belum
+stok pupuk npk masih berapa,operasional,manajemen_kebun,belum
+rekap kegiatan operasional kebun,operasional,manajemen_kebun,belum
+tanggal panen terakhir kapan,operasional,manajemen_kebun,belum
+barang apa yang stoknya menipis,operasional,manajemen_kebun,belum
+berapa harga satuan pupuk yang dibeli,operasional,manajemen_kebun,belum
+jumlah pohon di lahan a berapa,operasional,manajemen_kebun,belum
+ringkasan data kebun saya,operasional,manajemen_kebun,belum
+hasil panen per lahan berapa,operasional,manajemen_kebun,belum
+kondisi semua lahan saya bagaimana,operasional,manajemen_kebun,belum
+berapa total nilai stok barang,operasional,manajemen_kebun,belum
+catatan biaya pembelian pupuk,operasional,manajemen_kebun,belum
+laporan manajemen kebun bulan ini,operasional,manajemen_kebun,belum
+bagaimana cara merawat pohon durian yang baru ditanam,panduan_perawatan,pertumbuhan,belum
+cara memupuk pohon durian yang benar,panduan_perawatan,pertumbuhan,belum
+dosis pupuk untuk durian umur 3 tahun,panduan_perawatan,pertumbuhan,belum
+bagaimana cara memangkas pohon durian,panduan_perawatan,pertumbuhan,belum
+berapa kali durian perlu disiram dalam seminggu,panduan_perawatan,pertumbuhan,belum
+cara merangsang pohon durian berbunga,panduan_perawatan,pertumbuhan,belum
+kapan waktu terbaik memupuk durian,panduan_perawatan,pertumbuhan,belum
+bagaimana cara menjarangkan buah durian,panduan_perawatan,pertumbuhan,belum
+tips perawatan durian musim kemarau,panduan_perawatan,pertumbuhan,belum
+cara menanam bibit durian di lahan,panduan_perawatan,pertumbuhan,belum
+jarak tanam durian yang ideal berapa,panduan_perawatan,pertumbuhan,belum
+apakah durian perlu naungan saat masih kecil,panduan_perawatan,pertumbuhan,belum
+pupuk apa yang bagus untuk fase vegetatif,panduan_perawatan,pertumbuhan,belum
+bagaimana mengatur drainase kebun durian,panduan_perawatan,pertumbuhan,belum
+cara merawat durian agar cepat berbuah,panduan_perawatan,pertumbuhan,belum
+gmn cara rawat pohon durian biar sehat,panduan_perawatan,pertumbuhan,belum
+cara pupuk durian yg bener gimana,panduan_perawatan,pertumbuhan,belum
+kapan sebaiknya durian dipangkas,panduan_perawatan,pertumbuhan,belum
+bagaimana cara menyiram bibit durian yang baru dipindah,panduan_perawatan,pertumbuhan,belum
+tips mulsa untuk pohon durian,panduan_perawatan,pertumbuhan,belum
+ph tanah ideal untuk durian berapa,panduan_perawatan,pertumbuhan,belum
+cara membuat pupuk kompos untuk durian,panduan_perawatan,pertumbuhan,belum
+perlukah menyangga pohon durian yang berbuah lebat,panduan_perawatan,pertumbuhan,belum
+cara perawatan durian setelah panen,panduan_perawatan,pertumbuhan,belum
+pemupukan durian saat berbunga bagaimana,panduan_perawatan,pertumbuhan,belum
+berapa lama durian mulai berbuah setelah ditanam,panduan_perawatan,pertumbuhan,belum
+cara mengatasi tanah yang terlalu asam untuk durian,panduan_perawatan,pertumbuhan,belum
+bagaimana cara melakukan penyiangan di bawah tajuk durian,panduan_perawatan,pertumbuhan,belum
+teknik perawatan durian di lahan gambut,panduan_perawatan,pertumbuhan,belum
+panduan lengkap budidaya durian dari awal,panduan_perawatan,pertumbuhan,belum
+apakah durian musang king masih tersedia di marketplace,stok_produk,marketplace,belum
+berapa stok produk durian yang saya jual,stok_produk,marketplace,belum
+produk apa saja yang stoknya habis,stok_produk,marketplace,belum
+masih ada stok durian monthong,stok_produk,marketplace,belum
+cek stok produk saya,stok_produk,marketplace,belum
+berapa sisa stok durian ready stock,stok_produk,marketplace,belum
+produk booking panen kapan estimasi panennya,stok_produk,marketplace,belum
+apakah produk bibit durian masih ready,stok_produk,marketplace,belum
+stok durian bawor tinggal berapa,stok_produk,marketplace,belum
+tampilkan produk yang stoknya menipis,stok_produk,marketplace,belum
+berapa jumlah produk yang saya jual,stok_produk,marketplace,belum
+ada stok durian kupas tidak,stok_produk,marketplace,belum
+durian yang bisa dipesan sekarang apa saja,stok_produk,marketplace,belum
+stok produk petani ada berapa,stok_produk,marketplace,belum
+produk saya yang paling laku apa,stok_produk,marketplace,belum
+msh ada stok durian ga,stok_produk,marketplace,belum
+brp sisa stok produk di toko saya,stok_produk,marketplace,belum
+kapan stok durian booking panen tersedia,stok_produk,marketplace,belum
+produk apa yang masih ready stock,stok_produk,marketplace,belum
+apakah durian duri hitam masih ada untuk dipesan,stok_produk,marketplace,belum
+cek ketersediaan produk di marketplace,stok_produk,marketplace,belum
+berapa pesanan yang masuk untuk produk saya,stok_produk,marketplace,belum
+stok produk tinggal sedikit yang mana,stok_produk,marketplace,belum
+daftar produk ready stock hari ini,stok_produk,marketplace,belum
+bisakah saya pesan durian untuk akhir pekan apakah stoknya ada,stok_produk,marketplace,belum
+estimasi panen produk booking durian kapan,stok_produk,marketplace,belum
+jumlah stok semua produk di toko,stok_produk,marketplace,belum
+durian utuh masih tersedia berapa buah,stok_produk,marketplace,belum
+stok olahan durian di marketplace berapa,stok_produk,marketplace,belum
+produk apa yang sedang kosong,stok_produk,marketplace,belum
+total pendapatan,operasional,manajemen_kebun,belum
+berapa total pendapatan saya,operasional,manajemen_kebun,belum
+pendapatan bulan ini,operasional,manajemen_kebun,belum
+pendapatan tahun ini berapa,operasional,manajemen_kebun,belum
+total pendapatan dari hasil panen,operasional,manajemen_kebun,belum
+berapa pendapatan kebun saya,operasional,manajemen_kebun,belum
+pendapatan saya dari panen durian,operasional,manajemen_kebun,belum
+rekap pendapatan panen,operasional,manajemen_kebun,belum
+pemasukan dari hasil panen tahun ini,operasional,manajemen_kebun,belum
+brp total pendapatan panen,operasional,manajemen_kebun,belum
+total produk,stok_produk,marketplace,belum
+berapa total produk saya,stok_produk,marketplace,belum
+total produk yang saya jual,stok_produk,marketplace,belum
+jumlah produk saya,stok_produk,marketplace,belum
+total produk di toko saya,stok_produk,marketplace,belum
+berapa banyak produk saya,stok_produk,marketplace,belum
+produk saya ada berapa,stok_produk,marketplace,belum
+daftar produk saya,stok_produk,marketplace,belum
+lihat semua produk saya,stok_produk,marketplace,belum
+brp total produk yg dijual,stok_produk,marketplace,belum

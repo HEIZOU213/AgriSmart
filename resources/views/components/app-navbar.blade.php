@@ -107,20 +107,29 @@
 
             </div>
 
-            {{-- ════════════════ TENGAH: Menu konsumen saja ════════════════ --}}
+            {{-- ════════════════ TENGAH: Menu konsumen (web marketplace dialihkan ke aplikasi mobile) ════════════════ --}}
             @if($isKonsumen)
             <div class="hidden lg:flex flex-none items-center justify-center gap-6">
-                {{-- ── Nav links Konsumen ── --}}
-                <a href="{{ route('konsumen.pesanan.index') }}"
-                   class="relative px-3 py-2 rounded-lg font-semibold transition-all duration-300 group overflow-hidden
-                          {{ request()->routeIs('konsumen.pesanan.*') ? 'text-green-700' : 'text-slate-600 hover:text-green-700' }}">
+                <a href="{{ route('homepage') }}"
+                   class="relative px-3 py-2 rounded-lg font-semibold transition-all duration-300 group overflow-hidden text-slate-600 hover:text-green-700">
                     <span class="relative flex items-center gap-2 text-sm lg:text-base whitespace-nowrap">
-                        <svg class="w-4 h-4 {{ request()->routeIs('konsumen.pesanan.*') ? 'text-green-700' : 'opacity-70 group-hover:opacity-100' }} transition-opacity"
+                        <svg class="w-4 h-4 opacity-70 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                        </svg>
+                        Beranda
+                    </span>
+                </a>
+
+                <a href="{{ route('mobile.app') }}"
+                   class="relative px-3 py-2 rounded-lg font-semibold transition-all duration-300 group overflow-hidden
+                          {{ request()->routeIs('mobile.app') ? 'text-green-700' : 'text-slate-600 hover:text-green-700' }}">
+                    <span class="relative flex items-center gap-2 text-sm lg:text-base whitespace-nowrap">
+                        <svg class="w-4 h-4 {{ request()->routeIs('mobile.app') ? 'text-green-700' : 'opacity-70 group-hover:opacity-100' }} transition-opacity"
                              fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                  d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                                  d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
                         </svg>
-                        Pesanan Saya
+                        Aplikasi Mobile
                     </span>
                 </a>
 
@@ -143,28 +152,8 @@
             </div>
             @endif
 
-            {{-- ════════════════ KANAN: Keranjang + Avatar ════════════════ --}}
+            {{-- ════════════════ KANAN: Avatar (Keranjang web disembunyikan) ════════════════ --}}
             <div class="flex-1 flex justify-end items-center gap-1.5 sm:gap-4">
-
-                {{-- Keranjang — hanya konsumen --}}
-                @if($isKonsumen)
-                <a href="{{ route('cart.index') }}"
-                   class="group relative p-1.5 sm:p-2 text-slate-600 hover:text-green-700 transition-colors flex items-center">
-                    <svg class="w-6 h-6 transition-transform group-hover:scale-110"
-                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                              d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
-                    </svg>
-                    @if(isset($cartCount) && $cartCount > 0)
-                    <span id="badge-cart-desktop"
-                          class="absolute top-0 right-0 -mt-0.5 -mr-0.5 sm:-mt-1 sm:-mr-1 flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center rounded-full
-                                 bg-red-600 text-[9px] sm:text-[10px] font-bold text-white shadow-md ring-2 ring-white
-                                 transform transition-transform group-hover:scale-110">
-                        {{ $cartCount }}
-                    </span>
-                    @endif
-                </a>
-                @endif
 
                 @auth
                 {{-- ── Avatar Dropdown (Mobile & Desktop Responsive) ── --}}
@@ -237,7 +226,6 @@
 
                             {{-- Link kontekstual — hanya konsumen --}}
                             @if($isKonsumen)
-                                @if(request()->routeIs('konsumen.pesanan.*') || request()->is('chat*'))
                                 <a href="/"
                                    class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium
                                           text-slate-700 hover:text-green-700 hover:bg-green-50 transition-all group">
@@ -248,18 +236,16 @@
                                     </svg>
                                     Beranda
                                 </a>
-                                @else
-                                <a href="{{ route('konsumen.pesanan.index') }}"
+                                <a href="{{ route('mobile.app') }}"
                                    class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-medium
                                           text-slate-700 hover:text-green-700 hover:bg-green-50 transition-all group">
                                     <svg class="w-5 h-5 text-slate-400 group-hover:text-green-600"
                                          fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                              d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                                              d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
                                     </svg>
-                                    Pesanan Saya
+                                    Aplikasi Mobile
                                 </a>
-                                @endif
                             @endif
 
                             <div class="p-2 border-t border-green-50">
@@ -316,14 +302,14 @@
 
         <div class="px-4 sm:px-6 py-6 space-y-2 max-h-[calc(100vh-5rem)] overflow-y-auto">
 
-            <a href="{{ route('konsumen.pesanan.index') }}" @click="mobileOpen = false"
+            <a href="{{ route('mobile.app') }}" @click="mobileOpen = false"
                class="flex items-center gap-4 py-3 px-4 text-base font-semibold rounded-xl transition-all
-                      {{ request()->routeIs('konsumen.pesanan.*') ? 'text-green-700 bg-green-50' : 'text-slate-700 hover:text-green-700 hover:bg-green-50' }}">
+                      {{ request()->routeIs('mobile.app') ? 'text-green-700 bg-green-50' : 'text-slate-700 hover:text-green-700 hover:bg-green-50' }}">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                          d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                          d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
                 </svg>
-                Pesanan Saya
+                Aplikasi Mobile
             </a>
 
             <a href="{{ url('/chat') }}" @click="mobileOpen = false"
@@ -338,22 +324,6 @@
                 </div>
                 <span id="badge-chat-mobile"
                       class="hidden text-xs font-bold text-white bg-red-600 px-2 py-0.5 rounded-full">0</span>
-            </a>
-
-            <a href="{{ route('cart.index') }}" @click="mobileOpen = false"
-               class="flex items-center justify-between gap-4 py-3 px-4 text-base font-semibold
-                      text-slate-700 hover:text-green-700 hover:bg-green-50 rounded-xl transition-all">
-                <div class="flex items-center gap-4">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                              d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
-                    </svg>
-                    Keranjang
-                </div>
-                @if(isset($cartCount) && $cartCount > 0)
-                <span id="badge-cart-mobile"
-                      class="text-xs font-bold text-white bg-red-600 px-2 py-0.5 rounded-full">{{ $cartCount }}</span>
-                @endif
             </a>
 
             @auth

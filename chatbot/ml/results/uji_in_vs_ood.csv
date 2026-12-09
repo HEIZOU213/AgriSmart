@@ -1,0 +1,4 @@
+data,varian,tau_p,tau_s,terima_in,tolak_ood,f1_in_vs_ood,akurasi_intent_diterima
+uji_v1,V3,0.3,0.15,0.98,0.98,0.98,1.0
+uji_v2,V3,0.3,0.15,1.0,0.92,0.9599358974358975,1.0
+uji_v3,V3,0.3,0.15,1.0,1.0,1.0,0.9785714285714285

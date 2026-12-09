@@ -66,6 +66,11 @@ class Produk extends Model
         return $this->hasMany(DetailPesanan::class);
     }
 
+    public function ulasan(): HasMany
+    {
+        return $this->hasMany(UlasanProduk::class, 'produk_id');
+    }
+
     /**
      * Satuan display text (misal: 'kg', 'bibit', 'pcs')
      */
@@ -89,5 +94,30 @@ class Produk extends Model
             return $this->kategoriProduk->isBooking();
         }
         return false;
+    }
+
+    /**
+     * Minimal kuantitas pemesanan:
+     * 2 kg untuk produk buah/durian segar/kg atau booking panen; 1 untuk satuan selain kg (pcs/bibit/pack).
+     */
+    public function getMinOrderQty(): int
+    {
+        if ($this->isBookingDurian()) {
+            return 2;
+        }
+
+        $unit = strtolower(trim((string) $this->getSatuanDisplayAttribute()));
+        $slug = strtolower(trim((string) ($this->kategoriProduk?->slug ?? '')));
+        $catName = strtolower(trim((string) ($this->kategoriProduk?->nama_kategori ?? '')));
+
+        if ($unit === 'kg' ||
+            in_array($slug, ['buah-durian', 'durian-segar'], true) ||
+            in_array((int) $this->kategori_produk_id, [1, 6], true) ||
+            str_contains($catName, 'buah') ||
+            str_contains($catName, 'durian segar')) {
+            return 2;
+        }
+
+        return 1;
     }
 }

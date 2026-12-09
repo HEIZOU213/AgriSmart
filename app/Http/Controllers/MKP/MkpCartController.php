@@ -28,9 +28,8 @@ class MkpCartController extends Controller
         foreach ($cartItems as $cItem) {
             $prod = $cItem->produk;
             if ($prod) {
-                $isBookingItem = $prod->isBookingDurian() || $prod->kategoriProduk?->slug === 'buah-durian';
-                $minReq = $isBookingItem ? 2 : 1;
-                if ($cItem->jumlah < $minReq) {
+                $minReq = $prod->getMinOrderQty();
+                if ($cItem->jumlah < $minReq && $prod->stok >= $minReq) {
                     $cItem->jumlah = $minReq;
                     $cItem->save();
                 }
@@ -75,12 +74,11 @@ class MkpCartController extends Controller
 
         $produk = Produk::with('kategoriProduk')->findOrFail($id);
         $userId = Auth::id();
-        $isBookingDurian = $produk->isBookingDurian() || $produk->kategoriProduk?->slug === 'buah-durian';
-        $minQty = $isBookingDurian ? 2 : 1;
+        $minQty = $produk->getMinOrderQty();
         $jumlahDiminta = (int) $request->input('jumlah', $minQty);
 
         if ($jumlahDiminta < $minQty) {
-            return redirect()->back()->with('error', "Minimal pembelian untuk {$produk->nama_produk} adalah {$minQty} " . ($produk->satuan ?? 'kg') . '.');
+            return redirect()->back()->with('error', "Minimal pembelian untuk {$produk->nama_produk} adalah {$minQty} " . $produk->getSatuanDisplayAttribute() . '.');
         }
 
         // Validasi Stok Awal
@@ -123,8 +121,7 @@ class MkpCartController extends Controller
 
         $produk = $item->produk;
         $qtyBaru = (int) $request->quantity;
-        $isBookingDurian = $produk && ($produk->isBookingDurian() || $produk->kategoriProduk?->slug === 'buah-durian');
-        $minQty = $isBookingDurian ? 2 : 1;
+        $minQty = $produk ? $produk->getMinOrderQty() : 1;
 
         // Validasi Stok
         if ($qtyBaru > $produk->stok) {
@@ -137,7 +134,7 @@ class MkpCartController extends Controller
         if ($qtyBaru < $minQty) {
             return response()->json([
                 'success' => false,
-                'message' => "Minimal pembelian {$minQty} " . ($isBookingDurian ? 'kg' : '')
+                'message' => "Minimal pembelian {$minQty} " . ($produk ? $produk->getSatuanDisplayAttribute() : 'unit')
             ], 400);
         }
 
@@ -165,7 +162,22 @@ class MkpCartController extends Controller
 
     public function apiIndex()
     {
-        $carts = Keranjang::with('produk')->where('user_id', Auth::id())->get();
+        $carts = Keranjang::with(['produk.user', 'produk.kategoriProduk'])
+            ->where('user_id', Auth::id())
+            ->get();
+
+        // Sinkronkan item keranjang dengan aturan minimal order (2 kg untuk produk durian/kg)
+        foreach ($carts as $cItem) {
+            $prod = $cItem->produk;
+            if ($prod) {
+                $minReq = $prod->getMinOrderQty();
+                if ($cItem->jumlah < $minReq && $prod->stok >= $minReq) {
+                    $cItem->jumlah = $minReq;
+                    $cItem->save();
+                }
+            }
+        }
+
         return response()->json(['success' => true, 'data' => $carts]);
     }
 
@@ -181,8 +193,8 @@ class MkpCartController extends Controller
         }
 
         $produk = Produk::with('kategoriProduk')->find($request->product_id);
-        $isBookingDurian = $produk && ($produk->isBookingDurian() || $produk->kategoriProduk?->slug === 'buah-durian');
-        $minQty = $isBookingDurian ? 2 : 1;
+        $minQty = $produk ? $produk->getMinOrderQty() : 1;
+        $unitLabel = $produk ? $produk->getSatuanDisplayAttribute() : 'kg';
 
         $existingCart = Keranjang::where('user_id', Auth::id())
             ->where('produk_id', $request->product_id)
@@ -192,7 +204,10 @@ class MkpCartController extends Controller
         $newTotalQty = $currentQty + (int) $request->qty;
 
         if ($newTotalQty < $minQty) {
-            return response()->json(['success' => false, 'message' => "Minimal pemesanan untuk Buah Durian adalah {$minQty} kg."], 400);
+            return response()->json([
+                'success' => false,
+                'message' => "Minimal pemesanan untuk {$produk->nama_produk} adalah {$minQty} {$unitLabel}."
+            ], 400);
         }
 
         if ($newTotalQty > $produk->stok) {
@@ -229,11 +244,14 @@ class MkpCartController extends Controller
         }
 
         $produk = $cart->produk;
-        $isBookingDurian = $produk && ($produk->isBookingDurian() || $produk->kategoriProduk?->slug === 'buah-durian');
-        $minQty = $isBookingDurian ? 2 : 1;
+        $minQty = $produk ? $produk->getMinOrderQty() : 1;
+        $unitLabel = $produk ? $produk->getSatuanDisplayAttribute() : 'kg';
 
         if ((int) $request->qty < $minQty) {
-            return response()->json(['success' => false, 'message' => "Minimal pembelian {$minQty} " . ($isBookingDurian ? 'kg' : '')], 400);
+            return response()->json([
+                'success' => false,
+                'message' => "Minimal pembelian untuk {$produk->nama_produk} adalah {$minQty} {$unitLabel}."
+            ], 400);
         }
 
         if ($produk && $request->qty > $produk->stok) {

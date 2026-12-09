@@ -8,9 +8,11 @@ use App\Models\Produk;
 use App\Models\DetailPesanan;
 use App\Models\User;
 use App\Models\Notifikasi;
+use App\Models\MutasiStok;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB; // Import DB untuk transaksi
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Midtrans\Config;
 use Midtrans\Snap;
@@ -138,8 +140,17 @@ class MkpPesananPetaniController extends Controller
              foreach ($pesanan->detailPesanan as $detail) {
                 $produk = $detail->produk;
                 if ($produk && $produk->user_id == $petaniId) {
-                    $produk->stok = $produk->stok + $detail->jumlah;
+                    $oldStok = (int) $produk->stok;
+                    $produk->stok = $oldStok + $detail->jumlah;
                     $produk->save();
+                    MutasiStok::record(
+                        $produk,
+                        'in',
+                        (int) $detail->jumlah,
+                        $oldStok,
+                        (int) $produk->stok,
+                        'Pengembalian stok (Pesanan #' . ($pesanan->kode_pesanan ?? $pesanan->id) . ' dibatalkan)'
+                    );
                 }
             }
         }
@@ -211,12 +222,19 @@ class MkpPesananPetaniController extends Controller
             return response()->json(['success' => true, 'data' => []]);
         }
 
+        $withRelations = [
+            'detailPesanan' => function ($query) use ($productIds) {
+                $query->whereIn('produk_id', $productIds)->with('produk');
+            },
+            'user:id,name,email,no_telepon,alamat,foto_profil',
+        ];
+        if (Schema::hasTable('ulasan_produk')) {
+            $withRelations[] = 'ulasan';
+        }
         $orders = Pesanan::whereHas('detailPesanan', function ($query) use ($productIds) {
             $query->whereIn('produk_id', $productIds);
         })
-        ->with(['detailPesanan' => function ($query) use ($productIds) {
-            $query->whereIn('produk_id', $productIds)->with('produk');
-        }, 'user:id,name,email,no_telepon,alamat,foto_profil'])
+        ->with($withRelations)
         ->orderBy('created_at', 'desc')
         ->get();
 
@@ -271,8 +289,17 @@ class MkpPesananPetaniController extends Controller
                 foreach ($pesanan->detailPesanan as $detail) {
                     $produk = $detail->produk;
                     if ($produk && $produk->user_id == $user->id) {
-                        $produk->stok = $produk->stok + $detail->jumlah;
+                        $oldStok = (int) $produk->stok;
+                        $produk->stok = $oldStok + $detail->jumlah;
                         $produk->save();
+                        MutasiStok::record(
+                            $produk,
+                            'in',
+                            (int) $detail->jumlah,
+                            $oldStok,
+                            (int) $produk->stok,
+                            'Pengembalian stok (Pesanan #' . ($pesanan->kode_pesanan ?? $pesanan->id) . ' dibatalkan)'
+                        );
                     }
                 }
             }
@@ -539,6 +566,29 @@ class MkpPesananPetaniController extends Controller
             }
         }
 
+        // 4b. Tolak QR Replay jika pesanan sudah dibatalkan, sudah selesai dipindai sebelumnya, atau masih pending
+        $statusLower = strtolower(trim((string) $pesanan->status));
+        if (in_array($statusLower, ['cancelled', 'dibatalkan', 'batal'])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'QR Code tidak valid. Pesanan ini telah dibatalkan.'
+            ], 400);
+        }
+
+        if (in_array($statusLower, ['done', 'selesai', 'completed'])) {
+            return response()->json([
+                'success' => false,
+                'message' => 'QR Code E-Kuitansi sudah pernah digunakan. Transaksi ini telah selesai.'
+            ], 400);
+        }
+
+        if ($statusLower === 'pending') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Pesanan #' . ($pesanan->kode_pesanan ?? $pesanan->id) . ' masih berstatus Menunggu Konfirmasi. Penjual harus mengonfirmasi pesanan/pembayaran terlebih dahulu sebelum QR E-Kuitansi dapat dipindai.'
+            ], 422);
+        }
+
         // 5. Hitung nilai keuangan pesanan secara akurat
         $total = (double) ($pesanan->total_setelah_timbang > 0 ? $pesanan->total_setelah_timbang : $pesanan->total_harga);
         $isBooking = $pesanan->isBookingDurian();
@@ -565,12 +615,6 @@ class MkpPesananPetaniController extends Controller
             $needsSettlement = false;
             $isDpPaid = true;
             $isFullyPaid = true;
-        }
-
-        // Jika pesanan transfer ready stock dan belum done/selesai, otomatis selesaikan
-        if (!$needsSettlement && !in_array($pesanan->status, ['selesai', 'done'])) {
-            $pesanan->status = 'selesai';
-            $pesanan->save();
         }
 
         return response()->json([
@@ -632,6 +676,19 @@ class MkpPesananPetaniController extends Controller
                         return response()->json(['success' => false, 'message' => 'Akses ditolak. Pesanan bukan terkait produk Anda.'], 403);
                     }
                 }
+            }
+
+            if (in_array($pesanan->status, ['selesai', 'done'])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Pesanan ini sudah diselesaikan sebelumnya (Anti-Replay).',
+                ], 400);
+            }
+            if (in_array($pesanan->status, ['dibatalkan', 'cancelled'])) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Pesanan ini telah dibatalkan.',
+                ], 400);
             }
 
             $pesanan->status = 'selesai';
