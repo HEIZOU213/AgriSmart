@@ -50,9 +50,43 @@ const csrfOf = async p => (await p.content()).match(/name="csrf-token" content="
   await ADM.p.goto(BASE + '/admin/dashboard');
   check('widget TIDAK ada di dashboard admin', await ADM.p.locator('.cbw-fab').count() === 0);
 
-  console.log('== Intent + keyakinan per jawaban ==');
+  console.log('== Desain widget (tinjauan UI) ==');
   await A.p.goto(BASE + '/portal/pembibitan');
   await A.p.click('.cbw-fab');
+  await A.p.waitForTimeout(500);
+  check('hanya satu tombol tutup: tombol mengambang disembunyikan saat panel terbuka', !(await A.p.locator('.cbw-fab').isVisible()) && await A.p.locator('.cbw-head .cbw-ibtn[aria-label="Tutup"]').isVisible());
+  const kat = await A.p.locator('.cbw-welcome .cbw-cat-h span').allTextContents();
+  check('tampilan awal memuat 4 kategori pertanyaan', kat.join('|') === 'Bibit & stok|Hama & penyakit|Jadwal pemupukan|Perawatan tanaman', kat.join('|'));
+  check('tiap kategori punya 2 contoh pertanyaan', await A.p.locator('.cbw-welcome .cbw-ex').count() === 8);
+  check('baris saran disembunyikan selama tampilan awal (tidak dobel)', !(await A.p.locator('.cbw-chips').isVisible()));
+  const warnaKirim = await A.p.locator('.cbw-send').evaluate(e => getComputedStyle(e).backgroundColor);
+  check('tombol kirim kosong tampak jelas nonaktif (abu-abu, bukan pucat transparan)', warnaKirim === 'rgb(226, 232, 240)', warnaKirim);
+  await A.p.fill('.cbw-input', 'stok bibit');
+  const gradKirim = await A.p.locator('.cbw-send').evaluate(e => getComputedStyle(e).backgroundImage);
+  check('tombol kirim aktif berwarna hijau tua (kontras tinggi)', /rgb\(21, 128, 61\)/.test(gradKirim) && /rgb\(20, 83, 45\)/.test(gradKirim), gradKirim);
+  await A.p.fill('.cbw-input', '');
+  await A.p.click('.cbw-ex >> nth=0');                                  // contoh pertanyaan dari tampilan awal
+  await A.p.waitForFunction(() => document.querySelectorAll('.cbw-bot').length > 0 && !document.querySelector('.cbw-typing'), null, { timeout: 20000 });
+  check('klik contoh pertanyaan mengirim dan menampilkan jawaban', (await A.p.locator('.cbw-bot').first().textContent()).includes('Bibit'));
+  check('setelah percakapan mulai, baris saran muncul', await A.p.locator('.cbw-chips').isVisible());
+  await A.p.waitForTimeout(300);
+  check('baris saran bisa digeser: panah kanan muncul', await A.p.locator('.cbw-cr.cbw-on').count() === 1);
+  await A.p.click('.cbw-cr'); await A.p.waitForTimeout(700);
+  check('setelah digeser, panah kiri muncul', await A.p.locator('.cbw-cl.cbw-on').count() === 1);
+  await A.p.route('**/asisten/pesan', r => r.abort());
+  await A.p.fill('.cbw-input', 'stok bibit'); await A.p.press('.cbw-input', 'Enter');
+  await A.p.waitForSelector('.cbw-err .cbw-retry', { timeout: 10000 });
+  check('galat jaringan tampil seragam (ikon + pesan + tombol Coba lagi)', await A.p.locator('.cbw-err .cbw-err-i').count() === 1 && (await A.p.locator('.cbw-err').textContent()).includes('Tidak dapat menghubungi server'));
+  await A.p.unroute('**/asisten/pesan');
+  await A.p.click('.cbw-retry');
+  await A.p.waitForFunction(() => !document.querySelector('.cbw-typing') && !document.querySelector('.cbw-err'), null, { timeout: 20000 });
+  check('tombol Coba lagi mengirim ulang dan galat hilang', (await A.p.locator('.cbw-bot').last().textContent()).includes('Stok bibit'));
+  await A.p.click('.cbw-head .cbw-ibtn[aria-label="Tutup"]'); await A.p.waitForTimeout(600);
+  check('setelah ditutup, tombol mengambang muncul kembali', await A.p.locator('.cbw-fab').isVisible());
+  await A.p.goto(BASE + '/portal/pembibitan');
+  await A.p.click('.cbw-fab');
+
+  console.log('== Intent + keyakinan per jawaban ==');
   await ask(A.p, 'berapa biaya operasional bulan ini');
   let meta = (await A.p.locator('.cbw-log .cbw-bot .cbw-meta').last().textContent()).trim();
   check('garis meta: topik + keyakinan (%)', /^Operasional\d{1,3}%\d{1,2}:\d{2}$/.test(meta), meta);
@@ -264,6 +298,7 @@ const csrfOf = async p => (await p.content()).match(/name="csrf-token" content="
   check('KB untuk out_of_domain tidak ada (404)', r.status() === 404, r.status());
   await sleep(3000);                                                    // tunggu cache Flask (TTL uji = 2 dtk)
   await A.p.goto(BASE + '/portal/pembibitan'); await A.p.click('.cbw-fab');
+  await A.p.waitForTimeout(1200);                                       // tunggu widget memulihkan percakapan terakhir
   const kbJ = await ask(A.p, 'bagaimana cara memilih bibit durian yang bagus');
   check('chatbot memakai KB dari basis data', kbJ.includes('BARU-KB-123'), kbJ.slice(0, 120));
   check('HTML mentah pada KB tampil sebagai teks di widget (tanpa elemen img)', kbJ.includes('<img id="kbimg"') && await A.p.locator('#cbw-root img').count() === 0 && await A.p.evaluate(() => window.__kb) === undefined);
