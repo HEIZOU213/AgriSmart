@@ -103,7 +103,8 @@ Menggunakan Alpine.js untuk state mobile menu dan scroll effect
                 ================================================ --}}
                 @auth
                     {{-- User Dropdown (Mobile & Desktop Responsive) --}}
-                    <div class="relative" x-data="{ dropdownOpen: false }">
+                    <div class="relative" x-data="{ dropdownOpen: false, fotoGagal: false }"
+                         x-init="$nextTick(() => { $el.querySelectorAll('img[data-foto-profil]').forEach(i => { if (i.complete && i.naturalWidth === 0) fotoGagal = true }) })">
 
                         {{-- Tombol Profil Utama (Bebas Garis Biru) --}}
                         <button type="button" @click="dropdownOpen = !dropdownOpen" aria-label="Menu Profil" aria-expanded="false" :aria-expanded="dropdownOpen.toString()"
@@ -112,10 +113,12 @@ Menggunakan Alpine.js untuk state mobile menu dan scroll effect
 
                             {{-- Foto Profil atau Inisial --}}
                             <div
-                                class="h-full w-full rounded-full overflow-hidden {{ $userPhotoUrl ? 'bg-transparent' : 'bg-green-600' }} flex items-center justify-center text-sm sm:text-base font-semibold pointer-events-none select-none">
+                                class="h-full w-full rounded-full overflow-hidden {{ $userPhotoUrl ? 'bg-transparent' : 'bg-green-600' }} flex items-center justify-center text-sm sm:text-base font-semibold pointer-events-none select-none"
+                                :class="fotoGagal ? 'bg-green-600' : ''">
                                 @if ($userPhotoUrl)
-                                    <img src="{{ $userPhotoUrl }}" alt="Foto Profil {{ $user->name }}"
+                                    <img src="{{ $userPhotoUrl }}" alt="Foto Profil {{ $user->name }}" data-foto-profil x-show="!fotoGagal" @@error="fotoGagal = true"
                                         class="w-full h-full object-cover">
+<span x-show="fotoGagal" style="display:none" class="text-white">{{ $userInitials }}</span>
                                 @else
                                     <span>{{ $userInitials }}</span>
                                 @endif
@@ -139,10 +142,12 @@ Menggunakan Alpine.js untuk state mobile menu dan scroll effect
                                 <div class="flex items-center gap-3">
                                     {{-- Foto di dalam Dropdown --}}
                                     <div
-                                        class="w-10 h-10 rounded-full {{ $userPhotoUrl ? 'bg-transparent' : 'bg-green-600' }} text-white flex items-center justify-center font-bold text-lg shadow-sm overflow-hidden border border-gray-300">
+                                        class="w-10 h-10 rounded-full {{ $userPhotoUrl ? 'bg-transparent' : 'bg-green-600' }} text-white flex items-center justify-center font-bold text-lg shadow-sm overflow-hidden border border-gray-300"
+                                :class="fotoGagal ? 'bg-green-600' : ''">
                                         @if($userPhotoUrl)
-                                            <img src="{{ $userPhotoUrl }}" alt="Foto Profil {{ $user->name }}"
+                                            <img src="{{ $userPhotoUrl }}" alt="Foto Profil {{ $user->name }}" data-foto-profil x-show="!fotoGagal" @@error="fotoGagal = true"
                                                 class="w-full h-full object-cover">
+<span x-show="fotoGagal" style="display:none" class="text-white">{{ $userInitials }}</span>
                                         @else
                                             <span class="text-white">{{ $userInitials }}</span>
                                         @endif

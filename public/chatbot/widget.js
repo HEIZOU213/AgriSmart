@@ -3,7 +3,7 @@
  * satu-satunya markup yang dibuat adalah ikon SVG tetap dari kode ini.
  * Pemasangan (partials/asisten-widget.blade.php):
  *   <script src="/chatbot/widget.js" data-asisten data-endpoint=".." data-riwayat=".." data-baru=".." data-csrf=".." defer></script>
- * Kartu "Asisten Virtual" di portal (href="#asisten") membuka widget ini.
+ * Tombol mengambang "Asisten Virtual" membuka widget ini (tanpa kartu portal tersendiri).
  *
  * Percakapan: pesan dikirim dengan percakapan_id bila pengguna melanjutkan percakapan dari riwayat, sehingga
  * pertanyaan baru menyambung ke percakapan yang dipilih (bukan ke percakapan aktif lain). */
@@ -13,6 +13,12 @@
   var endpoint = cfg.dataset.endpoint, csrf = cfg.dataset.csrf, urlRiwayat = cfg.dataset.riwayat, urlBaru = cfg.dataset.baru;
   var CONTOH = ["Berapa stok bibit siap tanam?", "Jadwal pemupukan minggu ini", "Berapa biaya operasional bulan ini?",
                 "Bagaimana pertumbuhan pohon saya?", "Berapa harga durian musang king?", "Bagaimana cara memilih bibit yang bagus?"];
+  var KATEGORI = [
+    {ikon: "sprout", judul: "Bibit & stok", q: ["Berapa stok bibit siap tanam?", "Bagaimana cara memilih bibit yang bagus?"]},
+    {ikon: "bug", judul: "Hama & penyakit", q: ["Daun durian saya menguning, kenapa?", "Bagaimana mencegah penyakit pada durian?"]},
+    {ikon: "cal", judul: "Jadwal pemupukan", q: ["Jadwal pemupukan minggu ini", "Jadwal perawatan besok"]},
+    {ikon: "drops", judul: "Perawatan tanaman", q: ["Bagaimana cara merawat bibit durian?", "Bagaimana pertumbuhan pohon saya?"]}
+  ];
   var NAMA = {stok_bibit: "Stok bibit", status_pertumbuhan: "Pertumbuhan", jadwal: "Jadwal", operasional: "Operasional",
               harga_produk: "Harga produk", stok_produk: "Stok produk", identifikasi_gejala: "Gejala hama/penyakit",
               panduan_umum_penyakit: "Info penyakit", cara_memilih_bibit: "Memilih bibit", panduan_perawatan: "Perawatan"};
@@ -29,6 +35,12 @@
     send: "M22 2 11 13M22 2l-7 20-4-9-9-4z",
     left: "M19 12H5M12 19l-7-7 7-7",
     right: "M5 12h14M12 5l7 7-7 7",
+    chevL: "M15 18l-6-6 6-6",
+    chevR: "M9 18l6-6-6-6",
+    alert: "M12 8v4M12 16h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z",
+    bug: "M8 2l1.9 1.9M14.1 3.9 16 2M9 7.1v-1a3 3 0 1 1 6 0v1M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6zM12 20v-9M6.5 9C4.6 8.8 3 7.1 3 5M6 13H2M3 21c0-2.1 1.7-3.9 3.8-4M20.9 5c0 2.1-1.6 3.8-3.5 4M22 13h-4M17.2 17c2.1.1 3.8 1.9 3.8 4",
+    cal: "M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z",
+    drops: "M7 16.3c2.2 0 4-1.8 4-4 0-1.2-.6-2.3-1.7-3.2S7.3 6.8 7 5.3c-.3 1.5-1.1 2.8-2.3 3.8S3 11.1 3 12.3c0 2.2 1.8 4 4 4zM12.6 6.6A11 11 0 0 0 14 3c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a7 7 0 0 1-11.9 5",
     trash: "M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6",
     search: "M21 21l-4.3-4.3M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16z",
     sprout: "M7 20h10M10 20c5.5-2.5.8-6.4 3-10M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8zM14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"
@@ -65,13 +77,15 @@
   var views = el("div", "cbw-views");
   var chat = el("div", "cbw-chat");
   var log = el("div", "cbw-log"); log.setAttribute("aria-live", "polite");
-  var chips = el("div", "cbw-chips");
+  var chipsWrap = el("div", "cbw-chipwrap"), chips = el("div", "cbw-chips");
+  var chipL = btn("cbw-chipnav cbw-cl", "Geser saran ke kiri", "chevL"), chipR = btn("cbw-chipnav cbw-cr", "Geser saran ke kanan", "chevR");
   CONTOH.forEach(function (q) { var c = el("button", "cbw-chip", q); c.type = "button"; c.dataset.q = q; chips.appendChild(c); });
   var form = el("form", "cbw-form"), input = el("input", "cbw-input"), send = btn("cbw-send", "Kirim", "send");
   input.type = "text"; input.maxLength = 300; input.placeholder = "Tulis pertanyaan Anda..."; input.autocomplete = "off"; input.setAttribute("aria-label", "Pertanyaan");
   send.type = "submit"; send.disabled = true;
   form.appendChild(input); form.appendChild(send);
-  chat.appendChild(log); chat.appendChild(chips); chat.appendChild(form);
+  chipsWrap.appendChild(chipL); chipsWrap.appendChild(chips); chipsWrap.appendChild(chipR);
+  chat.appendChild(log); chat.appendChild(chipsWrap); chat.appendChild(form);
   var hist = el("div", "cbw-hist"); hist.setAttribute("aria-hidden", "true");
   views.appendChild(chat); views.appendChild(hist);
   box.appendChild(head); box.appendChild(views);
@@ -119,22 +133,45 @@
     log.textContent = "";
     var w = el("div", "cbw-welcome"), big = el("div", "cbw-big"); big.appendChild(icon("sprout")); w.appendChild(big);
     w.appendChild(el("h3", "", "Halo! Saya Asisten AgriSmart"));
-    w.appendChild(el("p", "", "Tanyakan stok bibit, jadwal, pertumbuhan pohon, biaya, harga, atau cara merawat kebun durian Anda."));
-    log.appendChild(w);
+    w.appendChild(el("p", "", "Pilih topik di bawah atau ketik pertanyaan Anda sendiri."));
+    var grid = el("div", "cbw-cats");
+    KATEGORI.forEach(function (k) {
+      var c = el("div", "cbw-cat"), h = el("div", "cbw-cat-h"); h.appendChild(icon(k.ikon)); h.appendChild(el("span", "", k.judul)); c.appendChild(h);
+      k.q.forEach(function (q) { var b = el("button", "cbw-ex", q); b.type = "button"; b.dataset.q = q; c.appendChild(b); });
+      grid.appendChild(c);
+    });
+    w.appendChild(grid); log.appendChild(w); chat.classList.add("cbw-fresh");
   }
-  function clearWelcome() { var w = log.querySelector(".cbw-welcome"); if (w) w.remove(); }
-  function updateSend() { send.disabled = busy || !input.value.trim(); }
+  function clearWelcome() { var w = log.querySelector(".cbw-welcome"); if (w) w.remove(); chat.classList.remove("cbw-fresh"); setTimeout(panah, 30); }
+  function updateSend() {
+    send.disabled = busy || !input.value.trim();
+    form.classList.toggle("cbw-has", !!input.value.trim()); form.classList.toggle("cbw-busy", busy);
+    input.placeholder = busy ? "Asisten sedang menjawab..." : "Tulis pertanyaan Anda...";
+  }
+  /* pesan galat seragam: ikon + teks, dengan tombol "Coba lagi" bila masuk akal diulang */
+  function galat(m, text, q) {
+    m.textContent = ""; m.classList.add("cbw-err"); m.setAttribute("role", "alert");
+    var row = el("div", "cbw-err-row"); row.appendChild(icon("alert", "cbw-err-i")); row.appendChild(el("span", "", text)); m.appendChild(row);
+    if (q) { var r = el("button", "cbw-retry", "Coba lagi"); r.type = "button"; r.dataset.ulang = q; m.appendChild(r); }
+    scrollEnd();
+  }
 
   /* ---------- buka / tutup ---------- */
   function open() {
     box.classList.add("cbw-open"); box.setAttribute("aria-hidden", "false"); fab.classList.add("cbw-on", "cbw-seen");
     fab.setAttribute("aria-expanded", "true"); fab.setAttribute("aria-label", "Tutup Asisten Virtual"); hideHello(true);
     if (!log.childNodes.length) { welcome(); pulihkan(); }
-    setTimeout(function () { input.focus({preventScroll: true}); }, 250);
+    setTimeout(function () { input.focus({preventScroll: true}); panah(); }, 250);
   }
   function shut() {
     box.classList.remove("cbw-open"); box.setAttribute("aria-hidden", "true"); fab.classList.remove("cbw-on");
     fab.setAttribute("aria-expanded", "false"); fab.setAttribute("aria-label", "Buka Asisten Virtual");
+    setTimeout(function () { fab.focus({preventScroll: true}); }, 80);
+  }
+  function panah() {
+    var max = chips.scrollWidth - chips.clientWidth;
+    chipL.classList.toggle("cbw-on", chips.scrollLeft > 4); chipR.classList.toggle("cbw-on", chips.scrollLeft < max - 4);
+    chips.classList.toggle("cbw-ml", chips.scrollLeft > 4); chips.classList.toggle("cbw-mr", chips.scrollLeft < max - 4);
   }
   function hideHello(selamanya) { clearTimeout(helloTimer); hello.classList.remove("cbw-show"); if (selamanya) store("cbw-hello", "1"); }
 
@@ -150,17 +187,18 @@
       headers: {"Content-Type": "application/json", "Accept": "application/json", "X-CSRF-TOKEN": csrf, "X-Requested-With": "XMLHttpRequest"},
       body: JSON.stringify(body)
     }).then(function (r) {
-      if (r.status === 419) { fill(wait, "Sesi halaman berakhir. Muat ulang halaman ini."); return; }
-      if (r.status === 401) { fill(wait, "Anda belum login. Silakan login ulang."); return; }
-      if (r.status === 422) { fill(wait, "Pertanyaan tidak valid (maks. 300 karakter)."); return; }
+      if (r.status === 419) { galat(wait, "Sesi halaman berakhir. Muat ulang halaman ini."); return; }
+      if (r.status === 401) { galat(wait, "Anda belum login. Silakan login ulang."); return; }
+      if (r.status === 422) { galat(wait, "Pertanyaan tidak valid (maks. 300 karakter)."); return; }
       if (r.status === 403 && currentId) {          // percakapan yang dilanjutkan sudah dihapus: sambung ke percakapan baru
         currentId = null; wait.remove(); busy = false; addSys("Percakapan sebelumnya sudah tidak tersedia. Memulai percakapan baru."); return ask(q, true);
       }
       return r.json().then(function (j) {
-        fill(wait, j.jawaban || "Maaf, terjadi kesalahan.", j.intent, r.ok ? j.confidence : undefined);
-        if (r.ok && j.percakapan_id) currentId = j.percakapan_id;
+        if (!r.ok) { galat(wait, j.jawaban || "Maaf, terjadi kesalahan.", q); return; }
+        fill(wait, j.jawaban || "Maaf, terjadi kesalahan.", j.intent, j.confidence);
+        if (j.percakapan_id) currentId = j.percakapan_id;
       });
-    }).catch(function () { fill(wait, "Tidak dapat menghubungi server. Periksa koneksi Anda."); })
+    }).catch(function () { galat(wait, "Tidak dapat menghubungi server. Periksa koneksi Anda.", q); })
       .then(function () { busy = false; updateSend(); if (box.classList.contains("cbw-open") && !hist.classList.contains("cbw-show")) input.focus({preventScroll: true}); });
   }
 
@@ -171,7 +209,7 @@
   }
   function urlDetail(id) { return urlRiwayat.replace(/\/$/, "") + "/" + encodeURIComponent(id); }
   function isiChat(id, pesan, catatan) {
-    currentId = id; log.textContent = "";
+    currentId = id; log.textContent = ""; chat.classList.remove("cbw-fresh"); setTimeout(panah, 30);
     if (catatan) addSys(catatan);
     (pesan || []).forEach(function (m) {
       var u = el("div", "cbw-msg cbw-user"); renderBody(u, m.pertanyaan); u.appendChild(el("div", "cbw-time", m.waktu)); u.style.animation = "none"; log.appendChild(u);
@@ -316,6 +354,13 @@
   hello.addEventListener("click", function (e) { if (e.target.closest("button")) hideHello(true); else open(); });
   form.addEventListener("submit", function (e) { e.preventDefault(); ask(input.value); });
   input.addEventListener("input", updateSend);
+  chips.addEventListener("scroll", panah, {passive: true}); window.addEventListener("resize", panah);
+  chipL.addEventListener("click", function () { chips.scrollBy({left: -170, behavior: reduce ? "auto" : "smooth"}); });
+  chipR.addEventListener("click", function () { chips.scrollBy({left: 170, behavior: reduce ? "auto" : "smooth"}); });
+  log.addEventListener("click", function (e) {
+    var b = e.target.closest(".cbw-ex"); if (b) { ask(b.dataset.q); return; }
+    var r = e.target.closest(".cbw-retry"); if (r) { var q = r.dataset.ulang, m = r.closest(".cbw-msg"); if (m) m.remove(); ask(q, true); }
+  });
   chips.addEventListener("click", function (e) { var b = e.target.closest("[data-q]"); if (b) ask(b.dataset.q); });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape" || !box.classList.contains("cbw-open")) return;
