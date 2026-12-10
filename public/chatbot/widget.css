@@ -50,7 +50,7 @@
 .cbw-avatar i{position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:#4ade80;border:2px solid var(--g2);animation:cbw-online 2.4s ease-in-out infinite}
 @keyframes cbw-online{0%,100%{box-shadow:0 0 0 0 rgba(74,222,128,.6)}50%{box-shadow:0 0 0 5px rgba(74,222,128,0)}}
 .cbw-titles{flex:1;min-width:0;line-height:1.2}
-.cbw-title{font-weight:700;font-size:15px}
+.cbw-title{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cbw-sub{font-size:12px;opacity:.88;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cbw-acts{display:flex;gap:2px;position:relative;z-index:1}
 .cbw-ibtn{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:10px;background:transparent;color:#fff;cursor:pointer;transition:background .18s,transform .18s}
@@ -202,7 +202,19 @@
 @media (max-width:480px){
   #cbw-root{right:14px;bottom:14px}
   .cbw-box{position:fixed;right:0;left:0;bottom:0;width:auto;height:min(88vh,100%);border-radius:22px 22px 0 0}
+  .cbw-box{height:min(88dvh,100%)}
+  .cbw-ibtn{width:40px;height:40px}
+  .cbw-chipnav{width:32px;height:32px}
+  .cbw-input{font-size:16px}                               /* >=16px agar iOS tidak memperbesar halaman saat mengetik */
+  .cbw-form{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  .cbw-ex{padding:8px 9px}
   .cbw-hello{max-width:210px}
+}
+@media (max-width:480px) and (max-height:720px){      /* layar pendek: padatkan tampilan awal agar kategori muat */
+  .cbw-welcome .cbw-big{display:none}
+  .cbw-welcome p{font-size:12.5px}
+  .cbw-cats{margin-top:10px}
+  .cbw-cat{padding:8px}
 }
 @media (prefers-reduced-motion:reduce){
   #cbw-root *,#cbw-root *::before,#cbw-root *::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
