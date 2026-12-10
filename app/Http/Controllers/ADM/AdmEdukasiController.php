@@ -61,7 +61,7 @@ class AdmEdukasiController extends Controller
         $konten->kategori_edukasi_id = $request->kategori_edukasi_id;
         $konten->judul = $request->judul;
         $konten->slug = $this->generateUniqueSlug($request->judul);
-        $konten->isi_konten = $request->isi_konten;
+        $konten->isi_konten = \App\Support\HtmlBersih::bersihkan($request->isi_konten);
         $konten->tipe_konten = $request->tipe_konten;
         $konten->url_video = $request->url_video;
         $konten->foto_sampul = $path; // <-- 4. SIMPAN PATH FOTO
@@ -122,7 +122,7 @@ class AdmEdukasiController extends Controller
         $konten->kategori_edukasi_id = $request->kategori_edukasi_id;
         $konten->judul = $request->judul;
         $konten->slug = $this->generateUniqueSlug($request->judul, (int) $id);
-        $konten->isi_konten = $request->isi_konten;
+        $konten->isi_konten = \App\Support\HtmlBersih::bersihkan($request->isi_konten);
         $konten->tipe_konten = $request->tipe_konten;
         $konten->url_video = $request->url_video;
         $konten->foto_sampul = $path; // <-- 4. SIMPAN PATH BARU (atau lama)

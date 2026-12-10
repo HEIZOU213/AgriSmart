@@ -288,7 +288,7 @@
 
                     {{-- ISI KONTEN LENGKAP --}}
                     <div class="article-content">
-                        {!! $edukasi->isi_konten !!}
+                        {!! \App\Support\HtmlBersih::bersihkan($edukasi->isi_konten) !!}
                     </div>
 
                 </div>

@@ -74,7 +74,7 @@ class PubEdukasiController extends Controller
                     'slug'        => $item->slug,
                     
                     // Kolom Database Anda
-                    'isi_konten'  => $item->isi_konten,   
+                    'isi_konten'  => \App\Support\HtmlBersih::bersihkan($item->isi_konten),   
                     'foto_sampul' => $item->foto_sampul,  
                     'tipe_konten' => $item->tipe_konten, 
                     'url_video'   => $item->url_video,    
@@ -118,7 +118,7 @@ class PubEdukasiController extends Controller
                 'id'          => $item->id,
                 'judul'       => $item->judul,
                 'slug'        => $item->slug,
-                'isi_konten'  => $item->isi_konten,
+                'isi_konten'  => \App\Support\HtmlBersih::bersihkan($item->isi_konten),
                 'foto_sampul' => $item->foto_sampul,
                 'tipe_konten' => $item->tipe_konten,
                 'url_video'   => $item->url_video,

@@ -36,7 +36,7 @@ class AuthForgotPasswordController extends Controller
         $user = User::where('email', $request->email)->first();
 
         // Generate OTP
-        $otp = rand(100000, 999999);
+        $otp = random_int(100000, 999999);
 
         // Simpan OTP ke tabel users
         $user->update([
