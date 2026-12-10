@@ -89,7 +89,7 @@ Route::get('/layanan/smart-garden/{serial_number}', [IotController::class, 'serv
 
 // Form Kontak
 Route::get('/kontak', [KontakController::class, 'show'])->name('kontak.show');
-Route::post('/kontak', [KontakController::class, 'store'])->name('kontak.store');
+Route::post('/kontak', [KontakController::class, 'store'])->middleware('throttle:5,1')->name('kontak.store');
 
 // --- AUTHENTICATION (GOOGLE SOCIALITE - WEB & MOBILE HYBRID) ---
 Route::get('/auth/google/redirect', function (Request $request) {

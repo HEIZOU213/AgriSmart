@@ -43,7 +43,7 @@ use App\Http\Middleware\UserActivity; // <--- TAMBAHKAN INI
 // 1. PUBLIC ROUTES (TIDAK BUTUH LOGIN)
 // ====================================================
 
-Route::post('/login/google', [App\Http\Controllers\Api\AuthController::class, 'loginByGoogle']);
+Route::post('/login/google', [App\Http\Controllers\Api\AuthController::class, 'loginByGoogle'])->middleware('throttle:auth');
 
 // Payment Gateway Callback (Midtrans)
 Route::post('midtrans-callback', [CheckoutController::class, 'callback']);
@@ -52,7 +52,7 @@ Route::post('midtrans-callback', [CheckoutController::class, 'callback']);
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 Route::post('/register/verify-otp', [AuthController::class, 'verifyRegisterOtp'])->middleware('throttle:10,1');
 Route::post('/register/resend-otp', [AuthController::class, 'resendRegisterOtp'])->middleware('throttle:10,1');
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:auth');
 
 // --- RUTE IOT UNTUK ESP32 (WAJIB PUBLIC) ---
 Route::post('/iot/receive', [IotController::class, 'receiveData']);
@@ -66,7 +66,7 @@ Route::get('/edukasi', [EdukasiController::class, 'apiIndex']);     // List Eduk
 Route::get('/edukasi/{slug}', [EdukasiController::class, 'apiShow']); // Detail Edukasi
 
 // Kontak Kami
-Route::post('/kontak', [KontakController::class, 'apiStore']); // Kirim Pesan Kontak
+Route::post('/kontak', [KontakController::class, 'apiStore'])->middleware('throttle:5,1'); // Kirim Pesan Kontak
 
 // Realtime Notifikasi (Bisa diakses Guest / Terautentikasi Sanctum atau Web)
 Route::get('/cek-notifikasi', [ChatController::class, 'checkNotifications']);

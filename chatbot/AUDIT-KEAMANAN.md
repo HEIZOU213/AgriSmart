@@ -59,3 +59,34 @@ dan penghapusan header `X-Powered-By`.
 
 Dari 8 skenario Tabel 3.10: 7 sesuai (setelah dua perbaikan di atas), 1 (OWASP ZAP) menunggu pemindaian penulis.
 Dua ketidaksesuaian dengan teks proposal bersifat dokumentasi (Jinja2/SQLAlchemy vs Laravel) dan keterbatasan CSP (poin 1).
+
+---
+
+## Audit lanjutan (10 Des 2026) — setelah restruktur tim, Latih Model, dan widget baru
+
+Cakupan: seluruh aplikasi (kode tim ikut diaudit), bukan hanya chatbot. Metode: tinjauan kode statis, uji kotak-hitam pada instance lokal
+(`chatbot/uji-keamanan/uji_lanjutan.py`, 33 pemeriksaan), audit dependensi, dan regresi suite lama (87 pemeriksaan).
+
+### Temuan dan status
+
+| # | Tingkat | Temuan | Status |
+|---|---|---|---|
+| 1 | **Kritis** | `POST /api/login/google` menerbitkan token Sanctum hanya dari `email` di body, tanpa memverifikasi token Google dan tanpa batas laju. Siapa pun yang tahu email (termasuk admin) mengambil alih akun tanpa kata sandi. Terbukti: token admin diterbitkan dan dipakai. | **Diperbaiki.** Wajib `id_token`; diverifikasi ke Google (`aud`, `iss`, `exp`, `email_verified`); identitas diambil dari token, bukan dari klien; gagal-tertutup (503) bila client ID belum diset; throttle. Kata sandi akun Google kini acak (sebelumnya `google_id`+4 digit). |
+| 2 | Tinggi | `POST /api/login` tanpa pembatasan laju (15 percobaan beruntun semuanya diproses) -> tebak kata sandi tanpa batas. | **Diperbaiki** (`throttle:auth`, 5/menit/IP). |
+| 3 | Sedang | Konten edukasi dirender tanpa escape (`{!! !!}`) dan dikecualikan dari middleware XSS -> XSS tersimpan ke semua pengunjung bila akun admin dikuasai (CSP masih `unsafe-inline`). | **Diperbaiki.** Pembersih HTML berdaftar-putih (`App\\Support\\HtmlBersih`) saat simpan, saat tampil di web, dan di API edukasi. |
+| 4 | Sedang | `POST /api/kontak` dan `/kontak`: tanpa batas laju dan tanpa batas panjang `pesan` -> 30 x 20 KB tersimpan tanpa hambatan (penuhi basis data). | **Diperbaiki** (`throttle:5,1`, `pesan` maks. 2000). |
+| 5 | Sedang | `POST /api/iot/receive*` tanpa autentikasi; hanya nomor seri yang dicek. Pihak yang tahu/menebak nomor seri dapat memalsukan data sensor dan menyalakan/mematikan pompa (mode AUTO). | **Belum diubah** (perlu perubahan firmware). Rekomendasi: kunci per perangkat (`X-Device-Key`) + batas laju per nomor seri. |
+| 6 | Rendah | Token Sanctum tidak pernah kedaluwarsa. | Dapat diatur lewat `SANCTUM_EXPIRATION` (menit); disarankan 43200. Default tetap tanpa kedaluwarsa agar aplikasi mobile tidak putus. |
+| 7 | Rendah | OTP web dibangkitkan dengan `rand()` (tidak aman secara kriptografis). | **Diperbaiki** (`random_int`). |
+| 8 | Info | `chatbot_model.joblib` dimuat dengan joblib/pickle: aman selama folder model hanya dapat ditulis server. | Diterima; pastikan izin folder `chatbot/ml/models` tidak dapat ditulis web server selain proses pelatihan. |
+
+### Yang diperiksa dan aman
+Eskalasi peran lewat profil (API dan web) ditolak; Latih Model hanya admin (pekebun/konsumen 403, tamu dialihkan; kode: cek "sedang berjalan" dalam transaksi + `throttle:4,1`, proses pelatihan memakai argumen array tanpa shell);
+pesan login seragam (tanpa pembocoran email terdaftar); `.env`, `.git`, log, `vendor`, model, dan basis data uji tidak terbuka; 404 tanpa jejak kode; CORS tidak mengizinkan origin asing;
+tanpa open-redirect pada `/login`; 120 permintaan IDOR lintas modul (API ber-ID, token pekebun A) tidak menampilkan data pemilik lain; unggahan divalidasi (`image|mimes`, batas ukuran);
+tanda tangan callback Midtrans diperiksa dengan `hash_equals`. Dependensi: `npm audit` 0 kerentanan, `pip-audit` 0 kerentanan.
+
+### Batasan
+`composer audit` tidak dapat dijalankan di lingkungan uji (packagist diblokir) — jalankan `composer audit` di komputer Anda. OWASP ZAP tidak dijalankan ulang di audit ini.
+Verifikasi ID token Google diuji dengan respons Google yang disimulasikan (PHPUnit); uji dengan token Google asli perlu dilakukan setelah `GOOGLE_CLIENT_ID`/`GOOGLE_MOBILE_CLIENT_IDS` diisi.
+Aplikasi mobile **harus** mengirim `id_token` (bukan lagi `email`/`google_id`) ke `/api/login/google`.
