@@ -28,7 +28,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
         rel="stylesheet">
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <noscript><link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet"></noscript>
 
     <!-- Styles -->
@@ -419,7 +419,7 @@
         </section>
 
         <!-- ============================= HERO JS ANIMATIONS ============================= -->
-        <script>
+        <script nonce="{{ $cspNonce ?? '' }}">
         (function() {
             // ---- TYPEWRITER ----
             const words = ['Cerdas Terintegrasi', 'Cerdas Masa Depan'];
@@ -1152,7 +1152,7 @@
 
     <!-- ============================= SCRIPTS ============================= -->
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         // Inisialisasi AOS (Animate On Scroll)
         AOS.init({
             once: true,

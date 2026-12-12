@@ -292,6 +292,12 @@ class IotController extends Controller
                     continue;
                 }
 
+                // Wajibkan PIN lama cocok sebelum alat tanpa pemilik diklaim oleh pekebun
+                if (!$existing->user_id && Auth::user()->role !== 'admin' && !hash_equals((string) $existing->pin_code, (string) $pin)) {
+                    $failedCount++;
+                    continue;
+                }
+
                 $updateData = [
                     'pin_code' => $pin,
                     'user_id'  => $userId,
@@ -396,34 +402,42 @@ class IotController extends Controller
 
         $device = Device::where('serial_number', $request->serial_number)->first();
 
-        if ($device) {
-            SensorData::create([
-                'device_id' => $device->id,
-                'moisture' => $request->moisture,
-                'temperature' => $request->temperature,
-                'humidity' => $request->humidity,
-            ]);
-
-            // Smart Automation: Dalam mode AUTO, nyalakan pompa jika tanah kering (< 40%)
-            // dan matikan pompa jika kelembapan tanah sudah optimal (>= 60%)
-            if ($device->mode === 'AUTO') {
-                if ($request->moisture < 40 && !$device->is_pump_on) {
-                    $device->is_pump_on = true;
-                    $device->save();
-                } elseif ($request->moisture >= 60 && $device->is_pump_on) {
-                    $device->is_pump_on = false;
-                    $device->save();
-                }
-            }
-
-            return response()->json([
-                'status' => 'success',
-                'mode' => $device->mode,
-                'pump' => $device->is_pump_on ? 'ON' : 'OFF'
-            ]);
+        if (!$device) {
+            return response()->json(['status' => 'error', 'message' => 'Device not found'], 404);
         }
 
-        return response()->json(['status' => 'error', 'message' => 'Device not found'], 404);
+        $providedSecret = $request->header('X-Device-Secret')
+            ?: $request->input('device_secret')
+            ?: $request->input('api_secret');
+
+        if (empty($device->api_secret) || !is_string($providedSecret) || !hash_equals($device->api_secret, $providedSecret)) {
+            return response()->json(['status' => 'error', 'message' => 'Unauthorized device'], 401);
+        }
+
+        SensorData::create([
+            'device_id' => $device->id,
+            'moisture' => $request->moisture,
+            'temperature' => $request->temperature,
+            'humidity' => $request->humidity,
+        ]);
+
+        // Smart Automation: Dalam mode AUTO, nyalakan pompa jika tanah kering (< 40%)
+        // dan matikan pompa jika kelembapan tanah sudah optimal (>= 60%)
+        if ($device->mode === 'AUTO') {
+            if ($request->moisture < 40 && !$device->is_pump_on) {
+                $device->is_pump_on = true;
+                $device->save();
+            } elseif ($request->moisture >= 60 && $device->is_pump_on) {
+                $device->is_pump_on = false;
+                $device->save();
+            }
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'mode' => $device->mode,
+            'pump' => $device->is_pump_on ? 'ON' : 'OFF'
+        ]);
     }
 
     // 2. Endpoint Khusus AJAX (Agar Web Update Tanpa Refresh)

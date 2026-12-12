@@ -24,7 +24,7 @@
     </main>
 
     {{-- Realtime: update badge keranjang & chat --}}
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         function checkNotifications() {
             fetch('/api/cek-notifikasi')
                 .then(response => {

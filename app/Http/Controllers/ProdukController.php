@@ -175,8 +175,7 @@ class ProdukController extends Controller
     // API: Mengirim daftar produk ke HP dengan FILTER LENGKAP
     public function apiIndex(Request $request)
     {
-        // 1. Mulai Query
-        $query = Produk::with(['user', 'kategoriProduk']);
+        $query = Produk::with(['user:id,name,foto_profil,alamat', 'kategoriProduk']);
         if (Schema::hasTable('ulasan_produk')) {
             $query->withAvg('ulasan as rating_avg', 'rating')
                   ->withCount('ulasan as rating_count');
@@ -300,7 +299,7 @@ class ProdukController extends Controller
      */
     public function apiShow(string $id)
     {
-        $query = Produk::with(['user', 'kategoriProduk']);
+        $query = Produk::with(['user:id,name,foto_profil,alamat', 'kategoriProduk']);
         if (Schema::hasTable('ulasan_produk')) {
             $query->withAvg('ulasan as rating_avg', 'rating')
                   ->withCount('ulasan as rating_count');

@@ -16,7 +16,7 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 flex-shrink-0"></span>
                 <span>{{ session('success') }}</span>
             </div>
-            <button onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-700 text-xs font-bold px-2 py-1">✕</button>
+            <button data-dismiss-parent class="text-emerald-500 hover:text-emerald-700 text-xs font-bold px-2 py-1">✕</button>
         </div>
     @endif
 
@@ -55,7 +55,7 @@
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                                 </a>
 
-                                <form action="{{ route('portal.manajemen.biaya.destroy', $b) }}" method="POST" class="inline" onsubmit="return confirm('Hapus catatan pengeluaran biaya ini?')">
+                                <form action="{{ route('portal.manajemen.biaya.destroy', $b) }}" method="POST" class="inline" data-confirm="Hapus catatan pengeluaran biaya ini?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" title="Hapus Biaya"

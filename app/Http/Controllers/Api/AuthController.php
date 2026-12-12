@@ -483,23 +483,37 @@ class AuthController extends Controller
     // --- LOGIN VIA GOOGLE (API SINKRON WEB) ---
     public function loginByGoogle(Request $request)
     {
-        // 1. Validasi data akun Google
-        $validator = Validator::make($request->all(), [
-            'email' => 'required|email',
-            'name' => 'required|string',
-            'google_id' => 'required|string',
-            'photo_url' => 'nullable|string',
-            'foto_profil' => 'nullable|string',
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['success' => false, 'message' => 'Data akun Google tidak valid', 'errors' => $validator->errors()], 422);
+        // 1. Verifikasi ID Token Google secara langsung ke server Google
+        $request->validate(['id_token' => 'required|string']);
+        $res = \Illuminate\Support\Facades\Http::get(
+            'https://oauth2.googleapis.com/tokeninfo',
+            ['id_token' => $request->id_token]
+        );
+        $g = $res->json();
+        $clientId = config('services.google.client_id');
+        if (
+            !$res->ok()
+            || !$clientId
+            || ($g['aud'] ?? null) !== $clientId
+            || ($g['email_verified'] ?? null) !== 'true'
+        ) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Token Google tidak valid',
+            ], 401);
         }
 
-        $email = trim($request->email);
-        $googleId = trim($request->google_id);
-        $name = trim($request->name);
-        $avatar = $request->input('photo_url', $request->input('foto_profil'));
+        $email    = $g['email'];
+        $googleId = $g['sub'];
+        $name     = $g['name'] ?? explode('@', $email)[0];
+        $avatar   = $g['picture'] ?? null;
+
+        if (User::where('email', $email)->first()?->role === 'admin') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak',
+            ], 403);
+        }
 
         // 2. Cari User berdasarkan Email
         $user = User::where('email', $email)->first();
@@ -518,14 +532,14 @@ class AuthController extends Controller
         } else {
             // Buat User Baru persis seperti alur Socialite di routes/web.php
             $user = User::create([
-                'name' => !empty($name) ? $name : ($request->name ?? explode('@', $email)[0]),
+                'name' => !empty($name) ? $name : explode('@', $email)[0],
                 'email' => $email,
                 'provider' => 'google',
                 'provider_id' => $googleId,
                 'foto_profil' => $avatar,
                 'email_verified_at' => now(),
                 'role' => 'user',
-                'password' => Hash::make($googleId . rand(1000, 9999)),
+                'password' => Hash::make(\Illuminate\Support\Str::random(40)),
                 'no_telepon' => null,
             ]);
         }
@@ -540,6 +554,41 @@ class AuthController extends Controller
                 'user' => $user,
                 'token' => $token
             ]
+        ]);
+    }
+
+    // --- TUKAR KODE SEKALI PAKAI GOOGLE WEBVIEW DENGAN SANCTUM TOKEN ---
+    public function exchangeGoogleMobileCode(Request $request)
+    {
+        $request->validate([
+            'code' => 'required|string|size:48',
+        ]);
+
+        $userId = Cache::pull("google_mobile_code:{$request->code}");
+        if (!$userId) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Kode otentikasi tidak valid atau sudah kedaluwarsa.',
+            ], 401);
+        }
+
+        $user = User::find($userId);
+        if (!$user || $user->role === 'admin') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak.',
+            ], 403);
+        }
+
+        $token = $user->createToken('auth_token')->plainTextToken;
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Login dengan Akun Google Berhasil!',
+            'data' => [
+                'user' => $user,
+                'token' => $token,
+            ],
         ]);
     }
 }

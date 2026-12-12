@@ -92,7 +92,7 @@
                                             Edit
                                         </a>
                                         
-                                        <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" onsubmit="return confirm('Hapus akun {{ $user->name }}?');">
+                                        <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" data-confirm="Hapus akun {{ $user->name }}?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="inline-flex items-center justify-center px-3 py-2 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white rounded-lg transition-colors" title="Hapus">

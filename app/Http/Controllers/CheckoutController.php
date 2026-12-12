@@ -391,13 +391,21 @@ class CheckoutController extends Controller
                     $totalPerPetani += $item->produk->harga * $item->jumlah;
                 }
 
-                // Hitung Ongkir: Flat Rp 15.000 jika delivery / kirim ke alamat
+                // Hitung Ongkir di Server berdasarkan kecamatan kebun, kecamatan tujuan, dan total unit
                 $shippingType = strtolower(trim((string)$request->input('shipping_type', $request->input('metode_pengiriman', ''))));
                 $alamatKirimLower = strtolower(trim((string)$request->alamat_pengiriman));
                 $isDelivery = ($shippingType === 'delivery' || $shippingType === 'kirim') || 
-                              (!empty($alamatKirimLower) && !str_starts_with($alamatKirimLower, 'ambil'));
+                              (!empty($alamatKirimLower) && !str_starts_with($alamatKirimLower, 'ambil') && $shippingType !== 'pickup');
 
-                $ongkir = $isDelivery ? (int)$request->input('ongkir', $request->input('shipping_cost', 15000)) : 0;
+                $ongkir = 0;
+                if ($isDelivery) {
+                    $sellerInBantan = str_contains(strtolower((string) ($seller?->alamat ?? '')), 'bantan');
+                    $destInBantan = str_contains($alamatKirimLower, 'bantan');
+                    $baseFee = ($sellerInBantan === $destInBantan) ? 10000 : 15000;
+                    $totalUnits = max(1, (int) $items->sum('jumlah'));
+                    $extraBlocks = $totalUnits > 5 ? intdiv($totalUnits - 1, 5) : 0;
+                    $ongkir = $baseFee + ($extraBlocks * 2000);
+                }
                 $adminFee = 0; // Zero admin fee
 
                 if ($isBookingDurian) {
@@ -468,7 +476,7 @@ class CheckoutController extends Controller
                 $pesanan->snap_token = null;
                 $pesanan->save();
 
-                $pesanan->load('detailPesanan.produk.user');
+                $pesanan->load('detailPesanan.produk.user:id,name,foto_profil,alamat,no_telepon,nama_bank,no_rekening,atas_nama_rekening,no_dana');
                 $createdOrders[] = $pesanan;
             }
 
@@ -498,41 +506,14 @@ class CheckoutController extends Controller
     }
 
     /**
-     * API: Verifikasi atau Konfirmasi Pembayaran Midtrans (Mobile)
+     * API: Verifikasi pembayaran dinonaktifkan karena status lunas harus dari callback resmi/penjual.
      */
     public function apiVerifyPayment(Request $request, $id)
     {
-        $pesanan = Pesanan::with(['detailPesanan.produk.user'])->find($id);
-
-        if (!$pesanan) {
-            return response()->json(['success' => false, 'message' => 'Pesanan tidak ditemukan'], 404);
-        }
-
-        if ($pesanan->user_id != Auth::id() && Auth::user()->role !== 'admin') {
-            return response()->json(['success' => false, 'message' => 'Akses ditolak'], 403);
-        }
-
-        DB::transaction(function () use ($pesanan) {
-            if ($pesanan->status == 'pending') {
-                $pesanan->update(['status' => 'paid']);
-
-                if ($pesanan->detailPesanan->isNotEmpty()) {
-                    $detail = $pesanan->detailPesanan->first();
-                    if ($detail->produk && $detail->produk->user) {
-                        $petani = $detail->produk->user;
-                        $petani->increment('saldo', $pesanan->seller_income);
-                    }
-                }
-            }
-        });
-
-        $pesanan->refresh();
-
         return response()->json([
-            'success' => true,
-            'message' => 'Pembayaran pesanan #' . $pesanan->kode_pesanan . ' berhasil diverifikasi!',
-            'data' => $pesanan
-        ]);
+            'success' => false,
+            'message' => 'Verifikasi pembayaran langsung dari klien dinonaktifkan.',
+        ], 410);
     }
 }
 

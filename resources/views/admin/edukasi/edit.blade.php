@@ -146,7 +146,7 @@
                                         <p class="mb-1 text-sm text-slate-500"><span class="font-bold text-green-600">Klik upload</span> atau drag</p>
                                         <p class="text-xs text-slate-400">PNG, JPG (Max. 2MB)</p>
                                     </div>
-                                    <input id="foto_sampul" name="foto_sampul" type="file" class="hidden" onchange="previewImage(event)" />
+                                    <input id="foto_sampul" name="foto_sampul" type="file" class="hidden" />
                                 </label>
                             </div>
                             {{-- Preview Script --}}
@@ -173,7 +173,7 @@
     </div>
 
     {{-- Script Sederhana untuk Toggle Video & Preview Image --}}
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         function toggleVideoInput() {
             const tipe = document.getElementById('tipe_konten').value;
             const container = document.getElementById('video_url_container');
@@ -194,7 +194,10 @@
                 output.src = reader.result;
                 container.classList.remove('hidden');
             };
-            reader.readAsDataURL(event.target.files[0]);
+            if (event.target.files[0]) {
+                reader.readAsDataURL(event.target.files[0]);
+            }
         }
+        document.getElementById('foto_sampul')?.addEventListener('change', previewImage);
     </script>
 </x-admin-layout>

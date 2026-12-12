@@ -72,8 +72,7 @@ class EdukasiController extends Controller
                     'judul'       => $item->judul,
                     'slug'        => $item->slug,
                     
-                    // Kolom Database Anda
-                    'isi_konten'  => $item->isi_konten,   
+                    'isi_konten'  => \App\Support\HtmlSanitizer::clean($item->isi_konten),
                     'foto_sampul' => $item->foto_sampul,  
                     'tipe_konten' => $item->tipe_konten, 
                     'url_video'   => $item->url_video,    
@@ -116,8 +115,7 @@ class EdukasiController extends Controller
             $formattedItem = [
                 'id'          => $item->id,
                 'judul'       => $item->judul,
-                'slug'        => $item->slug,
-                'isi_konten'  => $item->isi_konten,
+                'isi_konten'  => \App\Support\HtmlSanitizer::clean($item->isi_konten),
                 'foto_sampul' => $item->foto_sampul,
                 'tipe_konten' => $item->tipe_konten,
                 'url_video'   => $item->url_video,

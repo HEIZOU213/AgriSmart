@@ -52,7 +52,7 @@
 
 {{-- Init Alpine store untuk sidebar (admin / pekebun durian) --}}
 @if($hasSidebar)
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
     document.addEventListener('alpine:init', () => {
         Alpine.store('sidebar', { open: false });
     });

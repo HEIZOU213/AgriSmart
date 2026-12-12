@@ -151,7 +151,7 @@
     </div>
 
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script>AOS.init({ once: true, duration: 500 });</script>
+    <script nonce="{{ $cspNonce ?? '' }}">AOS.init({ once: true, duration: 500 });</script>
     @include('partials.asisten-widget')
     @stack('scripts')
 

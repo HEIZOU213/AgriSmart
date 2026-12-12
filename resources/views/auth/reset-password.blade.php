@@ -153,7 +153,7 @@
     </div>
 
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         document.addEventListener('DOMContentLoaded', function () {
             function setupPasswordToggle(toggleId, inputId, eyeIconId, eyeSlashIconId) {
                 const togglePassword = document.getElementById(toggleId);

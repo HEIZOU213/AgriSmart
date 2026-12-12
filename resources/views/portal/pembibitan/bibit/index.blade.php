@@ -105,7 +105,7 @@
                         <a href="{{ route('portal.pembibitan.monitoring.create', ['bibit_id' => $b->id]) }}" class="text-xs px-2.5 py-1 bg-teal-50 text-teal-700 rounded-lg hover:bg-teal-100 font-semibold">Monitoring</a>
                         @endif
                         <a href="{{ route('portal.pembibitan.bibit.edit', $b) }}" class="text-xs px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 font-semibold">Edit</a>
-                        <form action="{{ route('portal.pembibitan.bibit.destroy', $b) }}" method="POST" onsubmit="return confirm('Hapus bibit ini?')">
+                        <form action="{{ route('portal.pembibitan.bibit.destroy', $b) }}" method="POST" data-confirm="Hapus bibit ini?">
                             @csrf @method('DELETE')
                             <button class="text-xs px-2.5 py-1 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 font-semibold">Hapus</button>
                         </form>

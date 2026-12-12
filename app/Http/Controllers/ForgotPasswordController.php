@@ -26,34 +26,34 @@ class ForgotPasswordController extends Controller
     public function sendResetOtp(Request $request)
     {
         $request->validate([
-            'email' => 'required|email|exists:users,email',
-        ], [
-            'email.exists' => 'Kami tidak dapat menemukan pengguna dengan alamat email tersebut.'
+            'email' => 'required|email',
         ]);
 
-        $user = User::where('email', $request->email)->first();
+        $normalizedEmail = strtolower(trim((string) $request->email));
+        $user = User::where('email', $normalizedEmail)->first();
 
-        // Generate OTP
-        $otp = rand(100000, 999999);
+        if ($user) {
+            // Generate OTP kriptografis
+            $otp = str_pad((string) random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
 
-        // Simpan OTP ke tabel users
-        $user->update([
-            'otp' => $otp,
-            'otp_expires_at' => Carbon::now()->addMinutes(5)
-        ]);
+            // Simpan OTP ke tabel users
+            $user->update([
+                'otp' => $otp,
+                'otp_expires_at' => Carbon::now()->addMinutes(5)
+            ]);
 
-        // Kirim Email
-        try {
-            Mail::to($user->email)->send(new OtpResetPasswordMail($otp));
-        } catch (\Exception $e) {
-            \Log::error('Gagal mengirim email OTP reset: ' . $e->getMessage());
-            return back()->withErrors(['email' => 'Gagal mengirim email OTP: ' . $e->getMessage()])->withInput();
+            // Kirim Email
+            try {
+                Mail::to($user->email)->send(new OtpResetPasswordMail($otp));
+            } catch (\Exception $e) {
+                \Log::error('Gagal mengirim email OTP reset: ' . $e->getMessage());
+            }
         }
 
-        // Simpan email di session untuk tahap verifikasi
-        session(['reset_email' => $user->email]);
+        // Simpan email di session untuk tahap verifikasi (respons seragam untuk semua email)
+        session(['reset_email' => $normalizedEmail]);
 
-        return redirect()->route('password.verify')->with('success', 'Kode OTP telah dikirim ke email Anda.');
+        return redirect()->route('password.verify')->with('success', 'Jika email terdaftar, kode OTP telah dikirim ke email Anda.');
     }
 
     /**
@@ -84,13 +84,9 @@ class ForgotPasswordController extends Controller
 
         $user = User::where('email', $email)->first();
 
-        if (!$user) {
-            return redirect()->route('password.request')->withErrors(['email' => 'Pengguna tidak ditemukan.']);
-        }
-
-        // Cek validitas OTP
-        if ($user->otp !== $request->otp) {
-            return back()->withErrors(['otp' => 'Kode OTP salah.'])->withInput();
+        // Cek validitas OTP dengan pesan seragam agar tidak membocorkan keberadaan email
+        if (!$user || empty($user->otp) || !hash_equals((string) $user->otp, (string) $request->otp)) {
+            return back()->withErrors(['otp' => 'Kode OTP salah atau tidak berlaku.'])->withInput();
         }
 
         if (Carbon::now()->greaterThan($user->otp_expires_at)) {

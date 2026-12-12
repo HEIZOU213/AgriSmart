@@ -76,7 +76,7 @@ Route::get('/layanan/smart-garden/{serial_number}', [IotController::class, 'serv
 
 // Form Kontak
 Route::get('/kontak', [KontakController::class, 'show'])->name('kontak.show');
-Route::post('/kontak', [KontakController::class, 'store'])->name('kontak.store');
+Route::post('/kontak', [KontakController::class, 'store'])->name('kontak.store')->middleware('throttle:10,1');
 
 // --- AUTHENTICATION (GOOGLE SOCIALITE - WEB & MOBILE HYBRID) ---
 Route::get('/auth/google/redirect', function (Request $request) {
@@ -166,23 +166,10 @@ Route::get('/auth/callback', function (Request $request) {
         session()->forget('is_mobile_app');
         Cookie::queue(Cookie::forget('is_mobile_app'));
 
-        $token = $user->createToken('auth_token')->plainTextToken;
-        $userData = [
-            'id' => $user->id,
-            'name' => $user->name,
-            'email' => $user->email,
-            'role' => $user->role,
-            'foto_profil' => $user->foto_profil,
-            'no_telepon' => $user->no_telepon,
-            'alamat' => $user->alamat,
-        ];
+        $code = \Illuminate\Support\Str::random(48);
+        \Illuminate\Support\Facades\Cache::put("google_mobile_code:{$code}", $user->id, now()->addMinutes(3));
 
-        $query = http_build_query([
-            'token' => $token,
-            'user' => json_encode($userData),
-        ]);
-
-        return redirect(url('/auth/google/mobile-success?' . $query));
+        return redirect(url('/auth/google/mobile-success?code=' . urlencode($code)));
     }
 
     Auth::login($user, true);
@@ -238,27 +225,20 @@ Route::middleware('guest')->group(function () {
 */
 Route::middleware(['auth'])->group(function () {
 
-    // Token API generator untuk sesi web (Mobile WebView Bridge)
+    // Kode sekali pakai untuk sesi web (Mobile WebView Bridge) -> ditukar di POST /api/auth/google/exchange-code
     Route::get('/auth/current-user-token', function (Request $request) {
         $user = Auth::user();
         if ($user->role === 'admin') {
             return response()->json(['success' => false, 'message' => 'Akun Admin dilarang masuk melalui aplikasi mobile.'], 403);
         }
-        $token = $user->createToken('auth_token')->plainTextToken;
+        $code = \Illuminate\Support\Str::random(48);
+        \Illuminate\Support\Facades\Cache::put("google_mobile_code:{$code}", $user->id, now()->addMinutes(3));
+
         return response()->json([
             'success' => true,
-            'token' => $token,
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->role,
-                'foto_profil' => $user->foto_profil,
-                'no_telepon' => $user->no_telepon,
-                'alamat' => $user->alamat,
-            ]
+            'code' => $code,
         ]);
-    })->name('auth.current.token');
+    })->name('auth.current.token')->middleware('throttle:10,1');
 
     // Logout
     Route::post('/logout', [CustomAuthController::class, 'logout'])->name('logout');
@@ -679,77 +659,3 @@ Route::get('/build/{path}', function ($path) {
         'Cache-Control' => 'public, max-age=31536000, immutable',
     ]);
 })->where('path', '.*');
-
-// 4. Helper satu-klik untuk membuat symlink storage di cPanel
-Route::get('/link-storage', function () {
-    $target = storage_path('app/public');
-    $link = public_path('storage');
-
-    if (file_exists($link)) {
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Link storage sudah ada di: ' . $link,
-            'target' => $target,
-            'fallback_active' => true,
-        ]);
-    }
-
-    if (function_exists('symlink')) {
-        try {
-            if (@symlink($target, $link)) {
-                return response()->json([
-                    'status' => 'success',
-                    'message' => 'Berhasil membuat symlink storage ke: ' . $link,
-                    'target' => $target,
-                    'fallback_active' => true,
-                ]);
-            }
-        } catch (\Throwable $e) {
-            // Lanjut ke pesan info
-        }
-    }
-
-    return response()->json([
-        'status' => 'info',
-        'message' => 'Fungsi symlink() dinonaktifkan oleh penyedia hosting (kebijakan keamanan standar shared hosting). Jangan khawatir! Fallback route /storage/ sudah aktif 100% sehingga semua gambar produk, edukasi, dan profil tetap otomatis muncul di browser.',
-        'target' => $target,
-        'link' => $link,
-        'fallback_active' => true,
-    ]);
-});
-
-// 5. Helper satu-klik untuk menjalankan migrasi database di cPanel (tanpa perlu SSH)
-Route::get('/run-migrate', function () {
-    try {
-        if (\Illuminate\Support\Facades\Schema::hasTable('produk')) {
-            if (!\Illuminate\Support\Facades\Schema::hasColumn('produk', 'satuan')) {
-                \Illuminate\Support\Facades\Schema::table('produk', function (\Illuminate\Database\Schema\Blueprint $table) {
-                    $table->string('satuan')->default('pcs')->nullable()->after('harga');
-                });
-            }
-            if (!\Illuminate\Support\Facades\Schema::hasColumn('produk', 'tipe_produk')) {
-                \Illuminate\Support\Facades\Schema::table('produk', function (\Illuminate\Database\Schema\Blueprint $table) {
-                    $table->string('tipe_produk')->default('ready_stock')->nullable()->after('stok');
-                });
-            }
-            if (!\Illuminate\Support\Facades\Schema::hasColumn('produk', 'estimasi_panen')) {
-                \Illuminate\Support\Facades\Schema::table('produk', function (\Illuminate\Database\Schema\Blueprint $table) {
-                    $table->string('estimasi_panen')->nullable()->after('tipe_produk');
-                });
-            }
-        }
-
-        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
-        $output = \Illuminate\Support\Facades\Artisan::output();
-        return response()->json([
-            'status' => 'success',
-            'message' => 'Migrasi dan perbaikan schema database berhasil dijalankan!',
-            'output' => $output,
-        ]);
-    } catch (\Throwable $e) {
-        return response()->json([
-            'status' => 'error',
-            'message' => 'Gagal menjalankan migrasi: ' . $e->getMessage(),
-        ], 500);
-    }
-});

@@ -629,9 +629,9 @@ class MarketplaceNewCategoriesAndMidtransTest extends TestCase
     }
 
     /**
-     * Test: API verify payment for mobile endpoint.
+     * Test: API verify payment endpoint has been removed to prevent unpaid orders being marked paid.
      */
-    public function test_api_verify_payment()
+    public function test_api_verify_payment_is_disabled()
     {
         $konsumen = User::factory()->create(['role' => 'user']);
 
@@ -645,11 +645,10 @@ class MarketplaceNewCategoriesAndMidtransTest extends TestCase
         ]);
 
         $response = $this->actingAs($konsumen)->postJson("/api/orders/{$order->id}/verify-payment");
-        $response->assertStatus(200);
-        $response->assertJson(['success' => true]);
+        $this->assertTrue(in_array($response->status(), [404, 405, 410], true));
 
         $order->refresh();
-        $this->assertEquals('paid', $order->status);
+        $this->assertEquals('pending', $order->status);
     }
 
     /**

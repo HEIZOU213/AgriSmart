@@ -25,7 +25,7 @@
             </div>
         </form>
         @if ($kb)
-            <form method="POST" action="{{ route('admin.chatbot.kb.destroy', $intent->id_intent) }}" onsubmit="return confirm('Hapus knowledge base intent ini?')">
+            <form method="POST" action="{{ route('admin.chatbot.kb.destroy', $intent->id_intent) }}" data-confirm="Hapus knowledge base intent ini?">
                 @csrf @method('DELETE')<button class="text-sm text-red-600 underline">Hapus knowledge base ini</button></form>
         @endif
     </div>

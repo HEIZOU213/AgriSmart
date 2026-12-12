@@ -286,9 +286,9 @@
 
                     </header>
 
-                    {{-- ISI KONTEN LENGKAP --}}
+                    {{-- ISI KONTEN LENGKAP (disaring dengan allowlist tag HTML aman) --}}
                     <div class="article-content">
-                        {!! $edukasi->isi_konten !!}
+                        {!! \App\Support\HtmlSanitizer::clean($edukasi->isi_konten) !!}
                     </div>
 
                 </div>

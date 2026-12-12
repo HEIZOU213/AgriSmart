@@ -295,8 +295,8 @@
                                                         </span>
 
                                                         <button type="button"
-                                                            class="mt-2 text-slate-400 hover:text-red-500 transition-colors flex items-center gap-1 text-xs group/del"
-                                                            onclick="openDeleteModal('delete-form-{{ $item->id }}')"
+                                                            class="mt-2 text-slate-400 hover:text-red-500 transition-colors flex items-center gap-1 text-xs group/del btn-open-delete-modal"
+                                                            data-delete-form="delete-form-{{ $item->id }}"
                                                             title="Hapus Produk">
                                                             <svg class="w-3 h-3 sm:w-4 sm:h-4" fill="none" stroke="currentColor"
                                                                 viewBox="0 0 24 24">
@@ -317,8 +317,8 @@
                                                         </div>
                                                         
                                                         <button type="button"
-                                                            class="p-1.5 rounded-full bg-red-50 text-red-500 hover:bg-red-100 transition-colors"
-                                                            onclick="openDeleteModal('delete-form-{{ $item->id }}')">
+                                                            class="p-1.5 rounded-full bg-red-50 text-red-500 hover:bg-red-100 transition-colors btn-open-delete-modal"
+                                                            data-delete-form="delete-form-{{ $item->id }}">
                                                             <svg class="w-4 h-4" fill="none" stroke="currentColor"
                                                                 viewBox="0 0 24 24">
                                                                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -465,7 +465,7 @@
                     </div>
 
                     <div class="mt-4 sm:mt-6">
-                        <button type="button" onclick="closeCustomAlert()"
+                        <button type="button" id="btn-close-custom-alert"
                             class="inline-flex w-full justify-center rounded-lg sm:rounded-xl bg-green-600 px-3 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-white hover:bg-green-700 transition-all transform active:scale-95 focus:outline-none">
                             Mengerti
                         </button>
@@ -506,11 +506,11 @@
                     </div>
 
                     <div class="mt-4 sm:mt-6 flex gap-2 sm:gap-3">
-                        <button type="button" onclick="closeDeleteModal()"
+                        <button type="button" id="btn-close-delete-modal"
                             class="flex-1 justify-center rounded-lg sm:rounded-xl bg-slate-100 px-3 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-200 transition-all focus:outline-none">
                             Batal
                         </button>
-                        <button type="button" onclick="confirmDeleteAction()"
+                        <button type="button" id="btn-confirm-delete-modal"
                             class="flex-1 justify-center rounded-lg sm:rounded-xl bg-green-600 px-3 py-2.5 sm:py-3 text-xs sm:text-sm font-bold text-white hover:bg-green-700 transition-all transform active:scale-95 focus:outline-none">
                             Ya, Hapus
                         </button>
@@ -528,7 +528,7 @@
     <x-back-button />
 
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         if (typeof AOS !== 'undefined') {
             AOS.init({ once: true, offset: 50, duration: 800 });
         }
@@ -565,6 +565,16 @@
                 }
             }
         }
+
+        document.addEventListener('click', function (e) {
+            const openBtn = e.target.closest('.btn-open-delete-modal');
+            if (openBtn && openBtn.dataset.deleteForm) {
+                openDeleteModal(openBtn.dataset.deleteForm);
+            }
+        });
+        document.getElementById('btn-close-custom-alert')?.addEventListener('click', closeCustomAlert);
+        document.getElementById('btn-close-delete-modal')?.addEventListener('click', closeDeleteModal);
+        document.getElementById('btn-confirm-delete-modal')?.addEventListener('click', confirmDeleteAction);
 
         document.addEventListener('DOMContentLoaded', function () {
             const masterCheckboxes = document.querySelectorAll('.master-checkbox');

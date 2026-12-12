@@ -96,7 +96,7 @@
                 @endif
                 @if($pesanan->status == 'shipping')
                     <form action="{{ route('konsumen.pesanan.selesai', $pesanan->id) }}" method="POST"
-                          onsubmit="return confirm('Apakah pesanan sudah Anda terima dengan baik? Tindakan ini akan menyelesaikan pesanan.');">
+                          data-confirm="Apakah pesanan sudah Anda terima dengan baik? Tindakan ini akan menyelesaikan pesanan.">
                         @csrf
                         @method('PATCH')
                         <button type="submit" class="inline-flex items-center px-4 py-2 bg-emerald-600 text-white text-sm font-bold rounded-lg hover:bg-emerald-700 transition shadow-sm hover:shadow">
@@ -107,7 +107,7 @@
 
                 @if($pesanan->status == 'pending')
                     <form action="{{ route('pesanan.cancel', $pesanan->id) }}" method="POST"
-                          onsubmit="return confirm('Yakin ingin membatalkan pesanan? Stok produk akan dikembalikan.');">
+                          data-confirm="Yakin ingin membatalkan pesanan? Stok produk akan dikembalikan.">
                         @csrf
                         <button type="submit" class="inline-flex items-center px-4 py-2 bg-red-100 text-red-600 text-sm font-bold rounded-lg hover:bg-red-200 transition">
                             Batalkan Pesanan

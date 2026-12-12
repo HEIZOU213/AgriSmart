@@ -131,7 +131,7 @@
                 <div class="mt-8 pt-6 border-t border-slate-100 text-center">
                     <p class="text-slate-500 text-sm mb-3 font-medium">Belum menerima kode?</p>
                     
-                    <button type="button" id="resend-btn" onclick="kirimUlangOtp()"
+                    <button type="button" id="resend-btn"
                         class="px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-300 flex items-center justify-center mx-auto gap-2 shadow-sm w-full sm:w-auto
                         disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed
                         bg-green-50 text-green-700 hover:bg-green-100 hover:shadow-md border border-green-100">
@@ -175,7 +175,7 @@
 
     {{-- Script AOS & Logic AJAX --}}
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         AOS.init({ once: true, disable: 'mobile' });
 
         // --- LOGIC AJAX RESEND & TIMER ---
@@ -187,6 +187,9 @@
         const icon = document.getElementById('timer-icon');
         const alertBox = document.getElementById('alert-container');
         const successAlert = document.getElementById('success-alert');
+        btn?.addEventListener('click', function () {
+            if (typeof kirimUlangOtp === 'function') kirimUlangOtp();
+        });
 
         // Fungsi Timer Mundur
         function startTimer() {

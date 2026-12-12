@@ -49,7 +49,7 @@
                             @endif
                             <a class="text-slate-600 underline mr-3" href="{{ route('admin.chatbot.intent.edit', $i->id_intent) }}">Ubah</a>
                             @unless (in_array($i->nama_intent, $bawaan, true))
-                                <form method="POST" action="{{ route('admin.chatbot.intent.destroy', $i->id_intent) }}" class="inline" onsubmit="return confirm('Hapus intent ini?')">
+                                <form method="POST" action="{{ route('admin.chatbot.intent.destroy', $i->id_intent) }}" class="inline" data-confirm="Hapus intent ini?">
                                     @csrf @method('DELETE')<button class="text-red-600 underline">Hapus</button>
                                 </form>
                             @endunless

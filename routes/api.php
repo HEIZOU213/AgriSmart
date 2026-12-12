@@ -44,7 +44,8 @@ use App\Http\Middleware\UserActivity; // <--- TAMBAHKAN INI
 // 1. PUBLIC ROUTES (TIDAK BUTUH LOGIN)
 // ====================================================
 
-Route::post('/login/google', [App\Http\Controllers\Api\AuthController::class, 'loginByGoogle']);
+Route::post('/login/google', [App\Http\Controllers\Api\AuthController::class, 'loginByGoogle'])->middleware('throttle:10,1');
+Route::post('/auth/google/exchange-code', [App\Http\Controllers\Api\AuthController::class, 'exchangeGoogleMobileCode'])->middleware('throttle:10,1');
 
 // Payment Gateway Callback (Midtrans)
 Route::post('midtrans-callback', [App\Http\Controllers\CheckoutController::class, 'callback']);
@@ -53,11 +54,11 @@ Route::post('midtrans-callback', [App\Http\Controllers\CheckoutController::class
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 Route::post('/register/verify-otp', [AuthController::class, 'verifyRegisterOtp'])->middleware('throttle:10,1');
 Route::post('/register/resend-otp', [AuthController::class, 'resendRegisterOtp'])->middleware('throttle:10,1');
-Route::post('/login', [AuthController::class, 'login']);
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 
-// --- RUTE IOT UNTUK ESP32 (WAJIB PUBLIC) ---
-Route::post('/iot/receive', [IotController::class, 'receiveData']);
-Route::post('/iot/receive-data', [IotController::class, 'receiveData']);
+// --- RUTE IOT UNTUK ESP32 (AUTENTIKASI SECRET PERANGKAT) ---
+Route::post('/iot/receive', [IotController::class, 'receiveData'])->middleware('throttle:60,1');
+Route::post('/iot/receive-data', [IotController::class, 'receiveData'])->middleware('throttle:60,1');
 
 // Halaman Depan (Public Data)
 Route::get('/produk', [ProdukController::class, 'apiIndex']);       // List Produk
@@ -67,7 +68,7 @@ Route::get('/edukasi', [EdukasiController::class, 'apiIndex']);     // List Eduk
 Route::get('/edukasi/{slug}', [EdukasiController::class, 'apiShow']); // Detail Edukasi
 
 // Kontak Kami
-Route::post('/kontak', [KontakController::class, 'apiStore']); // Kirim Pesan Kontak
+Route::post('/kontak', [KontakController::class, 'apiStore'])->middleware('throttle:10,1'); // Kirim Pesan Kontak
 
 // Realtime Notifikasi (Bisa diakses Guest / Terautentikasi Sanctum atau Web)
 Route::get('/cek-notifikasi', [ChatController::class, 'checkNotifications']);
@@ -110,7 +111,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/orders/{id}/selesai', [KonsumenPesananController::class, 'apiSelesai']); // Konfirmasi Selesai Order
     Route::delete('/orders/{id}/archive', [KonsumenPesananController::class, 'apiArchive']); // Arsipkan Order
     Route::post('/orders/{id}/archive', [KonsumenPesananController::class, 'apiArchive']); // Alias Arsipkan Order
-    Route::post('/orders/{id}/verify-payment', [CheckoutController::class, 'apiVerifyPayment']); // Verifikasi Pembayaran
     Route::post('/orders/{id}/upload-proof', [MarketplaceEnhancementController::class, 'uploadBuktiPembayaran']); // Upload Bukti Transfer
     Route::post('/reviews', [MarketplaceEnhancementController::class, 'storeReview']); // Simpan Rating & Ulasan
 

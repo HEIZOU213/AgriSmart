@@ -147,7 +147,7 @@
     </div>
 </div>
 
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
 function toggleCustomField(select, wrapId, inputId) {
     const wrap = document.getElementById(wrapId);
     const input = document.getElementById(inputId);

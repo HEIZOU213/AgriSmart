@@ -330,7 +330,7 @@
     </div>
 
     {{-- SCRIPTS --}}
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         function setActive(id) {
             document.querySelectorAll('nav a').forEach(el => {
                 if(el.classList.contains('nav-item-active')) {

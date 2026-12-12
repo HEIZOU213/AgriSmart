@@ -144,7 +144,7 @@
                                         </a>
                                         
                                         {{-- Tombol Hapus --}}
-                                        <form action="{{ route('admin.konten-edukasi.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus konten ini?');">
+                                        <form action="{{ route('admin.konten-edukasi.destroy', $item->id) }}" method="POST" data-confirm="Yakin ingin menghapus konten ini?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" 

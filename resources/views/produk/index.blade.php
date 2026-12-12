@@ -308,21 +308,21 @@
                                     @endphp
                                     <div class="{{ $tagClass }}">
                                         <span>{{ $selKat ? $selKat->nama_kategori : 'Kategori' }}</span>
-                                        <button type="button" onclick="removeFilter('kategori')" class="{{ $closeBtnClass }}">{!! $closeIcon !!}</button>
+                                        <button type="button" data-remove-filter="kategori" class="{{ $closeBtnClass }}">{!! $closeIcon !!}</button>
                                     </div>
                                 @endif
 
                                 @if (request('harga'))
                                     <div class="{{ $tagClass }}">
                                         <span>{{ request('harga') == 'asc' ? 'Termurah' : 'Termahal' }}</span>
-                                        <button type="button" onclick="removeFilter('harga')" class="{{ $closeBtnClass }}">{!! $closeIcon !!}</button>
+                                        <button type="button" data-remove-filter="harga" class="{{ $closeBtnClass }}">{!! $closeIcon !!}</button>
                                     </div>
                                 @endif
 
                                 @if (request('stok'))
                                     <div class="{{ $tagClass }}">
                                         <span>{{ request('stok') == 'tersedia' ? 'Stok Ada' : 'Habis' }}</span>
-                                        <button type="button" onclick="removeFilter('stok')" class="{{ $closeBtnClass }}">{!! $closeIcon !!}</button>
+                                        <button type="button" data-remove-filter="stok" class="{{ $closeBtnClass }}">{!! $closeIcon !!}</button>
                                     </div>
                                 @endif
 
@@ -504,7 +504,7 @@
 
     <!-- ========== EXTERNAL SCRIPTS ========== -->
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         // Inisialisasi AOS (Animate On Scroll)
         AOS.init({
             once: true,
@@ -518,6 +518,10 @@
             url.searchParams.delete(filterName);
             window.location.href = url.toString();
         }
+        document.addEventListener('click', function (e) {
+            const btn = e.target.closest('[data-remove-filter]');
+            if (btn) removeFilter(btn.dataset.removeFilter);
+        });
     </script>
 </body>
 

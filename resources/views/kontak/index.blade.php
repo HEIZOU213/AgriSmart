@@ -568,7 +568,7 @@
 
     {{-- SCRIPT INITIALIZATION --}}
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         // Inisialisasi AOS
         AOS.init({
             once: true,

@@ -153,7 +153,7 @@ class PesananController extends Controller
     public function apiIndex()
     {
         $userId = Auth::id();
-        $withRelations = ['detailPesanan.produk.user'];
+        $withRelations = ['detailPesanan.produk.user:id,name,foto_profil,alamat,no_telepon,nama_bank,no_rekening,atas_nama_rekening,no_dana'];
         if (Schema::hasTable('ulasan_produk')) {
             $withRelations[] = 'ulasan';
         }
@@ -179,12 +179,9 @@ class PesananController extends Controller
         ]);
     }
 
-    /**
-     * API: Detail pesanan berdasarkan ID
-     */
     public function apiShow($id)
     {
-        $withRelations = ['detailPesanan.produk.user'];
+        $withRelations = ['detailPesanan.produk.user:id,name,foto_profil,alamat,no_telepon,nama_bank,no_rekening,atas_nama_rekening,no_dana'];
         if (Schema::hasTable('ulasan_produk')) {
             $withRelations[] = 'ulasan';
         }

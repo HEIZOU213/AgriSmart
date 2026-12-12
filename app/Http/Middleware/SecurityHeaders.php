@@ -15,6 +15,11 @@ class SecurityHeaders
      */
     public function handle(Request $request, Closure $next): Response
     {
+        $nonce = base64_encode(random_bytes(16));
+        $request->attributes->set('csp_nonce', $nonce);
+        \Illuminate\Support\Facades\View::share('cspNonce', $nonce);
+        \Illuminate\Support\Facades\Vite::useCspNonce($nonce);
+
         $response = $next($request);
 
         if (!headers_sent()) {
@@ -34,7 +39,7 @@ class SecurityHeaders
             $mode = config('keamanan.csp_mode', 'enforce');
             if ($mode !== 'off') {
                 $nama = $mode === 'report-only' ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy';
-                $response->header($nama, $request->is('api/*') ? $this->cspApi() : $this->cspWeb());
+                $response->header($nama, $request->is('api/*') ? $this->cspApi() : $this->cspWeb($nonce));
             }
 
             // Data percakapan/chatbot bersifat pribadi: jangan disimpan cache browser atau proxy.
@@ -53,15 +58,15 @@ class SecurityHeaders
         return "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
     }
 
-    private function cspWeb(): string
+    private function cspWeb(string $nonce): string
     {
         $c = config('keamanan.cdn');
         $j = fn (string $k) => implode(' ', $c[$k] ?? []);
 
         return implode('; ', [
             "default-src 'self'",
-            // 'unsafe-inline'/'unsafe-eval' masih dibutuhkan skrip inline halaman dan Tailwind CDN (lihat config/keamanan.php)
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' " . $j('script'),
+            // Skrip inline memakai nonce per-request; 'unsafe-inline' dihapus dari script-src.
+            "script-src 'self' 'nonce-{$nonce}' 'unsafe-eval' " . $j('script'),
             "style-src 'self' 'unsafe-inline' " . $j('style'),
             "font-src 'self' data: " . $j('font'),
             "img-src 'self' data: blob: https:",

@@ -36,7 +36,7 @@
                     <td class="px-5 py-3 whitespace-nowrap">
                         <div class="flex items-center gap-1.5">
                             <a href="{{ route('portal.pembibitan.monitoring.edit', $m) }}" class="text-xs px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 font-semibold transition">Edit</a>
-                            <form action="{{ route('portal.pembibitan.monitoring.destroy', $m) }}" method="POST" class="inline" onsubmit="return confirm('Hapus data monitoring ini?')">
+                            <form action="{{ route('portal.pembibitan.monitoring.destroy', $m) }}" method="POST" class="inline" data-confirm="Hapus data monitoring ini?">
                                 @csrf @method('DELETE')
                                 <button class="text-xs px-2.5 py-1 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 font-semibold transition">Hapus</button>
                             </form>

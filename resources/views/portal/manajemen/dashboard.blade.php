@@ -8,7 +8,7 @@
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 flex-shrink-0"></span>
             <span>{{ session('success') }}</span>
         </div>
-        <button onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-700 text-xs font-bold px-2 py-1">✕</button>
+        <button data-dismiss-parent class="text-emerald-500 hover:text-emerald-700 text-xs font-bold px-2 py-1">✕</button>
     </div>
 @endif
 

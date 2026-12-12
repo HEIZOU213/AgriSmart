@@ -452,7 +452,7 @@
                                         </label>
                                         <div class="relative flex items-center">
                                             <button type="button"
-                                                onclick="var el = this.parentNode.querySelector('input[type=number]'); if (parseInt(el.value) > parseInt(el.min)) el.stepDown();"
+                                                data-step-dir="down"
                                                 class="absolute left-0 w-10 h-full text-slate-500 hover:text-green-600 bg-transparent rounded-l-lg touch-manipulation">
                                                 -
                                             </button>
@@ -460,7 +460,7 @@
                                                 max="{{ $produk->stok }}"
                                                 class="w-full pl-10 pr-10 border-slate-300 rounded-xl shadow-sm focus:border-green-500 focus:ring-green-500 text-center font-bold text-lg h-12">
                                             <button type="button"
-                                                onclick="var el = this.parentNode.querySelector('input[type=number]'); if (parseInt(el.value) < parseInt(el.max)) el.stepUp();"
+                                                data-step-dir="up"
                                                 class="absolute right-0 w-10 h-full text-slate-500 hover:text-green-600 bg-transparent rounded-r-lg touch-manipulation">
                                                 +
                                             </button>
