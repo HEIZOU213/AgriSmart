@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use App\Mail\OtpLoginMail;
 use App\Models\User; // Wajib import Model User
+use App\Services\AuditTrailService;
+use App\Services\GoogleIdTokenVerifier;
 
 class AuthController extends Controller
 {
@@ -35,6 +37,7 @@ class AuthController extends Controller
 
         // 2. Cek Kredensial (Email & Password)
         if (!Auth::attempt($request->only('email', 'password'))) {
+            AuditTrailService::logFailedLogin((string) $request->email, User::where('email', $request->email)->first(), 'Login API mobile gagal', $request);
             return response()->json([
                 'success' => false,
                 'message' => 'Email atau Password salah'
@@ -46,6 +49,7 @@ class AuthController extends Controller
             $user = User::where('email', $request->email)->firstOrFail();
 
             if ($user->role === 'admin') {
+                AuditTrailService::logFailedLogin((string) $request->email, $user, 'Admin ditolak mengakses API publik', $request);
                 return response()->json([
                     'success' => false,
                     'message' => 'Akun Admin dilarang mengakses API publik.',
@@ -54,6 +58,7 @@ class AuthController extends Controller
             
             // INI YANG SERING BIKIN ERROR 500 KALAU MODEL USER BELUM DIEDIT
             $token = $user->createToken('auth_token')->plainTextToken;
+            AuditTrailService::logLogin($user, 'mobile_api', $request);
 
             return response()->json([
                 'success' => true,
@@ -75,6 +80,7 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        AuditTrailService::logLogout($request->user(), $request);
         $request->user()->currentAccessToken()->delete();
         return response()->json(['message' => 'Logout berhasil']);
     }
@@ -483,30 +489,28 @@ class AuthController extends Controller
     // --- LOGIN VIA GOOGLE (API SINKRON WEB) ---
     public function loginByGoogle(Request $request)
     {
-        // 1. Verifikasi ID Token Google secara langsung ke server Google
-        $request->validate(['id_token' => 'required|string']);
-        $res = \Illuminate\Support\Facades\Http::get(
-            'https://oauth2.googleapis.com/tokeninfo',
-            ['id_token' => $request->id_token]
-        );
-        $g = $res->json();
-        $clientId = config('services.google.client_id');
-        if (
-            !$res->ok()
-            || !$clientId
-            || ($g['aud'] ?? null) !== $clientId
-            || ($g['email_verified'] ?? null) !== 'true'
-        ) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Token Google tidak valid',
-            ], 401);
+        // 1. Wajib membawa Google ID token; identitas diambil dari token yang diverifikasi server,
+        //    BUKAN dari email/google_id kiriman klien (yang dapat dipalsukan siapa pun).
+        $validator = Validator::make($request->all(), [
+            'id_token' => 'required|string|max:4096',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['success' => false, 'message' => 'id_token Google wajib dikirim', 'errors' => $validator->errors()], 422);
         }
 
-        $email    = $g['email'];
-        $googleId = $g['sub'];
-        $name     = $g['name'] ?? explode('@', $email)[0];
-        $avatar   = $g['picture'] ?? null;
+        $klaim = app(GoogleIdTokenVerifier::class)->verifikasi($request->id_token);
+        if ($klaim === GoogleIdTokenVerifier::BELUM_DIKONFIGURASI) {
+            return response()->json(['success' => false, 'message' => 'Login Google belum dikonfigurasi di server'], 503);
+        }
+        if ($klaim === null) {
+            return response()->json(['success' => false, 'message' => 'Token Google tidak valid'], 401);
+        }
+
+        $email = $klaim['email'];
+        $googleId = $klaim['sub'];
+        $name = trim($klaim['name']);
+        $avatar = $klaim['picture'];
 
         if (User::where('email', $email)->first()?->role === 'admin') {
             return response()->json([
@@ -539,13 +543,14 @@ class AuthController extends Controller
                 'foto_profil' => $avatar,
                 'email_verified_at' => now(),
                 'role' => 'user',
-                'password' => Hash::make(\Illuminate\Support\Str::random(40)),
+                'password' => Hash::make(\Illuminate\Support\Str::random(40)),   // acak; akun Google masuk lewat token, bukan kata sandi
                 'no_telepon' => null,
             ]);
         }
 
         // 3. Buat Personal Access Token Sanctum untuk sesi mobile
         $token = $user->createToken('auth_token')->plainTextToken;
+        AuditTrailService::logLogin($user, 'mobile_google', $request);
 
         return response()->json([
             'success' => true,

@@ -237,10 +237,11 @@ class ChatbotDataController extends Controller
                 });
             }
             if ($from) {
-                $query->whereDate($kolomTanggal, '>=', $from->toDateString());
+                $query->where($kolomTanggal, '>=', $from->toDateString());   // kolom bertipe date: tanpa DATE() agar indeks terpakai
             }
             if ($to) {
-                $query->whereDate($kolomTanggal, '<=', $to->toDateString());
+                // '< hari berikutnya' (bukan '<= hari ini'): tetap benar bila nilai tersimpan berjam (Y-m-d 00:00:00), mis. di SQLite
+                $query->where($kolomTanggal, '<', $to->copy()->addDay()->toDateString());
             }
 
             $total += (clone $query)->count();
@@ -289,10 +290,11 @@ class ChatbotDataController extends Controller
 
         if ($want('lahan')) {
             $lahan = Lahan::query()->where('user_id', $uid);
+            $ag = (clone $lahan)->selectRaw('COUNT(*) as n, COALESCE(SUM(luas_ha), 0) as luas, COALESCE(SUM(jumlah_pohon), 0) as pohon')->first();
             $out['lahan'] = [
-                'jumlah_lahan'  => (clone $lahan)->count(),
-                'total_luas_ha' => (float) (clone $lahan)->sum('luas_ha'),
-                'total_pohon'   => (int) (clone $lahan)->sum('jumlah_pohon'),
+                'jumlah_lahan'  => (int) $ag->n,
+                'total_luas_ha' => (float) $ag->luas,
+                'total_pohon'   => (int) $ag->pohon,
                 'per_kondisi'   => (clone $lahan)->selectRaw('kondisi, COUNT(*) as total')
                     ->groupBy('kondisi')->pluck('total', 'kondisi')->map(fn ($n) => (int) $n),
                 'daftar'        => (clone $lahan)->orderBy('nama_lahan')->limit(self::DEFAULT_LIMIT)
@@ -312,15 +314,23 @@ class ChatbotDataController extends Controller
             $tahun   = [now()->startOfYear()->toDateString(), now()->endOfYear()->toDateString()];
             $terakhir = (clone $panen)->orderByDesc('tanggal_panen')->orderByDesc('id')
                 ->first(['varietas', 'jumlah_kg', 'tanggal_panen']);
+            // Satu kali baca tabel untuk semua total (sebelumnya 6 query terpisah): SUM bersyarat per periode.
+            $ag = (clone $panen)->selectRaw(
+                'COALESCE(SUM(jumlah_kg), 0) as kg_total,'
+                . ' COALESCE(SUM(jumlah_kg * harga_per_kg), 0) as rp_total,'
+                . ' COALESCE(SUM(CASE WHEN tanggal_panen BETWEEN ? AND ? THEN jumlah_kg ELSE 0 END), 0) as kg_bulan,'
+                . ' COALESCE(SUM(CASE WHEN tanggal_panen BETWEEN ? AND ? THEN jumlah_kg * harga_per_kg ELSE 0 END), 0) as rp_bulan,'
+                . ' COALESCE(SUM(CASE WHEN tanggal_panen BETWEEN ? AND ? THEN jumlah_kg ELSE 0 END), 0) as kg_tahun,'
+                . ' COALESCE(SUM(CASE WHEN tanggal_panen BETWEEN ? AND ? THEN jumlah_kg * harga_per_kg ELSE 0 END), 0) as rp_tahun',
+                [...$bulan, ...$bulan, ...$tahun, ...$tahun]
+            )->first();
             $out['panen'] = [
-                'kg_total'     => (float) (clone $panen)->sum('jumlah_kg'),
-                'pendapatan_total' => (float) (clone $panen)->selectRaw('COALESCE(SUM(jumlah_kg * harga_per_kg), 0) as total')->value('total'),
-                'pendapatan_bulan_ini' => (float) (clone $panen)->whereBetween('tanggal_panen', $bulan)
-                    ->selectRaw('COALESCE(SUM(jumlah_kg * harga_per_kg), 0) as total')->value('total'),
-                'kg_bulan_ini' => (float) (clone $panen)->whereBetween('tanggal_panen', $bulan)->sum('jumlah_kg'),
-                'kg_tahun_ini' => (float) (clone $panen)->whereBetween('tanggal_panen', $tahun)->sum('jumlah_kg'),
-                'pendapatan_tahun_ini' => (float) (clone $panen)->whereBetween('tanggal_panen', $tahun)
-                    ->selectRaw('COALESCE(SUM(jumlah_kg * harga_per_kg), 0) as total')->value('total'),
+                'kg_total'     => (float) $ag->kg_total,
+                'pendapatan_total' => (float) $ag->rp_total,
+                'pendapatan_bulan_ini' => (float) $ag->rp_bulan,
+                'kg_bulan_ini' => (float) $ag->kg_bulan,
+                'kg_tahun_ini' => (float) $ag->kg_tahun,
+                'pendapatan_tahun_ini' => (float) $ag->rp_tahun,
                 'per_varietas_tahun_ini' => (clone $panen)->whereBetween('tanggal_panen', $tahun)
                     ->selectRaw('varietas, SUM(jumlah_kg) as kg')->groupBy('varietas')->orderByDesc('kg')->limit(10)
                     ->get()->map(fn ($r) => ['varietas' => $r->varietas, 'kg' => (float) $r->kg]),
@@ -337,10 +347,16 @@ class ChatbotDataController extends Controller
             $ini   = [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()];
             $lalu  = [now()->subMonthNoOverflow()->startOfMonth()->toDateString(),
                       now()->subMonthNoOverflow()->endOfMonth()->toDateString()];
+            $ag = (clone $biaya)->selectRaw(
+                'COALESCE(SUM(jumlah), 0) as semua,'
+                . ' COALESCE(SUM(CASE WHEN tanggal BETWEEN ? AND ? THEN jumlah ELSE 0 END), 0) as ini,'
+                . ' COALESCE(SUM(CASE WHEN tanggal BETWEEN ? AND ? THEN jumlah ELSE 0 END), 0) as lalu',
+                [...$ini, ...$lalu]
+            )->first();
             $out['biaya'] = [
-                'total_semua'      => (float) (clone $biaya)->sum('jumlah'),
-                'total_bulan_ini'  => (float) (clone $biaya)->whereBetween('tanggal', $ini)->sum('jumlah'),
-                'total_bulan_lalu' => (float) (clone $biaya)->whereBetween('tanggal', $lalu)->sum('jumlah'),
+                'total_semua'      => (float) $ag->semua,
+                'total_bulan_ini'  => (float) $ag->ini,
+                'total_bulan_lalu' => (float) $ag->lalu,
                 'terbesar_bulan_ini' => (clone $biaya)->whereBetween('tanggal', $ini)
                     ->selectRaw('jenis_biaya, SUM(jumlah) as total')->groupBy('jenis_biaya')
                     ->orderByDesc('total')->limit(5)->get()
@@ -350,10 +366,10 @@ class ChatbotDataController extends Controller
 
         if ($want('stok')) {
             $stok = StokBarang::query()->where('user_id', $uid);
+            $ag = (clone $stok)->selectRaw('COUNT(*) as n, COALESCE(SUM(jumlah * COALESCE(harga_satuan, 0)), 0) as nilai')->first();
             $out['stok_barang'] = [
-                'jumlah_jenis' => (clone $stok)->count(),
-                'total_nilai'  => (float) (clone $stok)
-                    ->selectRaw('COALESCE(SUM(jumlah * COALESCE(harga_satuan, 0)), 0) as total')->value('total'),
+                'jumlah_jenis' => (int) $ag->n,
+                'total_nilai'  => (float) $ag->nilai,
                 'batas_menipis' => $batas,
                 'menipis' => (clone $stok)->where('jumlah', '<=', $batas)->orderBy('jumlah')->limit(self::DEFAULT_LIMIT)
                     ->get(['nama_barang', 'kategori', 'jumlah', 'satuan'])

@@ -22,6 +22,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ML_DIR = Path(os.environ.get("CHATBOT_ML_DIR", HERE.parent / "ml")).resolve()
+MODEL_DIR = Path(os.environ.get("CHATBOT_MODEL_DIR", ML_DIR / "models")).resolve()   # sama dengan config('chatbot.model_dir') di Laravel
 if str(ML_DIR) not in sys.path:
     sys.path.insert(0, str(ML_DIR))                  # agar joblib bisa memuat preprocessing & ood
 
@@ -54,6 +55,15 @@ ENDPOINT_RE = re.compile(r"^[a-z][a-z\-]{0,40}$")
 KNOWN_ENDPOINTS = {"bibit", "pertumbuhan", "jadwal", "operasional", "produk", "hama-penyakit"}
 
 
+def _model_id(path):
+    """16 karakter pertama SHA-256 berkas model; Laravel memakainya untuk memastikan model baru sudah termuat."""
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for blok in iter(lambda: f.read(1 << 20), b""):
+            h.update(blok)
+    return h.hexdigest()[:16]
+
+
 def create_app(client=None, model=None, config=None):
     cfg = {"LARAVEL_URL": os.environ.get("LARAVEL_URL", "http://127.0.0.1:8000"),
            "ALLOWED_ORIGIN": os.environ.get("CHATBOT_ALLOWED_ORIGIN", ""),
@@ -65,7 +75,11 @@ def create_app(client=None, model=None, config=None):
     cfg.update(config or {})
     app = Flask(__name__, static_folder=None)
     app.config["MAX_CONTENT_LENGTH"] = 4096
-    model = model or joblib.load(ML_DIR / "models" / "chatbot_model.joblib")
+    model_path = MODEL_DIR / "chatbot_model.joblib"
+    inject = model is not None                        # model disuntik (pengujian): tanpa muat ulang otomatis
+    model = model or joblib.load(model_path)
+    loaded = {"mtime": model_path.stat().st_mtime_ns if not inject else 0, "id": _model_id(model_path) if not inject else "uji",
+              "checked": 0.0}
     client = client or LaravelClient(cfg["LARAVEL_URL"], timeout=cfg["TIMEOUT"])
     knowledge = json.loads((HERE / "knowledge_id.json").read_text(encoding="utf-8"))
     stopwords = frozenset(model.pipe.named_steps["prep"].stopwords_)
@@ -169,6 +183,30 @@ def create_app(client=None, model=None, config=None):
         r.status_code = status
         return r
 
+    @app.before_request
+    def muat_ulang_bila_model_berubah():
+        """Pelatihan dari panel admin menimpa berkas model secara atomik; setiap worker memeriksa mtime-nya (maks. tiap 5 detik)
+        dan memuat model baru tanpa restart. Bila gagal dimuat, model lama tetap dipakai."""
+        nonlocal model, stopwords
+        if inject:
+            return
+        now = time.monotonic()
+        if now - loaded["checked"] < 5:
+            return
+        loaded["checked"] = now
+        try:
+            mt = model_path.stat().st_mtime_ns
+            if mt == loaded["mtime"]:
+                return
+            baru = joblib.load(model_path)
+            sw = frozenset(baru.pipe.named_steps["prep"].stopwords_)
+            model, stopwords = baru, sw
+            loaded.update(mtime=mt, id=_model_id(model_path))
+            log.info("model dimuat ulang (%s)", loaded["id"])
+        except Exception:                                      # berkas setengah jalan/rusak: coba lagi nanti, jangan ganggu pengguna
+            loaded["mtime"] = locals().get("mt", loaded["mtime"])     # jangan ulangi (dan ramaikan log) sampai berkas berubah lagi
+            log.exception("gagal memuat ulang model; model lama tetap dipakai")
+
     @app.after_request
     def headers(resp):
         resp.headers["X-Content-Type-Options"] = "nosniff"
@@ -187,7 +225,7 @@ def create_app(client=None, model=None, config=None):
 
     @app.get("/health")
     def health():
-        return reply({"status": "ok", "varian_ood": model.method})
+        return reply({"status": "ok", "varian_ood": model.method, "model": loaded["id"]})
 
     @app.get("/demo")
     def demo():

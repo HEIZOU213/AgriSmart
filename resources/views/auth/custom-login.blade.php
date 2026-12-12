@@ -15,7 +15,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
 
     {{-- AOS Animation --}}
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" integrity="sha384-/rJKQnzOkEo+daG0jMjU1IwwY9unxt1NBw3Ef2fmOJ3PW/TfAg2KXVoWwMZQZtw9" crossorigin="anonymous" rel="stylesheet">
 
     <style>
         body {
@@ -117,13 +117,13 @@
                 <form action="{{ route('login.otp.step1') }}" method="POST" class="space-y-4 sm:space-y-5">
                     @csrf
 
-                    {{-- Input Email --}}
+                    {{-- Input Email / Username --}}
                     <div class="space-y-1.5 sm:space-y-2">
-                        <label for="email" class="block text-sm font-semibold text-slate-700">Email</label>
+                        <label for="email" class="block text-sm font-semibold text-slate-700">Email atau Username</label>
                         <div class="relative">
-                            <input type="email" name="email" id="email" required
+                            <input type="text" name="email" id="email" value="{{ old('email') }}" required
                                 class="w-full pl-10 sm:pl-12 pr-3 sm:pr-4 py-2.5 sm:py-3 rounded-lg sm:rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-green-500 focus:ring-2 focus:ring-green-100 transition-all duration-300 outline-none text-slate-900 text-sm sm:text-base font-medium placeholder-slate-400 touch-target"
-                                placeholder="nama@email.com" autocomplete="email">
+                                placeholder="nama@email.com atau username" autocomplete="username">
                             <svg class="w-4 h-4 sm:w-5 sm:h-5 text-slate-400 absolute left-3 sm:left-4 top-1/2 -translate-y-1/2 group-focus-within:text-green-600 transition-colors duration-300"
                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -267,7 +267,7 @@
     </div>
 
     {{-- Script AOS --}}
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js" integrity="sha384-wziAfh6b/qT+3LrqebF9WeK4+J5sehS6FA10J1t3a866kJ/fvU5UwofWnQyzLtwu" crossorigin="anonymous"></script>
     <script nonce="{{ $cspNonce ?? '' }}">
         document.addEventListener('DOMContentLoaded', function () {
             const togglePassword = document.getElementById('togglePassword');

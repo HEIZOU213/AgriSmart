@@ -9,7 +9,16 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Http\Request;
 use Illuminate\Cache\RateLimiting\Limit;
+use App\Models\Bibit;
+use App\Models\HasilOkulasi;
+use App\Models\JadwalPerawatanBibit;
 use App\Models\Keranjang;
+use App\Models\MonitoringBibit;
+use App\Models\PengadaanBibit;
+use App\Observers\PembibitanAuditObserver;
+use App\Models\ChatbotDataset;
+use App\Models\ChatbotIntent;
+use App\Observers\ChatbotDataObserver;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -31,6 +40,10 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
+        // Penanda "perlu latih ulang model" (menu Latih Model di panel admin)
+        ChatbotDataset::observe(ChatbotDataObserver::class);
+        ChatbotIntent::observe(ChatbotDataObserver::class);
+
         // PENCEGAHAN BRUTE FORCE LOGIN & OTP
         RateLimiter::for('auth', function (Request $request) {
             return Limit::perMinute(5)->by($request->ip());
@@ -51,5 +64,11 @@ RateLimiter::for('chatbot', function (Request $request) {
 
             $view->with('cartCount', $cartCount);
         });
+
+        Bibit::observe(PembibitanAuditObserver::class);
+        HasilOkulasi::observe(PembibitanAuditObserver::class);
+        MonitoringBibit::observe(PembibitanAuditObserver::class);
+        JadwalPerawatanBibit::observe(PembibitanAuditObserver::class);
+        PengadaanBibit::observe(PembibitanAuditObserver::class);
     }
 }

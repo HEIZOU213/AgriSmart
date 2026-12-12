@@ -6,6 +6,8 @@ use App\Models\ChatbotDataset;
 use App\Models\ChatbotIntent;
 use App\Models\ChatbotIntentApiMapping;
 use App\Models\ChatbotKnowledgeBase;
+use App\Models\ChatbotModelStatus;
+use App\Models\ChatbotPelatihan;
 use Illuminate\Database\Seeder;
 
 /**
@@ -123,6 +125,10 @@ class ChatbotSeeder extends Seeder
             } elseif (in_array($kb->sumber_referensi, self::REF_LAMA, true)) {      // masih isi awal lama -> perbarui; hasil edit admin dibiarkan
                 $kb->update(['jawaban' => $jawaban, 'sumber_referensi' => $ref]);
             }
+        }
+        // Data awal = data model bawaan repositori, jadi bukan "perubahan belum dilatih" (selama belum pernah ada pelatihan dari panel).
+        if (! ChatbotPelatihan::exists()) {
+            ChatbotModelStatus::ambil()->update(['perubahan' => 0]);
         }
         $this->command?->info("Chatbot: " . count($intents) . " intent, $baru pertanyaan baru ditambahkan.");
     }

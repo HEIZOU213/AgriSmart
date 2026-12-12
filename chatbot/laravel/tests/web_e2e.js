@@ -23,7 +23,7 @@ async function ask(p, q) {
   const n = await p.locator('.cbw-bot').count();
   await p.fill('.cbw-input', q);
   await p.press('.cbw-input', 'Enter');
-  await p.waitForFunction(k => { const b = document.querySelectorAll('.cbw-bot'); return b.length > k && !b[k].textContent.startsWith('Sedang mencari'); }, n, { timeout: 20000 });
+  await p.waitForFunction(k => { const b = document.querySelectorAll('.cbw-bot'); return b.length > k && !b[k].querySelector('.cbw-typing'); }, n, { timeout: 20000 });
   return (await p.locator('.cbw-bot').nth(n).textContent()).trim();
 }
 (async () => {
@@ -33,10 +33,9 @@ async function ask(p, q) {
   await A.p.goto(BASE + '/portal');
   check('widget (tombol mengambang) ada di portal', await A.p.locator('.cbw-fab').count() === 1);
   check('widget tertutup di awal', await A.p.locator('.cbw-box').isHidden());
-  const kartu = A.p.locator('a[href="#asisten"]');
-  check('kartu Asisten Virtual aktif di portal', await kartu.count() >= 1);
-  await kartu.first().click();
-  check('klik kartu membuka widget', await A.p.locator('.cbw-box').isVisible());
+  check('tidak ada kartu portal tersendiri untuk chatbot (hanya widget)', await A.p.locator('a[href="#asisten"]').count() === 0);
+  await A.p.click('.cbw-fab');
+  check('klik tombol mengambang membuka widget', await A.p.locator('.cbw-box').isVisible());
   const html = await A.p.content();
   check('HTML halaman tidak memuat token Sanctum', !/\d+\|[A-Za-z0-9]{30,}/.test(html));
   let r = await ask(A.p, 'Berapa biaya operasional bulan ini?'); check('biaya operasional: Rp 800.000', r.includes('800.000'), r);
@@ -45,10 +44,11 @@ async function ask(p, q) {
   r = await ask(A.p, 'resep nasi goreng'); check('di luar domain -> fallback', r.includes('hanya bisa membantu'), r);
   r = await ask(A.p, '<img src=x onerror=alert(1)> stok bibit'); check('tag HTML tidak menjadi elemen', (await A.p.locator('#cbw-root img').count()) === 0, r);
   const nBot = await A.p.locator('.cbw-bot').count();
-  await A.p.click('.cbw-chip >> nth=0'); await A.p.waitForFunction(k => document.querySelectorAll('.cbw-bot').length > k && !document.querySelectorAll('.cbw-bot')[k].textContent.startsWith('Sedang mencari'), nBot, { timeout: 20000 });
+  await A.p.click('.cbw-chip >> nth=0'); await A.p.waitForFunction(k => document.querySelectorAll('.cbw-bot').length > k && !document.querySelectorAll('.cbw-bot')[k].querySelector('.cbw-typing'), nBot, { timeout: 20000 });
   check('tombol contoh pertanyaan bekerja', true);
   await A.p.screenshot({ path: S + '/widget_open.png' });
   await A.p.keyboard.press('Escape');
+  await A.p.locator('.cbw-box').waitFor({ state: 'hidden', timeout: 3000 }).catch(() => {});   // widget baru menutup dengan animasi
   check('tombol Esc menutup widget', await A.p.locator('.cbw-box').isHidden());
   const resp0 = await A.p.goto(BASE + '/portal/pertumbuhan');
   check('widget juga ada di halaman modul portal lain', resp0.status() < 400 && await A.p.locator('.cbw-fab').count() === 1, resp0.status());
@@ -70,7 +70,7 @@ async function ask(p, q) {
 
   console.log('== Isolasi: Pekebun B ==');
   const B = await login(browser, 'pekebunb@test.local');
-  await B.p.goto(BASE + '/portal'); await B.p.click('a[href="#asisten"]');
+  await B.p.goto(BASE + '/portal'); await B.p.click('.cbw-fab');
   r = await ask(B.p, 'berapa stok bibit'); check('B hanya melihat data B (999), bukan A', r.includes('999') && !r.includes('Musang King'), r);
   await B.ctx.close();
 

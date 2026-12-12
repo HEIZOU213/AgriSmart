@@ -42,6 +42,17 @@ class SecurityHeaders
                 $response->header($nama, $request->is('api/*') ? $this->cspApi() : $this->cspWeb($nonce));
             }
 
+            // HSTS hanya bila koneksi sudah HTTPS (di http lokal diabaikan browser, jadi tidak berbahaya).
+            if ($request->isSecure()) {
+                $response->header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+            }
+
+            // Respons redirect tidak perlu isi: body HTML bawaan Laravel dilaporkan ZAP
+            // sebagai "Big Redirect Detected" karena bisa membocorkan isi halaman.
+            if ($response->isRedirection()) {
+                $response->setContent('');
+            }
+
             // Data percakapan/chatbot bersifat pribadi: jangan disimpan cache browser atau proxy.
             if ($request->is('api/chatbot/*') || $request->is('portal/asisten/*')) {
                 $response->header('Cache-Control', 'no-store, private');

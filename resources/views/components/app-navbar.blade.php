@@ -157,7 +157,8 @@
 
                 @auth
                 {{-- ── Avatar Dropdown (Mobile & Desktop Responsive) ── --}}
-                <div class="relative" x-data="{ dropdownOpen: false }">
+                <div class="relative" x-data="{ dropdownOpen: false, fotoGagal: false }"
+                     x-init="$nextTick(() => { const i = $el.querySelector('img[data-foto-profil]'); if (i && i.complete && i.naturalWidth === 0) fotoGagal = true })">
 
                     {{-- Tombol avatar circular (bebas garis biru di semua browser) --}}
                     <button type="button" @click="dropdownOpen = !dropdownOpen"
@@ -166,10 +167,15 @@
                                    outline-none focus:outline-none focus:ring-0
                                    transition-all duration-300 hover:shadow-md hover:shadow-green-100/50 active:scale-95
                                    {{ $navbarPhotoUrl ? '' : 'bg-green-600 flex items-center justify-center' }}"
+                            :class="fotoGagal ? 'bg-green-600 flex items-center justify-center' : ''"
                             style="outline: none !important; -webkit-tap-highlight-color: transparent !important;">
                         @if($navbarPhotoUrl)
-                            <img src="{{ $navbarPhotoUrl }}" alt="Foto Profil"
+                            <img src="{{ $navbarPhotoUrl }}" alt="Foto Profil" data-foto-profil
+                                 x-show="!fotoGagal" @@error="fotoGagal = true"
                                  class="w-full h-full object-cover block pointer-events-none">
+                            {{-- Cadangan bila foto gagal dimuat: tampilkan inisial --}}
+                            <span x-show="fotoGagal" style="display:none"
+                                  class="text-white font-bold text-sm sm:text-base leading-none select-none">{{ $userInitials }}</span>
                         @else
                             <span class="text-white font-bold text-sm sm:text-base leading-none select-none">{{ $userInitials }}</span>
                         @endif

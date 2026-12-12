@@ -34,6 +34,8 @@ class SecurityAuditHardeningTest extends TestCase
         Http::fake([
             'https://oauth2.googleapis.com/tokeninfo*' => Http::response([
                 'aud' => 'other-app-client-id.apps.googleusercontent.com',
+                'iss' => 'https://accounts.google.com',
+                'exp' => time() + 3600,
                 'email_verified' => 'true',
                 'email' => 'victim@example.com',
                 'sub' => 'sub-123',
@@ -56,6 +58,8 @@ class SecurityAuditHardeningTest extends TestCase
             'https://oauth2.googleapis.com/tokeninfo*' => Http::sequence()
                 ->push([
                     'aud' => 'test-client-id.apps.googleusercontent.com',
+                    'iss' => 'https://accounts.google.com',
+                    'exp' => time() + 3600,
                     'email_verified' => 'true',
                     'email' => 'admin@agrismart.test',
                     'sub' => 'admin-sub',
@@ -63,6 +67,8 @@ class SecurityAuditHardeningTest extends TestCase
                 ], 200)
                 ->push([
                     'aud' => 'test-client-id.apps.googleusercontent.com',
+                    'iss' => 'https://accounts.google.com',
+                    'exp' => time() + 3600,
                     'email_verified' => 'true',
                     'email' => 'buyer@agrismart.test',
                     'sub' => 'buyer-sub',

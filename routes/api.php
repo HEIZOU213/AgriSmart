@@ -13,23 +13,22 @@ use App\Http\Controllers\Api\KeranjangController;
 use App\Http\Controllers\Api\MarketplaceEnhancementController;
 use App\Http\Controllers\Api\ChatbotDataController;
 
-// Controller Umum (Hybrid)
-use App\Http\Controllers\ProdukController;
-use App\Http\Controllers\EdukasiController;
-use App\Http\Controllers\CartController;
-use App\Http\Controllers\CheckoutController;
-// OrderController removed (dead code - used non-existent models)
-use App\Http\Controllers\ChatController;       // Chat Umum
-use App\Http\Controllers\MarketChatController; // Chat Jual Beli
-use App\Http\Controllers\KontakController;     // Untuk Kontak Kami
+// Controller Umum & MKP
+use App\Http\Controllers\MKP\MkpProdukPublikController as ProdukController;
+use App\Http\Controllers\PUB\PubEdukasiController as EdukasiController;
+use App\Http\Controllers\MKP\MkpCartController as CartController;
+use App\Http\Controllers\MKP\MkpCheckoutController as CheckoutController;
+use App\Http\Controllers\MKP\MkpOrderChatController as ChatController;       // Chat Umum
+use App\Http\Controllers\MKP\MkpChatController as MarketChatController; // Chat Jual Beli
+use App\Http\Controllers\PUB\PubKontakController as KontakController;     // Untuk Kontak Kami
 
 // Controller Khusus Role (Petani/Konsumen)
-use App\Http\Controllers\Petani\ProdukController as PetaniProdukController;
-use App\Http\Controllers\Petani\PesananController as PetaniPesananController;
-use App\Http\Controllers\Konsumen\PesananController as KonsumenPesananController;
+use App\Http\Controllers\MKP\MkpProdukPetaniController as PetaniProdukController;
+use App\Http\Controllers\MKP\MkpPesananPetaniController as PetaniPesananController;
+use App\Http\Controllers\MKP\MkpPesananKonsumenController as KonsumenPesananController;
 
 // --- IMPORT CONTROLLER IOT ---
-use App\Http\Controllers\IotController;
+use App\Http\Controllers\IOT\IotController;
 
 // --- IMPORT MIDDLEWARE ---
 use App\Http\Middleware\UserActivity; // <--- TAMBAHKAN INI
@@ -48,7 +47,7 @@ Route::post('/login/google', [App\Http\Controllers\Api\AuthController::class, 'l
 Route::post('/auth/google/exchange-code', [App\Http\Controllers\Api\AuthController::class, 'exchangeGoogleMobileCode'])->middleware('throttle:10,1');
 
 // Payment Gateway Callback (Midtrans)
-Route::post('midtrans-callback', [App\Http\Controllers\CheckoutController::class, 'callback']);
+Route::post('midtrans-callback', [CheckoutController::class, 'callback']);
 
 // Auth (Register dengan OTP & Login)
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');

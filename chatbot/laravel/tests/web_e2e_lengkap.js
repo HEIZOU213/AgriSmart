@@ -26,7 +26,7 @@ async function ask(p, q) {
   const n = await p.locator('.cbw-log .cbw-bot').count();
   await p.fill('.cbw-input', q);
   await p.press('.cbw-input', 'Enter');
-  await p.waitForFunction(k => { const b = document.querySelectorAll('.cbw-log .cbw-bot'); return b.length > k && !b[k].textContent.startsWith('Sedang mencari'); }, n, { timeout: 20000 });
+  await p.waitForFunction(k => { const b = document.querySelectorAll('.cbw-log .cbw-bot'); return b.length > k && !b[k].querySelector('.cbw-typing'); }, n, { timeout: 20000 });
   return (await p.locator('.cbw-log .cbw-bot').nth(n).textContent()).trim();
 }
 const csrfOf = async p => (await p.content()).match(/name="csrf-token" content="([^"]+)"/)?.[1] || (await p.content()).match(/data-csrf="([^"]+)"/)?.[1];
@@ -36,7 +36,7 @@ const csrfOf = async p => (await p.content()).match(/name="csrf-token" content="
 
   console.log('== Widget di halaman pekebun, tidak di halaman lain ==');
   const A = await login(browser, 'pekebuna@test.local');
-  for (const path of ['/portal', '/portal/pembibitan', '/petani/dashboard', '/petani/produk', '/petani/pesanan']) {
+  for (const path of ['/portal', '/portal/pembibitan', '/portal/pertumbuhan', '/portal/manajemen']) {
     const r = await A.p.goto(BASE + path);
     check(`widget ada di ${path} (status ${r.status()})`, r.status() === 200 && await A.p.locator('.cbw-fab').count() === 1);
   }
@@ -50,33 +50,69 @@ const csrfOf = async p => (await p.content()).match(/name="csrf-token" content="
   await ADM.p.goto(BASE + '/admin/dashboard');
   check('widget TIDAK ada di dashboard admin', await ADM.p.locator('.cbw-fab').count() === 0);
 
-  console.log('== Intent + keyakinan per jawaban ==');
-  await A.p.goto(BASE + '/petani/dashboard');
+  console.log('== Desain widget (tinjauan UI) ==');
+  await A.p.goto(BASE + '/portal/pembibitan');
   await A.p.click('.cbw-fab');
+  await A.p.waitForTimeout(500);
+  check('hanya satu tombol tutup: tombol mengambang disembunyikan saat panel terbuka', !(await A.p.locator('.cbw-fab').isVisible()) && await A.p.locator('.cbw-head .cbw-ibtn[aria-label="Tutup"]').isVisible());
+  const kat = await A.p.locator('.cbw-welcome .cbw-cat-h span').allTextContents();
+  check('tampilan awal memuat 4 kategori pertanyaan', kat.join('|') === 'Bibit & stok|Hama & penyakit|Jadwal pemupukan|Perawatan tanaman', kat.join('|'));
+  check('tiap kategori punya 2 contoh pertanyaan', await A.p.locator('.cbw-welcome .cbw-ex').count() === 8);
+  check('baris saran disembunyikan selama tampilan awal (tidak dobel)', !(await A.p.locator('.cbw-chips').isVisible()));
+  const warnaKirim = await A.p.locator('.cbw-send').evaluate(e => getComputedStyle(e).backgroundColor);
+  check('tombol kirim kosong tampak jelas nonaktif (abu-abu, bukan pucat transparan)', warnaKirim === 'rgb(226, 232, 240)', warnaKirim);
+  await A.p.fill('.cbw-input', 'stok bibit');
+  const gradKirim = await A.p.locator('.cbw-send').evaluate(e => getComputedStyle(e).backgroundImage);
+  check('tombol kirim aktif berwarna hijau tua (kontras tinggi)', /rgb\(21, 128, 61\)/.test(gradKirim) && /rgb\(20, 83, 45\)/.test(gradKirim), gradKirim);
+  await A.p.fill('.cbw-input', '');
+  await A.p.click('.cbw-ex >> nth=0');                                  // contoh pertanyaan dari tampilan awal
+  await A.p.waitForFunction(() => document.querySelectorAll('.cbw-bot').length > 0 && !document.querySelector('.cbw-typing'), null, { timeout: 20000 });
+  check('klik contoh pertanyaan mengirim dan menampilkan jawaban', (await A.p.locator('.cbw-bot').first().textContent()).includes('Bibit'));
+  check('setelah percakapan mulai, baris saran muncul', await A.p.locator('.cbw-chips').isVisible());
+  await A.p.waitForTimeout(300);
+  check('baris saran bisa digeser: panah kanan muncul', await A.p.locator('.cbw-cr.cbw-on').count() === 1);
+  await A.p.click('.cbw-cr'); await A.p.waitForTimeout(700);
+  check('setelah digeser, panah kiri muncul', await A.p.locator('.cbw-cl.cbw-on').count() === 1);
+  await A.p.route('**/asisten/pesan', r => r.abort());
+  await A.p.fill('.cbw-input', 'stok bibit'); await A.p.press('.cbw-input', 'Enter');
+  await A.p.waitForSelector('.cbw-err .cbw-retry', { timeout: 10000 });
+  check('galat jaringan tampil seragam (ikon + pesan + tombol Coba lagi)', await A.p.locator('.cbw-err .cbw-err-i').count() === 1 && (await A.p.locator('.cbw-err').textContent()).includes('Tidak dapat menghubungi server'));
+  await A.p.unroute('**/asisten/pesan');
+  await A.p.click('.cbw-retry');
+  await A.p.waitForFunction(() => !document.querySelector('.cbw-typing') && !document.querySelector('.cbw-err'), null, { timeout: 20000 });
+  check('tombol Coba lagi mengirim ulang dan galat hilang', (await A.p.locator('.cbw-bot').last().textContent()).includes('Stok bibit'));
+  await A.p.click('.cbw-head .cbw-ibtn[aria-label="Tutup"]'); await A.p.waitForTimeout(600);
+  check('setelah ditutup, tombol mengambang muncul kembali', await A.p.locator('.cbw-fab').isVisible());
+  await A.p.goto(BASE + '/portal/pembibitan');
+  await A.p.click('.cbw-fab');
+
+  console.log('== Intent + keyakinan per jawaban ==');
   await ask(A.p, 'berapa biaya operasional bulan ini');
   let meta = (await A.p.locator('.cbw-log .cbw-bot .cbw-meta').last().textContent()).trim();
-  check('garis meta: topik + keyakinan (%)', /^Topik: Operasional · Keyakinan: \d{1,3}%$/.test(meta), meta);
+  check('garis meta: topik + keyakinan (%)', /^Operasional\d{1,3}%\d{1,2}:\d{2}$/.test(meta), meta);
   await ask(A.p, 'siapa presiden indonesia');
   meta = (await A.p.locator('.cbw-log .cbw-bot .cbw-meta').last().textContent()).trim();
-  check('di luar domain: meta "Di luar topik" + keyakinan', /^Di luar topik kebun durian · Keyakinan: \d+%$/.test(meta), meta);
+  check('di luar domain: meta "Di luar topik" + keyakinan', /^Di luar topik kebun durian\d{1,3}%\d{1,2}:\d{2}$/.test(meta), meta);
 
   console.log('== Riwayat percakapan ==');
-  await A.p.click('.cbw-hbtn:has-text("Riwayat")');
-  await A.p.waitForSelector('.cbw-item');
-  check('riwayat menampilkan daftar percakapan', await A.p.locator('.cbw-item').count() >= 1);
-  check('area chat tersembunyi saat riwayat dibuka', await A.p.locator('.cbw-log').isHidden() && await A.p.locator('.cbw-form').isHidden());
-  await A.p.click('.cbw-item >> nth=0');
-  await A.p.waitForSelector('.cbw-back');
+  await A.p.click('.cbw-ibtn[aria-label="Riwayat percakapan"]');
+  await A.p.waitForSelector('.cbw-open-btn');
+  check('riwayat menampilkan daftar percakapan', await A.p.locator('.cbw-open-btn').count() >= 1);
+  check('panel riwayat menutupi area chat saat dibuka', await A.p.locator('.cbw-hist.cbw-show').count() === 1);
+  await A.p.click('.cbw-open-btn >> nth=0');
+  await A.p.waitForSelector('.cbw-hhead .cbw-ibtn[data-act="list"]');
+  await A.p.waitForSelector('.cbw-detail .cbw-msg');
   const det = await A.p.locator('.cbw-hist').textContent();
   check('detail riwayat memuat pertanyaan & jawaban sebelumnya', det.includes('berapa biaya operasional bulan ini') && det.includes('Rp 800.000'));
-  check('detail riwayat memuat meta intent', det.includes('Topik: Operasional'));
-  await A.p.click('.cbw-hbtn:has-text("Kembali")');
+  check('detail riwayat memuat meta intent', det.includes('Operasional'));
+  await A.p.click('.cbw-hhead .cbw-ibtn[data-act="list"]');           // detail -> daftar
+  await A.p.click('.cbw-hhead .cbw-ibtn[data-act="chat"]');           // daftar -> chat
   check('tombol Kembali menampilkan chat lagi', await A.p.locator('.cbw-log').isVisible());
   const list0 = await (await A.ctx.request.get(BASE + '/portal/asisten/riwayat', { headers: J })).json();
   const idA = list0.percakapan[0].id;
   const csrfA = await csrfOf(A.p);
-  await A.p.click('.cbw-hbtn:has-text("Baru")');
-  await A.p.waitForFunction(() => document.querySelector('.cbw-log .cbw-bot')?.textContent.includes('Percakapan baru'));
+  await A.p.click('.cbw-ibtn[aria-label="Mulai percakapan baru"]');
+  await A.p.waitForFunction(() => document.querySelector('.cbw-log .cbw-welcome'));
   await ask(A.p, 'berapa stok bibit');
   const list1 = await (await A.ctx.request.get(BASE + '/portal/asisten/riwayat', { headers: J })).json();
   check('"Baru" memulai percakapan baru (id berbeda, 2 percakapan)', list1.percakapan.length === list0.percakapan.length + 1 && list1.percakapan[0].id !== idA, JSON.stringify(list1));
@@ -116,23 +152,20 @@ const csrfOf = async p => (await p.content()).match(/name="csrf-token" content="
   check('B "hapus semua" -> 200 (hanya riwayat B)', r.status() === 200, r.status());
   const listA = await (await A.ctx.request.get(BASE + '/portal/asisten/riwayat', { headers: J })).json();
   check('"hapus semua" milik B tidak menyentuh riwayat A', listA.percakapan.length === list1.percakapan.length, JSON.stringify(listA));
-  await A.p.click('.cbw-hbtn:has-text("Riwayat")');
-  await A.p.waitForSelector('.cbw-row');
-  const n0 = await A.p.locator('.cbw-row').count();
-  A.p.once('dialog', d => d.dismiss());
-  await A.p.click('.cbw-del >> nth=0');
+  await A.p.click('.cbw-ibtn[aria-label="Riwayat percakapan"]');
+  await A.p.waitForSelector('.cbw-card');
+  const n0 = await A.p.locator('.cbw-card').count();
+  await A.p.click('.cbw-trash >> nth=0');                              // klik pertama hanya meminta konfirmasi
   await sleep(500);
-  check('tombol Hapus + batal pada konfirmasi -> tidak ada yang terhapus', (await A.p.locator('.cbw-row').count()) === n0);
-  A.p.once('dialog', d => d.accept());
-  await A.p.click('.cbw-del >> nth=0');
+  check('klik pertama tombol Hapus hanya meminta konfirmasi -> tidak ada yang terhapus', (await A.p.locator('.cbw-card').count()) === n0);
+  await A.p.click('.cbw-trash >> nth=0');                              // klik kedua = konfirmasi
   await sleep(1200);
-  const nSesudah = await A.p.locator('.cbw-row').count();
+  const nSesudah = await A.p.locator('.cbw-card').count();
   check('hapus satu percakapan lewat widget (konfirmasi OK) -> daftar berkurang 1', nSesudah === n0 - 1, `${n0} -> ${nSesudah}`);
   const listA2 = await (await A.ctx.request.get(BASE + '/portal/asisten/riwayat', { headers: J })).json();
   check('percakapan yang dihapus hilang dari server', listA2.percakapan.length === n0 - 1, JSON.stringify(listA2));
   if (nSesudah > 0) {
-    A.p.once('dialog', d => d.accept());
-    await A.p.click('.cbw-delall');
+    await A.p.click('.cbw-delall'); await A.p.click('.cbw-delall');   // dua klik: minta konfirmasi lalu hapus
     await sleep(1200);
   }
   check('"Hapus semua riwayat" lewat widget -> daftar kosong', (await A.p.locator('.cbw-hist').textContent()).includes('Belum ada riwayat percakapan'));
@@ -140,7 +173,7 @@ const csrfOf = async p => (await p.content()).match(/name="csrf-token" content="
   check('riwayat A kosong di server', listA3.percakapan.length === 0, JSON.stringify(listA3));
   const dbSisa = tinker("echo \\App\\Models\\ChatbotPesan::whereNotIn('id_percakapan', \\App\\Models\\ChatbotPercakapan::pluck('id_percakapan'))->count();");
   check('pesan yatim tidak tersisa di database (cascade)', /(^|\n)0\s*$/.test(dbSisa.trim()) || dbSisa.trim().endsWith('0'), dbSisa);
-  await A.p.click('.cbw-hbtn:has-text("Kembali")');
+  await A.p.click('.cbw-hhead .cbw-ibtn[data-act="chat"]');
   const sesudahHapus = await ask(A.p, 'berapa stok bibit');
   check('setelah riwayat dihapus, chatbot tetap bisa dipakai (percakapan baru dibuat)', sesudahHapus.includes('Stok bibit'), sesudahHapus);
   r = await K.ctx.request.get(BASE + '/portal/asisten/riwayat', { headers: J, maxRedirects: 0 });
@@ -264,7 +297,8 @@ const csrfOf = async p => (await p.content()).match(/name="csrf-token" content="
   r = await ADM.ctx.request.get(BASE + `/admin/chatbot/kb/${await intentId('out_of_domain')}/edit`, { headers: J });
   check('KB untuk out_of_domain tidak ada (404)', r.status() === 404, r.status());
   await sleep(3000);                                                    // tunggu cache Flask (TTL uji = 2 dtk)
-  await A.p.goto(BASE + '/petani/dashboard'); await A.p.click('.cbw-fab');
+  await A.p.goto(BASE + '/portal/pembibitan'); await A.p.click('.cbw-fab');
+  await A.p.waitForTimeout(1200);                                       // tunggu widget memulihkan percakapan terakhir
   const kbJ = await ask(A.p, 'bagaimana cara memilih bibit durian yang bagus');
   check('chatbot memakai KB dari basis data', kbJ.includes('BARU-KB-123'), kbJ.slice(0, 120));
   check('HTML mentah pada KB tampil sebagai teks di widget (tanpa elemen img)', kbJ.includes('<img id="kbimg"') && await A.p.locator('#cbw-root img').count() === 0 && await A.p.evaluate(() => window.__kb) === undefined);

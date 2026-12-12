@@ -5,6 +5,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 
 // Impor middleware
+use App\Http\Middleware\AuditContextMiddleware;
 use App\Http\Middleware\CheckRole;
 use App\Http\Middleware\UserActivity; 
 
@@ -23,6 +24,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         // 1.5 Global Security Middleware
+        // Cookie XSRF-TOKEN dibuat HttpOnly (temuan ZAP "Cookie No HttpOnly Flag")
+        $middleware->web(replace: [
+            \Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class => \App\Http\Middleware\ValidateCsrfTokenHttpOnly::class,
+        ]);
         $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->append(\App\Http\Middleware\XssSanitization::class);
 
@@ -30,6 +35,7 @@ return Application::configure(basePath: dirname(__DIR__))
         
         // A. Untuk Website (Browser)
         $middleware->appendToGroup('web', UserActivity::class);
+        $middleware->appendToGroup('web', AuditContextMiddleware::class);
 
         // B. Untuk Mobile App (API) -- TAMBAHKAN BARIS INI
         $middleware->appendToGroup('api', UserActivity::class);
