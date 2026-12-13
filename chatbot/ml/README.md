@@ -48,7 +48,7 @@ Cukup timpa file di `data/` dengan kolom yang sama, lalu jalankan `train.py` lag
 `dataset_latih.csv`, `validasi_threshold.csv`, dan `uji_akhir_v3.csv` disusun ulang oleh `tools/susun_data_eksperimen.py`:
 
 - Intent pengetahuan (`cara_memilih_bibit`, `panduan_perawatan`, `panduan_umum_penyakit`, `identifikasi_gejala`) berasal dari
-  `dataset_referensi_lengkap.csv` (709 pertanyaan dari tujuh referensi: A-D buku/pedoman Kementan 2021, E jurnal Agrovigor 2020, F SOP benih durian 2022, H SPO Ditjen Hortikultura 2002; kolom `sumber_data` = `referensi_A`..`referensi_H`).
+  `dataset_referensi_lengkap.csv` (736 pertanyaan dari tujuh referensi: A-D buku/pedoman Kementan 2021, E jurnal Agrovigor 2020, F SOP benih durian 2022, H SPO Ditjen Hortikultura 2002, termasuk 27 pertanyaan `peran=tambahan_latih` yang hanya masuk data latih; kolom `sumber_data` = `referensi_A`..`referensi_H`).
 - Enam intent API berasal dari pertanyaan buatan yang dicocokkan tim dengan fitur modul (`sumber_data` = `fitur_modul`); OOD `ood_buatan`.
 - Pertanyaan referensi dikelompokkan per topik (`kelompok`); topik yang pertanyaannya saling mirip digabung, lalu **satu kelompok
   hanya masuk satu bagian** (latih, validasi, atau uji, sekitar 60/20/20 per intent, seed 42), sehingga uji berisi topik yang belum dilihat model.

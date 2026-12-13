@@ -1,6 +1,6 @@
 konfigurasi,akurasi_bersih,akurasi_bertypo_rata2,std
-A. Tanpa koreksi typo,0.93,0.7020000000000001,0.04266145801540307
-B. Levenshtein biasa (rancangan awal),0.93,0.868,0.02280350850198278
-C. + kamus Sastrawi (kata baku tidak diubah),0.93,0.8720000000000001,0.01303840481040531
-"D. + aturan ketat (huruf awal, bukan ke stopword, Damerau)",0.92,0.898,0.016431676725154998
-E. Aturan ketat tanpa kamus (pembanding),0.92,0.9019999999999999,0.019235384061671364
+A. Tanpa koreksi typo,0.93,0.6980000000000001,0.035637059362410906
+B. Levenshtein biasa (rancangan awal),0.93,0.8880000000000001,0.02588435821108959
+C. + kamus Sastrawi (kata baku tidak diubah),0.93,0.8860000000000001,0.02073644135332774
+"D. + aturan ketat (huruf awal, bukan ke stopword, Damerau)",0.92,0.898,0.01923538406167136
+E. Aturan ketat tanpa kamus (pembanding),0.92,0.9040000000000001,0.021908902300206663

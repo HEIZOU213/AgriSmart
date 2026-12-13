@@ -424,6 +424,33 @@ Kenapa bunga duren pada gugur?,identifikasi_gejala,hama_penyakit,belum,K059,refe
 "Cabang durian ada bercak kecil basah yang melebar dan mengeluarkan lendir gelap, itu penyakit apa?",identifikasi_gejala,hama_penyakit,belum,K049,referensi_H
 "Kulit batang durian cokelat tua, daun rontok, ranting mati dari ujung, itu penyakit apa ya?",identifikasi_gejala,hama_penyakit,belum,K049,referensi_H
 "Batang duren keluar lendir gelap dari bercak basah, itu kenapa?",identifikasi_gejala,hama_penyakit,belum,K049,referensi_H
+Penyakit apa saja yang sering menyerang bibit durian di pembibitan?,panduan_umum_penyakit,hama_penyakit,belum,TL04,referensi_E
+Bibit durian gampang kena penyakit apa saja?,panduan_umum_penyakit,hama_penyakit,belum,TL04,referensi_E
+Penyakit bibit duren yang paling sering itu apa ya?,panduan_umum_penyakit,hama_penyakit,belum,TL04,referensi_E
+Apa penyebab bibit durian terserang penyakit pada masa pembibitan?,panduan_umum_penyakit,hama_penyakit,belum,TL07,referensi_E
+Kenapa bibit durian di polibag bisa kena penyakit?,panduan_umum_penyakit,hama_penyakit,belum,TL07,referensi_E
+Jamur apa yang menyebabkan penyakit pada daun bibit durian?,panduan_umum_penyakit,hama_penyakit,belum,TL07,referensi_E
+Daun bibit duren kena penyakit gara-gara jamur apa?,panduan_umum_penyakit,hama_penyakit,belum,TL07,referensi_E
+Apa saja organisme pengganggu pada bibit durian?,panduan_umum_penyakit,hama_penyakit,belum,TL02,referensi_E
+Organisme pengganggu bibit durian itu maksudnya apa saja?,panduan_umum_penyakit,hama_penyakit,belum,TL02,referensi_E
+Hama apa yang biasanya menyerang bibit durian selama masa pembibitan?,panduan_umum_penyakit,hama_penyakit,belum,TL01,referensi_E
+Bibit durian dimakan hama apa saja?,panduan_umum_penyakit,hama_penyakit,belum,TL01,referensi_E
+Hama bibit duren yang paling merugikan itu apa?,panduan_umum_penyakit,hama_penyakit,belum,TL01,referensi_E
+Bagian bibit durian yang mana saja yang diserang hama?,panduan_umum_penyakit,hama_penyakit,belum,TL01,referensi_E
+Mengapa bibit durian bisa mati di pembibitan?,panduan_umum_penyakit,hama_penyakit,belum,TL06,referensi_E
+Penyebab bibit durian mati mendadak itu apa saja?,panduan_umum_penyakit,hama_penyakit,belum,TL06,referensi_E
+"Bibit duren banyak yang mati, penyebabnya apa?",panduan_umum_penyakit,hama_penyakit,belum,TL06,referensi_E
+Penyakit apa yang menyerang batang dan akar bibit durian?,panduan_umum_penyakit,hama_penyakit,belum,TL05,referensi_E
+Bibit durian busuk pangkal batangnya itu penyakit apa?,panduan_umum_penyakit,hama_penyakit,belum,TL05,referensi_E
+Bagaimana cara mencegah penyakit pada bibit durian?,panduan_umum_penyakit,hama_penyakit,belum,TL03,referensi_H
+Bibit durian kena penyakit sebaiknya diapakan?,panduan_umum_penyakit,hama_penyakit,belum,TL03,referensi_H
+Bagaimana mengendalikan hama pada bibit durian di pembibitan?,panduan_umum_penyakit,hama_penyakit,belum,TL03,referensi_H
+Cara mengatasi penyakit di bibit duren gimana?,panduan_umum_penyakit,hama_penyakit,belum,TL03,referensi_H
+"Daun bibit durian saya muncul bercak, penyakit apa itu?",identifikasi_gejala,hama_penyakit,belum,TL00,referensi_E
+"Pucuk bibit durian saya layu lalu mengering, kenapa ya?",identifikasi_gejala,hama_penyakit,belum,TL00,referensi_E
+"Daun bibit duren saya berlubang-lubang, ada hama apa ya?",identifikasi_gejala,hama_penyakit,belum,TL00,referensi_E
+"Bibit durian saya daunnya menguning dan rontok, apa penyebabnya?",identifikasi_gejala,hama_penyakit,belum,TL00,referensi_E
+"Batang bibit durian saya menghitam dan membusuk dari pangkal, itu kenapa?",identifikasi_gejala,hama_penyakit,belum,TL00,referensi_E
 produk paling murah,harga_produk,marketplace,belum,API-0,fitur_modul
 monitoring pohon monthong,status_pertumbuhan,pertumbuhan,belum,API-1,fitur_modul
 kondisi tanaman durian bagaimana,status_pertumbuhan,pertumbuhan,belum,API-2,fitur_modul

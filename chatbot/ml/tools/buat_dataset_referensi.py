@@ -26,6 +26,7 @@ from sumber_referensi_2 import PERAWATAN  # noqa: E402
 from sumber_referensi_3 import GEJALA  # noqa: E402
 from sumber_referensi_4 import BIBIT_A, GEJALA_A, PENYAKIT_A, PERAWATAN_A  # noqa: E402
 from sumber_referensi_5 import BIBIT_E, GEJALA_E, PENYAKIT_E  # noqa: E402
+from sumber_referensi_6 import TAMBAHAN_LATIH  # noqa: E402
 
 MODUL = {A: "pembibitan", P: "pertumbuhan", K: "hama_penyakit", G: "hama_penyakit"}
 GAYA = {"F": "formal", "S": "sehari-hari", "P": "petani"}
@@ -44,15 +45,16 @@ def norm(t):
 
 def kumpulkan():
     rows, n = [], 0
-    for t in BIBIT + BIBIT_A + BIBIT_E + PENYAKIT + PENYAKIT_A + PENYAKIT_E + PERAWATAN + PERAWATAN_A + GEJALA + GEJALA_A + GEJALA_E:
+    for t in BIBIT + BIBIT_A + BIBIT_E + PENYAKIT + PENYAKIT_A + PENYAKIT_E + PERAWATAN + PERAWATAN_A + GEJALA + GEJALA_A + GEJALA_E + TAMBAHAN_LATIH:
         src, bab, hal, intent, topik, kb, qs = t
+        peran = "tambahan_latih" if t in TAMBAHAN_LATIH else ""  # baris tambahan hanya masuk data latih
         judul, penulis, tahun, penerbit = SUMBER[src]
         for q in qs:
             kode, teks = q.split("|", 1)
             n += 1
             rows.append(dict(
                 id=f"REF-{n:04d}", teks_pertanyaan=teks.strip(), intent=intent, sumber_modul=MODUL[intent], status_validasi="belum",
-                gaya=GAYA[kode], topik=topik, sumber=f"{penulis} ({tahun}). {judul}", kode_sumber=src, bab=bab, halaman=hal, cakupan_kb=KB[kb]))
+                gaya=GAYA[kode], topik=topik, sumber=f"{penulis} ({tahun}). {judul}", kode_sumber=src, bab=bab, halaman=hal, cakupan_kb=KB[kb], peran=peran))
     return rows
 
 
@@ -111,7 +113,7 @@ def tulis(rows):
         w = csv.DictWriter(f, fieldnames=kol4, extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)
-    kol = ["id", "teks_pertanyaan", "intent", "gaya", "topik", "sumber", "bab", "halaman", "cakupan_kb", "sumber_modul", "status_validasi"]
+    kol = ["id", "teks_pertanyaan", "intent", "gaya", "topik", "sumber", "bab", "halaman", "cakupan_kb", "sumber_modul", "status_validasi", "peran"]
     with open(os.path.join(DATA, "dataset_referensi_lengkap.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=kol, extrasaction="ignore")
         w.writeheader()

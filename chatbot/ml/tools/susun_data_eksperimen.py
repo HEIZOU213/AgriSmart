@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Menyusun data eksperimen berbasis REFERENSI (709 pertanyaan) untuk pelatihan ulang.
+"""Menyusun data eksperimen berbasis REFERENSI (736 pertanyaan) untuk pelatihan ulang.
 
 Komposisi (dicatat terpisah per sumber pada kolom `sumber_data`):
   - 4 intent pengetahuan (cara_memilih_bibit, panduan_perawatan, panduan_umum_penyakit, identifikasi_gejala):
@@ -77,6 +77,11 @@ def main():
 
     ref = pd.read_csv(DATA / "dataset_referensi_lengkap.csv")
     assert set(ref.intent) == set(PENGETAHUAN), set(ref.intent)
+    # baris 'tambahan_latih' (sumber_referensi_6.py) hanya masuk data latih dan tidak ikut pembagian kelompok, sehingga
+    # pembagian latih/validasi/uji pada baris lainnya sama persis dengan sebelum tambahan ada.
+    ref["peran"] = ref["peran"].fillna("") if "peran" in ref.columns else ""
+    tambahan = ref[ref.peran == "tambahan_latih"].copy()
+    ref = ref[ref.peran != "tambahan_latih"].reset_index(drop=True)
 
     # ---- 1. kelompok: topik per intent, lalu gabung topik yang pertanyaannya sangat mirip ----
     ref["topik_kunci"] = ref["intent"] + "|" + ref["sumber"].str[:40] + "|" + ref["topik"]
@@ -124,8 +129,23 @@ def main():
     ref.loc[ref.id.isin(dibuang), "bagian"] = "dibuang_bocor"
     print(f"Dibuang karena terlalu mirip dengan data latih: {len(dibuang)}")
 
+    # cek kebocoran untuk baris tambahan: buang yang terlalu mirip dengan baris validasi/uji
+    tambahan_ok = tambahan.copy()
+    if len(tambahan):
+        Mt = tf.transform(tambahan.teks_pertanyaan.map(norm))
+        St = cosine_similarity(Mt, M)
+        uji_idx = ref.index[ref.bagian.isin(["validasi", "uji"])]
+        mirip = St[:, uji_idx].max(axis=1) >= AMBANG_BOCOR
+        print(f"Tambahan latih: {len(tambahan)} baris, {int(mirip.sum())} dibuang karena mirip data validasi/uji; kemiripan maks ke validasi/uji = {St[:, uji_idx].max():.2f}")
+        tambahan_ok = tambahan[~mirip].copy()
+        ktopik = {t: "TL%02d" % i for i, t in enumerate(sorted(tambahan_ok.topik.unique()))}
+        tambahan_ok["kelompok"] = tambahan_ok.topik.map(ktopik)
+        tambahan_ok["bagian"] = "latih"
+
     def pengetahuan(b):
         d = ref[ref.bagian == b]
+        if b == "latih" and len(tambahan_ok):
+            d = pd.concat([d, tambahan_ok], ignore_index=True)
         return pd.DataFrame({"teks_pertanyaan": d.teks_pertanyaan, "intent": d.intent, "sumber_modul": d.sumber_modul,
                              "status_validasi": d.status_validasi, "kelompok": d.kelompok,
                              "sumber_data": d.sumber.map(kode_sumber)})
