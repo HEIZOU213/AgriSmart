@@ -96,3 +96,7 @@ r = model.predict_one("jadwal pemupukan minggu ini")
   (B) end-to-end 11 kelas dengan threshold (pertanyaan di luar domain harus ditolak).
 - `SVC(probability=True)` ditandai deprecated mulai scikit-learn 1.9 (dihapus di 1.11); karena Bab 3
   memakai Platt scaling, versi dikunci `<1.11` di `requirements.txt`.
+
+## Grafik hasil untuk Bab 4 (Google Colab)
+
+`Colab_Grafik_Hasil_Chatbot.ipynb` menjalankan ulang `train.py`, `ood_experiments.py`, dan `eval_typo.py`, lalu menggambar Gambar 4.3 sampai 4.8 langsung dari berkas hasil (`results/*.csv`). Buka di Google Colab dan pilih *Runtime > Run all*; jika repositori privat, sel kedua meminta unggahan zip folder `chatbot/ml`. Sel terakhir membandingkan angka notebook dengan angka laporan. Uji lokal (scikit-learn 1.9.1) menghasilkan berkas hasil yang identik byte demi byte dengan folder `results/`.
