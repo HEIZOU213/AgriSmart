@@ -151,12 +151,15 @@ def create_app(client=None, model=None, config=None):
     NO_DATA = "Maaf, informasi untuk topik ini belum tersedia di sistem."
     PESAN_TULIS = "Maaf, saya hanya bisa menampilkan informasi, jadi tidak dapat mengubah, menambah, atau menghapus data. Untuk mengubah data, silakan lewat menu di portal ya."
 
-    def answer(intent, text, token):
+    def answer(intent, text, token, teks_koreksi=None):
         ep = mapping(token).get(intent)
         if intent in ROUTES:
             default_ep, slot_fn, fmt = ROUTES[intent]
             endpoint = ep if ep in {r[0] for r in ROUTES.values()} else default_ep
             params = slot_fn(text)
+            if teks_koreksi and teks_koreksi != text.lower():          # kata kunci salah ketik ("siap tnam") tetap terbaca
+                for k, v in slot_fn(teks_koreksi).items():
+                    params.setdefault(k, v)
             try:
                 d = client.get(endpoint, token, params)
             except DataError as e:
@@ -264,7 +267,7 @@ def create_app(client=None, model=None, config=None):
         else:
             intent = r["intent"]
             try:
-                jawab, sumber = answer(intent, pesan, token)
+                jawab, sumber = answer(intent, pesan, token, r.get("teks_koreksi"))
             except DataError as e:
                 jawab, sumber, kind = PESAN_ERROR[e.kind], "error", e.kind
         log.info("intent=%s fallback=%s conf=%.3f sim=%.3f hasil=%s ms=%d%s", intent, r["fallback"], r["confidence"],

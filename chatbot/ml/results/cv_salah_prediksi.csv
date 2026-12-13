@@ -1,103 +1,109 @@
 teks_pertanyaan,aktual,prediksi
-Durian Salisun itu asalnya dari mana dan buahnya seperti apa?,cara_memilih_bibit,panduan_perawatan
-Duren Nanga itu gimana sih buahnya?,cara_memilih_bibit,panduan_perawatan
-Durian Matahari itu cirinya apa saja?,cara_memilih_bibit,panduan_perawatan
-Mengapa durian yang langsung ditanam dari biji kurang dianjurkan?,cara_memilih_bibit,panduan_perawatan
-Tanam durian dari biji aja kenapa hasilnya bisa beda dari pohon induknya?,cara_memilih_bibit,status_pertumbuhan
-Duren dari biji itu lama berbuahnya nggak?,cara_memilih_bibit,panduan_perawatan
-Cendawan apa saja yang menyebabkan busuk pada durian setelah panen?,panduan_umum_penyakit,identifikasi_gejala
-"Jenis cendawan apa yang bikin duren busuk setelah dipanen, dan gimana cara ngatasinya?",panduan_umum_penyakit,panduan_perawatan
+Bagaimana tanda benih durian yang sudah terlalu lama berada di pembibitan?,cara_memilih_bibit,panduan_perawatan
+Apa hubungan semut dengan kutu putih di tanaman durian?,panduan_umum_penyakit,panduan_perawatan
+Kutu putih di duren bisa diberantas pakai minyak goreng nggak?,panduan_umum_penyakit,panduan_perawatan
 Apa yang dimaksud dengan buah durian basah?,panduan_umum_penyakit,panduan_perawatan
 Bagaimana mencegah buah durian menjadi basah dan lembek?,panduan_umum_penyakit,panduan_perawatan
-Apa itu penyakit mati cabang atau ranting Upasia salmonicolor pada durian?,panduan_umum_penyakit,identifikasi_gejala
-Bagaimana pengendalian mati cabang pada durian?,panduan_umum_penyakit,panduan_perawatan
+Semut rang-rang bisa dipakai buat usir ngengat penggerek buah durian?,panduan_umum_penyakit,panduan_perawatan
+Bagaimana mencegah jamur upas pada durian melalui jarak tanam dan pemangkasan?,panduan_umum_penyakit,panduan_perawatan
+Jamur upas di durian bisa dikurangi dengan penyiangan nggak?,panduan_umum_penyakit,panduan_perawatan
+Berapa perkiraan kebutuhan air untuk satu pohon durian?,panduan_perawatan,status_pertumbuhan
+"Kalau kebun durian satu hektar, kebutuhan airnya kira-kira berapa?",panduan_perawatan,operasional
+Rumput di sekitar pohon durian dicabut atau dipotong?,panduan_perawatan,status_pertumbuhan
+"Daun bibit durian yang baru dikirim dari jauh gugur pada minggu pertama, apakah itu normal?",identifikasi_gejala,cara_memilih_bibit
+to do list kebun,jadwal,operasional
+ada barang yang mau habis,operasional,stok_produk
+apakah ada panen bulan depan,jadwal,stok_produk
+berapa jumlah pohon di semua lahan,operasional,status_pertumbuhan
+pohon di lahan utara bagaimana kondisinya,status_pertumbuhan,operasional
+Bagaimana karakter buah durian varietas Pelangi Atururi?,cara_memilih_bibit,panduan_perawatan
+Durian Salisun itu asalnya dari mana dan buahnya seperti apa?,cara_memilih_bibit,panduan_perawatan
+Duren Nanga itu gimana sih buahnya?,cara_memilih_bibit,panduan_perawatan
+Durian Matahari itu cirinya apa saja?,cara_memilih_bibit,stok_produk
+Apa itu durian Ripto dan Bedugol?,cara_memilih_bibit,stok_produk
+Ada nggak duren lokal lain kayak Gelapir atau Torong yang bisa ditanam?,cara_memilih_bibit,panduan_perawatan
+"Bibit durian baru datang dari jauh, apa yang harus saya lakukan dulu sebelum ditanam?",cara_memilih_bibit,panduan_perawatan
+Bibit duren yang dikirim jauh itu perlu diadaptasikan dulu nggak?,cara_memilih_bibit,panduan_perawatan
+Sambung pucuk durian dimulai dengan memotong batang bawah di bagian mana?,cara_memilih_bibit,panduan_perawatan
+Tali ikatan sambungan duren itu boleh dibuka kapan?,cara_memilih_bibit,panduan_perawatan
+Cendawan apa saja yang menyebabkan busuk pada durian setelah panen?,panduan_umum_penyakit,identifikasi_gejala
+"Jenis cendawan apa yang bikin duren busuk setelah dipanen, dan gimana cara ngatasinya?",panduan_umum_penyakit,panduan_perawatan
 Pengendalian Upasia salmonicolor pada duren itu cabangnya dipotong atau gimana?,panduan_umum_penyakit,panduan_perawatan
 Bagaimana pengelolaan penyakit mati cabang atau ranting pada durian?,panduan_umum_penyakit,panduan_perawatan
 Cabang durian yang sakit dipotong berapa jauh dari bagian yang rusak?,panduan_umum_penyakit,panduan_perawatan
-Fungisida apa yang dioles ke cabang duren yang kena jamur upas?,panduan_umum_penyakit,panduan_perawatan
-Berapa perkiraan kebutuhan air untuk satu pohon durian?,panduan_perawatan,status_pertumbuhan
-"Daun bibit durian yang baru dikirim dari jauh gugur pada minggu pertama, apakah itu normal?",identifikasi_gejala,stok_bibit
-"Duren saya banyak kutu putih bergerombol, itu apa dan bahayanya apa?",identifikasi_gejala,panduan_perawatan
-"Buah durian saya rusak digigit binatang, itu hama apa?",identifikasi_gejala,panduan_umum_penyakit
-produksi durian tahun ini,operasional,panduan_perawatan
-berapa pohon di lahan saya,operasional,status_pertumbuhan
-berapa pohon di lhaan saya,operasional,status_pertumbuhan
-barang yang habis di marketplace,stok_produk,operasional
-durian apa yang lagi ada,stok_produk,panduan_perawatan
-sisa stok kompos,operasional,stok_produk
-perawatan yang belum dilakukan,jadwal,panduan_perawatan
-berapaan d24,harga_produk,stok_produk
-"Kalau mau cek durian apa saja yang sudah terdaftar resmi, lihatnya di mana?",cara_memilih_bibit,panduan_perawatan
-Duren Petruk sama Perwira itu termasuk yang sudah terdaftar nggak?,cara_memilih_bibit,panduan_perawatan
-Apa saja spesifikasi benih durian yang layak ditanam di lapangan?,cara_memilih_bibit,panduan_perawatan
-Bibit durian itu minimal setinggi dan seumur berapa baru boleh ditanam?,cara_memilih_bibit,stok_bibit
-"Bibit duren udah dua kali keluar pucuk baru, itu udah bisa ditanam belum?",cara_memilih_bibit,panduan_perawatan
-Bibit durian siap tanam itu batangnya harus kayak gimana?,cara_memilih_bibit,stok_bibit
-Bunga sama tunas duren sering diserang apa aja sih?,panduan_umum_penyakit,panduan_perawatan
-Lubang gerekan di batang duren itu ditutup pakai apa?,panduan_umum_penyakit,panduan_perawatan
-"Calon bunga durian tidak muncul setelah perlakuan pembungaan, apa artinya?",identifikasi_gejala,panduan_perawatan
-"Udah dirangsang tapi duren nggak keluar calon bunga, kenapa ya?",identifikasi_gejala,panduan_perawatan
-hasil pemantauan tanaman,status_pertumbuhan,panduan_perawatan
-sisa stok herbisida,operasional,stok_produk
-bagaimana pertumbuhan tanaman durian saya,status_pertumbuhan,panduan_perawatan
-persediaan pupuk,operasional,stok_produk
-durian yang akan panen bulan depan,stok_produk,jadwal
-Apa itu durian Ripto dan Bedugol?,cara_memilih_bibit,stok_produk
-Ada nggak duren lokal lain kayak Gelapir atau Torong yang bisa ditanam?,cara_memilih_bibit,panduan_perawatan
-Bibit durian yang bagus itu seperti apa? Dilihat dari batang dan akarnya.,cara_memilih_bibit,stok_bibit
-Gimana cara bedain bibit duren yang bagus sama yang jelek?,cara_memilih_bibit,panduan_perawatan
-Apa yang harus dicek dari bidang sambung dan akar tunggang waktu pilih bibit durian?,cara_memilih_bibit,panduan_perawatan
-Ulat penggerek bunga duren itu diatasinya gimana?,panduan_umum_penyakit,panduan_perawatan
-"Buah durian dibungkus plastik buat cegah penggerek, dibungkusnya kapan?",panduan_umum_penyakit,panduan_perawatan
-Lampu neon putih buat nangkap ngengat penggerek biji duren caranya gimana?,panduan_umum_penyakit,panduan_perawatan
-"Pohon durian yang sudah besar dipangkas supaya sinar matahari masuk, caranya bagaimana?",panduan_perawatan,status_pertumbuhan
-Apa saja ciri buah durian yang sudah matang?,panduan_perawatan,cara_memilih_bibit
-Gimana cara tahu durian udah masak di pohon?,panduan_perawatan,status_pertumbuhan
-"Pohon durian saya tiba-tiba mengering dan mati, apa penyebabnya?",identifikasi_gejala,status_pertumbuhan
-"Bunga durian membusuk setelah terkena hujan saat mekar, apa yang harus dilakukan?",identifikasi_gejala,panduan_perawatan
-produk paling murah,harga_produk,stok_produk
+Apa itu hawar daun pada bibit durian dan apa penyebabnya?,panduan_umum_penyakit,identifikasi_gejala
+Hawar daun durian itu disebabkan jamur apa?,panduan_umum_penyakit,identifikasi_gejala
 kondisi tanaman durian bagaimana,status_pertumbuhan,panduan_perawatan
-to do list kebun,jadwal,operasional
-kondisi tanaman durian di kebun,status_pertumbuhan,panduan_perawatan
-berapa harga satuan pupuk yang dibeli,operasional,harga_produk
-berapa duit durian musang king,harga_produk,stok_produk
-berapa jumlah pohon di semua lahan,operasional,status_pertumbuhan
+hasil pemantauan tanaman,status_pertumbuhan,panduan_perawatan
+bibit yang dijual di marketplace masih ada berapa,stok_produk,stok_bibit
+berapa biaya bibit,operasional,stok_bibit
 kapan waktunya memangkas,jadwal,panduan_perawatan
-stok pupuk organik di marketplace,stok_produk,operasional
+berapa biaya bibti,operasional,stok_bibit
 apakah produk bibit durian masih ready,stok_produk,stok_bibit
-Duren varietas apa yang pas ditanam di dataran rendah?,cara_memilih_bibit,panduan_perawatan
+Duren daerah yang udah punya nama resmi apa aja ya?,cara_memilih_bibit,panduan_perawatan
 "Apa saja ciri durian Monthong, Chanee, dan Kanyao?",cara_memilih_bibit,stok_produk
-"Duren Musang King, Duri Hitam, sama D24 itu asalnya dari mana?",cara_memilih_bibit,harga_produk
-Sebutkan hama-hama utama pada tanaman durian.,panduan_umum_penyakit,panduan_perawatan
-"Apakah tupai, tikus, atau kera termasuk hama durian?",panduan_umum_penyakit,panduan_perawatan
-Hama duren yang paling sering itu apa aja sih?,panduan_umum_penyakit,panduan_perawatan
-"Duren kena kanker batang, penanganannya gimana?",panduan_umum_penyakit,panduan_perawatan
-Bagian tanaman durian apa saja yang diserang Phytophthora palmivora?,panduan_umum_penyakit,panduan_perawatan
-Apa itu sistem pengendalian hama terpadu pada budidaya durian dan kapan pestisida digunakan?,panduan_umum_penyakit,panduan_perawatan
-"Pengelolaan hama durian secara kultur teknis, mekanis, biologi, dan kimia bedanya apa?",panduan_umum_penyakit,panduan_perawatan
+"Duren Musang King, Duri Hitam, sama D24 itu asalnya dari mana?",cara_memilih_bibit,stok_produk
+Kecambah durian dipindah ke polibag setelah berapa minggu?,cara_memilih_bibit,panduan_perawatan
 Enam tepat dalam pakai pestisida di kebun duren itu apa saja?,panduan_umum_penyakit,panduan_perawatan
-Seberapa sering kebun durian perlu dipantau untuk melihat serangan hama?,panduan_umum_penyakit,panduan_perawatan
-jumlah lahan dan pohon di kebun,operasional,status_pertumbuhan
+Rayap Coptotermes merusak bagian mana dari bibit durian?,panduan_umum_penyakit,stok_bibit
+Apa itu tungau Tetranychus dan belalang sebagai hama bibit durian?,panduan_umum_penyakit,stok_bibit
+Hama belalang di bibit durian itu jenisnya apa saja?,panduan_umum_penyakit,stok_bibit
+Duren umur lima tahun dipupuk berapa banyak?,panduan_perawatan,operasional
+Pada musim apa benih durian paling baik ditanam di kebun?,panduan_perawatan,cara_memilih_bibit
+druian apa yang lagi ada,stok_produk,panduan_perawatan
+berapa harga satuan pupuk yang dibeli,operasional,harga_produk
+perkembangan tanaman durian bulan ini,status_pertumbuhan,panduan_perawatan
+sisa stok kompos,operasional,stok_produk
+tanaman mana yang bermasalah,status_pertumbuhan,panduan_perawatan
 bibit durian dijual berapa,harga_produk,stok_bibit
+cek sisa barang yang saya jual,stok_produk,operasional
+Berapa ukuran tinggi benih durian yang ideal untuk ditanam?,cara_memilih_bibit,panduan_perawatan
+Bibit durian setinggi apa yang sebaiknya dibeli?,cara_memilih_bibit,stok_bibit
 Beli bibit durian di mana yang aman supaya tidak dipalsukan?,cara_memilih_bibit,stok_bibit
 Gimana caranya biar nggak ketipu pas beli bibit duren?,cara_memilih_bibit,panduan_perawatan
 Perlu nggak beli bibit durian dari penjual khusus varietas?,cara_memilih_bibit,stok_bibit
-Bibit duren berlabel itu bedanya apa sama yang nggak berlabel?,cara_memilih_bibit,panduan_perawatan
-Apa perbedaan benih bersertifikat dan benih bina pada durian?,cara_memilih_bibit,panduan_perawatan
+Aspek apa saja yang menentukan mutu bibit durian yang baik?,cara_memilih_bibit,stok_bibit
+Bibit durian bermutu itu dinilai dari sisi apa saja?,cara_memilih_bibit,stok_bibit
+Bagaimana mengelola busuk akar Pythium pada tanaman durian?,panduan_umum_penyakit,panduan_perawatan
 Pohon duren yang akarnya busuk karena Pythium itu dibongkar atau diobati?,panduan_umum_penyakit,panduan_perawatan
-Duren umur lima tahun dipupuk berapa banyak?,panduan_perawatan,operasional
-Apa yang perlu dilakukan untuk menjaga bunga durian dari serangan hama?,panduan_perawatan,panduan_umum_penyakit
+Apa itu alga Cephaleuros dan embun hitam Meliola pada daun durian?,panduan_umum_penyakit,identifikasi_gejala
+Alga sama embun hitam di daun durian itu penyebabnya apa?,panduan_umum_penyakit,identifikasi_gejala
+Phytophthora di bibit durian muncul pada umur berapa?,panduan_umum_penyakit,cara_memilih_bibit
+Mati pucuk di bibit duren itu penyakit apa?,panduan_umum_penyakit,cara_memilih_bibit
+Durian dipetik langsung dari pohon itu untuk keperluan apa?,panduan_perawatan,status_pertumbuhan
+Kapan duren boleh dipetik dari pohon?,panduan_perawatan,status_pertumbuhan
+Apa saja yang dilakukan saat bunga durian masih fase pentol?,panduan_perawatan,identifikasi_gejala
 Bibit durian yang belum sempat ditanam sebaiknya ditaruh di mana?,panduan_perawatan,stok_bibit
-"Pada batang durian terdapat luka basah berlendir berwarna merah, penyakit apa itu?",identifikasi_gejala,panduan_perawatan
-"Kulit pangkal akar durian di atas tanah berwarna cokelat dan membusuk, penyakit apa itu?",identifikasi_gejala,panduan_perawatan
-"Ujung cabang durian sakit lalu tumbuh tunas dari cabang di bawahnya, itu kenapa?",identifikasi_gejala,panduan_umum_penyakit
-druian apa yang lagi ada,stok_produk,panduan_perawatan
-stok bibit durian yang dijual berapa,stok_produk,harga_produk
-bibit yang dijual di marketplace masih ada berapa,stok_produk,stok_bibit
-urutkan produk dari yang termurah,harga_produk,stok_produk
-perkembangan tanaman durian bulan ini,status_pertumbuhan,panduan_perawatan
+"Ada kutu bulat putih berkelompok di daun, bunga, dan buah durian, itu hama apa?",identifikasi_gejala,panduan_umum_penyakit
+"Duren saya banyak kutu putih bergerombol, itu apa dan bahayanya apa?",identifikasi_gejala,panduan_umum_penyakit
+"Bibit durian yang tadinya sehat tiba-tiba layu dan pangkal batangnya cokelat, penyebabnya apa?",identifikasi_gejala,stok_bibit
+"Bibit duren tiba-tiba layu, akarnya hitam busuk, itu penyakit apa?",identifikasi_gejala,panduan_umum_penyakit
+produk paling murah,harga_produk,stok_produk
+produksi durian tahun ini,operasional,panduan_perawatan
+barang yang habis di marketplace,stok_produk,operasional
 duren musang king berapaan,harga_produk,panduan_perawatan
-berapa biaya bibit,operasional,stok_bibit
-tanaman mana yang bermasalah,status_pertumbuhan,panduan_perawatan
-berapa biaya bibti,operasional,stok_bibit
-cek sisa barang yang saya jual,stok_produk,operasional
+perawatan yang belum dilakukan,jadwal,panduan_perawatan
+durian yang akan panen bulan depan,stok_produk,jadwal
+berapaan d24,harga_produk,operasional
+Apa yang dimaksud dengan benih durian berlabel dan bersertifikat dari BPSB?,cara_memilih_bibit,panduan_perawatan
+"Label benih durian ada yang putih, ungu, dan biru, artinya apa?",cara_memilih_bibit,panduan_perawatan
+Apa perbedaan benih bersertifikat dan benih bina pada durian?,cara_memilih_bibit,panduan_perawatan
+Apa saja spesifikasi benih durian yang layak ditanam di lapangan?,cara_memilih_bibit,panduan_perawatan
+"Bibit duren udah dua kali keluar pucuk baru, itu udah bisa ditanam belum?",cara_memilih_bibit,panduan_perawatan
+Berapa kelebihan jumlah benih durian yang sebaiknya disiapkan sebagai cadangan penyulaman?,cara_memilih_bibit,panduan_perawatan
+"Kalau ada bibit duren yang mati, perlu nyiapin bibit cadangan berapa persen?",cara_memilih_bibit,stok_bibit
+"Waktu okulasi durian, mata tunasnya dibalut atau dibiarkan terbuka?",cara_memilih_bibit,panduan_perawatan
+Apa itu kutu loncat pada tanaman durian?,panduan_umum_penyakit,panduan_perawatan
+Ada musuh alami kutu loncat di duren nggak?,panduan_umum_penyakit,panduan_perawatan
+Bunga sama tunas duren sering diserang apa aja sih?,panduan_umum_penyakit,panduan_perawatan
+Bibit duren yang masih lemah perlu dipasangi ajir nggak?,panduan_perawatan,cara_memilih_bibit
+"Buah durian pada musim sebelumnya rasanya hambar, kemungkinan kekurangan unsur apa?",identifikasi_gejala,panduan_perawatan
+"Calon bunga durian tidak muncul setelah perlakuan pembungaan, apa artinya?",identifikasi_gejala,panduan_perawatan
+"Bunga durian membusuk setelah terkena hujan saat mekar, apa yang harus dilakukan?",identifikasi_gejala,panduan_perawatan
+stok bibit durian yang dijual berapa,stok_produk,harga_produk
+jumlah lahan dan pohon di kebun,operasional,status_pertumbuhan
+berapa duit durian musang king,harga_produk,stok_produk
+durian apa yang lagi ada,stok_produk,panduan_perawatan
+berapa pohon per lahan,status_pertumbuhan,operasional
+persediaan pupuk,operasional,stok_produk
+stok pupuk organik di marketplace,stok_produk,operasional

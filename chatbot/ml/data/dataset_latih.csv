@@ -1,32 +1,38 @@
 teks_pertanyaan,intent,sumber_modul,status_validasi,kelompok,sumber_data
-Apakah varietas durian perlu disesuaikan dengan agroklimat lokasi tanam?,cara_memilih_bibit,pembibitan,belum,K014,referensi_B
-Varietas durian apa yang cocok dengan kondisi lahan di daerah saya?,cara_memilih_bibit,pembibitan,belum,K014,referensi_B
-Duren varietas apa yang pas ditanam di dataran rendah?,cara_memilih_bibit,pembibitan,belum,K014,referensi_B
-Bagaimana karakter buah durian varietas Pelangi Atururi?,cara_memilih_bibit,pembibitan,belum,K020,referensi_B
-Durian Salisun itu asalnya dari mana dan buahnya seperti apa?,cara_memilih_bibit,pembibitan,belum,K020,referensi_B
-Duren Nanga itu gimana sih buahnya?,cara_memilih_bibit,pembibitan,belum,K020,referensi_B
-Durian Matahari itu cirinya apa saja?,cara_memilih_bibit,pembibitan,belum,K020,referensi_B
-Jelaskan karakteristik durian varietas Sitokong.,cara_memilih_bibit,pembibitan,belum,K020,referensi_B
-"Selain varietas yang sudah terdaftar, varietas durian nusantara apa lagi yang mulai berkembang di daerah?",cara_memilih_bibit,pembibitan,belum,K018,referensi_B
-Apa itu durian Ripto dan Bedugol?,cara_memilih_bibit,pembibitan,belum,K018,referensi_B
-Ada nggak duren lokal lain kayak Gelapir atau Torong yang bisa ditanam?,cara_memilih_bibit,pembibitan,belum,K018,referensi_B
-Varietas durian introduksi dari Thailand dan Malaysia apa saja?,cara_memilih_bibit,pembibitan,belum,K017,referensi_B
-"Apa saja ciri durian Monthong, Chanee, dan Kanyao?",cara_memilih_bibit,pembibitan,belum,K017,referensi_B
-"Duren Musang King, Duri Hitam, sama D24 itu asalnya dari mana?",cara_memilih_bibit,pembibitan,belum,K017,referensi_B
-Bagaimana ciri durian varietas D168 dan Kop?,cara_memilih_bibit,pembibitan,belum,K017,referensi_B
-Bagaimana ciri-ciri benih durian yang bermutu?,cara_memilih_bibit,pembibitan,belum,K012,referensi_B
-Bibit durian yang bagus itu seperti apa? Dilihat dari batang dan akarnya.,cara_memilih_bibit,pembibitan,belum,K012,referensi_B
-Gimana cara bedain bibit duren yang bagus sama yang jelek?,cara_memilih_bibit,pembibitan,belum,K012,referensi_B
-Apa yang harus dicek dari bidang sambung dan akar tunggang waktu pilih bibit durian?,cara_memilih_bibit,pembibitan,belum,K012,referensi_B
-Bagaimana tanda benih durian yang sudah terlalu lama berada di pembibitan?,cara_memilih_bibit,pembibitan,belum,K012,referensi_B
-Bagaimana cara membeli benih durian agar varietasnya sesuai?,cara_memilih_bibit,pembibitan,belum,K011,referensi_B
-Beli bibit durian di mana yang aman supaya tidak dipalsukan?,cara_memilih_bibit,pembibitan,belum,K011,referensi_B
-Gimana caranya biar nggak ketipu pas beli bibit duren?,cara_memilih_bibit,pembibitan,belum,K011,referensi_B
-Perlu nggak beli bibit durian dari penjual khusus varietas?,cara_memilih_bibit,pembibitan,belum,K011,referensi_B
-Apa yang dimaksud dengan benih durian berlabel dan bersertifikat dari BPSB?,cara_memilih_bibit,pembibitan,belum,K009,referensi_B
-"Label benih durian ada yang putih, ungu, dan biru, artinya apa?",cara_memilih_bibit,pembibitan,belum,K009,referensi_B
-Bibit duren berlabel itu bedanya apa sama yang nggak berlabel?,cara_memilih_bibit,pembibitan,belum,K009,referensi_B
-Apa perbedaan benih bersertifikat dan benih bina pada durian?,cara_memilih_bibit,pembibitan,belum,K009,referensi_B
+Varietas durian nusantara apa saja yang sudah terdaftar?,cara_memilih_bibit,pembibitan,belum,K023,referensi_B
+Durian lokal yang sudah terdaftar resmi itu ada apa saja?,cara_memilih_bibit,pembibitan,belum,K023,referensi_B
+Duren daerah yang udah punya nama resmi apa aja ya?,cara_memilih_bibit,pembibitan,belum,K023,referensi_B
+Bagaimana karakter buah durian varietas Pelangi Atururi?,cara_memilih_bibit,pembibitan,belum,K024,referensi_B
+Durian Salisun itu asalnya dari mana dan buahnya seperti apa?,cara_memilih_bibit,pembibitan,belum,K024,referensi_B
+Duren Nanga itu gimana sih buahnya?,cara_memilih_bibit,pembibitan,belum,K024,referensi_B
+Durian Matahari itu cirinya apa saja?,cara_memilih_bibit,pembibitan,belum,K024,referensi_B
+Jelaskan karakteristik durian varietas Sitokong.,cara_memilih_bibit,pembibitan,belum,K024,referensi_B
+"Selain varietas yang sudah terdaftar, varietas durian nusantara apa lagi yang mulai berkembang di daerah?",cara_memilih_bibit,pembibitan,belum,K022,referensi_B
+Apa itu durian Ripto dan Bedugol?,cara_memilih_bibit,pembibitan,belum,K022,referensi_B
+Ada nggak duren lokal lain kayak Gelapir atau Torong yang bisa ditanam?,cara_memilih_bibit,pembibitan,belum,K022,referensi_B
+Varietas durian introduksi dari Thailand dan Malaysia apa saja?,cara_memilih_bibit,pembibitan,belum,K021,referensi_B
+"Apa saja ciri durian Monthong, Chanee, dan Kanyao?",cara_memilih_bibit,pembibitan,belum,K021,referensi_B
+"Duren Musang King, Duri Hitam, sama D24 itu asalnya dari mana?",cara_memilih_bibit,pembibitan,belum,K021,referensi_B
+Bagaimana ciri durian varietas D168 dan Kop?,cara_memilih_bibit,pembibitan,belum,K021,referensi_B
+Bagaimana ciri-ciri benih durian yang bermutu?,cara_memilih_bibit,pembibitan,belum,K011,referensi_B
+Bibit durian yang bagus itu seperti apa? Dilihat dari batang dan akarnya.,cara_memilih_bibit,pembibitan,belum,K011,referensi_B
+Gimana cara bedain bibit duren yang bagus sama yang jelek?,cara_memilih_bibit,pembibitan,belum,K011,referensi_B
+Apa yang harus dicek dari bidang sambung dan akar tunggang waktu pilih bibit durian?,cara_memilih_bibit,pembibitan,belum,K011,referensi_B
+Bagaimana tanda benih durian yang sudah terlalu lama berada di pembibitan?,cara_memilih_bibit,pembibitan,belum,K011,referensi_B
+Berapa ukuran tinggi benih durian yang ideal untuk ditanam?,cara_memilih_bibit,pembibitan,belum,K019,referensi_B
+Bibit durian setinggi apa yang sebaiknya dibeli?,cara_memilih_bibit,pembibitan,belum,K019,referensi_B
+Bibit duren yang dibeli itu wadahnya sebaiknya sebesar apa?,cara_memilih_bibit,pembibitan,belum,K019,referensi_B
+Bagaimana cara membeli benih durian agar varietasnya sesuai?,cara_memilih_bibit,pembibitan,belum,K015,referensi_B
+Beli bibit durian di mana yang aman supaya tidak dipalsukan?,cara_memilih_bibit,pembibitan,belum,K015,referensi_B
+Gimana caranya biar nggak ketipu pas beli bibit duren?,cara_memilih_bibit,pembibitan,belum,K015,referensi_B
+Perlu nggak beli bibit durian dari penjual khusus varietas?,cara_memilih_bibit,pembibitan,belum,K015,referensi_B
+Apa yang dimaksud aklimatisasi pada benih durian yang dibeli dari tempat jauh?,cara_memilih_bibit,pembibitan,belum,K012,referensi_B
+"Bibit durian baru datang dari jauh, apa yang harus saya lakukan dulu sebelum ditanam?",cara_memilih_bibit,pembibitan,belum,K012,referensi_B
+Bibit duren yang dikirim jauh itu perlu diadaptasikan dulu nggak?,cara_memilih_bibit,pembibitan,belum,K012,referensi_B
+Apa yang dimaksud dengan benih durian berlabel dan bersertifikat dari BPSB?,cara_memilih_bibit,pembibitan,belum,K013,referensi_B
+"Label benih durian ada yang putih, ungu, dan biru, artinya apa?",cara_memilih_bibit,pembibitan,belum,K013,referensi_B
+Bibit duren berlabel itu bedanya apa sama yang nggak berlabel?,cara_memilih_bibit,pembibitan,belum,K013,referensi_B
+Apa perbedaan benih bersertifikat dan benih bina pada durian?,cara_memilih_bibit,pembibitan,belum,K013,referensi_B
 Berapa jumlah varietas durian yang sudah terdaftar di Kementerian Pertanian dan di mana daftar lengkapnya?,cara_memilih_bibit,pembibitan,belum,K006,referensi_A
 "Kalau mau cek durian apa saja yang sudah terdaftar resmi, lihatnya di mana?",cara_memilih_bibit,pembibitan,belum,K006,referensi_A
 Duren Petruk sama Perwira itu termasuk yang sudah terdaftar nggak?,cara_memilih_bibit,pembibitan,belum,K006,referensi_A
@@ -35,333 +41,389 @@ Apa saja spesifikasi benih durian yang layak ditanam di lapangan?,cara_memilih_b
 Bibit durian itu minimal setinggi dan seumur berapa baru boleh ditanam?,cara_memilih_bibit,pembibitan,belum,K007,referensi_A
 "Bibit duren udah dua kali keluar pucuk baru, itu udah bisa ditanam belum?",cara_memilih_bibit,pembibitan,belum,K007,referensi_A
 Bibit durian siap tanam itu batangnya harus kayak gimana?,cara_memilih_bibit,pembibitan,belum,K007,referensi_A
-Mengapa benih durian sebaiknya berasal dari sambung pucuk atau okulasi dan dari varietas terdaftar?,cara_memilih_bibit,pembibitan,belum,K002,referensi_A
-"Lebih bagus mana, bibit duren dari biji atau dari sambungan?",cara_memilih_bibit,pembibitan,belum,K002,referensi_A
-Kenapa bibit durian harus yang berlabel atau bersertifikat?,cara_memilih_bibit,pembibitan,belum,K002,referensi_A
-Mengapa durian yang langsung ditanam dari biji kurang dianjurkan?,cara_memilih_bibit,pembibitan,belum,K000,referensi_A
-Tanam durian dari biji aja kenapa hasilnya bisa beda dari pohon induknya?,cara_memilih_bibit,pembibitan,belum,K000,referensi_A
-Duren dari biji itu lama berbuahnya nggak?,cara_memilih_bibit,pembibitan,belum,K000,referensi_A
-Sebutkan hama-hama utama pada tanaman durian.,panduan_umum_penyakit,hama_penyakit,belum,K220,referensi_B
-"Apakah tupai, tikus, atau kera termasuk hama durian?",panduan_umum_penyakit,hama_penyakit,belum,K220,referensi_B
-Hama duren yang paling sering itu apa aja sih?,panduan_umum_penyakit,hama_penyakit,belum,K220,referensi_B
-Apa itu penggerek buah dan biji durian Mudaria magniplaga?,panduan_umum_penyakit,hama_penyakit,belum,K223,referensi_B
-Bagaimana siklus hidup ulat penggerek buah durian?,panduan_umum_penyakit,hama_penyakit,belum,K223,referensi_B
-Cara ngatasin ulat penggerek buah duren gimana?,panduan_umum_penyakit,hama_penyakit,belum,K223,referensi_B
-Bisakah pembungkusan buah dan perangkap cahaya dipakai untuk mengendalikan penggerek buah durian?,panduan_umum_penyakit,hama_penyakit,belum,K223,referensi_B
-Apa itu penyakit busuk akar-batang (canker) pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K217,referensi_B
-Bagaimana mengendalikan Phytophthora palmivora pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K217,referensi_B
-"Duren kena kanker batang, penanganannya gimana?",panduan_umum_penyakit,hama_penyakit,belum,K217,referensi_B
-Bagian tanaman durian apa saja yang diserang Phytophthora palmivora?,panduan_umum_penyakit,hama_penyakit,belum,K217,referensi_B
-Apa itu busuk buah Phytophthora pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K218,referensi_B
-Bagaimana pencegahan busuk buah durian sebelum dan sesudah panen?,panduan_umum_penyakit,hama_penyakit,belum,K218,referensi_B
-Cendawan apa saja yang menyebabkan busuk pada durian setelah panen?,panduan_umum_penyakit,hama_penyakit,belum,K219,referensi_B
-Bagaimana mencegah durian membusuk setelah dipanen?,panduan_umum_penyakit,hama_penyakit,belum,K219,referensi_B
-"Jenis cendawan apa yang bikin duren busuk setelah dipanen, dan gimana cara ngatasinya?",panduan_umum_penyakit,hama_penyakit,belum,K219,referensi_B
-Apa yang dimaksud dengan buah durian basah?,panduan_umum_penyakit,hama_penyakit,belum,K225,referensi_B
-Bagaimana mencegah buah durian menjadi basah dan lembek?,panduan_umum_penyakit,hama_penyakit,belum,K225,referensi_B
-Bagaimana pengendalian penggerek buah Hypoperigea leprosticta?,panduan_umum_penyakit,hama_penyakit,belum,K203,referensi_D
-Apa itu penggerek buah Hypoperigea leprosticta pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K203,referensi_D
-Apa itu penggerek bunga Prays pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K204,referensi_D
-Apa langkah pengendalian penggerek bunga Prays pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K204,referensi_D
-Ulat penggerek bunga duren itu diatasinya gimana?,panduan_umum_penyakit,hama_penyakit,belum,K204,referensi_D
-Apa itu penggerek batang Xyleutes leuconotus pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K208,referensi_D
-Bagaimana cara mengendalikan penggerek batang durian?,panduan_umum_penyakit,hama_penyakit,belum,K208,referensi_D
-Penggerek batang duren bisa dikendalikan pakai Beauveria bassiana nggak?,panduan_umum_penyakit,hama_penyakit,belum,K208,referensi_D
-Apa itu penyakit mati cabang atau ranting Upasia salmonicolor pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K202,referensi_D
-Bagaimana pengendalian mati cabang pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K202,referensi_D
-Pengendalian Upasia salmonicolor pada duren itu cabangnya dipotong atau gimana?,panduan_umum_penyakit,hama_penyakit,belum,K202,referensi_D
-Apa itu busuk akar Pythium pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K199,referensi_D
-Bagaimana mengendalikan busuk akar Pythium?,panduan_umum_penyakit,hama_penyakit,belum,K199,referensi_D
-"Akar duren busuk karena Pythium, drainasenya diapain?",panduan_umum_penyakit,hama_penyakit,belum,K199,referensi_D
-Hama atau penyakit apa saja yang biasa menyerang bunga dan tunas durian?,panduan_umum_penyakit,hama_penyakit,belum,K216,referensi_C
-Hama apa yang sering menyerang bunga dan buah durian saat pembentukan buah?,panduan_umum_penyakit,hama_penyakit,belum,K216,referensi_C
-Bunga sama tunas duren sering diserang apa aja sih?,panduan_umum_penyakit,hama_penyakit,belum,K216,referensi_C
-Apa itu sistem pengendalian hama terpadu pada budidaya durian dan kapan pestisida digunakan?,panduan_umum_penyakit,hama_penyakit,belum,K206,referensi_A
-"Pengelolaan hama durian secara kultur teknis, mekanis, biologi, dan kimia bedanya apa?",panduan_umum_penyakit,hama_penyakit,belum,K206,referensi_A
-Enam tepat dalam pakai pestisida di kebun duren itu apa saja?,panduan_umum_penyakit,hama_penyakit,belum,K206,referensi_A
-Seberapa sering kebun durian perlu dipantau untuk melihat serangan hama?,panduan_umum_penyakit,hama_penyakit,belum,K206,referensi_A
-Bagaimana mengelola penggerek buah Hypoperigea leprosticta pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K203,referensi_A
-Semut rang-rang bisa dipakai buat usir ngengat penggerek buah durian?,panduan_umum_penyakit,hama_penyakit,belum,K203,referensi_A
-Bagaimana cara mekanis mengendalikan penggerek biji durian?,panduan_umum_penyakit,hama_penyakit,belum,K209,referensi_A
-"Buah durian dibungkus plastik buat cegah penggerek, dibungkusnya kapan?",panduan_umum_penyakit,hama_penyakit,belum,K209,referensi_A
-Lampu neon putih buat nangkap ngengat penggerek biji duren caranya gimana?,panduan_umum_penyakit,hama_penyakit,belum,K209,referensi_A
-Bagaimana pengelolaan serangan penggerek bunga Prays pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K204,referensi_A
-Apa saja cara mengendalikan penggerek batang Xyleutes pada tanaman durian?,panduan_umum_penyakit,hama_penyakit,belum,K208,referensi_A
-Lubang gerekan di batang duren itu ditutup pakai apa?,panduan_umum_penyakit,hama_penyakit,belum,K208,referensi_A
-Bagaimana pengelolaan penyakit mati cabang atau ranting pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K202,referensi_A
-Cabang durian yang sakit dipotong berapa jauh dari bagian yang rusak?,panduan_umum_penyakit,hama_penyakit,belum,K202,referensi_A
-Fungisida apa yang dioles ke cabang duren yang kena jamur upas?,panduan_umum_penyakit,hama_penyakit,belum,K202,referensi_A
-Bagaimana mengelola busuk akar Pythium pada tanaman durian?,panduan_umum_penyakit,hama_penyakit,belum,K199,referensi_A
-Pohon duren yang akarnya busuk karena Pythium itu dibongkar atau diobati?,panduan_umum_penyakit,hama_penyakit,belum,K199,referensi_A
-Bagaimana syarat lokasi yang sesuai untuk kebun durian?,panduan_perawatan,pertumbuhan,belum,K187,referensi_B
-"Kondisi iklim, ketinggian, dan tanah seperti apa yang cocok buat tanam durian?",panduan_perawatan,pertumbuhan,belum,K187,referensi_B
-Lahan kayak apa sih yang cocok buat kebun duren?,panduan_perawatan,pertumbuhan,belum,K187,referensi_B
-Berapa curah hujan dan suhu yang dibutuhkan tanaman durian?,panduan_perawatan,pertumbuhan,belum,K187,referensi_B
-Mengapa analisa tanah perlu dilakukan sebelum menanam durian?,panduan_perawatan,pertumbuhan,belum,K153,referensi_B
-Apakah durian bisa ditanam di lahan yang curam atau miring?,panduan_perawatan,pertumbuhan,belum,K153,referensi_B
-"Lahan saya miring banget, bisa nggak ditanami duren?",panduan_perawatan,pertumbuhan,belum,K153,referensi_B
-Bagaimana cara membuka lahan untuk kebun durian?,panduan_perawatan,pertumbuhan,belum,K172,referensi_B
-Sisa tebangan pohon waktu buka lahan kebun durian sebaiknya diapakan?,panduan_perawatan,pertumbuhan,belum,K172,referensi_B
-"Mau buka kebun duren, lahannya diberesin gimana dulu?",panduan_perawatan,pertumbuhan,belum,K172,referensi_B
-Berapa jarak tanam durian yang dianjurkan?,panduan_perawatan,pertumbuhan,belum,K160,referensi_B
-"Jarak tanam durian itu sebaiknya berapa meter, ya?",panduan_perawatan,pertumbuhan,belum,K160,referensi_B
-Duren ditanam jarak berapa biar nggak sempit?,panduan_perawatan,pertumbuhan,belum,K160,referensi_B
-Bagaimana pola tanam segi empat dan segi tiga pada kebun durian?,panduan_perawatan,pertumbuhan,belum,K160,referensi_B
-Apakah jarak tanam durian berbeda menurut bentuk tajuknya?,panduan_perawatan,pertumbuhan,belum,K160,referensi_B
-Bagaimana cara membuat teras pada kebun durian di lahan berlereng?,panduan_perawatan,pertumbuhan,belum,K190,referensi_B
-Nanam durian di lereng itu barisannya diatur bagaimana?,panduan_perawatan,pertumbuhan,belum,K190,referensi_B
-Kebun duren di tanah miring perlu dibuat teras nggak?,panduan_perawatan,pertumbuhan,belum,K190,referensi_B
-Berapa ukuran lubang tanam yang dianjurkan untuk durian?,panduan_perawatan,pertumbuhan,belum,K163,referensi_B
-Gimana cara menggali lubang tanam durian dan tanahnya dipisah?,panduan_perawatan,pertumbuhan,belum,K163,referensi_B
-Lubang buat nanem duren digali sedalam apa?,panduan_perawatan,pertumbuhan,belum,K163,referensi_B
-Kenapa tanah atas dan tanah bawah dipisahkan saat menggali lubang tanam durian?,panduan_perawatan,pertumbuhan,belum,K163,referensi_B
-Bahan apa saja yang dicampurkan ke tanah galian sebagai pupuk dasar durian?,panduan_perawatan,pertumbuhan,belum,K184,referensi_B
-Pupuk dasar lubang tanam durian itu apa saja dan berapa lama ditunggu sebelum tanam?,panduan_perawatan,pertumbuhan,belum,K184,referensi_B
-"Sebelum tanam duren, lubangnya dikasih pupuk apa dulu?",panduan_perawatan,pertumbuhan,belum,K184,referensi_B
-Apa saja model pengairan untuk kebun durian?,panduan_perawatan,pertumbuhan,belum,K185,referensi_B
-Penyiraman kebun durian bisa pakai sprinkler atau tetes?,panduan_perawatan,pertumbuhan,belum,K185,referensi_B
-"Nyiram duren enaknya pakai cara apa, manual atau pakai sprinkler?",panduan_perawatan,pertumbuhan,belum,K185,referensi_B
-Berapa perkiraan kebutuhan air untuk satu pohon durian?,panduan_perawatan,pertumbuhan,belum,K161,referensi_B
-"Kalau kebun durian satu hektar, kebutuhan airnya kira-kira berapa?",panduan_perawatan,pertumbuhan,belum,K161,referensi_B
-"Pakai toren sama pompa buat nyiram kebun duren, caranya gimana?",panduan_perawatan,pertumbuhan,belum,K161,referensi_B
-Bagaimana contoh modifikasi irigasi tetes sederhana untuk kebun durian?,panduan_perawatan,pertumbuhan,belum,K159,referensi_B
-Ada cara sederhana nampung air hujan buat nyiram duren nggak?,panduan_perawatan,pertumbuhan,belum,K159,referensi_B
-Apa fungsi tanaman pendahulu bagi durian muda?,panduan_perawatan,pertumbuhan,belum,K188,referensi_B
-"Pisang itu ditanam dulu sebelum durian, untuk apa?",panduan_perawatan,pertumbuhan,belum,K188,referensi_B
-Duren muda perlu ditanami pisang dulu nggak?,panduan_perawatan,pertumbuhan,belum,K188,referensi_B
-Tanaman apa saja yang dapat ditumpangsarikan di kebun durian muda?,panduan_perawatan,pertumbuhan,belum,K192,referensi_B
-Penutup tanah yang cocok untuk kebun durian apa saja?,panduan_perawatan,pertumbuhan,belum,K192,referensi_B
-Di sela-sela duren muda boleh ditanami jagung atau kacang nggak?,panduan_perawatan,pertumbuhan,belum,K192,referensi_B
-Kapan waktu yang tepat untuk menanam bibit durian?,panduan_perawatan,pertumbuhan,belum,K194,referensi_B
-"Nanam durian sebaiknya pagi atau sore, dan musim apa?",panduan_perawatan,pertumbuhan,belum,K194,referensi_B
-Bagusnya nanem duren itu kapan sih?,panduan_perawatan,pertumbuhan,belum,K194,referensi_B
-Bagaimana langkah-langkah menanam bibit durian dari polybag ke lubang tanam?,panduan_perawatan,pertumbuhan,belum,K162,referensi_B
-"Cara menanam durian dari polybag itu bagaimana, posisi bidang sambungnya di mana?",panduan_perawatan,pertumbuhan,belum,K162,referensi_B
-Gimana sih cara nanem bibit duren yang bener?,panduan_perawatan,pertumbuhan,belum,K162,referensi_B
-"Setelah durian ditanam di lubang tanam, perawatan awalnya apa saja?",panduan_perawatan,pertumbuhan,belum,K162,referensi_B
-Kapan naungan diperlukan pada tanaman durian muda dan apa bahan yang dapat digunakan?,panduan_perawatan,pertumbuhan,belum,K167,referensi_B
-"Tanaman durian muda di kebun perlu dikasih naungan nggak, pakai apa?",panduan_perawatan,pertumbuhan,belum,K167,referensi_B
-Buat neduhin duren yang baru ditanam bisa pakai paranet atau daun kelapa?,panduan_perawatan,pertumbuhan,belum,K167,referensi_B
-Bagaimana cara memangkas tanaman durian muda?,panduan_perawatan,pertumbuhan,belum,K171,referensi_B
-Kapan durian muda mulai dipangkas dan cabang mana yang dibuang?,panduan_perawatan,pertumbuhan,belum,K171,referensi_B
-"Duren masih kecil perlu dipangkas nggak, tunas air itu diapakan?",panduan_perawatan,pertumbuhan,belum,K171,referensi_B
-Bahan apa yang dapat dioleskan pada bekas pemangkasan durian?,panduan_perawatan,pertumbuhan,belum,K181,referensi_B
-Bekas pangkasan durian perlu diolesi supaya tidak kena jamur?,panduan_perawatan,pertumbuhan,belum,K181,referensi_B
-"Habis motong cabang duren, lukanya dikasih apa?",panduan_perawatan,pertumbuhan,belum,K181,referensi_B
-Bagaimana cara memangkas pohon durian dewasa?,panduan_perawatan,pertumbuhan,belum,K170,referensi_B
-"Pohon durian yang sudah besar dipangkas supaya sinar matahari masuk, caranya bagaimana?",panduan_perawatan,pertumbuhan,belum,K170,referensi_B
-"Duren udah gede daunnya rimbun banget, mangkasnya gimana?",panduan_perawatan,pertumbuhan,belum,K170,referensi_B
-Apa yang dimaksud dengan topping tajuk pada durian?,panduan_perawatan,pertumbuhan,belum,K191,referensi_B
-Bagaimana cara melakukan topping supaya pohon durian tidak terlalu tinggi?,panduan_perawatan,pertumbuhan,belum,K191,referensi_B
-"Duren udah ketinggian, bisa dipotong pucuknya nggak?",panduan_perawatan,pertumbuhan,belum,K191,referensi_B
-Apakah topping membuat cabang durian jadi melebar?,panduan_perawatan,pertumbuhan,belum,K191,referensi_B
-Apa manfaat pemberian mulsa pada kebun durian saat kemarau?,panduan_perawatan,pertumbuhan,belum,K166,referensi_B
-Mulsa untuk durian bisa pakai jerami atau sekam?,panduan_perawatan,pertumbuhan,belum,K166,referensi_B
-"Biar tanah duren nggak kering pas kemarau, dimulsa pakai apa?",panduan_perawatan,pertumbuhan,belum,K166,referensi_B
-Kapan pupuk NPK mulai diberikan pada tanaman durian?,panduan_perawatan,pertumbuhan,belum,K174,referensi_B
-"Durian tahun ketiga dipupuk NPK bersama kompos dan kapur dolomit, caranya bagaimana?",panduan_perawatan,pertumbuhan,belum,K174,referensi_B
-Bagaimana menentukan dosis pupuk durian umur empat sampai sepuluh tahun?,panduan_perawatan,pertumbuhan,belum,K157,referensi_B
-"Dosis pupuk durian dihitung dari ukuran batang, bagaimana caranya?",panduan_perawatan,pertumbuhan,belum,K157,referensi_B
-Duren umur lima tahun dipupuk berapa banyak?,panduan_perawatan,pertumbuhan,belum,K157,referensi_B
-Bagaimana dasar penentuan pupuk untuk pohon durian di atas sepuluh tahun?,panduan_perawatan,pertumbuhan,belum,K183,referensi_B
-"Pupuk pohon durian yang sudah tua dihitung dari hasil panen, bagaimana?",panduan_perawatan,pertumbuhan,belum,K183,referensi_B
-Bagaimana langkah pengelolaan bunga durian?,panduan_perawatan,pertumbuhan,belum,K178,referensi_B
-"Bunga durian yang terlalu banyak perlu dijarangkan, bagaimana caranya?",panduan_perawatan,pertumbuhan,belum,K178,referensi_B
-"Duren lagi berbunga, apa aja yang perlu dilakuin?",panduan_perawatan,pertumbuhan,belum,K178,referensi_B
-Perlu nggak menyemprot pupuk daun waktu duren berbunga?,panduan_perawatan,pertumbuhan,belum,K178,referensi_B
-Bagaimana pengelolaan bakal buah durian?,panduan_perawatan,pertumbuhan,belum,K177,referensi_B
-Bakal buah durian yang tidak normal dibuang atau dibiarkan?,panduan_perawatan,pertumbuhan,belum,K177,referensi_B
-"Duren udah mulai jadi bakal buah, apa yang harus dilakukan?",panduan_perawatan,pertumbuhan,belum,K177,referensi_B
-Bagaimana cara pembungkusan buah durian?,panduan_perawatan,pertumbuhan,belum,K177,referensi_B
-Bagaimana cara menentukan umur panen durian?,panduan_perawatan,pertumbuhan,belum,K193,referensi_B
-Durian dipanen berapa hari setelah bunga mekar?,panduan_perawatan,pertumbuhan,belum,K193,referensi_B
-Berapa lama duren dari bunga sampai bisa dipanen?,panduan_perawatan,pertumbuhan,belum,K193,referensi_B
-Apa saja ciri buah durian yang sudah matang?,panduan_perawatan,pertumbuhan,belum,K156,referensi_B
-Gimana cara tahu durian udah masak di pohon?,panduan_perawatan,pertumbuhan,belum,K156,referensi_B
-"Duren udah matang apa belum, dilihat dari mana?",panduan_perawatan,pertumbuhan,belum,K156,referensi_B
-"Bunyi ""kedung"" saat buah durian dipukul menandakan apa pada kematangan buahnya?",panduan_perawatan,pertumbuhan,belum,K156,referensi_B
-Bagaimana teknik memotong tangkai buah durian saat panen?,panduan_perawatan,pertumbuhan,belum,K189,referensi_B
-Panen durian dari pohon itu butuh berapa orang dan alatnya apa?,panduan_perawatan,pertumbuhan,belum,K189,referensi_B
-Cara metik duren biar nggak jatuh gimana?,panduan_perawatan,pertumbuhan,belum,K189,referensi_B
-Bagaimana pembagian kelas mutu atau grade buah durian?,panduan_perawatan,pertumbuhan,belum,K186,referensi_B
-"Apa syarat durian masuk grade A, B, dan C?",panduan_perawatan,pertumbuhan,belum,K186,referensi_B
-Duren afkir itu yang kayak apa?,panduan_perawatan,pertumbuhan,belum,K186,referensi_B
-Bagaimana cara mengemas buah durian untuk dipasarkan?,panduan_perawatan,pertumbuhan,belum,K180,referensi_B
-Buah durian afkir bisa dimanfaatkan jadi apa?,panduan_perawatan,pertumbuhan,belum,K180,referensi_B
-Gimana cara ngemas duren buat dikirim?,panduan_perawatan,pertumbuhan,belum,K180,referensi_B
-Apa yang dimaksud dengan produksi durian in-off season?,panduan_perawatan,pertumbuhan,belum,K128,referensi_C
-Bagaimana cara membuat durian berbuah di luar musim?,panduan_perawatan,pertumbuhan,belum,K128,referensi_C
-"Duren bisa dibuat berbuah di luar musim nggak, caranya gimana?",panduan_perawatan,pertumbuhan,belum,K128,referensi_C
-Sarana apa saja yang dibutuhkan untuk produksi durian in-off season?,panduan_perawatan,pertumbuhan,belum,K144,referensi_C
-"Buat bikin duren berbuah di luar musim, butuh alat dan bangunan apa aja?",panduan_perawatan,pertumbuhan,belum,K144,referensi_C
-Bagaimana pemangkasan pemeliharaan pada tanaman durian?,panduan_perawatan,pertumbuhan,belum,K133,referensi_C
-Ranting duren yang nggak produktif dipangkas gimana?,panduan_perawatan,pertumbuhan,belum,K133,referensi_C
-Bagaimana cara membentuk cabang produksi durian yang bersudut lebar dan kokoh?,panduan_perawatan,pertumbuhan,belum,K125,referensi_C
-"Cabang durian bisa diarahkan pakai tali atau pemberat, bagaimana caranya?",panduan_perawatan,pertumbuhan,belum,K125,referensi_C
-"Biar cabang duren melebar, ditarik pakai patok boleh nggak?",panduan_perawatan,pertumbuhan,belum,K125,referensi_C
-Apa perbedaan durian early-season dan late-season?,panduan_perawatan,pertumbuhan,belum,K140,referensi_C
-Apa yang dimaksud pergeseran waktu panen durian?,panduan_perawatan,pertumbuhan,belum,K140,referensi_C
-Bagaimana menilai kesiapan tanaman durian sebelum perlakuan pembungaan?,panduan_perawatan,pertumbuhan,belum,K124,referensi_C
-Perlu nggak mencatat data musim sebelumnya sebelum merangsang durian berbunga?,panduan_perawatan,pertumbuhan,belum,K124,referensi_C
-Duren siap dirangsang berbunga itu dilihat dari mana?,panduan_perawatan,pertumbuhan,belum,K124,referensi_C
-Bagaimana cara memelihara bunga durian agar tidak gugur?,panduan_perawatan,pertumbuhan,belum,K126,referensi_C
-Apa yang perlu dilakukan untuk menjaga bunga durian dari serangan hama?,panduan_perawatan,pertumbuhan,belum,K126,referensi_C
-Bagaimana tahapan perkembangan kuncup bunga durian sampai bunga pentol?,panduan_perawatan,pertumbuhan,belum,K123,referensi_C
-Apa saja yang dilakukan saat bunga durian masih fase pentol?,panduan_perawatan,pertumbuhan,belum,K123,referensi_C
-Bagaimana cara melakukan penyerbukan buatan pada bunga durian?,panduan_perawatan,pertumbuhan,belum,K094,referensi_C
-Kapan waktu penyerbukan bunga durian dan apa yang diamati?,panduan_perawatan,pertumbuhan,belum,K094,referensi_C
-"Penyerbukan duren dibantu manual bisa nggak, kapan waktunya?",panduan_perawatan,pertumbuhan,belum,K094,referensi_C
-Bagaimana pemeliharaan buah durian dari pembesaran hingga pemasakan?,panduan_perawatan,pertumbuhan,belum,K134,referensi_C
-"Pas buah durian lagi diisi daging, pemupukannya bagaimana?",panduan_perawatan,pertumbuhan,belum,K134,referensi_C
-"Duren lagi gede-gedenya buahnya, dirawat gimana?",panduan_perawatan,pertumbuhan,belum,K134,referensi_C
-Apa yang perlu diamati saat buah durian memasuki fase pemasakan?,panduan_perawatan,pertumbuhan,belum,K134,referensi_C
-Bagaimana pemangkasan pemeliharaan pada durian setelah panen?,panduan_perawatan,pertumbuhan,belum,K133,referensi_C
-Sisa pangkasan durian dibuang atau dikomposkan?,panduan_perawatan,pertumbuhan,belum,K133,referensi_C
-Cabang duren mana yang dipangkas habis panen?,panduan_perawatan,pertumbuhan,belum,K133,referensi_C
-Kapan dan bagaimana pemupukan pemulihan durian dilakukan setelah panen?,panduan_perawatan,pertumbuhan,belum,K136,referensi_C
-"Dosis pupuk durian setelah panen dilihat dari lingkar batang, bagaimana?",panduan_perawatan,pertumbuhan,belum,K136,referensi_C
-Duren habis panen dipupuk pakai apa aja?,panduan_perawatan,pertumbuhan,belum,K136,referensi_C
-Apakah durian introduksi dan durian nusantara dipupuk pemulihan pada waktu yang sama?,panduan_perawatan,pertumbuhan,belum,K136,referensi_C
-Apa urutan kegiatan pemupukan pemulihan pada durian?,panduan_perawatan,pertumbuhan,belum,K150,referensi_C
-Ngasih pupuk pemulihan duren itu langkahnya apa aja?,panduan_perawatan,pertumbuhan,belum,K150,referensi_C
-Bagaimana karakteristik lahan rawa untuk pengembangan durian?,panduan_perawatan,pertumbuhan,belum,K066,referensi_D
-Lahan rawa untuk durian itu dibagi jadi tipe apa saja menurut luapan airnya?,panduan_perawatan,pertumbuhan,belum,K066,referensi_D
-Tanah rawa lebak dangkal bisa ditanami duren nggak?,panduan_perawatan,pertumbuhan,belum,K066,referensi_D
-Apa yang dimaksud dengan sistem surjan pada lahan rawa?,panduan_perawatan,pertumbuhan,belum,K107,referensi_D
-Bagaimana cara membuat guludan atau tukungan untuk durian di lahan rawa?,panduan_perawatan,pertumbuhan,belum,K107,referensi_D
-Nanem duren di rawa pakai surjan itu gimana caranya?,panduan_perawatan,pertumbuhan,belum,K107,referensi_D
-Bagaimana memelihara surjan agar tetap baik untuk kebun durian?,panduan_perawatan,pertumbuhan,belum,K107,referensi_D
-Bagaimana pengaturan tata air makro pada lahan rawa untuk durian?,panduan_perawatan,pertumbuhan,belum,K113,referensi_D
-Apa beda sistem aliran satu arah dan dua arah di lahan rawa untuk kebun durian?,panduan_perawatan,pertumbuhan,belum,K113,referensi_D
-Bagaimana pengelolaan air tingkat tersier di kebun durian lahan rawa?,panduan_perawatan,pertumbuhan,belum,K114,referensi_D
-Apa itu sistem tabat di kebun durian lahan rawa?,panduan_perawatan,pertumbuhan,belum,K114,referensi_D
-Bahan pembenah tanah apa yang digunakan untuk durian di lahan rawa?,panduan_perawatan,pertumbuhan,belum,K060,referensi_D
-Bagaimana menentukan kebutuhan kapur untuk durian di lahan rawa?,panduan_perawatan,pertumbuhan,belum,K060,referensi_D
-"Tanah rawa asam buat duren, dikasih kapur atau dolomit gimana?",panduan_perawatan,pertumbuhan,belum,K060,referensi_D
-Jenis pupuk apa yang dibutuhkan tanaman durian di lahan rawa?,panduan_perawatan,pertumbuhan,belum,K064,referensi_D
-Pupuk makro dan mikro untuk durian itu apa saja?,panduan_perawatan,pertumbuhan,belum,K064,referensi_D
-Duren perlu analisa tanah dulu sebelum dipupuk nggak?,panduan_perawatan,pertumbuhan,belum,K064,referensi_D
-Bagaimana cara penyiangan gulma pada durian muda dan dewasa?,panduan_perawatan,pertumbuhan,belum,K095,referensi_D
-Penyiangan gulma di kebun durian pakai herbisida atau mesin potong rumput?,panduan_perawatan,pertumbuhan,belum,K095,referensi_D
-Bagaimana tahapan penjarangan bunga dan bakal buah durian?,panduan_perawatan,pertumbuhan,belum,K091,referensi_D
-Untuk apa bunga dan bakal buah durian dijarangkan?,panduan_perawatan,pertumbuhan,belum,K091,referensi_D
-Bagaimana persiapan dan kriteria panen durian?,panduan_perawatan,pertumbuhan,belum,K081,referensi_D
-Panen jatuhan dan panen petik durian caranya bagaimana?,panduan_perawatan,pertumbuhan,belum,K081,referensi_D
-Seperti apa struktur dan tingkat keasaman tanah yang baik untuk budidaya durian?,panduan_perawatan,pertumbuhan,belum,K111,referensi_A
-"Tanah yang bagus buat durian itu yang gimana, gembur atau berlempung?",panduan_perawatan,pertumbuhan,belum,K111,referensi_A
-"Air buat nyiram duren sebaiknya dari mana, sumur atau sungai?",panduan_perawatan,pertumbuhan,belum,K111,referensi_A
-Mengapa analisis tanah dan air dianjurkan sebelum menanam durian?,panduan_perawatan,pertumbuhan,belum,K111,referensi_A
-Pada ketinggian tempat berapa tanaman durian dapat tumbuh optimal?,panduan_perawatan,pertumbuhan,belum,K068,referensi_A
-Lahan miring segini masih bisa ditanami duren atau harus dibuat teras?,panduan_perawatan,pertumbuhan,belum,K068,referensi_A
-Jenis tanah apa saja yang cocok untuk tanaman durian?,panduan_perawatan,pertumbuhan,belum,K065,referensi_A
-Tanah Andosol sama Podsolik Merah Kuning bisa dipakai buat durian nggak?,panduan_perawatan,pertumbuhan,belum,K065,referensi_A
-"Tanah di kebun saya merah kekuningan, kalau ditanami duren perlu diapain?",panduan_perawatan,pertumbuhan,belum,K065,referensi_A
-Jenis tanah mana yang memerlukan dolomit lebih banyak untuk budidaya durian?,panduan_perawatan,pertumbuhan,belum,K065,referensi_A
-"Berapa pilihan jarak tanam durian untuk lahan kering, lahan miring, dan lahan basah?",panduan_perawatan,pertumbuhan,belum,K063,referensi_A
-Jarak tanam durian yang biasa dipakai di kebun itu berapa meter?,panduan_perawatan,pertumbuhan,belum,K063,referensi_A
-"Duren ditanam rapat atau jarang, mana yang dianjurkan buku lapang?",panduan_perawatan,pertumbuhan,belum,K063,referensi_A
-Bagaimana ukuran lubang tanam durian untuk tanah gembur dan tanah berlempung?,panduan_perawatan,pertumbuhan,belum,K119,referensi_A
-"Waktu gali lubang tanam durian, tanah atas dan bawahnya dipisah nggak?",panduan_perawatan,pertumbuhan,belum,K119,referensi_A
-Lubang tanam duren dibiarkan terbuka dulu berapa hari sebelum ditanami?,panduan_perawatan,pertumbuhan,belum,K119,referensi_A
-Pupuk apa saja yang dicampurkan ke tanah galian sebelum lubang tanam durian ditutup?,panduan_perawatan,pertumbuhan,belum,K061,referensi_A
-Kenapa lubang tanam duren dikasih agen hayati sebelum ditanam?,panduan_perawatan,pertumbuhan,belum,K061,referensi_A
-Bagaimana cara menyimpan dan merawat benih durian sementara sebelum ditanam?,panduan_perawatan,pertumbuhan,belum,K097,referensi_A
-Bibit durian yang belum sempat ditanam sebaiknya ditaruh di mana?,panduan_perawatan,pertumbuhan,belum,K097,referensi_A
-Bibit duren perlu dibiasakan dulu dengan tempat baru sebelum ditanam?,panduan_perawatan,pertumbuhan,belum,K097,referensi_A
-Kapan benih durian di polibag perlu dipupuk selama menunggu waktu tanam?,panduan_perawatan,pertumbuhan,belum,K097,referensi_A
-Pada musim apa benih durian paling baik ditanam di kebun?,panduan_perawatan,pertumbuhan,belum,K121,referensi_A
-Kenapa nanam durian sebaiknya sore hari dan awal musim hujan?,panduan_perawatan,pertumbuhan,belum,K121,referensi_A
-Pucuk bibit duren waktu ditanam diarahkan ke mana?,panduan_perawatan,pertumbuhan,belum,K121,referensi_A
-Bagaimana cara membuka polibag dan menimbun benih durian yang benar?,panduan_perawatan,pertumbuhan,belum,K077,referensi_A
-"Waktu nanam bibit durian, polibagnya dibuka gimana biar akarnya nggak rusak?",panduan_perawatan,pertumbuhan,belum,K077,referensi_A
-Pangkal batang duren yang baru ditanam ditimbun setinggi apa?,panduan_perawatan,pertumbuhan,belum,K077,referensi_A
-Kapan benih durian yang baru ditanam perlu diberi ajir dan naungan sementara?,panduan_perawatan,pertumbuhan,belum,K059,referensi_A
-Bibit duren yang masih lemah perlu dipasangi ajir nggak?,panduan_perawatan,pertumbuhan,belum,K059,referensi_A
-Mulsa jerami di sekitar batang durian muda itu gunanya apa?,panduan_perawatan,pertumbuhan,belum,K059,referensi_A
-Ada berapa cara memberikan pupuk pada tanaman durian dan bagaimana masing-masing dilakukan?,panduan_perawatan,pertumbuhan,belum,K062,referensi_A
-"Pupuk durian ditabur di mana, di dekat batang atau di bawah tajuk terluar?",panduan_perawatan,pertumbuhan,belum,K062,referensi_A
-Kenapa pupuk duren sebaiknya yang jenis nitrat kalau ditabur?,panduan_perawatan,pertumbuhan,belum,K062,referensi_A
-Pupuk apa yang diberikan pada durian yang belum berproduksi menurut Buku Lapang?,panduan_perawatan,pertumbuhan,belum,K105,referensi_A
-Pupuk kandang buat durian muda dikasih kapan setelah tanam?,panduan_perawatan,pertumbuhan,belum,K105,referensi_A
-"Berapa kebutuhan hara nitrogen, fosfor, dan kalium tanaman durian menurut umurnya?",panduan_perawatan,pertumbuhan,belum,K067,referensi_A
-Tabel kebutuhan hara durian per tahun itu dibagi berdasarkan apa?,panduan_perawatan,pertumbuhan,belum,K067,referensi_A
-Bagaimana cara menyiangi gulma pada tanaman durian muda dan tanaman dewasa?,panduan_perawatan,pertumbuhan,belum,K096,referensi_A
-Boleh nggak pakai herbisida buat bersihin rumput di kebun durian?,panduan_perawatan,pertumbuhan,belum,K096,referensi_A
-Rumput di bawah pohon duren dewasa enaknya dibabat pakai apa?,panduan_perawatan,pertumbuhan,belum,K096,referensi_A
-Apa tujuan topping dan kapan topping dilakukan pada tanaman durian?,panduan_perawatan,pertumbuhan,belum,K116,referensi_A
-Topping durian muda dan topping durian yang sudah lama berproduksi itu bedanya apa?,panduan_perawatan,pertumbuhan,belum,K116,referensi_A
-Pucuk duren yang dipotong itu ditutup pakai apa biar nggak busuk?,panduan_perawatan,pertumbuhan,belum,K116,referensi_A
-Bagaimana ketentuan penyiraman tanaman durian saat tidak ada hujan?,panduan_perawatan,pertumbuhan,belum,K120,referensi_A
-Kapan durian sebaiknya tidak disiram supaya bisa berbunga?,panduan_perawatan,pertumbuhan,belum,K120,referensi_A
-Nyiram duren enaknya pagi atau sore?,panduan_perawatan,pertumbuhan,belum,K120,referensi_A
-Kapan dan bagaimana penyerbukan buatan pada bunga durian dilakukan?,panduan_perawatan,pertumbuhan,belum,K094,referensi_A
-Serbuk sari durian kalau belum dipakai disimpan di mana?,panduan_perawatan,pertumbuhan,belum,K094,referensi_A
-Kawin buatan bunga duren itu malam jam berapa?,panduan_perawatan,pertumbuhan,belum,K094,referensi_A
-"Menurut Buku Lapang, berapa bunga dan bakal buah yang dipertahankan saat penjarangan durian?",panduan_perawatan,pertumbuhan,belum,K091,referensi_A
-Satu dompol durian sebaiknya disisakan berapa bunga atau buah?,panduan_perawatan,pertumbuhan,belum,K091,referensi_A
-Buah duren di ujung cabang itu dibuang atau dibiarkan?,panduan_perawatan,pertumbuhan,belum,K091,referensi_A
-Apa saja perawatan yang dilakukan pada bunga dan bakal buah durian?,panduan_perawatan,pertumbuhan,belum,K099,referensi_A
-"Kalau pas bunga durian mekar turun hujan, apa yang harus disemprot?",panduan_perawatan,pertumbuhan,belum,K099,referensi_A
-Pupuk daun boron buat duren disemprotkan sampai kapan?,panduan_perawatan,pertumbuhan,belum,K099,referensi_A
-Persiapan apa yang dilakukan menjelang panen durian?,panduan_perawatan,pertumbuhan,belum,K101,referensi_A
-Buah durian diikat ke cabang itu gunanya apa?,panduan_perawatan,pertumbuhan,belum,K101,referensi_A
-Apa perbedaan panen jatuhan dan panen petik pada durian?,panduan_perawatan,pertumbuhan,belum,K081,referensi_A
-"Kalau panen petik, tangkai durian dipotong di bagian mana?",panduan_perawatan,pertumbuhan,belum,K081,referensi_A
-Panen duren jam berapa yang dianjurkan?,panduan_perawatan,pertumbuhan,belum,K081,referensi_A
-Bagaimana tahapan penanganan pasca panen buah durian?,panduan_perawatan,pertumbuhan,belum,K089,referensi_A
-Label di kemasan durian itu isinya apa saja?,panduan_perawatan,pertumbuhan,belum,K089,referensi_A
-Duren habis dipanen dibersihkan pakai apa biar nggak lecet?,panduan_perawatan,pertumbuhan,belum,K089,referensi_A
-Apa yang dimaksud dengan top working pada tanaman durian dan apa kelebihannya?,panduan_perawatan,pertumbuhan,belum,K115,referensi_A
-Durian tua yang produksinya turun bisa diremajakan tanpa ditebang?,panduan_perawatan,pertumbuhan,belum,K115,referensi_A
-Nyambung duren tua dengan sambung sisip itu langkahnya gimana?,panduan_perawatan,pertumbuhan,belum,K115,referensi_A
-"Daun bibit durian yang baru dikirim dari jauh gugur pada minggu pertama, apakah itu normal?",identifikasi_gejala,hama_penyakit,belum,K051,referensi_B
-"Bibit durian saya daunnya rontok setelah dikirim, kenapa?",identifikasi_gejala,hama_penyakit,belum,K051,referensi_B
-"Bibit duren baru nyampe daunnya pada rontok, kenapa ya?",identifikasi_gejala,hama_penyakit,belum,K051,referensi_B
-"Kulit buah durian berlubang dan ada kotoran ulat yang keluar, apa penyebabnya?",identifikasi_gejala,hama_penyakit,belum,K055,referensi_B
-"Kalau durian dibelah ada ulat berwarna merah keunguan, itu kenapa?",identifikasi_gejala,hama_penyakit,belum,K055,referensi_B
-"Duren saya ada lubang kecil di kulitnya, keluar kotoran, kenapa ya?",identifikasi_gejala,hama_penyakit,belum,K055,referensi_B
-"Daun muda durian rusak dan tertutup lapisan hitam seperti jelaga, apa penyebabnya?",identifikasi_gejala,hama_penyakit,belum,K052,referensi_B
-"Daun durian yang terserang berat jadi mati dan gugur, itu karena apa?",identifikasi_gejala,hama_penyakit,belum,K052,referensi_B
-"Daun duren mudanya hitam-hitam kayak jelaga, kenapa sih?",identifikasi_gejala,hama_penyakit,belum,K052,referensi_B
-"Ada kutu bulat putih berkelompok di daun, bunga, dan buah durian, itu hama apa?",identifikasi_gejala,hama_penyakit,belum,K054,referensi_B
-"Buah dan bunga durian tertutup jelaga hitam, penyebabnya apa?",identifikasi_gejala,hama_penyakit,belum,K054,referensi_B
-"Duren saya banyak kutu putih bergerombol, itu apa dan bahayanya apa?",identifikasi_gejala,hama_penyakit,belum,K054,referensi_B
-"Pucuk durian pertumbuhannya terhambat dan bunga atau buah mudanya rontok, kenapa ya?",identifikasi_gejala,hama_penyakit,belum,K034,referensi_D
-"Duren pucuknya nggak tumbuh bagus, bunga sama buah mudanya rontok, kenapa?",identifikasi_gejala,hama_penyakit,belum,K034,referensi_D
-"Daun durian layu lalu rontok dan kulit batang mengering, kemungkinan penyakit apa?",identifikasi_gejala,hama_penyakit,belum,K053,referensi_B
-"Pohon durian saya tiba-tiba mengering dan mati, apa penyebabnya?",identifikasi_gejala,hama_penyakit,belum,K053,referensi_B
-"Pada batang durian terdapat luka basah berlendir berwarna merah, penyakit apa itu?",identifikasi_gejala,hama_penyakit,belum,K056,referensi_B
-"Kulit batang durian membusuk sampai kayunya kelihatan cokelat kemerahan, kenapa?",identifikasi_gejala,hama_penyakit,belum,K056,referensi_B
-"Batang duren keluar lendir merah, itu kenapa ya?",identifikasi_gejala,hama_penyakit,belum,K056,referensi_B
-"Daun durian menguning lalu gugur dan akarnya membusuk kehitaman, apa penyebabnya?",identifikasi_gejala,hama_penyakit,belum,K023,referensi_D
-"Kulit batang durian mengeluarkan cairan kental cokelat kemerahan, kenapa?",identifikasi_gejala,hama_penyakit,belum,K023,referensi_D
-"Ujung buah durian membusuk dan keluar miselium putih, itu penyakit apa?",identifikasi_gejala,hama_penyakit,belum,K057,referensi_B
-"Pucuk buah duren busuk terus ada jamur putihnya, kenapa ya?",identifikasi_gejala,hama_penyakit,belum,K057,referensi_B
-"Setelah hujan deras sebelum panen, daging durian jadi lembek dan berair, kenapa?",identifikasi_gejala,hama_penyakit,belum,K049,referensi_B
-"Duren dagingnya lembek dan berair, itu kenapa ya?",identifikasi_gejala,hama_penyakit,belum,K049,referensi_B
-"Buah durian saya rusak digigit binatang, itu hama apa?",identifikasi_gejala,hama_penyakit,belum,K047,referensi_B
-"Buah duren rontok dan busuk, di dalamnya ada larva yang sampai ke biji, itu kenapa?",identifikasi_gejala,hama_penyakit,belum,K031,referensi_D
-"Kulit pangkal akar durian di atas tanah berwarna cokelat dan membusuk, penyakit apa itu?",identifikasi_gejala,hama_penyakit,belum,K033,referensi_D
-"Ujung cabang durian sakit lalu tumbuh tunas dari cabang di bawahnya, itu kenapa?",identifikasi_gejala,hama_penyakit,belum,K033,referensi_D
-"Daun durian berwarna hijau pucat, kekurangan unsur hara apa?",identifikasi_gejala,hama_penyakit,belum,K041,referensi_C
-"Daun durian kuning merata, apa penyebabnya?",identifikasi_gejala,hama_penyakit,belum,K041,referensi_C
-"Tepi daun duren kering, itu kurang apa ya?",identifikasi_gejala,hama_penyakit,belum,K041,referensi_C
-"Daun tua durian kuning tidak rata, apa kekurangan haranya?",identifikasi_gejala,hama_penyakit,belum,K041,referensi_C
-"Daun durian renyah dan berbunyi 'krek' saat ditekuk, apa artinya?",identifikasi_gejala,hama_penyakit,belum,K041,referensi_C
-"Daun duren rontok sebelum tua, kenapa?",identifikasi_gejala,hama_penyakit,belum,K041,referensi_C
-"Buah durian pada musim sebelumnya rasanya hambar, kemungkinan kekurangan unsur apa?",identifikasi_gejala,hama_penyakit,belum,K040,referensi_C
-"Daging buah durian tidak pulen dan datar, kurang hara apa?",identifikasi_gejala,hama_penyakit,belum,K040,referensi_C
-"Duren baunya kurang wangi, itu kurang apa ya?",identifikasi_gejala,hama_penyakit,belum,K040,referensi_C
-"Daging buah durian menghitam seperti terbakar, kekurangan unsur apa?",identifikasi_gejala,hama_penyakit,belum,K040,referensi_C
-"Buah durian lembek dan berwarna pucat, apa penyebabnya?",identifikasi_gejala,hama_penyakit,belum,K040,referensi_C
-"Calon bunga durian tidak muncul setelah perlakuan pembungaan, apa artinya?",identifikasi_gejala,hama_penyakit,belum,K039,referensi_C
-"Udah dirangsang tapi duren nggak keluar calon bunga, kenapa ya?",identifikasi_gejala,hama_penyakit,belum,K039,referensi_C
-"Tangkai bunga durian gugur, apa penyebabnya?",identifikasi_gejala,hama_penyakit,belum,K044,referensi_C
-"Bunga durian saya rontok terus, kenapa ya?",identifikasi_gejala,hama_penyakit,belum,K044,referensi_C
-Kenapa bunga duren pada gugur?,identifikasi_gejala,hama_penyakit,belum,K044,referensi_C
-"Benang sari bunga durian layu dan tertelungkup ke bawah, kenapa?",identifikasi_gejala,hama_penyakit,belum,K037,referensi_C
-"Bunga durian membusuk setelah terkena hujan saat mekar, apa yang harus dilakukan?",identifikasi_gejala,hama_penyakit,belum,K022,referensi_A
-"Bunga duren pada busuk habis hujan, itu kenapa ya?",identifikasi_gejala,hama_penyakit,belum,K022,referensi_A
+Berapa kelebihan jumlah benih durian yang sebaiknya disiapkan sebagai cadangan penyulaman?,cara_memilih_bibit,pembibitan,belum,K005,referensi_A
+"Beli bibit durian sebanyak lubang tanam aja cukup, atau perlu lebihan?",cara_memilih_bibit,pembibitan,belum,K005,referensi_A
+"Kalau ada bibit duren yang mati, perlu nyiapin bibit cadangan berapa persen?",cara_memilih_bibit,pembibitan,belum,K005,referensi_A
+Bagaimana memilih biji durian yang akan dijadikan batang bawah?,cara_memilih_bibit,pembibitan,belum,K028,referensi_F
+Biji durian yang bagus buat batang bawah itu ciri-cirinya apa?,cara_memilih_bibit,pembibitan,belum,K028,referensi_F
+"Ambil biji duren buat batang bawah, dari pohon yang umurnya berapa?",cara_memilih_bibit,pembibitan,belum,K028,referensi_F
+Apa perbedaan tahapan sambung pucuk dan okulasi pada bibit durian?,cara_memilih_bibit,pembibitan,belum,K029,referensi_F
+Sambung pucuk durian dimulai dengan memotong batang bawah di bagian mana?,cara_memilih_bibit,pembibitan,belum,K029,referensi_F
+Tali ikatan sambungan duren itu boleh dibuka kapan?,cara_memilih_bibit,pembibitan,belum,K029,referensi_F
+Aspek apa saja yang menentukan mutu bibit durian yang baik?,cara_memilih_bibit,pembibitan,belum,K025,referensi_F
+Bibit durian bermutu itu dinilai dari sisi apa saja?,cara_memilih_bibit,pembibitan,belum,K025,referensi_F
+Bibit duren yang bagus itu dilihat dari segi apa aja?,cara_memilih_bibit,pembibitan,belum,K025,referensi_F
+Pada umur berapa kecambah biji durian dipindahkan ke polibag?,cara_memilih_bibit,pembibitan,belum,K032,referensi_F
+Kecambah durian dipindah ke polibag setelah berapa minggu?,cara_memilih_bibit,pembibitan,belum,K032,referensi_F
+Bagaimana kriteria fisik bibit durian okulasi yang siap ditanam di kebun?,cara_memilih_bibit,pembibitan,belum,K011,referensi_H
+Diameter batang bibit durian yang siap ke kebun itu sebaiknya berapa?,cara_memilih_bibit,pembibitan,belum,K011,referensi_H
+Bibit duren okulasi umur berapa bulan baru bagus dibawa ke kebun?,cara_memilih_bibit,pembibitan,belum,K011,referensi_H
+Perakaran bibit durian yang bagus itu seperti apa?,cara_memilih_bibit,pembibitan,belum,K011,referensi_H
+Bagaimana langkah-langkah okulasi pada batang bawah durian?,cara_memilih_bibit,pembibitan,belum,K008,referensi_H
+"Waktu okulasi durian, mata tunasnya dibalut atau dibiarkan terbuka?",cara_memilih_bibit,pembibitan,belum,K008,referensi_H
+Apa itu bibit durian okulasi dua batang bawah dan apa tujuannya?,cara_memilih_bibit,pembibitan,belum,K033,referensi_E
+Bibit durian dengan dua batang bawah itu kelebihannya apa?,cara_memilih_bibit,pembibitan,belum,K033,referensi_E
+Duren okulasi double rootstock bedanya apa sama yang biasa?,cara_memilih_bibit,pembibitan,belum,K033,referensi_E
+Berapa umur dan tinggi batang bawah minimal untuk okulasi satu batang bawah pada durian Menoreh Kuning?,cara_memilih_bibit,pembibitan,belum,K033,referensi_E
+Sebutkan hama-hama utama pada tanaman durian.,panduan_umum_penyakit,hama_penyakit,belum,K251,referensi_B
+"Apakah tupai, tikus, atau kera termasuk hama durian?",panduan_umum_penyakit,hama_penyakit,belum,K251,referensi_B
+Hama duren yang paling sering itu apa aja sih?,panduan_umum_penyakit,hama_penyakit,belum,K251,referensi_B
+Apa itu penggerek buah dan biji durian Mudaria magniplaga?,panduan_umum_penyakit,hama_penyakit,belum,K254,referensi_B
+Bagaimana siklus hidup ulat penggerek buah durian?,panduan_umum_penyakit,hama_penyakit,belum,K254,referensi_B
+Cara ngatasin ulat penggerek buah duren gimana?,panduan_umum_penyakit,hama_penyakit,belum,K254,referensi_B
+Bisakah pembungkusan buah dan perangkap cahaya dipakai untuk mengendalikan penggerek buah durian?,panduan_umum_penyakit,hama_penyakit,belum,K254,referensi_B
+Apa itu kutu loncat pada tanaman durian?,panduan_umum_penyakit,hama_penyakit,belum,K244,referensi_B
+Bagaimana cara mengendalikan kutu loncat Allocaridara malayensis?,panduan_umum_penyakit,hama_penyakit,belum,K244,referensi_B
+Ada musuh alami kutu loncat di duren nggak?,panduan_umum_penyakit,hama_penyakit,belum,K244,referensi_B
+Apa langkah pengendalian kutu putih yang disarankan pada tanaman durian?,panduan_umum_penyakit,hama_penyakit,belum,K253,referensi_B
+Apa hubungan semut dengan kutu putih di tanaman durian?,panduan_umum_penyakit,hama_penyakit,belum,K253,referensi_B
+Kutu putih di duren bisa diberantas pakai minyak goreng nggak?,panduan_umum_penyakit,hama_penyakit,belum,K253,referensi_B
+Apa itu penyakit busuk akar-batang (canker) pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K248,referensi_B
+Bagaimana mengendalikan Phytophthora palmivora pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K248,referensi_B
+"Duren kena kanker batang, penanganannya gimana?",panduan_umum_penyakit,hama_penyakit,belum,K248,referensi_B
+Bagian tanaman durian apa saja yang diserang Phytophthora palmivora?,panduan_umum_penyakit,hama_penyakit,belum,K248,referensi_B
+Cendawan apa saja yang menyebabkan busuk pada durian setelah panen?,panduan_umum_penyakit,hama_penyakit,belum,K250,referensi_B
+Bagaimana mencegah durian membusuk setelah dipanen?,panduan_umum_penyakit,hama_penyakit,belum,K250,referensi_B
+"Jenis cendawan apa yang bikin duren busuk setelah dipanen, dan gimana cara ngatasinya?",panduan_umum_penyakit,hama_penyakit,belum,K250,referensi_B
+Apa yang dimaksud dengan buah durian basah?,panduan_umum_penyakit,hama_penyakit,belum,K256,referensi_B
+Bagaimana mencegah buah durian menjadi basah dan lembek?,panduan_umum_penyakit,hama_penyakit,belum,K256,referensi_B
+Bagaimana pengendalian penggerek buah Hypoperigea leprosticta?,panduan_umum_penyakit,hama_penyakit,belum,K228,referensi_D
+Apa itu penggerek buah Hypoperigea leprosticta pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K228,referensi_D
+Bagaimana mengendalikan penggerek biji durian Mudaria luteileprosa?,panduan_umum_penyakit,hama_penyakit,belum,K236,referensi_D
+Bisakah pembungkusan buah mencegah penggerek biji pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K236,referensi_D
+Apa itu penggerek bunga Prays pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K229,referensi_D
+Apa langkah pengendalian penggerek bunga Prays pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K229,referensi_D
+Ulat penggerek bunga duren itu diatasinya gimana?,panduan_umum_penyakit,hama_penyakit,belum,K229,referensi_D
+Apa itu penggerek batang Xyleutes leuconotus pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K235,referensi_D
+Bagaimana cara mengendalikan penggerek batang durian?,panduan_umum_penyakit,hama_penyakit,belum,K235,referensi_D
+Penggerek batang duren bisa dikendalikan pakai Beauveria bassiana nggak?,panduan_umum_penyakit,hama_penyakit,belum,K235,referensi_D
+Apa itu penyakit mati cabang atau ranting Upasia salmonicolor pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K227,referensi_D
+Bagaimana pengendalian mati cabang pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K227,referensi_D
+Pengendalian Upasia salmonicolor pada duren itu cabangnya dipotong atau gimana?,panduan_umum_penyakit,hama_penyakit,belum,K227,referensi_D
+Apa itu busuk akar Pythium pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K224,referensi_D
+Bagaimana mengendalikan busuk akar Pythium?,panduan_umum_penyakit,hama_penyakit,belum,K224,referensi_D
+"Akar duren busuk karena Pythium, drainasenya diapain?",panduan_umum_penyakit,hama_penyakit,belum,K224,referensi_D
+Hama atau penyakit apa saja yang biasa menyerang bunga dan tunas durian?,panduan_umum_penyakit,hama_penyakit,belum,K247,referensi_C
+Hama apa yang sering menyerang bunga dan buah durian saat pembentukan buah?,panduan_umum_penyakit,hama_penyakit,belum,K247,referensi_C
+Bunga sama tunas duren sering diserang apa aja sih?,panduan_umum_penyakit,hama_penyakit,belum,K247,referensi_C
+Apa itu sistem pengendalian hama terpadu pada budidaya durian dan kapan pestisida digunakan?,panduan_umum_penyakit,hama_penyakit,belum,K231,referensi_A
+"Pengelolaan hama durian secara kultur teknis, mekanis, biologi, dan kimia bedanya apa?",panduan_umum_penyakit,hama_penyakit,belum,K231,referensi_A
+Enam tepat dalam pakai pestisida di kebun duren itu apa saja?,panduan_umum_penyakit,hama_penyakit,belum,K231,referensi_A
+Seberapa sering kebun durian perlu dipantau untuk melihat serangan hama?,panduan_umum_penyakit,hama_penyakit,belum,K231,referensi_A
+Bagaimana mengelola penggerek buah Hypoperigea leprosticta pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K228,referensi_A
+Semut rang-rang bisa dipakai buat usir ngengat penggerek buah durian?,panduan_umum_penyakit,hama_penyakit,belum,K228,referensi_A
+Bagaimana pengelolaan serangan penggerek bunga Prays pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K229,referensi_A
+Bagaimana pengelolaan penyakit mati cabang atau ranting pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K227,referensi_A
+Cabang durian yang sakit dipotong berapa jauh dari bagian yang rusak?,panduan_umum_penyakit,hama_penyakit,belum,K227,referensi_A
+Fungisida apa yang dioles ke cabang duren yang kena jamur upas?,panduan_umum_penyakit,hama_penyakit,belum,K227,referensi_A
+Bagaimana mengelola busuk akar Pythium pada tanaman durian?,panduan_umum_penyakit,hama_penyakit,belum,K224,referensi_A
+Pohon duren yang akarnya busuk karena Pythium itu dibongkar atau diobati?,panduan_umum_penyakit,hama_penyakit,belum,K224,referensi_A
+Apa itu hawar daun pada bibit durian dan apa penyebabnya?,panduan_umum_penyakit,hama_penyakit,belum,K262,referensi_E
+Hawar daun durian itu disebabkan jamur apa?,panduan_umum_penyakit,hama_penyakit,belum,K262,referensi_E
+Penyakit hawar daun di duren sering muncul nggak di bibit?,panduan_umum_penyakit,hama_penyakit,belum,K262,referensi_E
+Apa itu alga Cephaleuros dan embun hitam Meliola pada daun durian?,panduan_umum_penyakit,hama_penyakit,belum,K260,referensi_E
+Alga sama embun hitam di daun durian itu penyebabnya apa?,panduan_umum_penyakit,hama_penyakit,belum,K260,referensi_E
+Penyakit mati pucuk dan layu pada bibit durian disebabkan oleh apa?,panduan_umum_penyakit,hama_penyakit,belum,K265,referensi_E
+Phytophthora di bibit durian muncul pada umur berapa?,panduan_umum_penyakit,hama_penyakit,belum,K265,referensi_E
+Mati pucuk di bibit duren itu penyakit apa?,panduan_umum_penyakit,hama_penyakit,belum,K265,referensi_E
+Bagaimana hama kumbang penggerek kayu Xyleborus menyerang bibit durian?,panduan_umum_penyakit,hama_penyakit,belum,K263,referensi_E
+Rayap Coptotermes merusak bagian mana dari bibit durian?,panduan_umum_penyakit,hama_penyakit,belum,K263,referensi_E
+Hama penggerek kayu di bibit duren itu apa namanya?,panduan_umum_penyakit,hama_penyakit,belum,K263,referensi_E
+Apa itu tungau Tetranychus dan belalang sebagai hama bibit durian?,panduan_umum_penyakit,hama_penyakit,belum,K266,referensi_E
+Hama belalang di bibit durian itu jenisnya apa saja?,panduan_umum_penyakit,hama_penyakit,belum,K266,referensi_E
+Bagaimana pengendalian kutu loncat pada tanaman durian?,panduan_umum_penyakit,hama_penyakit,belum,K244,referensi_H
+Kutu loncat di durian itu menghisap bagian apa?,panduan_umum_penyakit,hama_penyakit,belum,K244,referensi_H
+Kapan penyakit kanker batang pada durian paling sering muncul?,panduan_umum_penyakit,hama_penyakit,belum,K246,referensi_H
+Cara mengendalikan kanker batang durian dengan mengerok bagian yang sakit gimana?,panduan_umum_penyakit,hama_penyakit,belum,K246,referensi_H
+Kanker batang di duren itu muncul pas musim apa?,panduan_umum_penyakit,hama_penyakit,belum,K246,referensi_H
+Bagaimana mencegah jamur upas pada durian melalui jarak tanam dan pemangkasan?,panduan_umum_penyakit,hama_penyakit,belum,K242,referensi_H
+Jamur upas di durian bisa dikurangi dengan penyiangan nggak?,panduan_umum_penyakit,hama_penyakit,belum,K242,referensi_H
+Bagaimana syarat lokasi yang sesuai untuk kebun durian?,panduan_perawatan,pertumbuhan,belum,K212,referensi_B
+"Kondisi iklim, ketinggian, dan tanah seperti apa yang cocok buat tanam durian?",panduan_perawatan,pertumbuhan,belum,K212,referensi_B
+Lahan kayak apa sih yang cocok buat kebun duren?,panduan_perawatan,pertumbuhan,belum,K212,referensi_B
+Berapa curah hujan dan suhu yang dibutuhkan tanaman durian?,panduan_perawatan,pertumbuhan,belum,K212,referensi_B
+Bagaimana cara menilai apakah suatu lokasi cocok untuk menanam durian?,panduan_perawatan,pertumbuhan,belum,K190,referensi_B
+"Kalau di sekitar lahan sudah ada pohon durian, apakah itu tanda lahannya cocok?",panduan_perawatan,pertumbuhan,belum,K190,referensi_B
+Cara gampang tau lahan cocok buat duren itu gimana?,panduan_perawatan,pertumbuhan,belum,K190,referensi_B
+Mengapa analisa tanah perlu dilakukan sebelum menanam durian?,panduan_perawatan,pertumbuhan,belum,K178,referensi_B
+Apakah durian bisa ditanam di lahan yang curam atau miring?,panduan_perawatan,pertumbuhan,belum,K178,referensi_B
+"Lahan saya miring banget, bisa nggak ditanami duren?",panduan_perawatan,pertumbuhan,belum,K178,referensi_B
+Bagaimana cara memangkas benih durian sebelum ditanam?,panduan_perawatan,pertumbuhan,belum,K189,referensi_B
+Perlu nggak memangkas cabang durian sebelum ditanam ke lubang tanam?,panduan_perawatan,pertumbuhan,belum,K189,referensi_B
+Cabang duren muda yang mana yang harus dibuang sebelum ditanam?,panduan_perawatan,pertumbuhan,belum,K189,referensi_B
+Bagaimana cara membuka lahan untuk kebun durian?,panduan_perawatan,pertumbuhan,belum,K197,referensi_B
+Sisa tebangan pohon waktu buka lahan kebun durian sebaiknya diapakan?,panduan_perawatan,pertumbuhan,belum,K197,referensi_B
+"Mau buka kebun duren, lahannya diberesin gimana dulu?",panduan_perawatan,pertumbuhan,belum,K197,referensi_B
+Apa saja pilihan pola tanam untuk kebun durian?,panduan_perawatan,pertumbuhan,belum,K207,referensi_B
+Kebun durian bisa ditanami tanaman sela seperti kopi atau kakao?,panduan_perawatan,pertumbuhan,belum,K207,referensi_B
+Duren bisa ditumpangsari sama tanaman lain nggak?,panduan_perawatan,pertumbuhan,belum,K207,referensi_B
+Berapa jarak tanam durian yang dianjurkan?,panduan_perawatan,pertumbuhan,belum,K185,referensi_B
+"Jarak tanam durian itu sebaiknya berapa meter, ya?",panduan_perawatan,pertumbuhan,belum,K185,referensi_B
+Duren ditanam jarak berapa biar nggak sempit?,panduan_perawatan,pertumbuhan,belum,K185,referensi_B
+Bagaimana pola tanam segi empat dan segi tiga pada kebun durian?,panduan_perawatan,pertumbuhan,belum,K185,referensi_B
+Apakah jarak tanam durian berbeda menurut bentuk tajuknya?,panduan_perawatan,pertumbuhan,belum,K185,referensi_B
+Bagaimana cara membuat teras pada kebun durian di lahan berlereng?,panduan_perawatan,pertumbuhan,belum,K215,referensi_B
+Nanam durian di lereng itu barisannya diatur bagaimana?,panduan_perawatan,pertumbuhan,belum,K215,referensi_B
+Kebun duren di tanah miring perlu dibuat teras nggak?,panduan_perawatan,pertumbuhan,belum,K215,referensi_B
+Berapa ukuran lubang tanam yang dianjurkan untuk durian?,panduan_perawatan,pertumbuhan,belum,K188,referensi_B
+Gimana cara menggali lubang tanam durian dan tanahnya dipisah?,panduan_perawatan,pertumbuhan,belum,K188,referensi_B
+Lubang buat nanem duren digali sedalam apa?,panduan_perawatan,pertumbuhan,belum,K188,referensi_B
+Kenapa tanah atas dan tanah bawah dipisahkan saat menggali lubang tanam durian?,panduan_perawatan,pertumbuhan,belum,K188,referensi_B
+Berapa perkiraan kebutuhan air untuk satu pohon durian?,panduan_perawatan,pertumbuhan,belum,K186,referensi_B
+"Kalau kebun durian satu hektar, kebutuhan airnya kira-kira berapa?",panduan_perawatan,pertumbuhan,belum,K186,referensi_B
+"Pakai toren sama pompa buat nyiram kebun duren, caranya gimana?",panduan_perawatan,pertumbuhan,belum,K186,referensi_B
+Bagaimana contoh modifikasi irigasi tetes sederhana untuk kebun durian?,panduan_perawatan,pertumbuhan,belum,K184,referensi_B
+Ada cara sederhana nampung air hujan buat nyiram duren nggak?,panduan_perawatan,pertumbuhan,belum,K184,referensi_B
+Kapan waktu yang tepat untuk menanam bibit durian?,panduan_perawatan,pertumbuhan,belum,K219,referensi_B
+"Nanam durian sebaiknya pagi atau sore, dan musim apa?",panduan_perawatan,pertumbuhan,belum,K219,referensi_B
+Bagusnya nanem duren itu kapan sih?,panduan_perawatan,pertumbuhan,belum,K219,referensi_B
+Bagaimana langkah-langkah menanam bibit durian dari polybag ke lubang tanam?,panduan_perawatan,pertumbuhan,belum,K187,referensi_B
+"Cara menanam durian dari polybag itu bagaimana, posisi bidang sambungnya di mana?",panduan_perawatan,pertumbuhan,belum,K187,referensi_B
+Gimana sih cara nanem bibit duren yang bener?,panduan_perawatan,pertumbuhan,belum,K187,referensi_B
+"Setelah durian ditanam di lubang tanam, perawatan awalnya apa saja?",panduan_perawatan,pertumbuhan,belum,K187,referensi_B
+Kapan naungan diperlukan pada tanaman durian muda dan apa bahan yang dapat digunakan?,panduan_perawatan,pertumbuhan,belum,K192,referensi_B
+"Tanaman durian muda di kebun perlu dikasih naungan nggak, pakai apa?",panduan_perawatan,pertumbuhan,belum,K192,referensi_B
+Buat neduhin duren yang baru ditanam bisa pakai paranet atau daun kelapa?,panduan_perawatan,pertumbuhan,belum,K192,referensi_B
+Bahan apa yang dapat dioleskan pada bekas pemangkasan durian?,panduan_perawatan,pertumbuhan,belum,K206,referensi_B
+Bekas pangkasan durian perlu diolesi supaya tidak kena jamur?,panduan_perawatan,pertumbuhan,belum,K206,referensi_B
+"Habis motong cabang duren, lukanya dikasih apa?",panduan_perawatan,pertumbuhan,belum,K206,referensi_B
+Apa yang dimaksud dengan topping tajuk pada durian?,panduan_perawatan,pertumbuhan,belum,K216,referensi_B
+Bagaimana cara melakukan topping supaya pohon durian tidak terlalu tinggi?,panduan_perawatan,pertumbuhan,belum,K216,referensi_B
+"Duren udah ketinggian, bisa dipotong pucuknya nggak?",panduan_perawatan,pertumbuhan,belum,K216,referensi_B
+Apakah topping membuat cabang durian jadi melebar?,panduan_perawatan,pertumbuhan,belum,K216,referensi_B
+Bagaimana pengelolaan gulma di bawah tajuk durian?,panduan_perawatan,pertumbuhan,belum,K204,referensi_B
+Rumput di sekitar pohon durian dicabut atau dipotong?,panduan_perawatan,pertumbuhan,belum,K204,referensi_B
+Gulma di bawah duren dibabat apa dicabut manual?,panduan_perawatan,pertumbuhan,belum,K204,referensi_B
+Bagaimana menentukan dosis pupuk durian umur empat sampai sepuluh tahun?,panduan_perawatan,pertumbuhan,belum,K182,referensi_B
+"Dosis pupuk durian dihitung dari ukuran batang, bagaimana caranya?",panduan_perawatan,pertumbuhan,belum,K182,referensi_B
+Duren umur lima tahun dipupuk berapa banyak?,panduan_perawatan,pertumbuhan,belum,K182,referensi_B
+Berapa kali pemupukan durian sebaiknya dilakukan dalam setahun?,panduan_perawatan,pertumbuhan,belum,K183,referensi_B
+Apa itu fertigasi pada kebun durian?,panduan_perawatan,pertumbuhan,belum,K183,referensi_B
+Pupuk duren itu lebih bagus sekali banyak atau sering tapi sedikit?,panduan_perawatan,pertumbuhan,belum,K183,referensi_B
+Bagaimana langkah pengelolaan bunga durian?,panduan_perawatan,pertumbuhan,belum,K203,referensi_B
+"Bunga durian yang terlalu banyak perlu dijarangkan, bagaimana caranya?",panduan_perawatan,pertumbuhan,belum,K203,referensi_B
+"Duren lagi berbunga, apa aja yang perlu dilakuin?",panduan_perawatan,pertumbuhan,belum,K203,referensi_B
+Perlu nggak menyemprot pupuk daun waktu duren berbunga?,panduan_perawatan,pertumbuhan,belum,K203,referensi_B
+Bagaimana pengelolaan bakal buah durian?,panduan_perawatan,pertumbuhan,belum,K202,referensi_B
+Bakal buah durian yang tidak normal dibuang atau dibiarkan?,panduan_perawatan,pertumbuhan,belum,K202,referensi_B
+"Duren udah mulai jadi bakal buah, apa yang harus dilakukan?",panduan_perawatan,pertumbuhan,belum,K202,referensi_B
+Bagaimana cara pembungkusan buah durian?,panduan_perawatan,pertumbuhan,belum,K202,referensi_B
+Kapan panen petik pohon pada durian dilakukan?,panduan_perawatan,pertumbuhan,belum,K194,referensi_B
+Durian dipetik langsung dari pohon itu untuk keperluan apa?,panduan_perawatan,pertumbuhan,belum,K194,referensi_B
+Kapan duren boleh dipetik dari pohon?,panduan_perawatan,pertumbuhan,belum,K194,referensi_B
+Apa saja ciri buah durian yang sudah matang?,panduan_perawatan,pertumbuhan,belum,K181,referensi_B
+Gimana cara tahu durian udah masak di pohon?,panduan_perawatan,pertumbuhan,belum,K181,referensi_B
+"Duren udah matang apa belum, dilihat dari mana?",panduan_perawatan,pertumbuhan,belum,K181,referensi_B
+"Bunyi ""kedung"" saat buah durian dipukul menandakan apa pada kematangan buahnya?",panduan_perawatan,pertumbuhan,belum,K181,referensi_B
+Bagaimana teknik memotong tangkai buah durian saat panen?,panduan_perawatan,pertumbuhan,belum,K214,referensi_B
+Panen durian dari pohon itu butuh berapa orang dan alatnya apa?,panduan_perawatan,pertumbuhan,belum,K214,referensi_B
+Cara metik duren biar nggak jatuh gimana?,panduan_perawatan,pertumbuhan,belum,K214,referensi_B
+Bagaimana penanganan buah durian segera setelah panen?,panduan_perawatan,pertumbuhan,belum,K201,referensi_B
+Durian yang baru dipanen sebaiknya disimpan di mana supaya tidak berjamur?,panduan_perawatan,pertumbuhan,belum,K201,referensi_B
+"Habis dipanen, duren ditaruh pakai apa?",panduan_perawatan,pertumbuhan,belum,K201,referensi_B
+Bagaimana cara mengemas buah durian untuk dipasarkan?,panduan_perawatan,pertumbuhan,belum,K205,referensi_B
+Buah durian afkir bisa dimanfaatkan jadi apa?,panduan_perawatan,pertumbuhan,belum,K205,referensi_B
+Gimana cara ngemas duren buat dikirim?,panduan_perawatan,pertumbuhan,belum,K205,referensi_B
+Bagaimana pemberian nutrisi dan penyiraman untuk mempercepat pertumbuhan batang dan cabang durian?,panduan_perawatan,pertumbuhan,belum,K154,referensi_C
+Apakah pH tanah perlu diperbaiki dengan dolomit untuk durian muda?,panduan_perawatan,pertumbuhan,belum,K154,referensi_C
+Bagaimana pemangkasan pemeliharaan pada tanaman durian?,panduan_perawatan,pertumbuhan,belum,K158,referensi_C
+Ranting duren yang nggak produktif dipangkas gimana?,panduan_perawatan,pertumbuhan,belum,K158,referensi_C
+Bagaimana tahapan pemangkasan topping pada durian?,panduan_perawatan,pertumbuhan,belum,K174,referensi_C
+"Setelah topping pada durian, luka pangkasnya dilindungi pakai apa dan tunas baru diapakan?",panduan_perawatan,pertumbuhan,belum,K174,referensi_C
+Bagaimana cara membentuk cabang produksi durian yang bersudut lebar dan kokoh?,panduan_perawatan,pertumbuhan,belum,K150,referensi_C
+"Cabang durian bisa diarahkan pakai tali atau pemberat, bagaimana caranya?",panduan_perawatan,pertumbuhan,belum,K150,referensi_C
+"Biar cabang duren melebar, ditarik pakai patok boleh nggak?",panduan_perawatan,pertumbuhan,belum,K150,referensi_C
+Apa perbedaan durian early-season dan late-season?,panduan_perawatan,pertumbuhan,belum,K165,referensi_C
+Apa yang dimaksud pergeseran waktu panen durian?,panduan_perawatan,pertumbuhan,belum,K165,referensi_C
+Bagaimana menilai kesiapan tanaman durian sebelum perlakuan pembungaan?,panduan_perawatan,pertumbuhan,belum,K149,referensi_C
+Perlu nggak mencatat data musim sebelumnya sebelum merangsang durian berbunga?,panduan_perawatan,pertumbuhan,belum,K149,referensi_C
+Duren siap dirangsang berbunga itu dilihat dari mana?,panduan_perawatan,pertumbuhan,belum,K149,referensi_C
+Bagaimana tanda keberhasilan pembungaan durian?,panduan_perawatan,pertumbuhan,belum,K172,referensi_C
+Kapan pembungaan duren dianggap gagal?,panduan_perawatan,pertumbuhan,belum,K172,referensi_C
+Bagaimana tahapan perkembangan kuncup bunga durian sampai bunga pentol?,panduan_perawatan,pertumbuhan,belum,K148,referensi_C
+Apa saja yang dilakukan saat bunga durian masih fase pentol?,panduan_perawatan,pertumbuhan,belum,K148,referensi_C
+Bagaimana cara melakukan penyerbukan buatan pada bunga durian?,panduan_perawatan,pertumbuhan,belum,K119,referensi_C
+Kapan waktu penyerbukan bunga durian dan apa yang diamati?,panduan_perawatan,pertumbuhan,belum,K119,referensi_C
+"Penyerbukan duren dibantu manual bisa nggak, kapan waktunya?",panduan_perawatan,pertumbuhan,belum,K119,referensi_C
+Bagaimana tahapan seleksi bakal buah durian sampai terbentuk duri?,panduan_perawatan,pertumbuhan,belum,K170,referensi_C
+Bagaimana cara menyeleksi bakal buah durian yang akan dipelihara?,panduan_perawatan,pertumbuhan,belum,K170,referensi_C
+Bagaimana pemeliharaan buah durian dari pembesaran hingga pemasakan?,panduan_perawatan,pertumbuhan,belum,K159,referensi_C
+"Pas buah durian lagi diisi daging, pemupukannya bagaimana?",panduan_perawatan,pertumbuhan,belum,K159,referensi_C
+"Duren lagi gede-gedenya buahnya, dirawat gimana?",panduan_perawatan,pertumbuhan,belum,K159,referensi_C
+Apa yang perlu diamati saat buah durian memasuki fase pemasakan?,panduan_perawatan,pertumbuhan,belum,K159,referensi_C
+Apa saja yang perlu dipersiapkan menjelang panen durian?,panduan_perawatan,pertumbuhan,belum,K166,referensi_C
+"Buah durian diikat dan dipasang jaring sebelum panen, untuk apa?",panduan_perawatan,pertumbuhan,belum,K166,referensi_C
+"Mau panen duren, siapin apa aja?",panduan_perawatan,pertumbuhan,belum,K166,referensi_C
+Mengapa tanaman durian perlu dipulihkan setelah panen?,panduan_perawatan,pertumbuhan,belum,K160,referensi_C
+"Habis panen, pohon durian diapain biar pulih?",panduan_perawatan,pertumbuhan,belum,K160,referensi_C
+"Duren habis panen, ngerawatnya gimana?",panduan_perawatan,pertumbuhan,belum,K160,referensi_C
+Bagaimana menghitung hara yang hilang saat panen durian?,panduan_perawatan,pertumbuhan,belum,K164,referensi_C
+Jumlah buah durian yang dipanen dicatat untuk apa?,panduan_perawatan,pertumbuhan,belum,K164,referensi_C
+Bagaimana pemangkasan pemeliharaan pada durian setelah panen?,panduan_perawatan,pertumbuhan,belum,K158,referensi_C
+Sisa pangkasan durian dibuang atau dikomposkan?,panduan_perawatan,pertumbuhan,belum,K158,referensi_C
+Cabang duren mana yang dipangkas habis panen?,panduan_perawatan,pertumbuhan,belum,K158,referensi_C
+Kapan dan bagaimana pemupukan pemulihan durian dilakukan setelah panen?,panduan_perawatan,pertumbuhan,belum,K161,referensi_C
+"Dosis pupuk durian setelah panen dilihat dari lingkar batang, bagaimana?",panduan_perawatan,pertumbuhan,belum,K161,referensi_C
+Duren habis panen dipupuk pakai apa aja?,panduan_perawatan,pertumbuhan,belum,K161,referensi_C
+Apakah durian introduksi dan durian nusantara dipupuk pemulihan pada waktu yang sama?,panduan_perawatan,pertumbuhan,belum,K161,referensi_C
+Bagaimana karakteristik lahan rawa untuk pengembangan durian?,panduan_perawatan,pertumbuhan,belum,K091,referensi_D
+Lahan rawa untuk durian itu dibagi jadi tipe apa saja menurut luapan airnya?,panduan_perawatan,pertumbuhan,belum,K091,referensi_D
+Tanah rawa lebak dangkal bisa ditanami duren nggak?,panduan_perawatan,pertumbuhan,belum,K091,referensi_D
+Apa yang dimaksud dengan sistem surjan pada lahan rawa?,panduan_perawatan,pertumbuhan,belum,K132,referensi_D
+Bagaimana cara membuat guludan atau tukungan untuk durian di lahan rawa?,panduan_perawatan,pertumbuhan,belum,K132,referensi_D
+Nanem duren di rawa pakai surjan itu gimana caranya?,panduan_perawatan,pertumbuhan,belum,K132,referensi_D
+Bagaimana memelihara surjan agar tetap baik untuk kebun durian?,panduan_perawatan,pertumbuhan,belum,K132,referensi_D
+Bahan pembenah tanah apa yang digunakan untuk durian di lahan rawa?,panduan_perawatan,pertumbuhan,belum,K085,referensi_D
+Bagaimana menentukan kebutuhan kapur untuk durian di lahan rawa?,panduan_perawatan,pertumbuhan,belum,K085,referensi_D
+"Tanah rawa asam buat duren, dikasih kapur atau dolomit gimana?",panduan_perawatan,pertumbuhan,belum,K085,referensi_D
+Bagaimana tahapan topping pada durian fase juvenil dan yang sudah berproduksi?,panduan_perawatan,pertumbuhan,belum,K142,referensi_D
+Topping durian yang belum berproduksi dan yang sudah berproduksi sama atau beda?,panduan_perawatan,pertumbuhan,belum,K142,referensi_D
+Bagaimana tahapan penjarangan bunga dan bakal buah durian?,panduan_perawatan,pertumbuhan,belum,K116,referensi_D
+Untuk apa bunga dan bakal buah durian dijarangkan?,panduan_perawatan,pertumbuhan,belum,K116,referensi_D
+Bagaimana persiapan dan kriteria panen durian?,panduan_perawatan,pertumbuhan,belum,K106,referensi_D
+Panen jatuhan dan panen petik durian caranya bagaimana?,panduan_perawatan,pertumbuhan,belum,K106,referensi_D
+Bagaimana penanganan pascapanen durian meliputi sortasi dan pengemasan?,panduan_perawatan,pertumbuhan,belum,K134,referensi_D
+Durian setelah panen perlu diberi label dan dikemas bagaimana?,panduan_perawatan,pertumbuhan,belum,K134,referensi_D
+"Bagaimana kondisi curah hujan, suhu, dan cahaya matahari yang optimal bagi tanaman durian?",panduan_perawatan,pertumbuhan,belum,K135,referensi_A
+Durian butuh berapa bulan basah dan bulan kering dalam setahun?,panduan_perawatan,pertumbuhan,belum,K135,referensi_A
+Daerah yang hujannya segini cocok nggak ya buat nanam duren?,panduan_perawatan,pertumbuhan,belum,K135,referensi_A
+Seperti apa struktur dan tingkat keasaman tanah yang baik untuk budidaya durian?,panduan_perawatan,pertumbuhan,belum,K136,referensi_A
+"Tanah yang bagus buat durian itu yang gimana, gembur atau berlempung?",panduan_perawatan,pertumbuhan,belum,K136,referensi_A
+"Air buat nyiram duren sebaiknya dari mana, sumur atau sungai?",panduan_perawatan,pertumbuhan,belum,K136,referensi_A
+Mengapa analisis tanah dan air dianjurkan sebelum menanam durian?,panduan_perawatan,pertumbuhan,belum,K136,referensi_A
+Pada ketinggian tempat berapa tanaman durian dapat tumbuh optimal?,panduan_perawatan,pertumbuhan,belum,K093,referensi_A
+Lahan miring segini masih bisa ditanami duren atau harus dibuat teras?,panduan_perawatan,pertumbuhan,belum,K093,referensi_A
+Jenis tanah apa saja yang cocok untuk tanaman durian?,panduan_perawatan,pertumbuhan,belum,K090,referensi_A
+Tanah Andosol sama Podsolik Merah Kuning bisa dipakai buat durian nggak?,panduan_perawatan,pertumbuhan,belum,K090,referensi_A
+"Tanah di kebun saya merah kekuningan, kalau ditanami duren perlu diapain?",panduan_perawatan,pertumbuhan,belum,K090,referensi_A
+Jenis tanah mana yang memerlukan dolomit lebih banyak untuk budidaya durian?,panduan_perawatan,pertumbuhan,belum,K090,referensi_A
+Apa saja tahapan persiapan lahan sebelum menanam durian?,panduan_perawatan,pertumbuhan,belum,K137,referensi_A
+"Pas buka lahan buat kebun durian, kayunya diapain?",panduan_perawatan,pertumbuhan,belum,K137,referensi_A
+"Sebelum nanam duren, denah kebun dibikin kayak gimana?",panduan_perawatan,pertumbuhan,belum,K137,referensi_A
+Bagaimana menyiapkan parit dan guludan untuk durian di lahan pasang surut?,panduan_perawatan,pertumbuhan,belum,K107,referensi_A
+"Nanam duren di rawa pasang surut, kenapa harus bikin guludan?",panduan_perawatan,pertumbuhan,belum,K107,referensi_A
+Bagaimana ukuran lubang tanam durian untuk tanah gembur dan tanah berlempung?,panduan_perawatan,pertumbuhan,belum,K144,referensi_A
+"Waktu gali lubang tanam durian, tanah atas dan bawahnya dipisah nggak?",panduan_perawatan,pertumbuhan,belum,K144,referensi_A
+Lubang tanam duren dibiarkan terbuka dulu berapa hari sebelum ditanami?,panduan_perawatan,pertumbuhan,belum,K144,referensi_A
+Pupuk apa saja yang dicampurkan ke tanah galian sebelum lubang tanam durian ditutup?,panduan_perawatan,pertumbuhan,belum,K086,referensi_A
+Kenapa lubang tanam duren dikasih agen hayati sebelum ditanam?,panduan_perawatan,pertumbuhan,belum,K086,referensi_A
+Bagaimana cara menyimpan dan merawat benih durian sementara sebelum ditanam?,panduan_perawatan,pertumbuhan,belum,K122,referensi_A
+Bibit durian yang belum sempat ditanam sebaiknya ditaruh di mana?,panduan_perawatan,pertumbuhan,belum,K122,referensi_A
+Bibit duren perlu dibiasakan dulu dengan tempat baru sebelum ditanam?,panduan_perawatan,pertumbuhan,belum,K122,referensi_A
+Kapan benih durian di polibag perlu dipupuk selama menunggu waktu tanam?,panduan_perawatan,pertumbuhan,belum,K122,referensi_A
+Pada musim apa benih durian paling baik ditanam di kebun?,panduan_perawatan,pertumbuhan,belum,K146,referensi_A
+Kenapa nanam durian sebaiknya sore hari dan awal musim hujan?,panduan_perawatan,pertumbuhan,belum,K146,referensi_A
+Pucuk bibit duren waktu ditanam diarahkan ke mana?,panduan_perawatan,pertumbuhan,belum,K146,referensi_A
+Bagaimana cara membuka polibag dan menimbun benih durian yang benar?,panduan_perawatan,pertumbuhan,belum,K102,referensi_A
+"Waktu nanam bibit durian, polibagnya dibuka gimana biar akarnya nggak rusak?",panduan_perawatan,pertumbuhan,belum,K102,referensi_A
+Pangkal batang duren yang baru ditanam ditimbun setinggi apa?,panduan_perawatan,pertumbuhan,belum,K102,referensi_A
+Kapan benih durian yang baru ditanam perlu diberi ajir dan naungan sementara?,panduan_perawatan,pertumbuhan,belum,K084,referensi_A
+Bibit duren yang masih lemah perlu dipasangi ajir nggak?,panduan_perawatan,pertumbuhan,belum,K084,referensi_A
+Mulsa jerami di sekitar batang durian muda itu gunanya apa?,panduan_perawatan,pertumbuhan,belum,K084,referensi_A
+Bagaimana pembagian tahap pemupukan durian berdasarkan umur tanaman?,panduan_perawatan,pertumbuhan,belum,K110,referensi_A
+Pemupukan durian yang belum berbuah dan yang sudah berbuah beda nggak?,panduan_perawatan,pertumbuhan,belum,K110,referensi_A
+Ada berapa cara memberikan pupuk pada tanaman durian dan bagaimana masing-masing dilakukan?,panduan_perawatan,pertumbuhan,belum,K087,referensi_A
+"Pupuk durian ditabur di mana, di dekat batang atau di bawah tajuk terluar?",panduan_perawatan,pertumbuhan,belum,K087,referensi_A
+Kenapa pupuk duren sebaiknya yang jenis nitrat kalau ditabur?,panduan_perawatan,pertumbuhan,belum,K087,referensi_A
+Pupuk apa yang diberikan pada durian yang belum berproduksi menurut Buku Lapang?,panduan_perawatan,pertumbuhan,belum,K130,referensi_A
+Pupuk kandang buat durian muda dikasih kapan setelah tanam?,panduan_perawatan,pertumbuhan,belum,K130,referensi_A
+"Berapa kebutuhan hara nitrogen, fosfor, dan kalium tanaman durian menurut umurnya?",panduan_perawatan,pertumbuhan,belum,K092,referensi_A
+Tabel kebutuhan hara durian per tahun itu dibagi berdasarkan apa?,panduan_perawatan,pertumbuhan,belum,K092,referensi_A
+Apa saja tujuan pemangkasan pada tanaman durian?,panduan_perawatan,pertumbuhan,belum,K143,referensi_A
+Pemangkasan bentuk sama pemangkasan pemeliharaan durian bedanya apa?,panduan_perawatan,pertumbuhan,belum,K143,referensi_A
+"Kenapa pohon duren perlu dipangkas, biar cepat berbunga ya?",panduan_perawatan,pertumbuhan,belum,K143,referensi_A
+Kapan pemangkasan pemeliharaan dilakukan pada durian yang sudah berproduksi?,panduan_perawatan,pertumbuhan,belum,K109,referensi_A
+Pewiwilan pucuk daun muda waktu buah durian membesar itu perlu nggak?,panduan_perawatan,pertumbuhan,belum,K109,referensi_A
+"Setelah duren habis panen, apa yang harus dipangkas?",panduan_perawatan,pertumbuhan,belum,K109,referensi_A
+Apa tujuan topping dan kapan topping dilakukan pada tanaman durian?,panduan_perawatan,pertumbuhan,belum,K141,referensi_A
+Topping durian muda dan topping durian yang sudah lama berproduksi itu bedanya apa?,panduan_perawatan,pertumbuhan,belum,K141,referensi_A
+Pucuk duren yang dipotong itu ditutup pakai apa biar nggak busuk?,panduan_perawatan,pertumbuhan,belum,K141,referensi_A
+Kapan dan bagaimana penyerbukan buatan pada bunga durian dilakukan?,panduan_perawatan,pertumbuhan,belum,K119,referensi_A
+Serbuk sari durian kalau belum dipakai disimpan di mana?,panduan_perawatan,pertumbuhan,belum,K119,referensi_A
+Kawin buatan bunga duren itu malam jam berapa?,panduan_perawatan,pertumbuhan,belum,K119,referensi_A
+"Menurut Buku Lapang, berapa bunga dan bakal buah yang dipertahankan saat penjarangan durian?",panduan_perawatan,pertumbuhan,belum,K116,referensi_A
+Satu dompol durian sebaiknya disisakan berapa bunga atau buah?,panduan_perawatan,pertumbuhan,belum,K116,referensi_A
+Buah duren di ujung cabang itu dibuang atau dibiarkan?,panduan_perawatan,pertumbuhan,belum,K116,referensi_A
+Apa saja kriteria buah durian yang siap dipanen?,panduan_perawatan,pertumbuhan,belum,K094,referensi_A
+"Cara tahu durian udah bisa dipanen, dari duri dan bunyinya gimana?",panduan_perawatan,pertumbuhan,belum,K094,referensi_A
+Duren yang udah tua tangkainya kelihatan kayak apa?,panduan_perawatan,pertumbuhan,belum,K094,referensi_A
+Apa perbedaan panen jatuhan dan panen petik pada durian?,panduan_perawatan,pertumbuhan,belum,K106,referensi_A
+"Kalau panen petik, tangkai durian dipotong di bagian mana?",panduan_perawatan,pertumbuhan,belum,K106,referensi_A
+Panen duren jam berapa yang dianjurkan?,panduan_perawatan,pertumbuhan,belum,K106,referensi_A
+Bagaimana tahapan penanganan pasca panen buah durian?,panduan_perawatan,pertumbuhan,belum,K114,referensi_A
+Label di kemasan durian itu isinya apa saja?,panduan_perawatan,pertumbuhan,belum,K114,referensi_A
+Duren habis dipanen dibersihkan pakai apa biar nggak lecet?,panduan_perawatan,pertumbuhan,belum,K114,referensi_A
+Apa yang dimaksud dengan top working pada tanaman durian dan apa kelebihannya?,panduan_perawatan,pertumbuhan,belum,K140,referensi_A
+Durian tua yang produksinya turun bisa diremajakan tanpa ditebang?,panduan_perawatan,pertumbuhan,belum,K140,referensi_A
+Nyambung duren tua dengan sambung sisip itu langkahnya gimana?,panduan_perawatan,pertumbuhan,belum,K140,referensi_A
+Bagaimana pemupukan durian pada fase inisiasi bunga dan fase pembesaran buah menurut Buku Lapang?,panduan_perawatan,pertumbuhan,belum,K111,referensi_A
+Pupuk MKP buat durian itu dikocor atau ditabur?,panduan_perawatan,pertumbuhan,belum,K111,referensi_A
+Pupuk cair organik buat duren disemprot berapa kali kalau cuacanya kering?,panduan_perawatan,pertumbuhan,belum,K111,referensi_A
+"Daun bibit durian yang baru dikirim dari jauh gugur pada minggu pertama, apakah itu normal?",identifikasi_gejala,hama_penyakit,belum,K066,referensi_B
+"Bibit durian saya daunnya rontok setelah dikirim, kenapa?",identifikasi_gejala,hama_penyakit,belum,K066,referensi_B
+"Bibit duren baru nyampe daunnya pada rontok, kenapa ya?",identifikasi_gejala,hama_penyakit,belum,K066,referensi_B
+"Kulit buah durian berlubang dan ada kotoran ulat yang keluar, apa penyebabnya?",identifikasi_gejala,hama_penyakit,belum,K070,referensi_B
+"Kalau durian dibelah ada ulat berwarna merah keunguan, itu kenapa?",identifikasi_gejala,hama_penyakit,belum,K070,referensi_B
+"Duren saya ada lubang kecil di kulitnya, keluar kotoran, kenapa ya?",identifikasi_gejala,hama_penyakit,belum,K070,referensi_B
+"Daun muda durian rusak dan tertutup lapisan hitam seperti jelaga, apa penyebabnya?",identifikasi_gejala,hama_penyakit,belum,K067,referensi_B
+"Daun durian yang terserang berat jadi mati dan gugur, itu karena apa?",identifikasi_gejala,hama_penyakit,belum,K067,referensi_B
+"Daun duren mudanya hitam-hitam kayak jelaga, kenapa sih?",identifikasi_gejala,hama_penyakit,belum,K067,referensi_B
+"Ada kutu bulat putih berkelompok di daun, bunga, dan buah durian, itu hama apa?",identifikasi_gejala,hama_penyakit,belum,K069,referensi_B
+"Buah dan bunga durian tertutup jelaga hitam, penyebabnya apa?",identifikasi_gejala,hama_penyakit,belum,K069,referensi_B
+"Duren saya banyak kutu putih bergerombol, itu apa dan bahayanya apa?",identifikasi_gejala,hama_penyakit,belum,K069,referensi_B
+"Pada batang durian terdapat luka basah berlendir berwarna merah, penyakit apa itu?",identifikasi_gejala,hama_penyakit,belum,K071,referensi_B
+"Kulit batang durian membusuk sampai kayunya kelihatan cokelat kemerahan, kenapa?",identifikasi_gejala,hama_penyakit,belum,K071,referensi_B
+"Batang duren keluar lendir merah, itu kenapa ya?",identifikasi_gejala,hama_penyakit,belum,K071,referensi_B
+"Daun durian menguning lalu gugur dan akarnya membusuk kehitaman, apa penyebabnya?",identifikasi_gejala,hama_penyakit,belum,K036,referensi_D
+"Kulit batang durian mengeluarkan cairan kental cokelat kemerahan, kenapa?",identifikasi_gejala,hama_penyakit,belum,K036,referensi_D
+"Daging buah durian mengeras dan tidak berasa maupun berbau, apa penyebabnya?",identifikasi_gejala,hama_penyakit,belum,K065,referensi_B
+"Duren dibelah dagingnya keras, nggak ada rasa nggak ada bau, kenapa?",identifikasi_gejala,hama_penyakit,belum,K065,referensi_B
+"Setelah hujan deras sebelum panen, daging durian jadi lembek dan berair, kenapa?",identifikasi_gejala,hama_penyakit,belum,K064,referensi_B
+"Duren dagingnya lembek dan berair, itu kenapa ya?",identifikasi_gejala,hama_penyakit,belum,K064,referensi_B
+"Ujung daging buah durian berubah cokelat gelap kehitaman, apa penyebabnya?",identifikasi_gejala,hama_penyakit,belum,K073,referensi_B
+"Daging duren ujungnya item kayak gosong, kenapa?",identifikasi_gejala,hama_penyakit,belum,K073,referensi_B
+"Buah duren rontok dan busuk, di dalamnya ada larva yang sampai ke biji, itu kenapa?",identifikasi_gejala,hama_penyakit,belum,K044,referensi_D
+"Pada batang durian ada lubang gerekan dengan kotoran dan cairan kemerahan, apa penyebabnya?",identifikasi_gejala,hama_penyakit,belum,K045,referensi_D
+"Duren layu terus daunnya rontok, batangnya ada lubang, kenapa ya?",identifikasi_gejala,hama_penyakit,belum,K045,referensi_D
+"Ada lapisan merah jambu seperti kerak pada batang durian dan cabangnya mati, penyakit apa itu?",identifikasi_gejala,hama_penyakit,belum,K041,referensi_D
+"Cabang durian mengering saat musim hujan dan batangnya berkerak merah muda, kenapa?",identifikasi_gejala,hama_penyakit,belum,K041,referensi_D
+"Daun durian berwarna hijau pucat, kekurangan unsur hara apa?",identifikasi_gejala,hama_penyakit,belum,K056,referensi_C
+"Daun durian kuning merata, apa penyebabnya?",identifikasi_gejala,hama_penyakit,belum,K056,referensi_C
+"Tepi daun duren kering, itu kurang apa ya?",identifikasi_gejala,hama_penyakit,belum,K056,referensi_C
+"Daun tua durian kuning tidak rata, apa kekurangan haranya?",identifikasi_gejala,hama_penyakit,belum,K056,referensi_C
+"Daun durian renyah dan berbunyi 'krek' saat ditekuk, apa artinya?",identifikasi_gejala,hama_penyakit,belum,K056,referensi_C
+"Daun duren rontok sebelum tua, kenapa?",identifikasi_gejala,hama_penyakit,belum,K056,referensi_C
+"Buah durian pada musim sebelumnya rasanya hambar, kemungkinan kekurangan unsur apa?",identifikasi_gejala,hama_penyakit,belum,K055,referensi_C
+"Daging buah durian tidak pulen dan datar, kurang hara apa?",identifikasi_gejala,hama_penyakit,belum,K055,referensi_C
+"Duren baunya kurang wangi, itu kurang apa ya?",identifikasi_gejala,hama_penyakit,belum,K055,referensi_C
+"Daging buah durian menghitam seperti terbakar, kekurangan unsur apa?",identifikasi_gejala,hama_penyakit,belum,K055,referensi_C
+"Buah durian lembek dan berwarna pucat, apa penyebabnya?",identifikasi_gejala,hama_penyakit,belum,K055,referensi_C
+"Calon bunga durian tidak muncul setelah perlakuan pembungaan, apa artinya?",identifikasi_gejala,hama_penyakit,belum,K054,referensi_C
+"Udah dirangsang tapi duren nggak keluar calon bunga, kenapa ya?",identifikasi_gejala,hama_penyakit,belum,K054,referensi_C
+"Tangkai bunga durian gugur, apa penyebabnya?",identifikasi_gejala,hama_penyakit,belum,K059,referensi_C
+"Bunga durian saya rontok terus, kenapa ya?",identifikasi_gejala,hama_penyakit,belum,K059,referensi_C
+Kenapa bunga duren pada gugur?,identifikasi_gejala,hama_penyakit,belum,K059,referensi_C
+"Penyerbukan bunga durian gagal setelah hujan deras saat bunga mekar, apa penyebabnya?",identifikasi_gejala,hama_penyakit,belum,K058,referensi_C
+"Bunga durian membusuk setelah terkena hujan saat mekar, apa yang harus dilakukan?",identifikasi_gejala,hama_penyakit,belum,K035,referensi_A
+"Bunga duren pada busuk habis hujan, itu kenapa ya?",identifikasi_gejala,hama_penyakit,belum,K035,referensi_A
+"Daun bibit durian saya ada bercak cokelat kecil yang melebar berlingkar-lingkar lalu memutih dan mengering, itu penyakit apa?",identifikasi_gejala,hama_penyakit,belum,K074,referensi_E
+"Bercak cokelat berlingkar di daun durian muda kok lama-lama jadi putih dan kering, kenapa ya?",identifikasi_gejala,hama_penyakit,belum,K074,referensi_E
+"Daun bibit duren ada bercak coklat melingkar terus memutih kering, itu apa?",identifikasi_gejala,hama_penyakit,belum,K074,referensi_E
+"Daun durian ada bercak seperti karat berwarna oranye yang lalu berubah hijau dan putih, itu apa?",identifikasi_gejala,hama_penyakit,belum,K077,referensi_E
+"Bercak oranye kayak karat di daun durian terus jadi putih kering, kenapa ya?",identifikasi_gejala,hama_penyakit,belum,K077,referensi_E
+"Permukaan daun durian ditutupi lapisan hitam berbulu sehingga terasa kasar, itu penyakit apa?",identifikasi_gejala,hama_penyakit,belum,K081,referensi_E
+"Daun duren ada bintik hitam berkelompok yang kasar kalau dipegang, itu apa ya?",identifikasi_gejala,hama_penyakit,belum,K081,referensi_E
+"Daun bibit durian muncul bercak basah yang melebar lalu daunnya hijau kecokelatan dan akhirnya cokelat, penyebabnya apa?",identifikasi_gejala,hama_penyakit,belum,K076,referensi_E
+"Daun durian basah melebar terus cokelat semua, itu penyakit apa?",identifikasi_gejala,hama_penyakit,belum,K076,referensi_E
+"Pucuk bibit durian saya cokelat dan lunak, daunnya rontok, dan akarnya menghitam membusuk, itu kenapa?",identifikasi_gejala,hama_penyakit,belum,K083,referensi_E
+"Bibit durian yang tadinya sehat tiba-tiba layu dan pangkal batangnya cokelat, penyebabnya apa?",identifikasi_gejala,hama_penyakit,belum,K083,referensi_E
+"Bibit duren tiba-tiba layu, akarnya hitam busuk, itu penyakit apa?",identifikasi_gejala,hama_penyakit,belum,K083,referensi_E
+"Daun bibit durian ada bintik-bintik kuning kecil lalu mengering dan rontok, hama apa itu?",identifikasi_gejala,hama_penyakit,belum,K078,referensi_E
+"Bintik kuning kecil di daun durian muda yang akhirnya kering, itu serangan apa ya?",identifikasi_gejala,hama_penyakit,belum,K078,referensi_E
+"Daun bibit duren banyak bintik kuning kecil terus rontok, kenapa ya?",identifikasi_gejala,hama_penyakit,belum,K078,referensi_E
+"Cabang durian ada bercak kecil basah yang melebar dan mengeluarkan lendir gelap, itu penyakit apa?",identifikasi_gejala,hama_penyakit,belum,K049,referensi_H
+"Kulit batang durian cokelat tua, daun rontok, ranting mati dari ujung, itu penyakit apa ya?",identifikasi_gejala,hama_penyakit,belum,K049,referensi_H
+"Batang duren keluar lendir gelap dari bercak basah, itu kenapa?",identifikasi_gejala,hama_penyakit,belum,K049,referensi_H
 produk paling murah,harga_produk,marketplace,belum,API-0,fitur_modul
 monitoring pohon monthong,status_pertumbuhan,pertumbuhan,belum,API-1,fitur_modul
 kondisi tanaman durian bagaimana,status_pertumbuhan,pertumbuhan,belum,API-2,fitur_modul

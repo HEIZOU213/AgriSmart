@@ -27,7 +27,7 @@ class ChatbotSeeder extends Seeder
         'harga_produk' => 'Harga produk di marketplace.',
         'stok_produk' => 'Ketersediaan stok produk di marketplace.',
         'identifikasi_gejala' => 'Gejala hama/penyakit; diarahkan ke API modul hama dan penyakit (chatbot tidak mendiagnosis sendiri).',
-        'panduan_umum_penyakit' => 'Informasi umum penyakit durian dari knowledge base tervalidasi.',
+        'panduan_umum_penyakit' => 'Informasi umum penyakit durian dari knowledge base (disusun dari referensi, belum divalidasi pakar).',
         'cara_memilih_bibit' => 'Pedoman memilih bibit durian (knowledge base pembibitan).',
         'panduan_perawatan' => 'Pedoman umum perawatan tanaman durian (knowledge base).',
         'out_of_domain' => 'Pertanyaan di luar domain perkebunan durian; dijawab dengan fallback.',

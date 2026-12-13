@@ -2,19 +2,19 @@
  "seed": 42,
  "ambang_gabung": 0.55,
  "ambang_bocor": 0.8,
- "topik": 228,
- "kelompok": 220,
+ "topik": 267,
+ "kelompok": 258,
  "dibuang_bocor": [],
  "pengetahuan_per_bagian_dan_intent": {
   "cara_memilih_bibit": {
-   "latih": 42,
-   "uji": 14,
-   "validasi": 15
+   "latih": 66,
+   "uji": 22,
+   "validasi": 21
   },
   "identifikasi_gejala": {
-   "latih": 48,
-   "uji": 16,
-   "validasi": 16
+   "latih": 65,
+   "uji": 21,
+   "validasi": 22
   },
   "panduan_perawatan": {
    "latih": 221,
@@ -22,14 +22,14 @@
    "validasi": 74
   },
   "panduan_umum_penyakit": {
-   "latih": 52,
-   "uji": 18,
-   "validasi": 18
+   "latih": 73,
+   "uji": 25,
+   "validasi": 25
   }
  },
  "jumlah": {
-  "latih": 1513,
-  "validasi": 290,
-  "uji_v3": 246
+  "latih": 1575,
+  "validasi": 309,
+  "uji_v3": 266
  }
 }

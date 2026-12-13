@@ -1,101 +1,101 @@
 teks_pertanyaan,aktual,prediksi_akhir,prediksi_model,probabilitas,kemiripan
-ciri bibit durian yang akarnya bagus apa,cara_memilih_bibit,cara_memilih_bibit,cara_memilih_bibit,0.9945,0.4272
-mending beli bibit musang king atau bawor,cara_memilih_bibit,stok_bibit,stok_bibit,0.9114,0.6236
-bagaimana menilai kualitas bibit sebelum membeli,cara_memilih_bibit,stok_bibit,stok_bibit,0.6927,0.3998
-bibit durian cepat panen itu varietas apa,cara_memilih_bibit,stok_bibit,stok_bibit,0.6477,0.5135
-gimana cara milih bibit durian biar ga rugi,cara_memilih_bibit,cara_memilih_bibit,cara_memilih_bibit,0.7804,0.3321
-tampilkan jumlah bibit untuk setiap varietas,stok_bibit,stok_bibit,stok_bibit,0.9749,0.7924
-bibit musang king saya tinggal berapa,stok_bibit,stok_bibit,stok_bibit,0.9509,0.6726
-berapa bibit yang berstatus perawatan,stok_bibit,stok_bibit,stok_bibit,0.9687,0.4476
-ketersediaan bibit bawor sekarang bagaimana,stok_bibit,stok_bibit,stok_bibit,0.8121,0.4456
-tolong hitung semua bibit di pembibitan,stok_bibit,stok_bibit,stok_bibit,0.996,0.522
-apakah pohon durian saya tumbuh normal,status_pertumbuhan,status_pertumbuhan,status_pertumbuhan,0.9737,0.5677
-diameter batang pohon durian saya sekarang berapa,status_pertumbuhan,status_pertumbuhan,status_pertumbuhan,0.9762,0.6344
-berapa pohon yang sudah masuk fase produktif,status_pertumbuhan,status_pertumbuhan,status_pertumbuhan,0.991,0.7431
-pohon sy tingginya skrg brp,status_pertumbuhan,status_pertumbuhan,status_pertumbuhan,0.9943,0.4106
-laporkan perkembangan pohon yang ditanam tahun lalu,status_pertumbuhan,status_pertumbuhan,status_pertumbuhan,0.9981,0.5131
-daun durian menguning dan rontok sebabnya apa,identifikasi_gejala,identifikasi_gejala,identifikasi_gejala,0.9999,0.687
-kenapa ujung daun durian saya mengering,identifikasi_gejala,identifikasi_gejala,identifikasi_gejala,1.0,0.319
-ada lubang kecil di batang durian saya,identifikasi_gejala,identifikasi_gejala,identifikasi_gejala,0.6808,0.3987
-pohon durian saya kerdil dan daunnya kecil kenapa,identifikasi_gejala,identifikasi_gejala,identifikasi_gejala,0.8061,0.3407
-buah durian saya bercak hitam apa itu,identifikasi_gejala,identifikasi_gejala,identifikasi_gejala,0.9225,0.482
-apa penanganan untuk penyakit kanker batang durian,panduan_umum_penyakit,panduan_umum_penyakit,panduan_umum_penyakit,0.832,0.5266
-bagaimana cara mengendalikan kutu putih pada durian,panduan_umum_penyakit,panduan_umum_penyakit,panduan_umum_penyakit,0.3328,0.4542
-kapan sebaiknya fungisida disemprotkan ke durian,panduan_umum_penyakit,panduan_perawatan,panduan_perawatan,0.8167,0.368
-jelaskan penyakit phytophthora dan cara mengatasinya,panduan_umum_penyakit,out_of_domain,out_of_domain,0.5182,0.2127
-tindakan pencegahan agar hama tidak menyerang kebun,panduan_umum_penyakit,panduan_umum_penyakit,panduan_umum_penyakit,0.9885,0.2509
-kisaran harga durian monthong di aplikasi ini,harga_produk,harga_produk,harga_produk,0.9893,0.7636
-berapa harga bibit musang king okulasi,harga_produk,harga_produk,harga_produk,0.9903,0.8923
-harga durian terbaru dari petani berapa,harga_produk,harga_produk,harga_produk,0.9924,0.6972
-cek harga produk olahan durian,harga_produk,harga_produk,harga_produk,0.9962,0.6185
-harga durian grade b per kilo berapa,harga_produk,harga_produk,harga_produk,0.999,0.6873
-kapan jadwal pemangkasan pohon saya,jadwal,jadwal,jadwal,0.9593,0.8136
+ciri bibit durian yang akarnya bagus apa,cara_memilih_bibit,cara_memilih_bibit,cara_memilih_bibit,0.9985,0.5685
+mending beli bibit musang king atau bawor,cara_memilih_bibit,stok_bibit,stok_bibit,0.9202,0.6256
+bagaimana menilai kualitas bibit sebelum membeli,cara_memilih_bibit,stok_bibit,stok_bibit,0.5537,0.4016
+bibit durian cepat panen itu varietas apa,cara_memilih_bibit,cara_memilih_bibit,cara_memilih_bibit,0.6066,0.3681
+gimana cara milih bibit durian biar ga rugi,cara_memilih_bibit,cara_memilih_bibit,cara_memilih_bibit,0.8813,0.3348
+tampilkan jumlah bibit untuk setiap varietas,stok_bibit,stok_bibit,stok_bibit,0.9795,0.7889
+bibit musang king saya tinggal berapa,stok_bibit,stok_bibit,stok_bibit,0.9522,0.6716
+berapa bibit yang berstatus perawatan,stok_bibit,stok_bibit,stok_bibit,0.9699,0.4501
+ketersediaan bibit bawor sekarang bagaimana,stok_bibit,stok_bibit,stok_bibit,0.8271,0.4463
+tolong hitung semua bibit di pembibitan,stok_bibit,stok_bibit,stok_bibit,0.9958,0.5197
+apakah pohon durian saya tumbuh normal,status_pertumbuhan,status_pertumbuhan,status_pertumbuhan,0.9808,0.5616
+diameter batang pohon durian saya sekarang berapa,status_pertumbuhan,status_pertumbuhan,status_pertumbuhan,0.9814,0.6239
+berapa pohon yang sudah masuk fase produktif,status_pertumbuhan,status_pertumbuhan,status_pertumbuhan,0.9919,0.7401
+pohon sy tingginya skrg brp,status_pertumbuhan,status_pertumbuhan,status_pertumbuhan,0.994,0.4123
+laporkan perkembangan pohon yang ditanam tahun lalu,status_pertumbuhan,status_pertumbuhan,status_pertumbuhan,0.9983,0.5129
+daun durian menguning dan rontok sebabnya apa,identifikasi_gejala,identifikasi_gejala,identifikasi_gejala,0.9997,0.6626
+kenapa ujung daun durian saya mengering,identifikasi_gejala,identifikasi_gejala,identifikasi_gejala,0.9993,0.3009
+ada lubang kecil di batang durian saya,identifikasi_gejala,identifikasi_gejala,identifikasi_gejala,0.9412,0.3909
+pohon durian saya kerdil dan daunnya kecil kenapa,identifikasi_gejala,identifikasi_gejala,identifikasi_gejala,0.7593,0.3606
+buah durian saya bercak hitam apa itu,identifikasi_gejala,identifikasi_gejala,identifikasi_gejala,0.9759,0.3201
+apa penanganan untuk penyakit kanker batang durian,panduan_umum_penyakit,panduan_umum_penyakit,panduan_umum_penyakit,0.9694,0.594
+bagaimana cara mengendalikan kutu putih pada durian,panduan_umum_penyakit,panduan_umum_penyakit,panduan_umum_penyakit,0.9989,0.5273
+kapan sebaiknya fungisida disemprotkan ke durian,panduan_umum_penyakit,panduan_perawatan,panduan_perawatan,0.8307,0.3725
+jelaskan penyakit phytophthora dan cara mengatasinya,panduan_umum_penyakit,out_of_domain,out_of_domain,0.8273,0.1898
+tindakan pencegahan agar hama tidak menyerang kebun,panduan_umum_penyakit,panduan_umum_penyakit,panduan_umum_penyakit,0.9875,0.2475
+kisaran harga durian monthong di aplikasi ini,harga_produk,harga_produk,harga_produk,0.991,0.7633
+berapa harga bibit musang king okulasi,harga_produk,harga_produk,harga_produk,0.9909,0.9194
+harga durian terbaru dari petani berapa,harga_produk,harga_produk,harga_produk,0.9914,0.6885
+cek harga produk olahan durian,harga_produk,harga_produk,harga_produk,0.9966,0.6183
+harga durian grade b per kilo berapa,harga_produk,harga_produk,harga_produk,0.9989,0.6997
+kapan jadwal pemangkasan pohon saya,jadwal,jadwal,jadwal,0.9751,0.962
 jadwal kegiatan kebun bulan ini apa saja,jadwal,jadwal,jadwal,0.9996,1.0
-tolong tampilkan jadwal penyiraman,jadwal,jadwal,jadwal,0.9948,1.0
-ada berapa jadwal perawatan yang terlewat,jadwal,jadwal,jadwal,0.9986,0.5772
-agenda perawatan besok apa,jadwal,jadwal,jadwal,0.967,0.575
-berapa kilogram durian yang dipanen bulan lalu,operasional,operasional,operasional,0.6615,0.6709
-jumlah pohon di setiap lahan berapa,operasional,operasional,operasional,0.9809,1.0
-catatan pengeluaran kebun terbaru,operasional,operasional,operasional,0.8287,0.5227
-stok barang apa yang hampir habis,operasional,operasional,operasional,0.9892,0.8881
-rekap hasil panen per varietas,operasional,cara_memilih_bibit,cara_memilih_bibit,0.3939,0.5244
-tips merawat pohon durian saat musim hujan,panduan_perawatan,panduan_perawatan,panduan_perawatan,0.3793,0.2481
-jarak tanam yang baik untuk durian berapa meter,panduan_perawatan,panduan_perawatan,panduan_perawatan,0.9269,0.6562
-bagaimana cara membuat pupuk organik untuk durian,panduan_perawatan,panduan_perawatan,panduan_perawatan,0.7731,0.4744
-pupuk apa yang cocok saat durian mulai berbunga,panduan_perawatan,panduan_perawatan,panduan_perawatan,0.9769,0.2675
-cara menjarangkan buah durian agar besar,panduan_perawatan,panduan_perawatan,panduan_perawatan,0.9472,0.4481
-masih ada stok durian monthong di marketplace,stok_produk,stok_produk,stok_produk,0.9962,0.9373
-tampilkan produk dengan stok menipis,stok_produk,stok_produk,stok_produk,0.9909,1.0
-berapa jumlah stok durian musang king di toko,stok_produk,stok_produk,stok_produk,0.9849,0.6327
-durian duri hitam ready stock tidak,stok_produk,stok_produk,stok_produk,0.9941,0.5886
-bisa pesan durian utuh sekarang atau stok habis,stok_produk,stok_produk,stok_produk,0.9757,0.4253
-selamat siang,out_of_domain,out_of_domain,out_of_domain,0.9815,0.3084
-siapa gubernur riau saat ini,out_of_domain,out_of_domain,out_of_domain,0.9858,0.147
-resep nasi goreng spesial,out_of_domain,out_of_domain,out_of_domain,0.994,0.0
-bagaimana cara menanam jagung manis,out_of_domain,out_of_domain,out_of_domain,0.9755,0.3902
-harga perak hari ini,out_of_domain,out_of_domain,out_of_domain,0.9785,0.1793
-cara mengatasi hp yang sering hang,out_of_domain,out_of_domain,out_of_domain,0.8184,0.1813
-skor pertandingan semalam,out_of_domain,out_of_domain,out_of_domain,0.9864,0.2048
-apa ibu kota australia,out_of_domain,out_of_domain,out_of_domain,0.9879,0.0
-cara budidaya ikan nila,out_of_domain,out_of_domain,out_of_domain,0.9932,0.1444
-berapa harga solar sekarang,out_of_domain,out_of_domain,out_of_domain,0.9701,0.3598
-buatkan pantun tentang persahabatan,out_of_domain,out_of_domain,out_of_domain,0.9899,0.3094
-apakah besok hujan di dumai,out_of_domain,out_of_domain,out_of_domain,0.6799,0.4019
-cara membuat teh tarik,out_of_domain,out_of_domain,out_of_domain,0.9984,0.2129
-bagaimana cara merawat tanaman tomat,out_of_domain,out_of_domain,out_of_domain,0.8563,0.2543
-saham apa yang naik hari ini,out_of_domain,out_of_domain,out_of_domain,0.9575,0.3763
-jelaskan apa itu machine learning,out_of_domain,out_of_domain,out_of_domain,0.9742,0.1758
-rekomendasi lagu santai,out_of_domain,out_of_domain,out_of_domain,0.9856,0.0
-cara membuat sim online,out_of_domain,out_of_domain,out_of_domain,0.998,0.1836
-jadwal feri ke batam hari ini,out_of_domain,out_of_domain,out_of_domain,0.9847,0.1821
-bagaimana cara membuat es krim durian,out_of_domain,panduan_perawatan,panduan_perawatan,0.6263,0.3376
-harga tiket kereta ke surabaya,out_of_domain,out_of_domain,out_of_domain,0.9948,0.0714
-terjemahkan kata terima kasih ke bahasa jepang,out_of_domain,out_of_domain,out_of_domain,0.984,0.1685
-cara menanam kakao yang benar,out_of_domain,out_of_domain,out_of_domain,0.9938,0.4039
-bagaimana cara menginstal node js,out_of_domain,out_of_domain,out_of_domain,0.9619,0.2916
-siapa penulis novel laskar pelangi,out_of_domain,out_of_domain,out_of_domain,0.9701,0.14
-harga cabai merah di pasar,out_of_domain,out_of_domain,out_of_domain,0.9916,0.1388
-rumus kecepatan jarak waktu,out_of_domain,out_of_domain,out_of_domain,0.9793,0.236
-berapa luas wilayah indonesia,out_of_domain,out_of_domain,out_of_domain,0.9704,0.6274
-apa penyebab gempa bumi,out_of_domain,out_of_domain,out_of_domain,0.6123,0.1667
-cara melatih anjing agar patuh,out_of_domain,out_of_domain,out_of_domain,0.9963,0.0786
-kenapa daun monstera saya berbintik coklat,out_of_domain,out_of_domain,out_of_domain,0.9916,0.127
-jam berapa azan magrib hari ini,out_of_domain,out_of_domain,out_of_domain,0.9081,0.5048
-olahraga apa yang bagus untuk jantung,out_of_domain,out_of_domain,out_of_domain,0.9881,0.1448
-harga karet per kilo hari ini,out_of_domain,out_of_domain,out_of_domain,0.9781,0.668
-cara membuat pupuk cair dari air cucian beras untuk sayuran,out_of_domain,out_of_domain,out_of_domain,0.9968,0.142
-berapa stok mobil yang ada di dealer,out_of_domain,out_of_domain,out_of_domain,0.5376,0.6154
-cara membuat website dengan laravel,out_of_domain,out_of_domain,out_of_domain,0.998,0.2122
-hai apa kabarmu,out_of_domain,out_of_domain,out_of_domain,0.9854,0.0
-oke terima kasih ya,out_of_domain,out_of_domain,out_of_domain,0.9758,0.2725
-bagaimana cara mengatasi hama pada tanaman padi,out_of_domain,out_of_domain,out_of_domain,0.994,0.1972
-harga besi beton per batang,out_of_domain,out_of_domain,out_of_domain,0.9704,0.1214
-siapa juara liga champions tahun lalu,out_of_domain,out_of_domain,out_of_domain,0.9118,0.1667
-cara membuat cv yang menarik,out_of_domain,out_of_domain,out_of_domain,0.9969,0.1768
-apa itu inflasi,out_of_domain,out_of_domain,out_of_domain,0.9748,0.0
-jadwal bus damri ke bandara,out_of_domain,out_of_domain,out_of_domain,0.9893,0.1034
-tempat makan enak di pekanbaru,out_of_domain,out_of_domain,out_of_domain,0.9916,0.1401
-cara memperpanjang paspor,out_of_domain,out_of_domain,out_of_domain,0.9941,0.0591
-bagaimana cara menanam semangka,out_of_domain,out_of_domain,out_of_domain,0.9754,0.3717
-estimasi biaya kuliah di luar negeri,out_of_domain,out_of_domain,out_of_domain,0.974,0.1727
-apa arti kata resiliensi,out_of_domain,out_of_domain,out_of_domain,0.9776,0.1406
+tolong tampilkan jadwal penyiraman,jadwal,jadwal,jadwal,0.9955,1.0
+ada berapa jadwal perawatan yang terlewat,jadwal,jadwal,jadwal,0.9986,0.5794
+agenda perawatan besok apa,jadwal,jadwal,jadwal,0.9684,0.5755
+berapa kilogram durian yang dipanen bulan lalu,operasional,operasional,operasional,0.6812,0.67
+jumlah pohon di setiap lahan berapa,operasional,operasional,operasional,0.9816,1.0
+catatan pengeluaran kebun terbaru,operasional,operasional,operasional,0.8378,0.5247
+stok barang apa yang hampir habis,operasional,operasional,operasional,0.9894,0.8872
+rekap hasil panen per varietas,operasional,out_of_domain,out_of_domain,0.4389,0.5229
+tips merawat pohon durian saat musim hujan,panduan_perawatan,panduan_perawatan,panduan_perawatan,0.3327,0.2442
+jarak tanam yang baik untuk durian berapa meter,panduan_perawatan,panduan_perawatan,panduan_perawatan,0.8941,0.6659
+bagaimana cara membuat pupuk organik untuk durian,panduan_perawatan,panduan_perawatan,panduan_perawatan,0.7397,0.468
+pupuk apa yang cocok saat durian mulai berbunga,panduan_perawatan,panduan_perawatan,panduan_perawatan,0.9385,0.3138
+cara menjarangkan buah durian agar besar,panduan_perawatan,panduan_perawatan,panduan_perawatan,0.9792,0.4324
+masih ada stok durian monthong di marketplace,stok_produk,stok_produk,stok_produk,0.9965,0.9371
+tampilkan produk dengan stok menipis,stok_produk,stok_produk,stok_produk,0.9915,1.0
+berapa jumlah stok durian musang king di toko,stok_produk,stok_produk,stok_produk,0.9847,0.633
+durian duri hitam ready stock tidak,stok_produk,stok_produk,stok_produk,0.9939,0.5828
+bisa pesan durian utuh sekarang atau stok habis,stok_produk,stok_produk,stok_produk,0.9763,0.4219
+selamat siang,out_of_domain,out_of_domain,out_of_domain,0.9794,0.3173
+siapa gubernur riau saat ini,out_of_domain,out_of_domain,out_of_domain,0.985,0.1486
+resep nasi goreng spesial,out_of_domain,out_of_domain,out_of_domain,0.994,0.1284
+bagaimana cara menanam jagung manis,out_of_domain,out_of_domain,out_of_domain,0.9646,0.3923
+harga perak hari ini,out_of_domain,out_of_domain,out_of_domain,0.9787,0.1807
+cara mengatasi hp yang sering hang,out_of_domain,out_of_domain,out_of_domain,0.9577,0.1661
+skor pertandingan semalam,out_of_domain,out_of_domain,out_of_domain,0.9851,0.2053
+apa ibu kota australia,out_of_domain,out_of_domain,out_of_domain,0.9871,0.0
+cara budidaya ikan nila,out_of_domain,out_of_domain,out_of_domain,0.9946,0.1436
+berapa harga solar sekarang,out_of_domain,out_of_domain,out_of_domain,0.9699,0.3612
+buatkan pantun tentang persahabatan,out_of_domain,out_of_domain,out_of_domain,0.9891,0.3097
+apakah besok hujan di dumai,out_of_domain,out_of_domain,out_of_domain,0.6611,0.4051
+cara membuat teh tarik,out_of_domain,out_of_domain,out_of_domain,0.9987,0.1962
+bagaimana cara merawat tanaman tomat,out_of_domain,out_of_domain,out_of_domain,0.7811,0.2573
+saham apa yang naik hari ini,out_of_domain,out_of_domain,out_of_domain,0.9567,0.3764
+jelaskan apa itu machine learning,out_of_domain,out_of_domain,out_of_domain,0.9781,0.1755
+rekomendasi lagu santai,out_of_domain,out_of_domain,out_of_domain,0.9857,0.0
+cara membuat sim online,out_of_domain,out_of_domain,out_of_domain,0.9983,0.1693
+jadwal feri ke batam hari ini,out_of_domain,out_of_domain,out_of_domain,0.9843,0.1835
+bagaimana cara membuat es krim durian,out_of_domain,panduan_perawatan,panduan_perawatan,0.5634,0.3099
+harga tiket kereta ke surabaya,out_of_domain,out_of_domain,out_of_domain,0.9946,0.0721
+terjemahkan kata terima kasih ke bahasa jepang,out_of_domain,out_of_domain,out_of_domain,0.9793,0.1752
+cara menanam kakao yang benar,out_of_domain,out_of_domain,out_of_domain,0.9927,0.411
+bagaimana cara menginstal node js,out_of_domain,out_of_domain,out_of_domain,0.9591,0.2976
+siapa penulis novel laskar pelangi,out_of_domain,out_of_domain,out_of_domain,0.9727,0.1399
+harga cabai merah di pasar,out_of_domain,out_of_domain,out_of_domain,0.989,0.1403
+rumus kecepatan jarak waktu,out_of_domain,out_of_domain,out_of_domain,0.9639,0.1884
+berapa luas wilayah indonesia,out_of_domain,out_of_domain,out_of_domain,0.9703,0.6267
+apa penyebab gempa bumi,out_of_domain,out_of_domain,out_of_domain,0.5983,0.1598
+cara melatih anjing agar patuh,out_of_domain,out_of_domain,out_of_domain,0.9965,0.081
+kenapa daun monstera saya berbintik coklat,out_of_domain,out_of_domain,out_of_domain,0.9891,0.1751
+jam berapa azan magrib hari ini,out_of_domain,out_of_domain,out_of_domain,0.9044,0.5092
+olahraga apa yang bagus untuk jantung,out_of_domain,out_of_domain,out_of_domain,0.9893,0.1504
+harga karet per kilo hari ini,out_of_domain,out_of_domain,out_of_domain,0.9783,0.6689
+cara membuat pupuk cair dari air cucian beras untuk sayuran,out_of_domain,out_of_domain,out_of_domain,0.9969,0.2511
+berapa stok mobil yang ada di dealer,out_of_domain,out_of_domain,out_of_domain,0.5333,0.6172
+cara membuat website dengan laravel,out_of_domain,out_of_domain,out_of_domain,0.9983,0.1955
+hai apa kabarmu,out_of_domain,out_of_domain,out_of_domain,0.9853,0.0
+oke terima kasih ya,out_of_domain,out_of_domain,out_of_domain,0.9658,0.282
+bagaimana cara mengatasi hama pada tanaman padi,out_of_domain,out_of_domain,out_of_domain,0.9941,0.1941
+harga besi beton per batang,out_of_domain,out_of_domain,out_of_domain,0.9632,0.1228
+siapa juara liga champions tahun lalu,out_of_domain,out_of_domain,out_of_domain,0.9114,0.167
+cara membuat cv yang menarik,out_of_domain,out_of_domain,out_of_domain,0.9971,0.1631
+apa itu inflasi,out_of_domain,out_of_domain,out_of_domain,0.9715,0.0
+jadwal bus damri ke bandara,out_of_domain,out_of_domain,out_of_domain,0.9889,0.1037
+tempat makan enak di pekanbaru,out_of_domain,out_of_domain,out_of_domain,0.9909,0.1144
+cara memperpanjang paspor,out_of_domain,out_of_domain,out_of_domain,0.9942,0.061
+bagaimana cara menanam semangka,out_of_domain,out_of_domain,out_of_domain,0.9657,0.3787
+estimasi biaya kuliah di luar negeri,out_of_domain,out_of_domain,out_of_domain,0.9751,0.169
+apa arti kata resiliensi,out_of_domain,out_of_domain,out_of_domain,0.9778,0.1415

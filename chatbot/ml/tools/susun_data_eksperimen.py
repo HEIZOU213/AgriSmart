@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Menyusun data eksperimen berbasis REFERENSI (608 pertanyaan) untuk pelatihan ulang.
+"""Menyusun data eksperimen berbasis REFERENSI (709 pertanyaan) untuk pelatihan ulang.
 
 Komposisi (dicatat terpisah per sumber pada kolom `sumber_data`):
   - 4 intent pengetahuan (cara_memilih_bibit, panduan_perawatan, panduan_umum_penyakit, identifikasi_gejala):
-      dari data/dataset_referensi_lengkap.csv (disusun dari 4 buku/pedoman Kementan; ada sumber + halaman)
+      dari data/dataset_referensi_lengkap.csv (disusun dari 7 referensi; ada sumber + halaman)
   - 6 intent fitur sistem (stok_bibit, status_pertumbuhan, jadwal, operasional, harga_produk, stok_produk):
       dari berkas lama di data/arsip_dataset_lama/ (disusun dari fungsi/data modul AgriSmart, bukan dari buku)
   - out_of_domain: dari berkas lama (tidak diubah)
@@ -47,7 +47,7 @@ def norm(s):
 
 
 def kode_sumber(teks):
-    for kd, judul in (("A", "Buku Lapang"), ("B", "Panduan Praktis"), ("C", "Teknologi Produksi"), ("D", "Pedoman Pengembangan")):
+    for kd, judul in (("A", "Buku Lapang"), ("B", "Panduan Praktis"), ("C", "Teknologi Produksi"), ("D", "Pedoman Pengembangan"), ("E", "Teknik Pembibitan"), ("F", "SOP Produksi Benih"), ("H", "Standar Prosedur Operasional")):
         if judul in teks:
             return "referensi_" + kd
     raise ValueError(teks)

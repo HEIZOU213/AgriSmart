@@ -1,8 +1,7 @@
 teks_pertanyaan,aktual,prediksi_akhir,prediksi_model,probabilitas,kemiripan
-mending beli bibit musang king atau bawor,cara_memilih_bibit,stok_bibit,stok_bibit,0.9114,0.6236
-bagaimana menilai kualitas bibit sebelum membeli,cara_memilih_bibit,stok_bibit,stok_bibit,0.6927,0.3998
-bibit durian cepat panen itu varietas apa,cara_memilih_bibit,stok_bibit,stok_bibit,0.6477,0.5135
-kapan sebaiknya fungisida disemprotkan ke durian,panduan_umum_penyakit,panduan_perawatan,panduan_perawatan,0.8167,0.368
-jelaskan penyakit phytophthora dan cara mengatasinya,panduan_umum_penyakit,out_of_domain,out_of_domain,0.5182,0.2127
-rekap hasil panen per varietas,operasional,cara_memilih_bibit,cara_memilih_bibit,0.3939,0.5244
-bagaimana cara membuat es krim durian,out_of_domain,panduan_perawatan,panduan_perawatan,0.6263,0.3376
+mending beli bibit musang king atau bawor,cara_memilih_bibit,stok_bibit,stok_bibit,0.9202,0.6256
+bagaimana menilai kualitas bibit sebelum membeli,cara_memilih_bibit,stok_bibit,stok_bibit,0.5537,0.4016
+kapan sebaiknya fungisida disemprotkan ke durian,panduan_umum_penyakit,panduan_perawatan,panduan_perawatan,0.8307,0.3725
+jelaskan penyakit phytophthora dan cara mengatasinya,panduan_umum_penyakit,out_of_domain,out_of_domain,0.8273,0.1898
+rekap hasil panen per varietas,operasional,out_of_domain,out_of_domain,0.4389,0.5229
+bagaimana cara membuat es krim durian,out_of_domain,panduan_perawatan,panduan_perawatan,0.5634,0.3099
