@@ -47,7 +47,10 @@ class LatihModelChatbotTest extends TestCase
         parent::tearDown();
     }
 
-    private function admin(): User { return User::factory()->create(['role' => 'admin']); }
+    private function admin(): User
+    {
+        return User::factory()->create(['role' => 'admin']);
+    }
 
     private function isiData(int $per = 3): void
     {

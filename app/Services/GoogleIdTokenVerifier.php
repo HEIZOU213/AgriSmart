@@ -28,7 +28,7 @@ class GoogleIdTokenVerifier
 
     /**
      * @return array{sub:string,email:string,name:string,picture:?string}|string|null
-     *   data klaim bila sah; null bila token tidak sah; BELUM_DIKONFIGURASI bila server belum diberi client ID.
+     *                                                                                data klaim bila sah; null bila token tidak sah; BELUM_DIKONFIGURASI bila server belum diberi client ID.
      */
     public function verifikasi(string $idToken): array|string|null
     {

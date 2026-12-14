@@ -29,7 +29,7 @@ class AuditKeamananTest extends TestCase
     {
         parent::setUp();
         config(['services.google.client_id' => 'klien-web.apps.googleusercontent.com',
-                'services.google.mobile_client_ids' => 'klien-mobile.apps.googleusercontent.com']);
+            'services.google.mobile_client_ids' => 'klien-mobile.apps.googleusercontent.com']);
         RateLimiter::clear('x');
     }
 
@@ -85,7 +85,7 @@ class AuditKeamananTest extends TestCase
     {
         $kode = [];
         for ($i = 0; $i < 8; $i++) {
-            $kode[] = $this->postJson('/api/login', ['email' => 'a@example.com', 'password' => 'salah' . $i])->status();
+            $kode[] = $this->postJson('/api/login', ['email' => 'a@example.com', 'password' => 'salah'.$i])->status();
         }
         $this->assertContains(429, $kode);
     }

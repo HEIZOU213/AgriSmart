@@ -98,12 +98,25 @@
   /* ---------- pesan ---------- */
   function jam(d) { return (d || new Date()).toLocaleTimeString("id-ID", {hour: "2-digit", minute: "2-digit"}).replace(".", ":"); }
   function scrollEnd(c) { c = c || log; if (reduce) c.scrollTop = c.scrollHeight; else c.scrollTo({top: c.scrollHeight, behavior: "smooth"}); }
+  /* Format ringan yang didukung (semua lewat textContent/node teks, jadi aman dari XSS):
+       ## Judul        -> subjudul        1. langkah  -> daftar bernomor
+       - poin / • poin -> daftar poin     **tebal**   -> huruf tebal di mana saja            */
+  function inline(parent, txt) {
+    String(txt).split(/\*\*([^*\n]+)\*\*/).forEach(function (bag, k) {
+      if (!bag) return;
+      parent.appendChild(k % 2 ? el("strong", "", bag) : document.createTextNode(bag));
+    });
+  }
   function renderBody(box_, text) {
-    var lines = String(text || "").split("\n"), i = 0, n = 0, lastGap = true;
-    lines.slice(0, 80).forEach(function (ln) {
+    var lines = String(text || "").split("\n"), n = 0, lastGap = true;
+    lines.slice(0, 120).forEach(function (ln) {
       if (!ln.trim()) { if (!lastGap) box_.appendChild(el("div", "cbw-gap")); lastGap = true; return; }
       lastGap = false;
-      var li = /^\s*[-•]\s+(.*)$/.exec(ln), d = el("div", "cbw-ln" + (li ? " cbw-li" : ""), li ? li[1] : ln);
+      var h = /^\s*#{2,3}\s+(.*)$/.exec(ln), nm = /^\s*(\d{1,2})[.)]\s+(.*)$/.exec(ln), li = /^\s*[-•]\s+(.*)$/.exec(ln), d;
+      if (h) { d = el("div", "cbw-ln cbw-h"); inline(d, h[1]); }
+      else if (nm) { d = el("div", "cbw-ln cbw-nm"); d.appendChild(el("b", "", nm[1])); var t = el("span"); inline(t, nm[2]); d.appendChild(t); }
+      else if (li) { d = el("div", "cbw-ln cbw-li"); var t2 = el("span"); inline(t2, li[1]); d.appendChild(t2); }
+      else { d = el("div", "cbw-ln"); inline(d, ln); }
       d.style.setProperty("--i", Math.min(n++, 14)); box_.appendChild(d);
     });
   }
@@ -189,7 +202,7 @@
     }).then(function (r) {
       if (r.status === 419) { galat(wait, "Sesi halaman berakhir. Muat ulang halaman ini."); return; }
       if (r.status === 401) { galat(wait, "Anda belum login. Silakan login ulang."); return; }
-      if (r.status === 422) { galat(wait, "Pertanyaan tidak valid (maks. 300 karakter)."); return; }
+      if (r.status === 422) { galat(wait, "Pertanyaan tidak dapat diproses. Pastikan tidak kosong dan maksimal 300 karakter."); return; }
       if (r.status === 403 && currentId) {          // percakapan yang dilanjutkan sudah dihapus: sambung ke percakapan baru
         currentId = null; wait.remove(); busy = false; addSys("Percakapan sebelumnya sudah tidak tersedia. Memulai percakapan baru."); return ask(q, true);
       }

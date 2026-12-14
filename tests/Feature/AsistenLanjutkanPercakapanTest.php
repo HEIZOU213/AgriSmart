@@ -14,7 +14,10 @@ class AsistenLanjutkanPercakapanTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function pekebun(): User { return User::factory()->create(['role' => 'pekebun']); }
+    private function pekebun(): User
+    {
+        return User::factory()->create(['role' => 'pekebun']);
+    }
 
     private function percakapan(User $u, string $status, string $pertanyaan, $waktu = null): ChatbotPercakapan
     {

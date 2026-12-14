@@ -23,7 +23,7 @@ class KinerjaChatbotDataTest extends TestCase
 
     private function pekebun(string $email = 'pk@example.test'): User
     {
-        return User::create(['name' => 'Pekebun ' . $email, 'email' => $email, 'password' => bcrypt('x'), 'role' => 'pekebun']);
+        return User::create(['name' => 'Pekebun '.$email, 'email' => $email, 'password' => bcrypt('x'), 'role' => 'pekebun']);
     }
 
     private function jumlahQuery(callable $fn): int

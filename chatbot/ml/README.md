@@ -43,6 +43,20 @@ Cukup timpa file di `data/` dengan kolom yang sama, lalu jalankan `train.py` lag
 | `ood_latih.csv` | *(opsional)* contoh `out_of_domain` untuk melatih kelas ke-11; tanpanya hanya varian V0/V1 yang tersedia |
 | `uji_akhir_v2.csv` | *(opsional)* uji kedua yang belum pernah dilihat; bila ada, jadi angka utama |
 
+### Tata letak data saat ini (dataset referensi)
+
+`dataset_latih.csv`, `validasi_threshold.csv`, dan `uji_akhir_v3.csv` disusun ulang oleh `tools/susun_data_eksperimen.py`:
+
+- Intent pengetahuan (`cara_memilih_bibit`, `panduan_perawatan`, `panduan_umum_penyakit`, `identifikasi_gejala`) berasal dari
+  `dataset_referensi_lengkap.csv` (736 pertanyaan dari tujuh referensi: A-D buku/pedoman Kementan 2021, E jurnal Agrovigor 2020, F SOP benih durian 2022, H SPO Ditjen Hortikultura 2002, termasuk 27 pertanyaan `peran=tambahan_latih` yang hanya masuk data latih; kolom `sumber_data` = `referensi_A`..`referensi_H`).
+- Enam intent API berasal dari pertanyaan buatan yang dicocokkan tim dengan fitur modul (`sumber_data` = `fitur_modul`); OOD `ood_buatan`.
+- Pertanyaan referensi dikelompokkan per topik (`kelompok`); topik yang pertanyaannya saling mirip digabung, lalu **satu kelompok
+  hanya masuk satu bagian** (latih, validasi, atau uji, sekitar 60/20/20 per intent, seed 42), sehingga uji berisi topik yang belum dilihat model.
+- `train.py` memakai Stratified **Group** 5-Fold bila kolom `kelompok` terisi (pertanyaan satu topik tidak terpisah antar lipatan).
+- `split_referensi.csv` dan `split_laporan.json` mencatat pembagiannya. Data lama diarsipkan di `data/arsip_dataset_lama/`, hasil lama di `arsip_eksperimen_lama/`
+  (angka lama milik model lama, jangan dipakai untuk model baru).
+- `uji_akhir.csv` (v1) dan `uji_akhir_v2.csv` sudah pernah dilihat selama pengembangan; angka utama adalah `uji_akhir_v3.csv`.
+
 Isi `ood_latih.csv` dengan pertanyaan di luar domain yang **mirip** domain juga (tanaman lain, kebun lain, harga
 komoditas lain), bukan hanya topik jauh seperti politik atau masakan. Itulah yang sulit ditolak.
 Untuk data final, buat `uji_akhir` baru yang tidak pernah dipakai selama pengembangan.
@@ -82,3 +96,7 @@ r = model.predict_one("jadwal pemupukan minggu ini")
   (B) end-to-end 11 kelas dengan threshold (pertanyaan di luar domain harus ditolak).
 - `SVC(probability=True)` ditandai deprecated mulai scikit-learn 1.9 (dihapus di 1.11); karena Bab 3
   memakai Platt scaling, versi dikunci `<1.11` di `requirements.txt`.
+
+## Grafik hasil untuk Bab 4 (Google Colab)
+
+`Colab_Grafik_Hasil_Chatbot.ipynb` menjalankan ulang `train.py`, `ood_experiments.py`, dan `eval_typo.py`, lalu menggambar Gambar 4.3 sampai 4.8 langsung dari berkas hasil (`results/*.csv`). Buka di Google Colab dan pilih *Runtime > Run all*; jika repositori privat, sel kedua meminta unggahan zip folder `chatbot/ml`. Sel terakhir membandingkan angka notebook dengan angka laporan. Uji lokal (scikit-learn 1.9.1) menghasilkan berkas hasil yang identik byte demi byte dengan folder `results/`.

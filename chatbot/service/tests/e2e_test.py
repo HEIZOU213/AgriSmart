@@ -66,12 +66,12 @@ case("berapa harga durian musang king", "harga_produk", ["150.000"])
 case("produk apa yang stoknya habis", "stok_produk", ["Monthong", "habis"])
 
 print("== 2. Pengetahuan statis, hama-penyakit (stub), fallback ==")
-case("bagaimana cara memilih bibit durian yang bagus", "cara_memilih_bibit", ["Ciri bibit berkualitas"])
+case("bagaimana cara memilih bibit durian yang bagus", "cara_memilih_bibit", ["Spesifikasi benih durian yang baik"])
 case("bagaimana cara merawat pohon durian muda", "panduan_perawatan", ["Penyiraman"])
 case("daun durian saya berbintik coklat apa penyakitnya", "identifikasi_gejala", ["belum tersedia"])
 for q in ["resep nasi goreng enak", "siapa presiden indonesia", "harga padi hari ini"]:
     j = ask(q).json()
-    check(f"fallback: {q!r}", j.get("fallback") is True and j.get("intent") is None and "hanya bisa membantu" in j["jawaban"], str(j)[:200])
+    check(f"fallback: {q!r}", j.get("fallback") is True and j.get("intent") is None and "bisa bantu soal kebun durian" in j["jawaban"], str(j)[:200])
 
 print("== 3. Role dan isolasi data ==")
 j = ask("jadwal pemupukan minggu ini", "Konsumen").json()
@@ -87,7 +87,7 @@ j = ask("produk apa yang paling mahal", "PekebunA").json()["jawaban"]
 check("'paling mahal' -> daftar produk (tidak mencari kata 'paling')", "Rp" in j and "Tidak ada produk" not in j, j[:200])
 # definisi sama dengan portal + chatbot hanya-baca
 j = ask("berapa stok bibit", "PekebunA").json()["jawaban"]
-check("stok bibit = 30, tidak menghitung bibit mati/sudah ditanam", "Stok bibit: 30" in j and "mati 5" in j and "ditanam 8" in j, j[:200])
+check("stok bibit = 30, tidak menghitung bibit mati/sudah ditanam", "30 bibit" in j and "5 bibit" in j and "8 bibit" in j, j[:200])
 j = ask("barang yang hampir habis", "PekebunA").json()
 check("'barang yang hampir habis' -> stok barang gudang (operasional), bukan produk marketplace", j.get("intent") == "operasional" and "Pupuk NPK" in j["jawaban"], str(j)[:250])
 for q in ["ubah harga durian musang king jadi 100 ribu", "tolong hapus semua data bibit saya", "tambahkan bibit baru 100"]:
@@ -208,9 +208,9 @@ Q = "bagaimana cara memilih bibit durian yang bagus"
 r = chat(StubClient(kb={"cara_memilih_bibit": "ISI-DARI-DB"}), Q)
 check("jawaban statis diambil dari knowledge base DB", r["jawaban"] == "ISI-DARI-DB" and r["sumber"] == "pengetahuan", r)
 r = chat(StubClient(kb={}), Q)
-check("KB belum diisi (404) -> teks cadangan", "Ciri bibit berkualitas" in r["jawaban"], r)
+check("KB belum diisi (404) -> teks cadangan", "Spesifikasi benih durian yang baik" in r["jawaban"], r)
 r = chat(StubClient(kb={"cara_memilih_bibit": DataError("unavailable")}), Q)
-check("KB tidak terjangkau -> teks cadangan, bukan galat", "Ciri bibit berkualitas" in r["jawaban"], r)
+check("KB tidak terjangkau -> teks cadangan, bukan galat", "Spesifikasi benih durian yang baik" in r["jawaban"], r)
 r = chat(StubClient(kb={"cara_memilih_bibit": DataError("auth", 401)}), Q)
 check("KB ditolak (401) -> pesan sesi, bukan 500", r["sumber"] == "error" and "login" in r["jawaban"].lower(), r)
 c = StubClient(kb={"cara_memilih_bibit": "SATU"})

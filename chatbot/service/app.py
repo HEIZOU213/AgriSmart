@@ -43,12 +43,12 @@ TOKEN_RE = re.compile(r"^[A-Za-z0-9|_\-]{10,200}$")
 MAX_MSG = 300
 
 PESAN_ERROR = {
-    "auth": "Sesi Anda tidak valid atau sudah berakhir. Silakan login ulang.",
-    "forbidden": "Data ini hanya dapat diakses oleh akun yang berhak (mis. pekebun).",
-    "rate": "Terlalu banyak permintaan. Coba lagi sebentar lagi.",
-    "invalid": "Maaf, saya belum bisa memahami detail permintaan itu. Coba tulis dengan lebih sederhana.",
-    "unavailable": "Layanan data sedang tidak tersedia. Coba lagi nanti.",
-    "notfound": "Data yang diminta tidak ditemukan.",
+    "auth": "Sesi Anda sudah berakhir. Silakan login ulang ya, lalu coba lagi.",
+    "forbidden": "Maaf, data ini hanya bisa dilihat oleh akun yang berhak (misalnya akun pekebun).",
+    "rate": "Pertanyaannya terlalu cepat nih. Tunggu sebentar, lalu coba lagi ya.",
+    "invalid": "Maaf, saya belum paham maksudnya. Coba tulis dengan kalimat yang lebih sederhana ya.",
+    "unavailable": "Data kebun sedang tidak tersedia. Coba lagi sebentar lagi ya.",
+    "notfound": "Data yang Anda cari belum ketemu.",
 }
 ENDPOINT_RE = re.compile(r"^[a-z][a-z\-]{0,40}$")
 # endpoint yang pemformat jawabannya tersedia di kode; pemetaan dari basis data hanya boleh memilih di antaranya
@@ -149,14 +149,17 @@ def create_app(client=None, model=None, config=None):
         "stok_produk": ("produk", lambda t: slots.produk_slots(t, stopwords), lambda d: answers.produk(d, "stok")),
     }
     NO_DATA = "Maaf, informasi untuk topik ini belum tersedia di sistem."
-    PESAN_TULIS = "Maaf, saya hanya menampilkan informasi dan tidak dapat mengubah, menambah, atau menghapus data. Silakan ubah datanya langsung lewat menu di portal."
+    PESAN_TULIS = "Maaf, saya hanya bisa menampilkan informasi, jadi tidak dapat mengubah, menambah, atau menghapus data. Untuk mengubah data, silakan lewat menu di portal ya."
 
-    def answer(intent, text, token):
+    def answer(intent, text, token, teks_koreksi=None):
         ep = mapping(token).get(intent)
         if intent in ROUTES:
             default_ep, slot_fn, fmt = ROUTES[intent]
             endpoint = ep if ep in {r[0] for r in ROUTES.values()} else default_ep
             params = slot_fn(text)
+            if teks_koreksi and teks_koreksi != text.lower():          # kata kunci salah ketik ("siap tnam") tetap terbaca
+                for k, v in slot_fn(teks_koreksi).items():
+                    params.setdefault(k, v)
             try:
                 d = client.get(endpoint, token, params)
             except DataError as e:
@@ -247,10 +250,10 @@ def create_app(client=None, model=None, config=None):
         body = request.get_json(silent=True)
         pesan = body.get("pesan") if isinstance(body, dict) else None
         if not isinstance(pesan, str) or not pesan.strip():
-            return reply({"jawaban": "Pesan kosong atau format salah.", "sumber": "error", "fallback": False}, 400)
+            return reply({"jawaban": "Pesannya masih kosong. Silakan ketik pertanyaan Anda.", "sumber": "error", "fallback": False}, 400)
         pesan = " ".join(pesan.split())
         if len(pesan) > MAX_MSG:
-            return reply({"jawaban": f"Pesan terlalu panjang (maks. {MAX_MSG} karakter).", "sumber": "error", "fallback": False}, 400)
+            return reply({"jawaban": f"Pesannya terlalu panjang (maksimal {MAX_MSG} karakter). Coba dipersingkat ya.", "sumber": "error", "fallback": False}, 400)
         if rate_limited(hashlib.sha256(token.encode()).hexdigest()):
             return reply({"jawaban": PESAN_ERROR["rate"], "sumber": "error", "fallback": False}, 429)
 
@@ -264,7 +267,7 @@ def create_app(client=None, model=None, config=None):
         else:
             intent = r["intent"]
             try:
-                jawab, sumber = answer(intent, pesan, token)
+                jawab, sumber = answer(intent, pesan, token, r.get("teks_koreksi"))
             except DataError as e:
                 jawab, sumber, kind = PESAN_ERROR[e.kind], "error", e.kind
         log.info("intent=%s fallback=%s conf=%.3f sim=%.3f hasil=%s ms=%d%s", intent, r["fallback"], r["confidence"],
@@ -290,7 +293,7 @@ def create_app(client=None, model=None, config=None):
     @app.errorhandler(Exception)
     def boom(e):
         log.exception("galat tak terduga")
-        return reply({"jawaban": "Terjadi kesalahan pada layanan chatbot.", "sumber": "error", "fallback": False}, 500)
+        return reply({"jawaban": "Maaf, ada gangguan di layanan chatbot. Coba lagi sebentar lagi ya.", "sumber": "error", "fallback": False}, 500)
 
     return app
 

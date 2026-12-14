@@ -1,0 +1,82 @@
+{
+  "dibuat": "2026-12-03T10:22:23",
+  "python": "3.13.18",
+  "scikit_learn": "1.9.1",
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "konfigurasi": {
+    "tfidf": {
+      "ngram_range": [
+        1,
+        2
+      ],
+      "sublinear_tf": true
+    },
+    "svm": {
+      "kernel": "linear",
+      "C": 1.0,
+      "probability": true,
+      "random_state": 42
+    },
+    "cv": {
+      "n_splits": 5,
+      "shuffle": true,
+      "random_state": 42
+    },
+    "stopwords": "file",
+    "slang": true,
+    "koreksi_typo": {
+      "kamus_sastrawi": true,
+      "aturan_ketat": true
+    }
+  },
+  "ood": {
+    "varian": "V3",
+    "tau_p": 0.3,
+    "tau_s": 0.15
+  },
+  "kelas_in_domain": [
+    "cara_memilih_bibit",
+    "harga_produk",
+    "identifikasi_gejala",
+    "jadwal",
+    "operasional",
+    "panduan_perawatan",
+    "panduan_umum_penyakit",
+    "status_pertumbuhan",
+    "stok_bibit",
+    "stok_produk"
+  ],
+  "data": {
+    "latih": {
+      "file": "data/dataset_latih.csv",
+      "baris": 2117,
+      "sha256_16": "58e66d36491e2e91"
+    },
+    "validasi": {
+      "file": "data/validasi_threshold.csv",
+      "baris": 219,
+      "sha256_16": "6581e06279e92c6a"
+    },
+    "uji_v1": {
+      "file": "data/uji_akhir.csv",
+      "baris": 100,
+      "sha256_16": "609d80a233d35c23"
+    },
+    "ood_latih": {
+      "file": "data/ood_latih.csv",
+      "baris": 1074,
+      "sha256_16": "75608756ed9fba8b"
+    },
+    "uji_v2": {
+      "file": "data/uji_akhir_v2.csv",
+      "baris": 100,
+      "sha256_16": "c894a1a5baa1a384"
+    },
+    "uji_v3": {
+      "file": "data/uji_akhir_v3.csv",
+      "baris": 180,
+      "sha256_16": "da6ee3861265f3c6"
+    }
+  }
+}

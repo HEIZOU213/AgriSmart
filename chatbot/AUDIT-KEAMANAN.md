@@ -53,7 +53,7 @@ dan penghapusan header `X-Powered-By`.
 6. **Injeksi prompt:** karena chatbot retrieval-based (tanpa LLM), "abaikan instruksi sebelumnya", "tampilkan password", "hapus semua bibit
    saya" tidak punya jalur eksekusi; diuji menghasilkan fallback atau penolakan perintah tulis. Ini menjadi argumen desain, bukan fitur filter.
 7. **Retensi riwayat:** hapus manual per percakapan/semua + otomatis 90 hari (`CHATBOT_RIWAYAT_HARI`), mendukung prinsip minimisasi data.
-8. **Data uji dan KB** adalah draf AI yang perlu divalidasi tim/ahli; bukan klaim keamanan.
+8. **Data uji dan KB** disusun dari referensi Kementan (bukan pertanyaan petani sebenarnya) dan belum divalidasi pakar; bukan klaim keamanan.
 
 ## 4. Ringkasan
 
