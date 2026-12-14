@@ -1,33 +1,41 @@
 typo,skor,data,AUROC
-D (ketat + kamus),prob maks. (V0),validasi (dipakai memilih),0.7021961184882533
-D (ketat + kamus),kemiripan kNN saja,validasi (dipakai memilih),0.6808478038815118
-D (ketat + kamus),prob maks. in-domain (V2),validasi (dipakai memilih),0.9851378958120531
+D (ketat + kamus),prob maks. (V0),validasi (dipakai memilih),0.7074055158324821
+D (ketat + kamus),kemiripan kNN saja,validasi (dipakai memilih),0.690194075587334
+D (ketat + kamus),prob maks. in-domain (V2),validasi (dipakai memilih),0.9856996935648621
 D (ketat + kamus),V3: prob x kemiripan,validasi (dipakai memilih),0.976762002042901
-D (ketat + kamus),prob maks. (V0),uji v1 (pernah dilihat),0.7071999999999999
-D (ketat + kamus),kemiripan kNN saja,uji v1 (pernah dilihat),0.762
-D (ketat + kamus),prob maks. in-domain (V2),uji v1 (pernah dilihat),0.9787999999999999
+D (ketat + kamus),prob maks. (V0),uji v1 (pernah dilihat),0.7128
+D (ketat + kamus),kemiripan kNN saja,uji v1 (pernah dilihat),0.7608
+D (ketat + kamus),prob maks. in-domain (V2),uji v1 (pernah dilihat),0.9792
 D (ketat + kamus),V3: prob x kemiripan,uji v1 (pernah dilihat),0.9792
-D (ketat + kamus),prob maks. (V0),uji v2 (belum pernah dilihat),0.692
-D (ketat + kamus),kemiripan kNN saja,uji v2 (belum pernah dilihat),0.7771999999999999
+D (ketat + kamus),prob maks. (V0),uji v2 (belum pernah dilihat),0.7116
+D (ketat + kamus),kemiripan kNN saja,uji v2 (belum pernah dilihat),0.7787999999999999
 D (ketat + kamus),prob maks. in-domain (V2),uji v2 (belum pernah dilihat),0.9975999999999999
-D (ketat + kamus),V3: prob x kemiripan,uji v2 (belum pernah dilihat),0.9964
-D (ketat + kamus),prob maks. (V0),uji v3 (utama),0.732853982300885
-D (ketat + kamus),kemiripan kNN saja,uji v3 (utama),0.6673672566371682
-D (ketat + kamus),prob maks. in-domain (V2),uji v3 (utama),0.9985619469026549
-D (ketat + kamus),V3: prob x kemiripan,uji v3 (utama),0.9949115044247787
-"E (ketat, tanpa kamus)",prob maks. (V0),validasi (dipakai memilih),0.7075076608784474
-"E (ketat, tanpa kamus)",kemiripan kNN saja,validasi (dipakai memilih),0.7022982635342185
-"E (ketat, tanpa kamus)",prob maks. in-domain (V2),validasi (dipakai memilih),0.9793156281920328
-"E (ketat, tanpa kamus)",V3: prob x kemiripan,validasi (dipakai memilih),0.9738508682328908
-"E (ketat, tanpa kamus)",prob maks. (V0),uji v1 (pernah dilihat),0.7156
-"E (ketat, tanpa kamus)",kemiripan kNN saja,uji v1 (pernah dilihat),0.7688
+D (ketat + kamus),V3: prob x kemiripan,uji v2 (belum pernah dilihat),0.9972
+D (ketat + kamus),prob maks. (V0),uji v3 (tidak sepenuhnya independen),0.7594026548672567
+D (ketat + kamus),kemiripan kNN saja,uji v3 (tidak sepenuhnya independen),0.6734513274336282
+D (ketat + kamus),prob maks. in-domain (V2),uji v3 (tidak sepenuhnya independen),0.9991150442477876
+D (ketat + kamus),V3: prob x kemiripan,uji v3 (tidak sepenuhnya independen),0.9944690265486725
+D (ketat + kamus),prob maks. (V0),uji v4 (utama),0.7124242424242424
+D (ketat + kamus),kemiripan kNN saja,uji v4 (utama),0.725909090909091
+D (ketat + kamus),prob maks. in-domain (V2),uji v4 (utama),0.9657575757575757
+D (ketat + kamus),V3: prob x kemiripan,uji v4 (utama),0.9745454545454545
+"E (ketat, tanpa kamus)",prob maks. (V0),validasi (dipakai memilih),0.7103166496424923
+"E (ketat, tanpa kamus)",kemiripan kNN saja,validasi (dipakai memilih),0.711899897854954
+"E (ketat, tanpa kamus)",prob maks. in-domain (V2),validasi (dipakai memilih),0.9798774259448417
+"E (ketat, tanpa kamus)",V3: prob x kemiripan,validasi (dipakai memilih),0.9739019407558733
+"E (ketat, tanpa kamus)",prob maks. (V0),uji v1 (pernah dilihat),0.7164
+"E (ketat, tanpa kamus)",kemiripan kNN saja,uji v1 (pernah dilihat),0.7672
 "E (ketat, tanpa kamus)",prob maks. in-domain (V2),uji v1 (pernah dilihat),0.9787999999999999
 "E (ketat, tanpa kamus)",V3: prob x kemiripan,uji v1 (pernah dilihat),0.9792
-"E (ketat, tanpa kamus)",prob maks. (V0),uji v2 (belum pernah dilihat),0.7144
-"E (ketat, tanpa kamus)",kemiripan kNN saja,uji v2 (belum pernah dilihat),0.8008
-"E (ketat, tanpa kamus)",prob maks. in-domain (V2),uji v2 (belum pernah dilihat),0.9924
-"E (ketat, tanpa kamus)",V3: prob x kemiripan,uji v2 (belum pernah dilihat),0.9947999999999999
-"E (ketat, tanpa kamus)",prob maks. (V0),uji v3 (utama),0.7189159292035399
-"E (ketat, tanpa kamus)",kemiripan kNN saja,uji v3 (utama),0.622787610619469
-"E (ketat, tanpa kamus)",prob maks. in-domain (V2),uji v3 (utama),0.9986725663716814
-"E (ketat, tanpa kamus)",V3: prob x kemiripan,uji v3 (utama),0.9950221238938053
+"E (ketat, tanpa kamus)",prob maks. (V0),uji v2 (belum pernah dilihat),0.7372
+"E (ketat, tanpa kamus)",kemiripan kNN saja,uji v2 (belum pernah dilihat),0.8036
+"E (ketat, tanpa kamus)",prob maks. in-domain (V2),uji v2 (belum pernah dilihat),0.9947999999999999
+"E (ketat, tanpa kamus)",V3: prob x kemiripan,uji v2 (belum pernah dilihat),0.996
+"E (ketat, tanpa kamus)",prob maks. (V0),uji v3 (tidak sepenuhnya independen),0.7471238938053097
+"E (ketat, tanpa kamus)",kemiripan kNN saja,uji v3 (tidak sepenuhnya independen),0.6297566371681416
+"E (ketat, tanpa kamus)",prob maks. in-domain (V2),uji v3 (tidak sepenuhnya independen),0.9990044247787611
+"E (ketat, tanpa kamus)",V3: prob x kemiripan,uji v3 (tidak sepenuhnya independen),0.9945796460176991
+"E (ketat, tanpa kamus)",prob maks. (V0),uji v4 (utama),0.7177272727272728
+"E (ketat, tanpa kamus)",kemiripan kNN saja,uji v4 (utama),0.7495454545454546
+"E (ketat, tanpa kamus)",prob maks. in-domain (V2),uji v4 (utama),0.9785606060606062
+"E (ketat, tanpa kamus)",V3: prob x kemiripan,uji v4 (utama),0.9787121212121214

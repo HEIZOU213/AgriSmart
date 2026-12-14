@@ -27,6 +27,7 @@ from sumber_referensi_3 import GEJALA  # noqa: E402
 from sumber_referensi_4 import BIBIT_A, GEJALA_A, PENYAKIT_A, PERAWATAN_A  # noqa: E402
 from sumber_referensi_5 import BIBIT_E, GEJALA_E, PENYAKIT_E  # noqa: E402
 from sumber_referensi_6 import TAMBAHAN_LATIH  # noqa: E402
+from sumber_referensi_7 import VARIASI_LATIH  # noqa: E402
 
 MODUL = {A: "pembibitan", P: "pertumbuhan", K: "hama_penyakit", G: "hama_penyakit"}
 GAYA = {"F": "formal", "S": "sehari-hari", "P": "petani"}
@@ -55,6 +56,16 @@ def kumpulkan():
             rows.append(dict(
                 id=f"REF-{n:04d}", teks_pertanyaan=teks.strip(), intent=intent, sumber_modul=MODUL[intent], status_validasi="belum",
                 gaya=GAYA[kode], topik=topik, sumber=f"{penulis} ({tahun}). {judul}", kode_sumber=src, bab=bab, halaman=hal, cakupan_kb=KB[kb], peran=peran))
+    # variasi latih (sumber_referensi_7): memakai sumber/bab/halaman baris yang sudah ada dengan intent + topik yang sama
+    for intent, topik, qs in VARIASI_LATIH:
+        induk = next(r for r in rows if r["intent"] == intent and r["topik"] == topik and r["peran"] == "")
+        for q in qs:
+            kode, teks = q.split("|", 1)
+            n += 1
+            rows.append(dict(
+                id=f"REF-{n:04d}", teks_pertanyaan=teks.strip(), intent=intent, sumber_modul=MODUL[intent], status_validasi="belum",
+                gaya=GAYA[kode], topik=topik, sumber=induk["sumber"], kode_sumber=induk["kode_sumber"], bab=induk["bab"],
+                halaman=induk["halaman"], cakupan_kb=induk["cakupan_kb"], peran="variasi_latih"))
     return rows
 
 

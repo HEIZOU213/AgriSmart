@@ -11,7 +11,7 @@ Varian:
 
 ATURAN KETAT: semua parameter (tau) dipilih dari data VALIDASI saja. Data uji hanya dipakai untuk melapor.
 Uji v1 (uji_akhir.csv) dan uji v2 (uji_akhir_v2.csv) sudah pernah dilihat saat pengembangan; uji v3 (uji_akhir_v3.csv)
-menjadi angka utama (lihat catatan independensinya pada laporan).
+tidak sepenuhnya independen; uji v4 (uji_akhir_v4.csv) dibekukan sebelum pelatihan ulang dan menjadi angka utama.
 
     python ood_experiments.py --data-dir data --out-dir results
 """
@@ -44,7 +44,8 @@ def main():
     splits = {"validasi (dipakai memilih)": val,
               "uji v1 (pernah dilihat)": pd.read_csv(D / "uji_akhir.csv"),
               "uji v2 (belum pernah dilihat)": pd.read_csv(D / "uji_akhir_v2.csv"),
-              "uji v3 (utama)": pd.read_csv(D / "uji_akhir_v3.csv")}
+              "uji v3 (tidak sepenuhnya independen)": pd.read_csv(D / "uji_akhir_v3.csv"),
+              "uji v4 (utama)": pd.read_csv(D / "uji_akhir_v4.csv")}
     X_in, y_in = train.teks_pertanyaan.to_numpy(), train.intent.to_numpy()
     X_all = np.concatenate([X_in, ood_tr.teks_pertanyaan.to_numpy()])
     y_all = np.concatenate([y_in, ood_tr.intent.to_numpy()])

@@ -1,23 +1,18 @@
 teks_pertanyaan,aktual,prediksi_akhir,prediksi_model,probabilitas,kemiripan
-Apa keistimewaan duren Lai Mahakam?,cara_memilih_bibit,panduan_perawatan,panduan_perawatan,0.7462,0.4311
-Mengapa durian yang langsung ditanam dari biji kurang dianjurkan?,cara_memilih_bibit,panduan_perawatan,panduan_perawatan,0.469,0.4794
-Tanam durian dari biji aja kenapa hasilnya bisa beda dari pohon induknya?,cara_memilih_bibit,status_pertumbuhan,status_pertumbuhan,0.8301,0.2377
-Duren dari biji itu lama berbuahnya nggak?,cara_memilih_bibit,panduan_perawatan,panduan_perawatan,0.5337,0.2256
-Dari pohon seperti apa batang atas atau entres durian sebaiknya diambil?,cara_memilih_bibit,status_pertumbuhan,status_pertumbuhan,0.4627,0.322
-Entres durian untuk disambung itu harus dari pohon induk yang bagaimana?,cara_memilih_bibit,status_pertumbuhan,status_pertumbuhan,0.7103,0.2788
-Bagaimana ciri pohon induk yang baik sebagai sumber entres durian?,cara_memilih_bibit,status_pertumbuhan,status_pertumbuhan,0.5977,0.5443
-Pohon induk durian untuk ambil entres itu harus yang seperti apa?,cara_memilih_bibit,status_pertumbuhan,status_pertumbuhan,0.7712,0.4297
-Buah durian mengkal itu maksudnya bagaimana?,panduan_umum_penyakit,panduan_perawatan,panduan_perawatan,0.9803,0.5632
-Apa itu ulat daun Marumba dyras pada durian?,panduan_umum_penyakit,identifikasi_gejala,identifikasi_gejala,0.9705,0.227
-Trichoderma buat duren itu ditaburkan kapan?,panduan_umum_penyakit,panduan_perawatan,panduan_perawatan,0.9934,0.2752
-Bagaimana cara memangkas pohon durian dewasa?,panduan_perawatan,status_pertumbuhan,status_pertumbuhan,0.5774,0.5512
-"Pohon durian yang sudah besar dipangkas supaya sinar matahari masuk, caranya bagaimana?",panduan_perawatan,status_pertumbuhan,status_pertumbuhan,0.4676,0.2934
-Apa yang perlu dilakukan untuk menjaga bunga durian dari serangan hama?,panduan_perawatan,panduan_umum_penyakit,panduan_umum_penyakit,0.4821,0.5347
-Buah durian yang layak dipanen cirinya apa?,panduan_perawatan,cara_memilih_bibit,cara_memilih_bibit,0.4958,0.3707
-Bibit durian di rawa perlu ditopang ajir dan diberi naungan?,panduan_perawatan,cara_memilih_bibit,cara_memilih_bibit,0.4124,0.397
-Bagaimana perawatan bunga dan bakal buah durian dari gangguan hama dan penyakit?,panduan_perawatan,panduan_umum_penyakit,panduan_umum_penyakit,0.9324,0.576
-Pucuk batang bibit durian dipangkas setinggi apa dari tunas?,panduan_perawatan,cara_memilih_bibit,cara_memilih_bibit,0.9574,0.312
-"Ada larva yang baru ketahuan keluar dari buah durian saat panen, itu hama apa?",identifikasi_gejala,panduan_perawatan,panduan_perawatan,0.4375,0.3661
-"Kepala putik durian berubah kuning oranye, itu pertanda apa?",identifikasi_gejala,panduan_perawatan,panduan_perawatan,0.5273,0.2091
-"Pohon durian saya rebah setelah akar dan batangnya sakit, apa penyebabnya?",identifikasi_gejala,panduan_umum_penyakit,panduan_umum_penyakit,0.5225,0.4028
-harga pupuk urea subsidi,out_of_domain,harga_produk,harga_produk,0.5522,0.5212
+Apa keistimewaan duren Lai Mahakam?,cara_memilih_bibit,panduan_perawatan,panduan_perawatan,0.9167,0.4269
+Mengapa durian yang langsung ditanam dari biji kurang dianjurkan?,cara_memilih_bibit,panduan_perawatan,panduan_perawatan,0.4062,0.4351
+Tanam durian dari biji aja kenapa hasilnya bisa beda dari pohon induknya?,cara_memilih_bibit,status_pertumbuhan,status_pertumbuhan,0.5837,0.3468
+Duren dari biji itu lama berbuahnya nggak?,cara_memilih_bibit,panduan_perawatan,panduan_perawatan,0.6437,0.2417
+Dari pohon seperti apa batang atas atau entres durian sebaiknya diambil?,cara_memilih_bibit,status_pertumbuhan,status_pertumbuhan,0.5275,0.3106
+Buah durian mengkal itu maksudnya bagaimana?,panduan_umum_penyakit,panduan_perawatan,panduan_perawatan,0.9858,0.5691
+Apa itu ulat daun Marumba dyras pada durian?,panduan_umum_penyakit,identifikasi_gejala,identifikasi_gejala,0.9899,0.2641
+Trichoderma buat duren itu ditaburkan kapan?,panduan_umum_penyakit,panduan_perawatan,panduan_perawatan,0.9963,0.275
+Bagaimana cara memangkas pohon durian dewasa?,panduan_perawatan,status_pertumbuhan,status_pertumbuhan,0.588,0.5514
+"Pohon durian yang sudah besar dipangkas supaya sinar matahari masuk, caranya bagaimana?",panduan_perawatan,status_pertumbuhan,status_pertumbuhan,0.4593,0.2882
+Apa yang perlu dilakukan untuk menjaga bunga durian dari serangan hama?,panduan_perawatan,panduan_umum_penyakit,panduan_umum_penyakit,0.5016,0.5312
+Bagaimana perawatan bunga dan bakal buah durian dari gangguan hama dan penyakit?,panduan_perawatan,panduan_umum_penyakit,panduan_umum_penyakit,0.9408,0.5793
+Pucuk batang bibit durian dipangkas setinggi apa dari tunas?,panduan_perawatan,cara_memilih_bibit,cara_memilih_bibit,0.907,0.3107
+"Ada larva yang baru ketahuan keluar dari buah durian saat panen, itu hama apa?",identifikasi_gejala,panduan_perawatan,panduan_perawatan,0.545,0.3613
+"Kepala putik durian berubah kuning oranye, itu pertanda apa?",identifikasi_gejala,panduan_perawatan,panduan_perawatan,0.561,0.2145
+"Pohon durian saya rebah setelah akar dan batangnya sakit, apa penyebabnya?",identifikasi_gejala,panduan_umum_penyakit,panduan_umum_penyakit,0.4946,0.3906
+harga pupuk urea subsidi,out_of_domain,harga_produk,harga_produk,0.5539,0.5219

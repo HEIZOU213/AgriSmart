@@ -27,8 +27,21 @@
    "validasi": 25
   }
  },
+ "variasi_latih": {
+  "diajukan": 88,
+  "dipakai": 88,
+  "dibuang_bukan_topik_latih": 0,
+  "dibuang_mirip_validasi_uji": 0,
+  "kemiripan_maks_ke_validasi_uji": 0.764
+ },
+ "kelompok_api": {
+  "ambang_jarak": 0.6,
+  "kelompok": 578,
+  "pertanyaan": 1150,
+  "terbesar": 14
+ },
  "jumlah": {
-  "latih": 1602,
+  "latih": 1690,
   "validasi": 309,
   "uji_v3": 266
  }

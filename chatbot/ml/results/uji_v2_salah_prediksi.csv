@@ -1,7 +1,5 @@
 teks_pertanyaan,aktual,prediksi_akhir,prediksi_model,probabilitas,kemiripan
-ranting durian saya mengering padahal rajin disiram,identifikasi_gejala,panduan_perawatan,panduan_perawatan,0.3214,0.32
-pestisida alami apa yang bisa dipakai untuk kebun durian,panduan_umum_penyakit,panduan_perawatan,panduan_perawatan,0.5961,0.3214
-cara merawat bibit durian setelah dipindah ke lahan,panduan_perawatan,cara_memilih_bibit,cara_memilih_bibit,0.4715,0.4808
-kenapa langit berwarna biru,out_of_domain,identifikasi_gejala,identifikasi_gejala,0.5284,0.2368
-tips wawancara kerja,out_of_domain,jadwal,jadwal,0.5336,0.2852
-berapa jarak bumi ke bulan,out_of_domain,operasional,operasional,0.5274,0.4485
+ranting durian saya mengering padahal rajin disiram,identifikasi_gejala,panduan_perawatan,panduan_perawatan,0.4625,0.3233
+cara merawat bibit durian setelah dipindah ke lahan,panduan_perawatan,cara_memilih_bibit,cara_memilih_bibit,0.4453,0.4731
+tips wawancara kerja,out_of_domain,jadwal,jadwal,0.5349,0.2859
+berapa jarak bumi ke bulan,out_of_domain,operasional,operasional,0.527,0.4502
