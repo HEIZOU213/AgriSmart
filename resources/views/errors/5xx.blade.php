@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('kode', $exception->getStatusCode())
+@section('judul', 'Terjadi gangguan pada server')
+@section('pesan', 'Maaf, ada kendala di sisi kami. Silakan coba lagi beberapa saat lagi.')
+@section('ulang', '1')
