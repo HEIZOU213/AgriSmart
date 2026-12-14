@@ -202,7 +202,7 @@
     }).then(function (r) {
       if (r.status === 419) { galat(wait, "Sesi halaman berakhir. Muat ulang halaman ini."); return; }
       if (r.status === 401) { galat(wait, "Anda belum login. Silakan login ulang."); return; }
-      if (r.status === 422) { galat(wait, "Pertanyaan tidak valid (maks. 300 karakter)."); return; }
+      if (r.status === 422) { galat(wait, "Pertanyaan tidak dapat diproses. Pastikan tidak kosong dan maksimal 300 karakter."); return; }
       if (r.status === 403 && currentId) {          // percakapan yang dilanjutkan sudah dihapus: sambung ke percakapan baru
         currentId = null; wait.remove(); busy = false; addSys("Percakapan sebelumnya sudah tidak tersedia. Memulai percakapan baru."); return ask(q, true);
       }
