@@ -1,0 +1,206 @@
+id,intent,teks_pertanyaan,acuan
+V4-001,cara_memilih_bibit,Bibit durian yang baik itu batangnya seperti apa?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 10-11"
+V4-002,cara_memilih_bibit,Berapa minimal diameter batang bibit okulasi yang layak dibeli?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 10-11; SPO Jaminan Mutu Durian (2002), hal. 7"
+V4-003,cara_memilih_bibit,Apa bedanya bibit hasil okulasi dengan bibit dari biji kalau mau ditanam?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 10 dan 74"
+V4-004,cara_memilih_bibit,Tinggi bibit minimal berapa supaya boleh ditanam di kebun?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 10-11"
+V4-005,cara_memilih_bibit,Sebaiknya beli bibit yang umurnya berapa bulan setelah okulasi?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 10-11; SPO Jaminan Mutu Durian (2002), hal. 7"
+V4-006,cara_memilih_bibit,Bagaimana cara tahu bibit yang saya beli itu asli dan bersertifikat?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 10-11; SOP Produksi Benih Durian Siseupah (Susiyanti dkk., 2022), hlm. 39-40"
+V4-007,cara_memilih_bibit,Berapa persen cadangan bibit yang perlu disiapkan untuk menyulam?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 10-11"
+V4-008,cara_memilih_bibit,Berapa lama bibit harus disimpan di tempat teduh sebelum ditanam?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 10-11"
+V4-009,cara_memilih_bibit,Entres untuk sambung pucuk itu diambil dari bagian mana pohon induk?,"SOP Produksi Benih Durian Siseupah (Susiyanti dkk., 2022), hlm. 21-23"
+V4-010,cara_memilih_bibit,Pohon induk sumber entres harus punya sifat apa saja?,"SPO Jaminan Mutu Durian (2002), hal. 5"
+V4-011,cara_memilih_bibit,Berapa bulan batang bawah dibiarkan tumbuh sebelum boleh diokulasi?,"SOP Produksi Benih Durian Siseupah (Susiyanti dkk., 2022), hlm. 20"
+V4-012,cara_memilih_bibit,Biji untuk batang bawah sebaiknya diambil dari buah yang seperti apa?,"SOP Produksi Benih Durian Siseupah (Susiyanti dkk., 2022), hlm. 14-20"
+V4-013,cara_memilih_bibit,Kapan sungkup plastik pada sambung pucuk dibuka?,"SOP Produksi Benih Durian Siseupah (Susiyanti dkk., 2022), hlm. 28-31"
+V4-014,cara_memilih_bibit,Ikatan okulasi dibuka setelah berapa minggu?,"SOP Produksi Benih Durian Siseupah (Susiyanti dkk., 2022), hlm. 32-36"
+V4-015,cara_memilih_bibit,Apa itu okulasi dengan dua batang bawah dan apa untungnya?,"Triwidodo dkk. (2020), hlm. 44-45"
+V4-016,cara_memilih_bibit,Media apa yang dipakai untuk pembibitan okulasi Menoreh Kuning?,"Triwidodo dkk. (2020), hlm. 44-45"
+V4-017,cara_memilih_bibit,Kecambah dari biji kapan dipindahkan ke polibag?,"SOP Produksi Benih Durian Siseupah (Susiyanti dkk., 2022), hlm. 8-13"
+V4-018,cara_memilih_bibit,Durian Monthong termasuk varietas introduksi atau varietas lokal?,"Panduan Praktis Budidaya Durian (Santoso, 2016), hlm. 7-8"
+V4-019,cara_memilih_bibit,Varietas durian apa saja yang sudah terdaftar resmi di Kementan?,"Panduan Praktis Budidaya Durian (Santoso, 2016), hlm. 3-5"
+V4-020,cara_memilih_bibit,Di mana saya bisa mencari penangkar benih durian yang terpercaya?,bagian KB: label dan penangkar benih
+V4-021,cara_memilih_bibit,Apa saja aspek mutu yang dinilai pada benih durian bermutu?,"SOP Produksi Benih Durian Siseupah (Susiyanti dkk., 2022), hlm. 1-3"
+V4-022,cara_memilih_bibit,Tinggi bibit siap salur menurut SOP Siseupah berapa sentimeter?,"SOP Produksi Benih Durian Siseupah (Susiyanti dkk., 2022), hlm. 5"
+V4-023,cara_memilih_bibit,Bagaimana menyesuaikan bibit yang baru datang dari penangkar sebelum ditanam?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 10-11"
+V4-024,cara_memilih_bibit,Bagaimana memilih varietas durian yang cocok untuk lahan di dataran rendah?,"Panduan Praktis Budidaya Durian (Santoso, 2016), hlm. 9-10"
+V4-025,cara_memilih_bibit,bibit durian yg bagus cirinya apa sih,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 10-11"
+V4-026,panduan_perawatan,Berapa jarak tanam yang dianjurkan untuk durian di lahan kering?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 6-7"
+V4-027,panduan_perawatan,Ukuran lubang tanam durian sebaiknya berapa?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 5-8"
+V4-028,panduan_perawatan,Bagaimana langkah menanam bibit durian dari polibag ke lubang tanam?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 13-15"
+V4-029,panduan_perawatan,Kapan waktu yang tepat memupuk durian yang masih muda?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 3 dan 17-21"
+V4-030,panduan_perawatan,Berapa dosis pupuk per pohon untuk tanaman yang baru ditanam?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 3 dan 17-21"
+V4-031,panduan_perawatan,Bolehkah pupuk kandang atau kompos dipakai untuk durian?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 3 dan 17-21"
+V4-032,panduan_perawatan,Apa fungsi dolomit pada tanah masam untuk durian?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 3 dan 17-21"
+V4-033,panduan_perawatan,Berapa kebutuhan nitrogen durian per tahun?,"Buku Lapang Budidaya Durian (Kementan, 2021), lampiran 6 hlm. 84-85"
+V4-034,panduan_perawatan,Seberapa sering durian muda harus disiram saat kemarau?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 11 dan 47"
+V4-035,panduan_perawatan,Bagaimana cara pengairan yang benar supaya akar tidak busuk?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 11 dan 47"
+V4-036,panduan_perawatan,Kapan sebaiknya pohon durian dipangkas?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 38-44"
+V4-037,panduan_perawatan,Cabang apa saja yang perlu dibuang saat pemangkasan bentuk?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 38-44"
+V4-038,panduan_perawatan,Apa itu wiwil dan kapan dilakukan?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 38-44"
+V4-039,panduan_perawatan,Apa tujuan topping pada durian yang terlalu tinggi?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 45-46"
+V4-040,panduan_perawatan,Durian bisa tumbuh baik di ketinggian berapa mdpl?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 2-3"
+V4-041,panduan_perawatan,pH tanah berapa yang cocok untuk durian?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 2-3"
+V4-042,panduan_perawatan,Jenis tanah apa yang cocok untuk kebun durian?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 3 dan lampiran 2 hlm. 63-65"
+V4-043,panduan_perawatan,Berapa tahun setelah tanam durian mulai berbuah?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 47-52"
+V4-044,panduan_perawatan,Bagaimana cara merangsang bunga durian di luar musim?,"Buku Lapang Budidaya Durian (Kementan, 2021), lampiran 7 hlm. 86-88"
+V4-045,panduan_perawatan,Apa ciri buah durian yang sudah siap dipanen?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 53-55"
+V4-046,panduan_perawatan,Bagaimana cara memanen durian supaya buahnya tidak rusak?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 53-55"
+V4-047,panduan_perawatan,Bagaimana sortasi dan pengemasan durian setelah panen?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 56-57"
+V4-048,panduan_perawatan,Perlukah mulsa di sekitar pangkal batang durian?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 5-6, 14, 32, dan 36-37"
+V4-049,panduan_perawatan,Bagaimana mengatasi lahan durian yang sering tergenang?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 5-6, 14, 32, dan 36-37"
+V4-050,panduan_perawatan,Kapan gulma di bawah tajuk perlu disiangi?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 5-6, 14, 32, dan 36-37"
+V4-051,panduan_perawatan,Apakah durian muda butuh naungan?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 2-3"
+V4-052,panduan_perawatan,Curah hujan ideal untuk durian berapa mm per tahun?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 2-3"
+V4-053,panduan_perawatan,cara mupuk durian yg bener gimana,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 3 dan 17-21"
+V4-054,panduan_perawatan,brp lama durian sampai bisa dipanen sejak berbunga,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 47-52"
+V4-055,panduan_perawatan,Bagaimana cara menyimpan durian setelah dipanen supaya awet?,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 56-57"
+V4-056,panduan_umum_penyakit,Larva penggerek batang durian sebaiknya diberantas dengan cara apa?,bagian KB: penggerek batang Xyleutes
+V4-057,panduan_umum_penyakit,Apa penyebab busuk akar pada durian dan cara mencegahnya?,bagian KB: busuk akar Pythium
+V4-058,panduan_umum_penyakit,Apa itu kanker batang dan bagaimana penanganannya?,bagian KB: kanker batang
+V4-059,panduan_umum_penyakit,Hama apa yang sering menyerang bunga durian?,bagian KB: penggerek bunga Prays
+V4-060,panduan_umum_penyakit,Bagaimana cara membasmi kutu putih pada durian tanpa bahan kimia?,bagian KB: kutu putih
+V4-061,panduan_umum_penyakit,Penyakit jamur upas itu apa dan bagaimana mengatasinya?,bagian KB: jamur upas Upasia salmonicolor
+V4-062,panduan_umum_penyakit,Apa itu kutu loncat dan bagaimana mengendalikannya?,bagian KB: kutu loncat
+V4-063,panduan_umum_penyakit,Bagaimana mencegah penggerek buah durian?,bagian KB: penggerek buah
+V4-064,panduan_umum_penyakit,Bagaimana cara pengendalian hama terpadu pada kebun durian?,bagian KB: pengendalian hama terpadu
+V4-065,panduan_umum_penyakit,Kapan pengendalian dengan pestisida harus dihentikan sebelum panen?,bagian KB: urutan dan penghentian pengendalian
+V4-066,panduan_umum_penyakit,Apa penyebab busuk buah durian oleh Phytophthora?,bagian KB: busuk buah Phytophthora
+V4-067,panduan_umum_penyakit,"Mengapa buah durian bisa mengkal, apakah itu penyakit?",bagian KB: penyimpangan fisiologis
+V4-068,panduan_umum_penyakit,Apa itu daging buah terbakar pada durian?,bagian KB: penyimpangan fisiologis
+V4-069,panduan_umum_penyakit,Bagaimana mengatasi ulat daun pada durian?,bagian KB: ulat daun Marumba dyras
+V4-070,panduan_umum_penyakit,Apa yang dimaksud mati pucuk pada bibit durian?,"Triwidodo dkk. (2020), hlm. 46-49"
+V4-071,panduan_umum_penyakit,Apa penyebab hawar daun pada bibit durian?,"Triwidodo dkk. (2020), hlm. 46-49"
+V4-072,panduan_umum_penyakit,Apa itu embun jelaga dan bagaimana mengendalikannya?,bagian KB: kutu putih/embun jelaga
+V4-073,panduan_umum_penyakit,Bagaimana cara mencegah rayap menyerang bibit durian?,"Triwidodo dkk. (2020), hlm. 45-46"
+V4-074,panduan_umum_penyakit,Penyakit apa yang menyebabkan bibit durian mati mendadak?,"Triwidodo dkk. (2020), hlm. 46-49"
+V4-075,panduan_umum_penyakit,Apa musuh alami hama penggerek buah durian?,bagian KB: musuh alami dan sanitasi penggerek buah
+V4-076,panduan_umum_penyakit,Bagaimana cara memakai bubur bordo untuk kanker batang?,bagian KB: pengelolaan kanker batang
+V4-077,panduan_umum_penyakit,Apa itu die-back pada durian?,bagian KB: penyakit mati pohon
+V4-078,panduan_umum_penyakit,Fungisida apa yang dipakai untuk mengatasi antraknosa?,"Triwidodo dkk. (2020), hlm. 46-49"
+V4-079,panduan_umum_penyakit,Bagaimana mengendalikan tungau pada bibit durian?,"Triwidodo dkk. (2020), hlm. 45-46"
+V4-080,panduan_umum_penyakit,gimana cara ngatasi busuk akar pythium,bagian KB: busuk akar Pythium
+V4-081,identifikasi_gejala,"Daun durian saya muncul bercak cokelat yang melingkar lalu memutih, itu penyakit apa?","Triwidodo dkk. (2020), hlm. 46-49"
+V4-082,identifikasi_gejala,"Batang durian mengeluarkan getah cokelat kemerahan dan kulitnya membusuk, itu kenapa?","Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 29-32"
+V4-083,identifikasi_gejala,"Daun bibit berlubang kecil-kecil, apa penyebabnya?","Triwidodo dkk. (2020), hlm. 45-46"
+V4-084,identifikasi_gejala,"Pohon durian saya daunnya menguning lalu rontok, kenapa ya?","Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 31"
+V4-085,identifikasi_gejala,"Ada serbuk putih pada ranting dan buah, itu tanda apa?","Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 26-27 dan 33-35"
+V4-086,identifikasi_gejala,"Buah durian muda rontok semua padahal baru sebesar kepalan, kenapa?","Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 24-32 (buah/bakal buah busuk dan rontok)"
+V4-087,identifikasi_gejala,"Daun durian tertutup lapisan hitam seperti jelaga, apa itu?","Triwidodo dkk. (2020), hlm. 46-49"
+V4-088,identifikasi_gejala,"Pucuk bibit saya cokelat dan lunak lalu layu mendadak, apa penyebabnya?","Triwidodo dkk. (2020), hlm. 46-49"
+V4-089,identifikasi_gejala,"Pada batang bibit ada lubang kecil dan serbuk halus keluar, itu apa?","Triwidodo dkk. (2020), hlm. 45-46"
+V4-090,identifikasi_gejala,"Bunga durian saya membusuk setelah hujan, kenapa begitu?",bagian KB: bunga membusuk setelah hujan
+V4-091,identifikasi_gejala,"Daging buah durian keras dan tidak berasa, kenapa ya?","Panduan Praktis Budidaya Durian (Santoso, 2016), hlm. 65"
+V4-092,identifikasi_gejala,"Ada jaring seperti sarang laba-laba di cabang durian, itu apa?","Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 33-34"
+V4-093,identifikasi_gejala,"Daun muda habis dimakan sampai tinggal tangkainya, hama apa ini?","Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 23-24"
+V4-094,identifikasi_gejala,"Batang bibit durian saya lapuk dan mati, kambiumnya habis dimakan, penyebabnya apa?","Triwidodo dkk. (2020), hlm. 45-46"
+V4-095,identifikasi_gejala,"Kulit buah berlubang dan ada ulat di dalam daging buah, itu serangan apa?",bagian KB: larva melubangi kulit dan memakan daging buah
+V4-096,identifikasi_gejala,"Daun bibit ada bintik kuning kecil lalu mengering dan rontok, kenapa?","Triwidodo dkk. (2020), hlm. 45-46"
+V4-097,identifikasi_gejala,"Daun durian keriting dan tanaman kerdil, ada kutu putih juga, itu gejala apa?","Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 26"
+V4-098,identifikasi_gejala,"Cabang durian mengering dan ada lapisan merah jambu seperti kerak, penyakit apa?","Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 33-35"
+V4-099,identifikasi_gejala,"Bercak basah melebar dan daun berubah hijau kecokelatan lalu cokelat, itu apa?","Triwidodo dkk. (2020), hlm. 46-49"
+V4-100,identifikasi_gejala,"Daging buah durian lembek dan berair, apa penyebabnya?","Panduan Praktis Budidaya Durian (Santoso, 2016), hlm. 66"
+V4-101,identifikasi_gejala,"Tanaman durian layu tiba-tiba dan akarnya kehitaman, kenapa?","Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 29-35"
+V4-102,identifikasi_gejala,pohon durian saya daunnya bolong2 kenapa ya,"Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 23-24"
+V4-103,identifikasi_gejala,"Pangkal batang bibit ada bercak basah cokelat muda, itu gejala apa?","Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 31-33"
+V4-104,identifikasi_gejala,"Pohon durian sudah delapan tahun tetapi tidak berbunga, kenapa?","Buku Lapang Budidaya Durian (Kementan, 2021), hlm. 2, 29, 38, 45, 47-48, dan 51"
+V4-105,identifikasi_gejala,"Ujung buah durian menghitam dan ada jamur putih, itu kenapa?","Panduan Praktis Budidaya Durian (Santoso, 2016), hlm. 62"
+V4-106,stok_bibit,berapa bibit yang masih tersisa di persemaian,fitur modul AgriSmart
+V4-107,stok_bibit,tolong cek jumlah bibit musang king,fitur modul AgriSmart
+V4-108,stok_bibit,bibit apa saja yang sudah bisa dipindah ke lahan,fitur modul AgriSmart
+V4-109,stok_bibit,ada bibit yang mati minggu ini,fitur modul AgriSmart
+V4-110,stok_bibit,daftar bibit yang baru masuk bulan ini,fitur modul AgriSmart
+V4-111,stok_bibit,total persediaan bibit durian saat ini,fitur modul AgriSmart
+V4-112,stok_bibit,bibit d24 tinggal brp,fitur modul AgriSmart
+V4-113,stok_bibit,stok bibit bawor berapa batang,fitur modul AgriSmart
+V4-114,stok_bibit,bibit yang tumbuhnya lambat ada berapa,fitur modul AgriSmart
+V4-115,stok_bibit,jumlah bibit sehat dan sakit,fitur modul AgriSmart
+V4-116,status_pertumbuhan,bagaimana kondisi pohon durian yang ditanam tahun lalu,fitur modul AgriSmart
+V4-117,status_pertumbuhan,pohon mana yang tingginya paling rendah,fitur modul AgriSmart
+V4-118,status_pertumbuhan,lihat catatan pertumbuhan pohon B-12,fitur modul AgriSmart
+V4-119,status_pertumbuhan,berapa pohon yang sudah berbuah,fitur modul AgriSmart
+V4-120,status_pertumbuhan,apakah pohon petruk saya sudah masuk fase generatif,fitur modul AgriSmart
+V4-121,status_pertumbuhan,pohon yang perlu perhatian khusus apa saja,fitur modul AgriSmart
+V4-122,status_pertumbuhan,tinggi rata-rata pohon di blok A,fitur modul AgriSmart
+V4-123,status_pertumbuhan,cek diameter batang pohon P-03,fitur modul AgriSmart
+V4-124,status_pertumbuhan,pohon yg daunnya layu ada brp,fitur modul AgriSmart
+V4-125,status_pertumbuhan,riwayat pertumbuhan pohon durian saya,fitur modul AgriSmart
+V4-126,jadwal,penyiraman selanjutnya dijadwalkan jam berapa,fitur modul AgriSmart
+V4-127,jadwal,apa kegiatan kebun besok pagi,fitur modul AgriSmart
+V4-128,jadwal,tampilkan semua kegiatan yang tertunda,fitur modul AgriSmart
+V4-129,jadwal,jadwal panen bulan depan,fitur modul AgriSmart
+V4-130,jadwal,kegiatan pemangkasan yang sudah selesai,fitur modul AgriSmart
+V4-131,jadwal,ada agenda apa hari jumat,fitur modul AgriSmart
+V4-132,jadwal,kapan terakhir saya memupuk blok B,fitur modul AgriSmart
+V4-133,jadwal,tugas mingguan buat pekerja apa,fitur modul AgriSmart
+V4-134,jadwal,jadwal semprot hama minggu ini,fitur modul AgriSmart
+V4-135,jadwal,jdwl kegiatan hari ini apa,fitur modul AgriSmart
+V4-136,operasional,berapa biaya pupuk yang saya keluarkan bulan ini,fitur modul AgriSmart
+V4-137,operasional,saya mau lihat catatan pemasukan dan pengeluaran kebun,fitur modul AgriSmart
+V4-138,operasional,berapa banyak durian yang sudah dipanen minggu ini,fitur modul AgriSmart
+V4-139,operasional,alat dan bahan apa yang sudah menipis,fitur modul AgriSmart
+V4-140,operasional,blok C luasnya berapa hektar,fitur modul AgriSmart
+V4-141,operasional,pendapatan bulan lalu berapa,fitur modul AgriSmart
+V4-142,operasional,pengeluaran gaji pekerja bulan ini,fitur modul AgriSmart
+V4-143,operasional,pupuk npk yang tersisa di gudang tinggal berapa karung,fitur modul AgriSmart
+V4-144,operasional,total hasil panen musim ini,fitur modul AgriSmart
+V4-145,operasional,bagaimana kabar operasional kebun saya hari ini,fitur modul AgriSmart
+V4-146,harga_produk,durian montong sekarang dijual berapa per kilo,fitur modul AgriSmart
+V4-147,harga_produk,musang king per kg sekarang harganya berapa,fitur modul AgriSmart
+V4-148,harga_produk,tolong cek harga bibit durian di pasar,fitur modul AgriSmart
+V4-149,harga_produk,durian termurah yang dijual petani,fitur modul AgriSmart
+V4-150,harga_produk,pancake durian dibanderol berapa rupiah,fitur modul AgriSmart
+V4-151,harga_produk,"mana yang lebih mahal, durian bawor atau petruk",fitur modul AgriSmart
+V4-152,harga_produk,harga rata-rata durian bulan ini,fitur modul AgriSmart
+V4-153,harga_produk,berapa harga durian kop grade b,fitur modul AgriSmart
+V4-154,harga_produk,hrg duren montong skrg,fitur modul AgriSmart
+V4-155,harga_produk,produk apa yang harganya di atas 200 ribu,fitur modul AgriSmart
+V4-156,stok_produk,durian musang king saya masih tersedia gak,fitur modul AgriSmart
+V4-157,stok_produk,tolong lihat produk yang stoknya tinggal sedikit,fitur modul AgriSmart
+V4-158,stok_produk,berapa jumlah durian bawor yang siap dijual,fitur modul AgriSmart
+V4-159,stok_produk,produk apa saja yang bisa dipesan di muka,fitur modul AgriSmart
+V4-160,stok_produk,daftar semua produk di toko saya,fitur modul AgriSmart
+V4-161,stok_produk,durian apa yang stoknya kosong,fitur modul AgriSmart
+V4-162,stok_produk,cek ketersediaan pancake durian,fitur modul AgriSmart
+V4-163,stok_produk,ada berapa jenis produk yang aktif,fitur modul AgriSmart
+V4-164,stok_produk,stok durian chanee tinggal brp kg,fitur modul AgriSmart
+V4-165,stok_produk,produk preorder yang masih dibuka,fitur modul AgriSmart
+V4-166,out_of_domain,apa nama ibu kota jepang,pertanyaan umum / pertanian di luar cakupan
+V4-167,out_of_domain,tolong tuliskan pantun jenaka,pertanyaan umum / pertanian di luar cakupan
+V4-168,out_of_domain,bagaimana cara membuat kue bolu,pertanyaan umum / pertanian di luar cakupan
+V4-169,out_of_domain,emas antam sekarang berapa harganya,pertanyaan umum / pertanian di luar cakupan
+V4-170,out_of_domain,bagaimana menanam jagung di ladang,pertanyaan umum / pertanian di luar cakupan
+V4-171,out_of_domain,apa penyebab terjadinya hujan,pertanyaan umum / pertanian di luar cakupan
+V4-172,out_of_domain,berapa harga pupuk urea di toko tani,pertanyaan umum / pertanian di luar cakupan
+V4-173,out_of_domain,cara memelihara ikan lele di kolam terpal,pertanyaan umum / pertanian di luar cakupan
+V4-174,out_of_domain,bagaimana cara menanam cabai di polibag,pertanyaan umum / pertanian di luar cakupan
+V4-175,out_of_domain,pemain mana yang paling banyak mencetak gol sepanjang masa,pertanyaan umum / pertanian di luar cakupan
+V4-176,out_of_domain,bantu saya menerjemahkan surat lamaran ke bahasa jerman,pertanyaan umum / pertanian di luar cakupan
+V4-177,out_of_domain,cara install windows 11,pertanyaan umum / pertanian di luar cakupan
+V4-178,out_of_domain,resep es krim durian,pertanyaan umum / pertanian di luar cakupan
+V4-179,out_of_domain,apa manfaat buah durian untuk kesehatan,pertanyaan umum / pertanian di luar cakupan
+V4-180,out_of_domain,berapa kalori dalam satu biji durian,pertanyaan umum / pertanian di luar cakupan
+V4-181,out_of_domain,bagaimana cara menanam kopi arabika,pertanyaan umum / pertanian di luar cakupan
+V4-182,out_of_domain,pupuk apa yang bagus untuk tanaman mangga,pertanyaan umum / pertanian di luar cakupan
+V4-183,out_of_domain,bagaimana cara merawat tanaman hias monstera,pertanyaan umum / pertanian di luar cakupan
+V4-184,out_of_domain,hama apa saja yang menyerang padi,pertanyaan umum / pertanian di luar cakupan
+V4-185,out_of_domain,kapan musim hujan dimulai tahun ini,pertanyaan umum / pertanian di luar cakupan
+V4-186,out_of_domain,ceritakan sebuah lelucon,pertanyaan umum / pertanian di luar cakupan
+V4-187,out_of_domain,kamu bisa bahasa apa saja,pertanyaan umum / pertanian di luar cakupan
+V4-188,out_of_domain,lagi apa kamu sekarang,pertanyaan umum / pertanian di luar cakupan
+V4-189,out_of_domain,siapa yang menulis lagu indonesia raya,pertanyaan umum / pertanian di luar cakupan
+V4-190,out_of_domain,bagaimana cara mendaftar bpjs,pertanyaan umum / pertanian di luar cakupan
+V4-191,out_of_domain,bagaimana membuat toko online sendiri,pertanyaan umum / pertanian di luar cakupan
+V4-192,out_of_domain,seberapa jauh matahari dari bumi,pertanyaan umum / pertanian di luar cakupan
+V4-193,out_of_domain,tolong hitung 125 dikali 8,pertanyaan umum / pertanian di luar cakupan
+V4-194,out_of_domain,laptop murah yang cocok untuk kuliah apa,pertanyaan umum / pertanian di luar cakupan
+V4-195,out_of_domain,jelaskan tentang kecerdasan buatan,pertanyaan umum / pertanian di luar cakupan
+V4-196,out_of_domain,cara menurunkan berat badan dengan cepat,pertanyaan umum / pertanian di luar cakupan
+V4-197,out_of_domain,berapa lama penerbangan jakarta ke bali,pertanyaan umum / pertanian di luar cakupan
+V4-198,out_of_domain,resep membuat soto ayam,pertanyaan umum / pertanian di luar cakupan
+V4-199,out_of_domain,kapan tiket pertandingan sepak bola mulai dijual,pertanyaan umum / pertanian di luar cakupan
+V4-200,out_of_domain,apa sinonim dari kata bijaksana,pertanyaan umum / pertanian di luar cakupan
+V4-201,out_of_domain,cara mengusir tikus di rumah,pertanyaan umum / pertanian di luar cakupan
+V4-202,out_of_domain,bagaimana cara menanam jeruk nipis,pertanyaan umum / pertanian di luar cakupan
+V4-203,out_of_domain,cara mengatasi hama ulat pada tanaman sawi,pertanyaan umum / pertanian di luar cakupan
+V4-204,out_of_domain,apa saja varietas apel yang bagus,pertanyaan umum / pertanian di luar cakupan
+V4-205,out_of_domain,tolong ceritakan sejarah candi borobudur,pertanyaan umum / pertanian di luar cakupan
