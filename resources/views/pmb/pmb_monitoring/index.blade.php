@@ -2,12 +2,12 @@
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
     <div>
         <h2 class="text-lg font-bold text-slate-800">Kondisi Pertumbuhan Bibit</h2>
-        <p class="text-sm text-slate-500">Setiap bibit memiliki 1 data kondisi terkini; gunakan <strong>Edit / Update</strong> saat bibit bertumbuh (histori terekam otomatis di Audit Trail).</p>
+        <p class="text-sm text-slate-500">Pantau dan catat tinggi, jumlah daun, serta kondisi kesehatan bibit terbaru (histori otomatis tersimpan di Riwayat & Audit Trail).</p>
     </div>
     @if(($availableBibitCount ?? 0) > 0)
-        <a href="{{ route('portal.pembibitan.monitoring.create') }}" class="px-4 py-2 bg-emerald-600 text-white text-sm font-bold rounded-xl hover:bg-emerald-700 shadow-sm transition whitespace-nowrap">+ Catat Kondisi Awal</a>
+        <a href="{{ route('portal.pembibitan.monitoring.create') }}" class="px-4 py-2 bg-emerald-600 text-white text-sm font-bold rounded-xl hover:bg-emerald-700 shadow-sm transition whitespace-nowrap">+ Catat Perkembangan</a>
     @else
-        <span class="px-3.5 py-2 bg-slate-100 text-slate-500 text-xs font-bold rounded-xl whitespace-nowrap">Semua bibit aktif sudah tercatat (gunakan Edit)</span>
+        <a href="{{ route('portal.pembibitan.bibit.create') }}" class="px-4 py-2 bg-slate-100 text-slate-600 text-xs font-bold rounded-xl hover:bg-slate-200 transition whitespace-nowrap">+ Tambah Bibit Terlebih Dahulu</a>
     @endif
 </div>
 

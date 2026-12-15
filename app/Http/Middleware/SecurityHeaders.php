@@ -31,7 +31,12 @@ class SecurityHeaders
             $response->header('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
 
             // Content Security Policy (proposal 2.1.12 butir 5). Mode diatur lewat config/keamanan.php (env CSP_MODE).
+            // Saat local dev memakai Vite HMR (public/hot, sering memakai IPv6 [::1]:5173 yang ditolak parser CSP Chromium),
+            // turunkan ke Report-Only agar CSS/JS dev tidak terblokir; di testing/production tetap enforce.
             $mode = config('keamanan.csp_mode', 'enforce');
+            if (app()->environment('local') && file_exists(public_path('hot')) && $mode === 'enforce') {
+                $mode = 'report-only';
+            }
             if ($mode !== 'off') {
                 $nama = $mode === 'report-only' ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy';
                 $response->header($nama, $request->is('api/*') ? $this->cspApi() : $this->cspWeb());
@@ -69,15 +74,24 @@ class SecurityHeaders
         $c = config('keamanan.cdn');
         $j = fn (string $k) => implode(' ', $c[$k] ?? []);
 
+        $viteHttp = '';
+        $viteWs = '';
+        if (app()->environment('local') && file_exists(public_path('hot'))) {
+            $origins = ['http://localhost:5173', 'http://127.0.0.1:5173'];
+            $wsOrigins = ['ws://localhost:5173', 'ws://127.0.0.1:5173'];
+            $viteHttp = ' ' . implode(' ', $origins);
+            $viteWs = ' ' . implode(' ', $wsOrigins);
+        }
+
         return implode('; ', [
             "default-src 'self'",
             // 'unsafe-inline'/'unsafe-eval' masih dibutuhkan skrip inline halaman dan Tailwind CDN (lihat config/keamanan.php)
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' " . $j('script'),
-            "style-src 'self' 'unsafe-inline' " . $j('style'),
-            "font-src 'self' data: " . $j('font'),
-            "img-src 'self' data: blob: https:",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' " . $j('script') . $viteHttp,
+            "style-src 'self' 'unsafe-inline' " . $j('style') . $viteHttp,
+            "font-src 'self' data: " . $j('font') . $viteHttp,
+            "img-src 'self' data: blob: https:" . $viteHttp,
             "media-src 'self' " . $j('media'),
-            "connect-src 'self' " . $j('connect'),
+            "connect-src 'self' " . $j('connect') . $viteHttp . $viteWs,
             "frame-src 'self' " . $j('frame'),
             "form-action 'self' https://*.midtrans.com",
             "frame-ancestors 'self'",

@@ -37,6 +37,8 @@
     // ── Foto profil (Google vs lokal) ────────────────────────────────
     $navbarPhotoUrl = null;
     $userInitials   = 'U';
+    $notifUnreadCount = 0;
+    $notifPreviewItems = collect();
     if ($user) {
         $userInitials = strtoupper(substr($user->name, 0, 1));
         if ($user->foto_profil) {
@@ -46,6 +48,26 @@
                 $clean          = preg_replace('/\?sz=\d+$/', '', $user->foto_profil);
                 $navbarPhotoUrl = preg_replace('/=s\d+-c$/', '=s0-c', $clean);
             }
+        }
+
+        if (\Illuminate\Support\Facades\Schema::hasTable('notifikasis')) {
+            $syncKey = 'notif_sync_' . $user->id;
+            if (!session()->has($syncKey) || now()->timestamp - (int) session($syncKey) >= 600) {
+                session([$syncKey => now()->timestamp]);
+                if ($isPetani) {
+                    \App\Services\NotificationService::syncFarmerScheduleReminders($user->id);
+                } elseif ($isAdmin) {
+                    \App\Services\NotificationService::syncAdminSecurityNotifications();
+                }
+            }
+
+            $notifUnreadCount = \App\Models\Notifikasi::where('user_id', $user->id)
+                ->where('is_read', false)
+                ->count();
+            $notifPreviewItems = \App\Models\Notifikasi::where('user_id', $user->id)
+                ->latest('id')
+                ->take(6)
+                ->get();
         }
     }
 @endphp
@@ -156,6 +178,81 @@
             <div class="flex-1 flex justify-end items-center gap-1.5 sm:gap-4">
 
                 @auth
+                {{-- ── Lonceng Notifikasi (Admin, Pekebun, User) ── --}}
+                @if(\Illuminate\Support\Facades\Route::has('notifikasi.index'))
+                <div class="relative" x-data="{ notifOpen: false }">
+                    <button type="button" @click="notifOpen = !notifOpen"
+                            aria-label="Notifikasi"
+                            class="relative p-2 rounded-full text-slate-600 hover:text-green-700 hover:bg-green-50 transition-colors">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        </svg>
+                        @if($notifUnreadCount > 0)
+                            <span class="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white">
+                                {{ $notifUnreadCount > 99 ? '99+' : $notifUnreadCount }}
+                            </span>
+                        @endif
+                    </button>
+
+                    <div x-show="notifOpen"
+                         x-transition:enter="transition ease-out duration-200"
+                         x-transition:enter-start="opacity-0 translate-y-2 scale-95"
+                         x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                         x-transition:leave="transition ease-in duration-150"
+                         x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                         x-transition:leave-end="opacity-0 translate-y-2 scale-95"
+                         @click.away="notifOpen = false"
+                         style="display:none"
+                         class="absolute right-0 mt-3 w-80 max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden z-50 dropdown-menu-responsive">
+                        <div class="px-4 py-3 border-b border-slate-100 bg-green-50/50 flex items-center justify-between">
+                            <div>
+                                <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Notifikasi</h4>
+                                <p class="text-[11px] text-slate-500">{{ $notifUnreadCount }} belum dibaca</p>
+                            </div>
+                            @if($notifUnreadCount > 0)
+                                <form method="POST" action="{{ route('notifikasi.read-all') }}">
+                                    @csrf
+                                    <button type="submit" class="text-[11px] font-bold text-green-700 hover:underline">Tandai semua</button>
+                                </form>
+                            @endif
+                        </div>
+
+                        <div class="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                            @forelse($notifPreviewItems as $nItem)
+                                @php
+                                    $nDot = match($nItem->type) {
+                                        'danger'  => 'bg-red-500',
+                                        'warning' => 'bg-amber-500',
+                                        'success' => 'bg-emerald-500',
+                                        default   => 'bg-sky-500',
+                                    };
+                                @endphp
+                                <form method="POST" action="{{ route('notifikasi.read', $nItem) }}">
+                                    @csrf
+                                    <button type="submit" class="w-full text-left px-4 py-3 hover:bg-slate-50 transition flex items-start gap-2.5 {{ !$nItem->is_read ? 'bg-green-50/40' : '' }}">
+                                        <span class="mt-1.5 w-2 h-2 rounded-full flex-shrink-0 {{ $nDot }}"></span>
+                                        <div class="min-w-0 flex-1">
+                                            <p class="text-xs font-bold text-slate-800 truncate">{{ $nItem->judul }}</p>
+                                            <p class="text-[11px] text-slate-500 line-clamp-2 mt-0.5">{{ $nItem->pesan }}</p>
+                                            <span class="text-[10px] text-slate-400 mt-1 block">{{ $nItem->created_at?->diffForHumans() }}</span>
+                                        </div>
+                                    </button>
+                                </form>
+                            @empty
+                                <div class="px-4 py-8 text-center text-xs text-slate-400">Belum ada notifikasi.</div>
+                            @endforelse
+                        </div>
+
+                        <div class="px-4 py-2.5 border-t border-slate-100 bg-slate-50/70 text-center">
+                            <a href="{{ route('notifikasi.index') }}" class="text-xs font-bold text-green-700 hover:underline">
+                                Lihat Semua Notifikasi &rarr;
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                @endif
+
                 {{-- ── Avatar Dropdown (Mobile & Desktop Responsive) ── --}}
                 <div class="relative" x-data="{ dropdownOpen: false }">
 

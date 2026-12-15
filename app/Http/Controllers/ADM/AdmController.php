@@ -3,23 +3,37 @@
 namespace App\Http\Controllers\ADM;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\Notifikasi;
+use App\Services\NotificationService;
+use Illuminate\Support\Facades\Auth;
 
 class AdmController extends Controller
 {
-    // Ini fungsi yang dicari route Anda tadi
     public function cekNotifikasi()
     {
+        $userId = Auth::id();
+        if ($userId) {
+            NotificationService::syncAdminSecurityNotifications();
+        }
+
+        $unread = $userId
+            ? Notifikasi::where('user_id', $userId)->where('is_read', false)->count()
+            : 0;
+
+        $latest = $userId
+            ? Notifikasi::where('user_id', $userId)->latest('id')->take(5)->get(['id', 'judul', 'pesan', 'type', 'url', 'is_read', 'created_at'])
+            : collect();
+
         return response()->json([
-            'status' => 'success',
-            'message' => 'Notifikasi Admin'
+            'status'       => 'success',
+            'message'      => 'Notifikasi Admin',
+            'unread_count' => $unread,
+            'data'         => $latest,
         ]);
     }
 
-    // Jika ada fungsi index dashboard, tambahkan juga
     public function index()
     {
-        return view('adm.adm_dashboard'); // Sesuaikan dengan nama view Anda
+        return view('adm.adm_dashboard');
     }
 }
-

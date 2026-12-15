@@ -299,6 +299,12 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('/profile/info', [CustomAuthController::class, 'updateProfile'])->name('profile.update');
     Route::put('/profile/password', [CustomAuthController::class, 'updatePassword'])->name('password.update');
 
+    // Notifikasi (Admin & Petani/Pekebun)
+    Route::get('/notifikasi', [\App\Http\Controllers\NotifikasiWebController::class, 'index'])->name('notifikasi.index');
+    Route::get('/notifikasi/json', [\App\Http\Controllers\NotifikasiWebController::class, 'feed'])->name('notifikasi.json');
+    Route::post('/notifikasi/{notifikasi}/read', [\App\Http\Controllers\NotifikasiWebController::class, 'markRead'])->name('notifikasi.read');
+    Route::post('/notifikasi/read-all', [\App\Http\Controllers\NotifikasiWebController::class, 'markAllRead'])->name('notifikasi.read-all');
+
     // ====================================================
     // MARKET CHAT ROUTES (UPDATED)
     // ====================================================

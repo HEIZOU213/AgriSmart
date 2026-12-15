@@ -14,7 +14,12 @@ class Notifikasi extends Model
         'judul',
         'pesan',
         'type',
-        'is_read'
+        'url',
+        'is_read',
+    ];
+
+    protected $casts = [
+        'is_read' => 'boolean',
     ];
 
     public function user()

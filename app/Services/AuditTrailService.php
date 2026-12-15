@@ -35,7 +35,7 @@ class AuditTrailService
         $resolvedUserId = $userId ?? Auth::id();
         $resolvedIp = $ipAddress ?? (app()->runningInConsole() ? '127.0.0.1' : request()->ip());
 
-        return AuditTrail::create([
+        $entry = AuditTrail::create([
             'user_id'         => $resolvedUserId,
             'waktu_aktivitas' => now(),
             'modul'           => $modul,
@@ -48,6 +48,12 @@ class AuditTrailService
             'keterangan'      => $keterangan,
             'ip_address'      => $resolvedIp,
         ]);
+
+        if (in_array($entry->jenis_aktivitas, ['LOGIN_GAGAL', 'RESET_PASSWORD', 'DELETE'], true)) {
+            NotificationService::evaluateSecurityAlertsForAudit($entry);
+        }
+
+        return $entry;
     }
 
     /**

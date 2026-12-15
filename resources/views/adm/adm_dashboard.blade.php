@@ -35,6 +35,48 @@
             </div>
         </div>
 
+        {{-- 1.5 RINGKASAN AUDIT TRAIL & PEMBIBITAN --}}
+        @if(isset($auditStats))
+        <div class="bg-white rounded-3xl p-6 shadow-sm border border-emerald-100">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div>
+                    <h3 class="text-base font-extrabold text-slate-900">Monitoring Audit Trail & Pembibitan</h3>
+                    <p class="text-xs text-slate-500">Ringkasan aktivitas pengguna, keamanan login, dan pendataan bibit durian</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a href="{{ route('notifikasi.index') }}" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">
+                        Notifikasi ({{ $auditStats['unread_notif'] }})
+                    </a>
+                    <a href="{{ route('admin.audit-trail.index') }}" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
+                        Buka Audit Trail &rarr;
+                    </a>
+                </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                    <p class="text-[11px] font-bold text-slate-400 uppercase">Total Log Audit</p>
+                    <p class="text-2xl font-black text-slate-800 mt-1">{{ number_format($auditStats['total_logs']) }}</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-green-50 border border-green-100">
+                    <p class="text-[11px] font-bold text-green-700 uppercase">Aktivitas Hari Ini</p>
+                    <p class="text-2xl font-black text-green-800 mt-1">{{ number_format($auditStats['logs_hari_ini']) }}</p>
+                </div>
+                <div class="p-4 rounded-2xl {{ $auditStats['login_gagal_24j'] > 0 ? 'bg-red-50 border-red-200' : 'bg-slate-50 border-slate-100' }} border">
+                    <p class="text-[11px] font-bold {{ $auditStats['login_gagal_24j'] > 0 ? 'text-red-600' : 'text-slate-400' }} uppercase">Login Gagal (24J)</p>
+                    <p class="text-2xl font-black {{ $auditStats['login_gagal_24j'] > 0 ? 'text-red-700' : 'text-slate-700' }} mt-1">{{ number_format($auditStats['login_gagal_24j']) }}</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100">
+                    <p class="text-[11px] font-bold text-emerald-700 uppercase">Total Data Bibit</p>
+                    <p class="text-2xl font-black text-emerald-800 mt-1">{{ number_format($auditStats['total_bibit']) }}</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-teal-50 border border-teal-100 col-span-2 sm:col-span-1">
+                    <p class="text-[11px] font-bold text-teal-700 uppercase">Okulasi Berhasil</p>
+                    <p class="text-2xl font-black text-teal-800 mt-1">{{ number_format($auditStats['okulasi_berhasil']) }}</p>
+                </div>
+            </div>
+        </div>
+        @endif
+
         {{-- 2. STATS OVERVIEW --}}
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             
@@ -138,8 +180,48 @@
 
 </div>
 
-<div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-    {{-- Kode kartu user yang lama taruh disini --}}
+<div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <div>
+            <h2 class="text-xl font-extrabold text-slate-800">Monitoring Audit Trail &amp; Pembibitan</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Ringkasan keamanan aktivitas pengguna, pembibitan durian, serta notifikasi peringatan sistem.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('notifikasi.index') }}" class="px-4 py-2 rounded-xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition">
+                Notifikasi ({{ $auditStats['unread_notif'] ?? 0 }} Belum Dibaca)
+            </a>
+            <a href="{{ route('admin.audit-trail.index') }}" class="px-4 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-bold transition shadow-sm">
+                Buka Audit Trail &rarr;
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Log Audit</div>
+            <div class="text-2xl font-black text-slate-800 mt-1">{{ $auditStats['total_logs'] ?? 0 }}</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Aktivitas Hari Ini</div>
+            <div class="text-2xl font-black text-emerald-800 mt-1">{{ $auditStats['logs_hari_ini'] ?? 0 }}</div>
+        </div>
+        <div class="p-4 rounded-2xl {{ ($auditStats['login_gagal_24j'] ?? 0) > 0 ? 'bg-red-50 border-red-200' : 'bg-slate-50 border-slate-200' }} border">
+            <div class="text-[11px] font-bold uppercase tracking-wider {{ ($auditStats['login_gagal_24j'] ?? 0) > 0 ? 'text-red-700' : 'text-slate-500' }}">Login Gagal (24j)</div>
+            <div class="text-2xl font-black {{ ($auditStats['login_gagal_24j'] ?? 0) > 0 ? 'text-red-700' : 'text-slate-800' }} mt-1">{{ $auditStats['login_gagal_24j'] ?? 0 }}</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-green-50 border border-green-200">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-green-700">Total Batch Bibit</div>
+            <div class="text-2xl font-black text-green-800 mt-1">{{ $auditStats['total_bibit'] ?? 0 }}</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-teal-50 border border-teal-200">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Okulasi Berhasil</div>
+            <div class="text-2xl font-black text-teal-800 mt-1">{{ $auditStats['okulasi_berhasil'] ?? 0 }}</div>
+        </div>
+        <div class="p-4 rounded-2xl {{ ($auditStats['unread_notif'] ?? 0) > 0 ? 'bg-amber-50 border-amber-200' : 'bg-slate-50 border-slate-200' }} border">
+            <div class="text-[11px] font-bold uppercase tracking-wider {{ ($auditStats['unread_notif'] ?? 0) > 0 ? 'text-amber-700' : 'text-slate-500' }}">Notifikasi Baru</div>
+            <div class="text-2xl font-black {{ ($auditStats['unread_notif'] ?? 0) > 0 ? 'text-amber-800' : 'text-slate-800' }} mt-1">{{ $auditStats['unread_notif'] ?? 0 }}</div>
+        </div>
+    </div>
 </div>
 
     </div>
