@@ -87,7 +87,7 @@
      ================================================================ --}}
 <nav x-data="{ mobileOpen: false, scrolled: false, dropdownOpen: false }"
      @scroll.window.throttle.20ms="scrolled = window.scrollY > 20"
-     :class="scrolled ? 'bg-white shadow-md border-b border-green-100' : 'bg-white border-b border-transparent'"
+     :class="scrolled ? 'bg-white shadow-md border-b border-green-100' : 'bg-white border-b {{ $hasSidebar ? 'border-slate-200' : 'border-transparent' }}'"
      class="fixed inset-x-0 top-0 z-50 w-full transition-all duration-500">
 
     <div class="{{ $isKonsumen ? 'max-w-7xl mx-auto' : '' }} px-4 sm:px-6 lg:px-8 transition-all duration-300">
@@ -119,7 +119,7 @@
                 {{-- Label Panel — hanya admin/petani, di samping logo --}}
                 @if($hasSidebar)
                 <div class="hidden lg:flex items-center gap-2.5 ml-1">
-                    <span class="block w-0.5 h-7 rounded-full bg-gradient-to-b from-green-400 to-green-600"></span>
+                    <span class="block w-0.5 h-7 rounded-full bg-green-600"></span>
                     <div class="flex flex-col leading-none gap-0.5">
                         <span class="text-[10px] font-semibold text-green-600 uppercase tracking-[0.18em]">Panel</span>
                         <span class="text-lg font-bold text-slate-800 leading-none">{{ $isAdmin ? 'Admin' : 'Pekebun' }}</span>
@@ -205,7 +205,7 @@
                          @click.away="notifOpen = false"
                          style="display:none"
                          class="absolute right-0 mt-3 w-80 max-w-[calc(100vw-1.5rem)] bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden z-50 dropdown-menu-responsive">
-                        <div class="px-4 py-3 border-b border-slate-100 bg-green-50/50 flex items-center justify-between">
+                        <div class="px-4 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
                             <div>
                                 <h4 class="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Notifikasi</h4>
                                 <p class="text-[11px] text-slate-500">{{ $notifUnreadCount }} belum dibaca</p>
@@ -224,8 +224,8 @@
                                     $nDot = match($nItem->type) {
                                         'danger'  => 'bg-red-500',
                                         'warning' => 'bg-amber-500',
-                                        'success' => 'bg-emerald-500',
-                                        default   => 'bg-sky-500',
+                                        'success' => 'bg-green-600',
+                                        default   => 'bg-blue-500',
                                     };
                                 @endphp
                                 <form method="POST" action="{{ route('notifikasi.read', $nItem) }}">

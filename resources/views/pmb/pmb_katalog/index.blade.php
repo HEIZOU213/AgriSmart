@@ -10,10 +10,10 @@
 </div>
 
 @if(session('success'))
-    <div class="mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-sm font-medium">{{ session('success') }}</div>
+    <div class="mb-4 p-3 bg-green-50 border border-green-200 rounded-xl text-green-800 text-sm font-medium">{{ session('success') }}</div>
 @endif
 
-<form method="GET" action="{{ route('portal.pembibitan.katalog.index') }}" class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 mb-6 flex flex-col sm:flex-row gap-3">
+<form method="GET" action="{{ route('portal.pembibitan.katalog.index') }}" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-6 flex flex-col sm:flex-row gap-3">
     <div class="relative flex-1">
         <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Cari varietas, kode (D197/D200), bentuk daun, atau ciri khas..." class="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-slate-200 focus:border-green-500 outline-none">
         <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
@@ -26,18 +26,18 @@
 
 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
     @forelse($katalog as $item)
-        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col">
-            <div class="h-40 bg-gradient-to-br from-green-50 to-emerald-100 flex items-center justify-center relative overflow-hidden">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+            <div class="h-40 bg-green-50 border-b border-slate-200 flex items-center justify-center relative overflow-hidden">
                 @if($item->gambar_daun)
                     <img src="{{ asset('storage/' . $item->gambar_daun) }}" alt="{{ $item->nama_varietas }}" class="w-full h-full object-cover">
                 @else
                     <div class="text-center px-4">
-                        <svg class="w-12 h-12 text-emerald-600/70 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
-                        <span class="text-xs font-bold text-emerald-800/70 uppercase tracking-wider">{{ $item->kode_varietas ?: 'Referensi Morfologi' }}</span>
+                        <svg class="w-11 h-11 text-green-600/75 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M5 21c.5-4.5 2.5-8 7-10 3-1.4 6-2 7-7-5 1-8.5 3-11 6.5C6.2 13 5.3 16.5 5 21zm0 0l6.5-6.5"/></svg>
+                        <span class="text-xs font-bold text-green-800 uppercase tracking-wider">{{ $item->kode_varietas ?: 'Referensi Morfologi' }}</span>
                     </div>
                 @endif
                 @if($item->kode_varietas)
-                    <span class="absolute top-3 right-3 px-2.5 py-1 bg-white/90 backdrop-blur text-emerald-800 text-xs font-extrabold rounded-full shadow-sm">{{ $item->kode_varietas }}</span>
+                    <span class="absolute top-3 right-3 px-2.5 py-1 bg-white border border-green-200 text-green-800 text-xs font-extrabold rounded-full shadow-sm">{{ $item->kode_varietas }}</span>
                 @endif
             </div>
 
@@ -71,8 +71,8 @@
                     </div>
                 </dl>
 
-                <div class="mt-3 p-3 bg-emerald-50/60 rounded-xl text-xs text-slate-600 leading-relaxed">
-                    <strong class="text-emerald-900 block mb-0.5">Ciri Khas:</strong>
+                <div class="mt-3 p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600 leading-relaxed">
+                    <strong class="text-slate-900 block mb-0.5">Ciri Khas:</strong>
                     {{ $item->ciri_khas }}
                 </div>
 

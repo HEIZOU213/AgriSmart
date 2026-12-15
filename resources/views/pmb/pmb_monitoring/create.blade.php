@@ -52,7 +52,7 @@
                 </div>
 
                 {{-- Info Catatan Terakhir Jika Bibit Sudah Pernah Dicatat --}}
-                <div id="lastSnapshotBox" class="hidden p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-xl text-xs text-emerald-900">
+                <div id="lastSnapshotBox" class="hidden p-3.5 bg-green-50 border border-green-200 rounded-xl text-xs text-green-900">
                     <p class="font-bold">Catatan Pengukuran Terakhir:</p>
                     <p id="lastSnapshotText" class="mt-0.5 text-slate-700"></p>
                 </div>

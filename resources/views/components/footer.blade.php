@@ -11,7 +11,7 @@
                 </a>
                 <!-- Deskripsi Singkat -->
                 <p class="text-slate-500 leading-relaxed mb-8 pr-0 lg:pr-12">
-                    Platform digital perkebunan durian cerdas terintegrasi � dari monitoring kebun hingga marketplace durian premium.
+                    Platform digital perkebunan durian cerdas terintegrasi, dari monitoring kebun hingga marketplace durian premium.
                     pangan Indonesia yang berkelanjutan.
                 </p>
                 <!-- Media Sosial -->

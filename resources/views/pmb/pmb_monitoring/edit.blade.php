@@ -38,11 +38,11 @@
             @method('PUT')
             <input type="hidden" name="bibit_id" value="{{ $monitoring->bibit_id }}">
 
-            <div class="p-4 bg-emerald-50/70 border border-emerald-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="p-4 bg-green-50 border border-green-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                    <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider block">Bibit yang Diperbarui</span>
+                    <span class="text-[10px] font-bold text-green-700 uppercase tracking-wider block">Bibit yang Diperbarui</span>
                     <span class="font-mono font-bold text-slate-800">{{ $monitoring->bibit->kode_bibit ?? '-' }}</span>
-                    <span class="text-sm font-bold text-emerald-900 ml-1">{{ $monitoring->bibit->nama_varietas ?? '-' }}</span>
+                    <span class="text-sm font-bold text-green-900 ml-1">{{ $monitoring->bibit->nama_varietas ?? '-' }}</span>
                 </div>
                 <div class="text-xs text-slate-600">
                     Kondisi sebelumnya ({{ $monitoring->tanggal?->format('d M Y') ?? '-' }}):

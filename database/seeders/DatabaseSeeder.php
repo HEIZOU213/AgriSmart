@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             KatalogDaunSeeder::class,
+            SkripsiPembibitanSeeder::class,
         ]);
     }
 }

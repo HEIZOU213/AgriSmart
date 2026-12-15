@@ -5,36 +5,36 @@
         <p class="text-sm text-slate-500">Pantau dan catat tinggi, jumlah daun, serta kondisi kesehatan bibit terbaru (histori otomatis tersimpan di Riwayat & Audit Trail).</p>
     </div>
     @if(($availableBibitCount ?? 0) > 0)
-        <a href="{{ route('portal.pembibitan.monitoring.create') }}" class="px-4 py-2 bg-emerald-600 text-white text-sm font-bold rounded-xl hover:bg-emerald-700 shadow-sm transition whitespace-nowrap">+ Catat Perkembangan</a>
+        <a href="{{ route('portal.pembibitan.monitoring.create') }}" class="px-4 py-2 bg-green-600 text-white text-sm font-bold rounded-xl hover:bg-green-700 shadow-sm transition whitespace-nowrap">+ Catat Perkembangan</a>
     @else
         <a href="{{ route('portal.pembibitan.bibit.create') }}" class="px-4 py-2 bg-slate-100 text-slate-600 text-xs font-bold rounded-xl hover:bg-slate-200 transition whitespace-nowrap">+ Tambah Bibit Terlebih Dahulu</a>
     @endif
 </div>
 
 @if(session('success'))
-    <div class="mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-sm font-medium">
+    <div class="mb-4 p-3 bg-green-50 border border-green-200 rounded-xl text-green-800 text-sm font-medium">
         {{ session('success') }}
     </div>
 @endif
 
 {{-- Filter & Search Bar --}}
-<form method="GET" action="{{ route('portal.pembibitan.monitoring.index') }}" class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 mb-5 space-y-3">
+<form method="GET" action="{{ route('portal.pembibitan.monitoring.index') }}" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-5 space-y-3">
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
             <a href="{{ route('portal.pembibitan.monitoring.index', request()->except('kondisi', 'page')) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors {{ empty($currentKondisi) ? 'bg-green-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+               class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors {{ empty($currentKondisi) ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                 Semua
             </a>
             <a href="{{ route('portal.pembibitan.monitoring.index', array_merge(request()->except('page'), ['kondisi' => 'sehat'])) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors {{ $currentKondisi === 'sehat' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+               class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors {{ $currentKondisi === 'sehat' ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                 Sehat
             </a>
             <a href="{{ route('portal.pembibitan.monitoring.index', array_merge(request()->except('page'), ['kondisi' => 'kurang_sehat'])) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors {{ $currentKondisi === 'kurang_sehat' ? 'bg-yellow-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+               class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors {{ $currentKondisi === 'kurang_sehat' ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                 Kurang Sehat
             </a>
             <a href="{{ route('portal.pembibitan.monitoring.index', array_merge(request()->except('page'), ['kondisi' => 'kritis'])) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors {{ $currentKondisi === 'kritis' ? 'bg-red-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+               class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors {{ $currentKondisi === 'kritis' ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
                 Kritis
             </a>
         </div>
@@ -57,7 +57,7 @@
     </div>
 </form>
 
-<div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
         <table class="w-full text-sm text-left min-w-[780px]">
             <thead class="bg-slate-50 border-b">

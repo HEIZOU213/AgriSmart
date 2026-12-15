@@ -26,7 +26,7 @@
     </div>
 
     @if(session('success'))
-        <div class="mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-xs font-medium">{{ session('success') }}</div>
+        <div class="mb-4 p-3 bg-green-50 border border-green-200 rounded-xl text-green-800 text-xs font-medium">{{ session('success') }}</div>
     @endif
 
     <div class="flex items-center gap-2 mb-4">
@@ -38,23 +38,23 @@
         </a>
     </div>
 
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm divide-y divide-slate-100 overflow-hidden">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm divide-y divide-slate-100 overflow-hidden">
         @forelse($notifikasi as $item)
             @php
                 $badgeStyle = match($item->type) {
                     'danger'  => 'bg-red-100 text-red-700',
                     'warning' => 'bg-amber-100 text-amber-800',
-                    'success' => 'bg-emerald-100 text-emerald-700',
-                    default   => 'bg-sky-100 text-sky-700',
+                    'success' => 'bg-green-100 text-green-800',
+                    default   => 'bg-blue-100 text-blue-800',
                 };
                 $dotColor = match($item->type) {
                     'danger'  => 'bg-red-500',
                     'warning' => 'bg-amber-500',
-                    'success' => 'bg-emerald-500',
-                    default   => 'bg-sky-500',
+                    'success' => 'bg-green-600',
+                    default   => 'bg-blue-500',
                 };
             @endphp
-            <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 {{ !$item->is_read ? 'bg-green-50/40' : '' }}">
+            <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 {{ !$item->is_read ? 'bg-green-50' : '' }}">
                 <div class="flex items-start gap-3">
                     <span class="mt-1.5 w-2.5 h-2.5 rounded-full flex-shrink-0 {{ $dotColor }}"></span>
                     <div>

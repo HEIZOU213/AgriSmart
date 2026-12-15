@@ -12,14 +12,9 @@
     </div>
 
     {{-- Callout 1 Bibit = 1 Kode Tag --}}
-    <div class="mb-5 p-4 bg-emerald-50/80 border border-emerald-200 rounded-2xl flex items-start gap-3 text-xs text-emerald-900 shadow-sm">
-        <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 mt-0.5">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-        </div>
-        <div>
-            <span class="font-extrabold block text-emerald-950">Prinsip Ketertelusuran (1 Tag = 1 Bibit)</span>
-            Satu kode tag bibit mewakili 1 tanaman bibit durian secara individual. Ketika bibit ini ditanam ke lahan, tag ini akan langsung bertransformasi menjadi 1 pohon durian di kebun Anda.
-        </div>
+    <div class="mb-5 p-4 bg-green-50 border border-green-200 rounded-2xl text-xs text-green-900 shadow-sm">
+        <span class="font-extrabold block text-green-950 mb-0.5">Prinsip Ketertelusuran (1 Tag = 1 Bibit)</span>
+        Satu kode tag bibit mewakili 1 tanaman bibit durian secara individual. Ketika bibit ini ditanam ke lahan, tag ini akan langsung bertransformasi menjadi 1 pohon durian di kebun Anda.
     </div>
 
     @if($errors->any())

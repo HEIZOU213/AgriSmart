@@ -11,22 +11,21 @@
         </div>
     </div>
 
-    <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden mb-6">
-        <div class="p-6 border-b border-slate-100 bg-emerald-50/40">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-6">
+        <div class="p-6 border-b border-slate-200 bg-slate-50">
             <div class="flex items-center justify-between">
                 <div>
-                    <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-blue-100 text-blue-700">Siap Tanam</span>
+                    <span class="px-2.5 py-1 text-xs font-bold rounded-full bg-blue-100 text-blue-800">Siap Tanam</span>
                     <h3 class="text-lg font-extrabold text-slate-800 mt-2">{{ $bibit->nama_varietas }}</h3>
                     <p class="text-xs font-mono text-slate-500">Kode: {{ $bibit->kode_bibit }}</p>
                 </div>
                 <div class="text-right">
-                    <span class="text-3xl font-black text-emerald-600">{{ $bibit->jumlah }}</span>
+                    <span class="text-3xl font-black text-green-700">{{ $bibit->jumlah }}</span>
                     <span class="text-xs text-slate-400 block font-semibold">Bibit Tersedia</span>
                 </div>
             </div>
-            <div class="mt-4 p-3 bg-white/80 rounded-2xl border border-emerald-100 text-xs text-emerald-800 flex items-center gap-2">
-                <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <span>Bibit yang ditanam akan otomatis dibuatkan data pohon di <strong>Portal Pertumbuhan</strong>, dan kuota bibit ini akan berkurang/hilang dari persemaian aktif.</span>
+            <div class="mt-4 p-3 bg-white rounded-xl border border-slate-200 text-xs text-slate-700">
+                Bibit yang ditanam akan otomatis dibuatkan data pohon di <strong>Portal Pertumbuhan</strong>, dan kuota bibit ini akan berkurang/hilang dari persemaian aktif.
             </div>
         </div>
 

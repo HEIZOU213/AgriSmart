@@ -4,20 +4,20 @@
         <h2 class="text-lg font-bold text-slate-800">Jadwal Perawatan Bibit</h2>
         <p class="text-sm text-slate-500">Penjadwalan penyiraman, pemupukan, dan perawatan rutin bibit durian</p>
     </div>
-    <a href="{{ route('portal.pembibitan.jadwal.create') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white text-sm font-bold rounded-xl hover:bg-emerald-700 shadow-sm transition">+ Buat Jadwal</a>
+    <a href="{{ route('portal.pembibitan.jadwal.create') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white text-sm font-bold rounded-xl hover:bg-green-700 shadow-sm transition">+ Buat Jadwal</a>
 </div>
 @if(session('success'))
-    <div class="mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-sm font-medium">
+    <div class="mb-4 p-3 bg-green-50 border border-green-200 rounded-xl text-green-800 text-sm font-medium">
         {{ session('success') }}
     </div>
 @endif
 
-<div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 mb-5 flex flex-col md:flex-row items-center justify-between gap-3">
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-5 flex flex-col md:flex-row items-center justify-between gap-3">
     <div class="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto">
         <a href="{{ route('portal.pembibitan.jadwal.index') }}" class="px-3 py-1.5 rounded-lg text-xs font-bold {{ empty($currentStatus) ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">Semua</a>
-        <a href="{{ route('portal.pembibitan.jadwal.index', ['status' => 'pending']) }}" class="px-3 py-1.5 rounded-lg text-xs font-bold {{ ($currentStatus ?? '') === 'pending' ? 'bg-yellow-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">Pending</a>
-        <a href="{{ route('portal.pembibitan.jadwal.index', ['status' => 'selesai']) }}" class="px-3 py-1.5 rounded-lg text-xs font-bold {{ ($currentStatus ?? '') === 'selesai' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">Selesai</a>
-        <a href="{{ route('portal.pembibitan.jadwal.index', ['status' => 'batal']) }}" class="px-3 py-1.5 rounded-lg text-xs font-bold {{ ($currentStatus ?? '') === 'batal' ? 'bg-red-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">Batal</a>
+        <a href="{{ route('portal.pembibitan.jadwal.index', ['status' => 'pending']) }}" class="px-3 py-1.5 rounded-lg text-xs font-bold {{ ($currentStatus ?? '') === 'pending' ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">Pending</a>
+        <a href="{{ route('portal.pembibitan.jadwal.index', ['status' => 'selesai']) }}" class="px-3 py-1.5 rounded-lg text-xs font-bold {{ ($currentStatus ?? '') === 'selesai' ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">Selesai</a>
+        <a href="{{ route('portal.pembibitan.jadwal.index', ['status' => 'batal']) }}" class="px-3 py-1.5 rounded-lg text-xs font-bold {{ ($currentStatus ?? '') === 'batal' ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">Batal</a>
     </div>
     <form method="GET" action="{{ route('portal.pembibitan.jadwal.index') }}" class="w-full md:w-64">
         @if(!empty($currentStatus))<input type="hidden" name="status" value="{{ $currentStatus }}">@endif
@@ -25,7 +25,7 @@
     </form>
 </div>
 
-<div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
         <table class="w-full text-sm text-left min-w-[780px]">
             <thead class="bg-slate-50 border-b">
@@ -48,7 +48,7 @@
                     <td class="px-5 py-3 whitespace-nowrap font-medium text-slate-700">{{ $j->jenis_perawatan }}</td>
                     <td class="px-5 py-3 text-slate-500 whitespace-nowrap">{{ $j->tanggal_jadwal ? $j->tanggal_jadwal->format('d M Y') : '-' }}</td>
                     <td class="px-5 py-3 whitespace-nowrap">
-                        <span class="px-2 py-1 text-xs font-bold rounded-full {{ $j->status=='selesai' ? 'bg-emerald-100 text-emerald-700' : ($j->status=='batal' ? 'bg-red-100 text-red-600' : 'bg-yellow-100 text-yellow-700') }}">
+                        <span class="px-2 py-1 text-xs font-bold rounded-full {{ $j->status=='selesai' ? 'bg-green-100 text-green-800' : ($j->status=='batal' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800') }}">
                             {{ ucfirst($j->status) }}
                         </span>
                     </td>
@@ -58,7 +58,7 @@
                             @if($j->status=='pending')
                             <form action="{{ route('portal.pembibitan.jadwal.selesai',$j) }}" method="POST" class="inline">
                                 @csrf @method('PATCH')
-                                <button class="text-xs px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-lg hover:bg-emerald-100 font-semibold transition">Tandai Selesai</button>
+                                <button class="text-xs px-2.5 py-1 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 font-semibold transition">Tandai Selesai</button>
                             </form>
                             @endif
                             <a href="{{ route('portal.pembibitan.jadwal.edit', $j) }}" class="text-xs px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 font-semibold transition">Edit</a>

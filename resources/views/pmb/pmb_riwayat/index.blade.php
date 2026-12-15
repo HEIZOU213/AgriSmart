@@ -68,24 +68,24 @@
                     $lm = $card['latestMonitoring'];
                     $sum = $card['summary'];
                     $stBadge = [
-                        'aktif'      => 'bg-green-100 text-green-700',
-                        'perawatan'  => 'bg-amber-100 text-amber-700',
-                        'siap_tanam' => 'bg-blue-100 text-blue-700',
+                        'aktif'      => 'bg-green-100 text-green-800',
+                        'perawatan'  => 'bg-amber-100 text-amber-800',
+                        'siap_tanam' => 'bg-blue-100 text-blue-800',
                         'mati'       => 'bg-red-100 text-red-700',
-                        'ditanam'    => 'bg-emerald-100 text-emerald-800',
+                        'ditanam'    => 'bg-green-100 text-green-800',
                     ][$b->status] ?? 'bg-slate-100 text-slate-600';
                 @endphp
-                <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-green-300 transition-all overflow-hidden flex flex-col">
-                    <div class="h-36 bg-gradient-to-br from-emerald-50 to-green-100 relative flex items-center justify-center overflow-hidden">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:border-green-400 transition-colors overflow-hidden flex flex-col">
+                    <div class="h-36 bg-green-50 border-b border-slate-200 relative flex items-center justify-center overflow-hidden">
                         @if($b->foto_bibit)
                             <img src="{{ asset('storage/' . $b->foto_bibit) }}" alt="{{ $b->kode_bibit }}" class="w-full h-full object-cover">
                         @else
                             <div class="text-center">
-                                <svg class="w-10 h-10 text-emerald-600/60 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
-                                <span class="text-xs font-mono font-bold text-emerald-800/70">{{ $b->kode_bibit }}</span>
+                                <svg class="w-10 h-10 text-green-600/75 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 21V10m0 0c0-3.5 2.5-6 6-6-.5 3.5-2.5 6-6 6zm0 3c0-3-2.2-5-5.5-5 .4 3 2.3 5 5.5 5z"/></svg>
+                                <span class="text-xs font-mono font-bold text-green-800">{{ $b->kode_bibit }}</span>
                             </div>
                         @endif
-                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-mono text-[11px] font-bold shadow-sm">{{ $b->kode_bibit }}</span>
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-green-700 text-white font-mono text-[11px] font-bold shadow-sm">{{ $b->kode_bibit }}</span>
                         <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-bold capitalize shadow-sm {{ $stBadge }}">
                             {{ $b->status === 'ditanam' ? 'Sudah Ditanam' : str_replace('_', ' ', $b->status) }}
                         </span>
@@ -108,7 +108,7 @@
                                 <div>
                                     <span class="text-[10px] font-bold text-slate-400 uppercase block">Laju</span>
                                     @if(($sum['selisih_tinggi'] ?? null) !== null)
-                                        <span class="font-extrabold {{ $sum['selisih_tinggi'] >= 0 ? 'text-emerald-700' : 'text-red-600' }}">
+                                        <span class="font-extrabold {{ $sum['selisih_tinggi'] >= 0 ? 'text-green-700' : 'text-red-600' }}">
                                             {{ $sum['selisih_tinggi'] >= 0 ? '+' : '' }}{{ $sum['selisih_tinggi'] }} cm
                                         </span>
                                     @else
@@ -136,19 +136,19 @@
     @php
         $summary = $chartData['summary'] ?? [];
         $statusBadge = [
-            'aktif'      => 'bg-green-100 text-green-700',
-            'perawatan'  => 'bg-amber-100 text-amber-700',
-            'siap_tanam' => 'bg-blue-100 text-blue-700',
+            'aktif'      => 'bg-green-100 text-green-800',
+            'perawatan'  => 'bg-amber-100 text-amber-800',
+            'siap_tanam' => 'bg-blue-100 text-blue-800',
             'mati'       => 'bg-red-100 text-red-700',
-            'ditanam'    => 'bg-emerald-100 text-emerald-800',
+            'ditanam'    => 'bg-green-100 text-green-800',
         ][$selectedBibit->status] ?? 'bg-slate-100 text-slate-600';
     @endphp
 
-    <section class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         {{-- Header Bibit --}}
-        <div class="px-6 py-4 bg-gradient-to-r from-emerald-50 via-green-50/60 to-white border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <span class="px-3 py-1 rounded-xl bg-emerald-700 text-white font-mono text-xs font-extrabold tracking-wide shadow-sm">
+                <span class="px-3 py-1 rounded-xl bg-green-700 text-white font-mono text-xs font-extrabold tracking-wide">
                     {{ $selectedBibit->kode_bibit }}
                 </span>
                 <div>
@@ -186,13 +186,13 @@
                             <a href="{{ route('portal.pembibitan.bibit.edit', $selectedBibit) }}" class="text-xs font-bold text-green-700 hover:underline">Edit Bibit</a>
                         </div>
 
-                        <div class="mb-4 h-36 rounded-xl overflow-hidden bg-gradient-to-br from-emerald-50 to-green-100 border border-emerald-100 flex items-center justify-center">
+                        <div class="mb-4 h-36 rounded-xl overflow-hidden bg-green-50 border border-slate-200 flex items-center justify-center">
                             @if($selectedBibit->foto_bibit)
                                 <img src="{{ asset('storage/' . $selectedBibit->foto_bibit) }}" alt="{{ $selectedBibit->kode_bibit }}" class="w-full h-full object-cover">
                             @else
                                 <div class="text-center px-3">
-                                    <svg class="w-10 h-10 text-emerald-500/70 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
-                                    <span class="text-[11px] font-bold text-emerald-800/70">{{ $selectedBibit->kode_bibit }}</span>
+                                    <svg class="w-10 h-10 text-green-600/75 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 21V10m0 0c0-3.5 2.5-6 6-6-.5 3.5-2.5 6-6 6zm0 3c0-3-2.2-5-5.5-5 .4 3 2.3 5 5.5 5z"/></svg>
+                                    <span class="text-[11px] font-bold text-green-800">{{ $selectedBibit->kode_bibit }}</span>
                                 </div>
                             @endif
                         </div>
@@ -212,7 +212,7 @@
                             </div>
                             <div class="flex justify-between py-1 border-b border-slate-200/60">
                                 <span class="text-slate-500">Kondisi Terakhir</span>
-                                <span class="font-bold text-emerald-700 capitalize">{{ str_replace('_', ' ', $selectedBibit->kondisi) }}</span>
+                                <span class="font-bold text-green-700 capitalize">{{ str_replace('_', ' ', $selectedBibit->kondisi) }}</span>
                             </div>
                             <div class="flex justify-between py-1 border-b border-slate-200/60">
                                 <span class="text-slate-500">Tinggi Terakhir</span>
@@ -225,7 +225,7 @@
                             @if($latestOkulasi)
                                 <div class="flex justify-between py-1">
                                     <span class="text-slate-500">Okulasi Terakhir</span>
-                                    <span class="font-bold text-teal-700 capitalize">{{ $latestOkulasi->status_okulasi }} ({{ $latestOkulasi->batang_atas }})</span>
+                                    <span class="font-bold text-slate-800 capitalize">{{ $latestOkulasi->status_okulasi }} ({{ $latestOkulasi->batang_atas }})</span>
                                 </div>
                             @endif
                         </div>
@@ -233,27 +233,27 @@
 
                     @if(($summary['total_titik'] ?? 0) >= 1)
                         <div class="mt-4 pt-3 border-t border-slate-200/70 grid grid-cols-2 gap-2">
-                            <div class="bg-white rounded-xl p-2.5 border border-emerald-100">
+                            <div class="bg-white rounded-xl p-2.5 border border-slate-200">
                                 <span class="text-[10px] font-bold text-slate-400 uppercase block">Laju Tinggi</span>
                                 @if($summary['selisih_tinggi'] !== null)
-                                    <span class="text-xs font-extrabold {{ $summary['selisih_tinggi'] >= 0 ? 'text-emerald-700' : 'text-red-600' }}">
+                                    <span class="text-xs font-extrabold {{ $summary['selisih_tinggi'] >= 0 ? 'text-green-700' : 'text-red-600' }}">
                                         {{ $summary['selisih_tinggi'] >= 0 ? '+' : '' }}{{ $summary['selisih_tinggi'] }} cm
                                     </span>
                                     @if($summary['persen_tinggi'] !== null)
-                                        <span class="text-[10px] font-bold text-emerald-600 block">({{ $summary['persen_tinggi'] >= 0 ? '+' : '' }}{{ $summary['persen_tinggi'] }}%)</span>
+                                        <span class="text-[10px] font-bold text-green-600 block">({{ $summary['persen_tinggi'] >= 0 ? '+' : '' }}{{ $summary['persen_tinggi'] }}%)</span>
                                     @endif
                                 @else
                                     <span class="text-xs text-slate-400">-</span>
                                 @endif
                             </div>
-                            <div class="bg-white rounded-xl p-2.5 border border-teal-100">
+                            <div class="bg-white rounded-xl p-2.5 border border-slate-200">
                                 <span class="text-[10px] font-bold text-slate-400 uppercase block">Laju Daun</span>
                                 @if($summary['selisih_daun'] !== null)
-                                    <span class="text-xs font-extrabold {{ $summary['selisih_daun'] >= 0 ? 'text-teal-700' : 'text-red-600' }}">
+                                    <span class="text-xs font-extrabold {{ $summary['selisih_daun'] >= 0 ? 'text-blue-700' : 'text-red-600' }}">
                                         {{ $summary['selisih_daun'] >= 0 ? '+' : '' }}{{ $summary['selisih_daun'] }} helai
                                     </span>
                                     @if($summary['persen_daun'] !== null)
-                                        <span class="text-[10px] font-bold text-teal-600 block">({{ $summary['persen_daun'] >= 0 ? '+' : '' }}{{ $summary['persen_daun'] }}%)</span>
+                                        <span class="text-[10px] font-bold text-blue-600 block">({{ $summary['persen_daun'] >= 0 ? '+' : '' }}{{ $summary['persen_daun'] }}%)</span>
                                     @endif
                                 @else
                                     <span class="text-xs text-slate-400">-</span>
@@ -288,13 +288,13 @@
             {{-- BARIS 2: TIMELINE PERKEMBANGAN (KHUSUS PERKEMBANGAN SAJA) vs AKTIVITAS YANG DILAKUKAN --}}
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 {{-- Timeline Perkembangan Bibit (BERSIH: Hanya milestone pertumbuhan valid) --}}
-                <div class="lg:col-span-7 bg-slate-50/50 rounded-2xl border border-slate-100 p-5">
+                <div class="lg:col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-5">
                     <div class="flex items-center justify-between mb-4">
                         <div>
                             <h4 class="text-sm font-extrabold text-slate-800 uppercase tracking-wider">Timeline Perkembangan Bibit</h4>
                             <p class="text-xs text-slate-500">Catatan perkembangan tinggi, jumlah daun, dan kondisi bibit dari waktu ke waktu</p>
                         </div>
-                        <span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 rounded-full text-[11px] font-bold">
+                        <span class="px-2.5 py-1 bg-green-100 text-green-800 rounded-full text-[11px] font-bold">
                             {{ $timelinePerkembangan->count() }} Tahap
                         </span>
                     </div>
@@ -304,19 +304,19 @@
                             Belum ada catatan perkembangan bibit pada rentang waktu ini.
                         </div>
                     @else
-                        <div class="relative pl-6 border-l-2 border-emerald-200 space-y-4">
+                        <div class="relative pl-6 border-l-2 border-green-200 space-y-4">
                             @foreach($timelinePerkembangan as $pt)
                                 @php
                                     $tglUkur = \Carbon\Carbon::parse($pt['tanggal'])->translatedFormat('d M Y');
                                     $kBadge = match($pt['kondisi'] ?? '') {
-                                        'sehat'        => 'bg-emerald-100 text-emerald-700',
+                                        'sehat'        => 'bg-green-100 text-green-800',
                                         'kurang_sehat' => 'bg-amber-100 text-amber-800',
                                         'kritis'       => 'bg-red-100 text-red-700',
                                         default        => 'bg-slate-100 text-slate-600',
                                     };
                                 @endphp
                                 <div class="relative">
-                                    <span class="absolute -left-[31px] top-2 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-4 ring-white"></span>
+                                    <span class="absolute -left-[31px] top-2 w-3.5 h-3.5 rounded-full bg-green-600 ring-4 ring-white"></span>
                                     <div class="bg-white border border-slate-200/80 rounded-xl p-4 shadow-sm">
                                         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                                             <span class="text-xs font-extrabold text-slate-800">{{ $tglUkur }}</span>
@@ -332,7 +332,7 @@
                                                     {{ $pt['tinggi_cm'] !== null ? $pt['tinggi_cm'] . ' cm' : '-' }}
                                                 </span>
                                                 @if($pt['delta_tinggi'] !== null)
-                                                    <span class="ml-1 text-[11px] font-bold {{ $pt['delta_tinggi'] >= 0 ? 'text-emerald-600' : 'text-red-600' }}">
+                                                    <span class="ml-1 text-[11px] font-bold {{ $pt['delta_tinggi'] >= 0 ? 'text-green-600' : 'text-red-600' }}">
                                                         ({{ $pt['delta_tinggi'] >= 0 ? '+' : '' }}{{ $pt['delta_tinggi'] }} cm)
                                                     </span>
                                                 @endif
@@ -343,7 +343,7 @@
                                                     {{ $pt['jumlah_daun'] !== null ? $pt['jumlah_daun'] . ' helai' : '-' }}
                                                 </span>
                                                 @if($pt['delta_daun'] !== null)
-                                                    <span class="ml-1 text-[11px] font-bold {{ $pt['delta_daun'] >= 0 ? 'text-teal-600' : 'text-red-600' }}">
+                                                    <span class="ml-1 text-[11px] font-bold {{ $pt['delta_daun'] >= 0 ? 'text-blue-600' : 'text-red-600' }}">
                                                         ({{ $pt['delta_daun'] >= 0 ? '+' : '' }}{{ $pt['delta_daun'] }})
                                                     </span>
                                                 @endif
@@ -361,7 +361,7 @@
                 </div>
 
                 {{-- Aktivitas yang Dilakukan (Terpisah: Data Bibit, Hasil Okulasi, Jadwal Perawatan) --}}
-                <div class="lg:col-span-5 bg-slate-50/50 rounded-2xl border border-slate-100 p-5">
+                <div class="lg:col-span-5 bg-slate-50 rounded-2xl border border-slate-200 p-5">
                     <div class="flex items-center justify-between mb-4">
                         <div>
                             <h4 class="text-sm font-extrabold text-slate-800 uppercase tracking-wider">Aktivitas yang Dilakukan</h4>
@@ -382,12 +382,12 @@
                                 @php
                                     $actPayload = is_array($act->data_baru) ? $act->data_baru : (is_array($act->data_lama) ? $act->data_lama : []);
                                     $modulBadge = match($act->modul) {
-                                        'hasil_okulasi'    => 'bg-teal-100 text-teal-800',
+                                        'hasil_okulasi'    => 'bg-blue-100 text-blue-800',
                                         'jadwal_perawatan' => 'bg-amber-100 text-amber-800',
                                         default            => 'bg-green-100 text-green-800',
                                     };
                                 @endphp
-                                <div class="bg-white border border-slate-200/80 rounded-xl p-3.5 shadow-sm text-xs">
+                                <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm text-xs">
                                     <div class="flex items-center justify-between gap-2 mb-1.5">
                                         <span class="px-2 py-0.5 rounded-md font-bold text-[10px] {{ $modulBadge }}">{{ $act->modul_label }}</span>
                                         <span class="text-[10px] text-slate-400">
@@ -400,7 +400,7 @@
                                             {{ $actPayload['batang_bawah'] ?? '-' }} + {{ $actPayload['batang_atas'] ?? '-' }}
                                         </p>
                                         <p class="text-[11px] text-slate-500 mt-0.5">
-                                            Status: <strong class="capitalize text-teal-700">{{ $actPayload['status_okulasi'] ?? '-' }}</strong>
+                                            Status: <strong class="capitalize text-blue-700">{{ $actPayload['status_okulasi'] ?? '-' }}</strong>
                                             @if(!empty($actPayload['tanggal_okulasi']))
                                                 &bull; Tgl Okulasi: {{ \Carbon\Carbon::parse($actPayload['tanggal_okulasi'])->format('d M Y') }}
                                             @endif
@@ -476,8 +476,8 @@
                     {
                         label: 'Jumlah Daun (helai)',
                         data: daun,
-                        borderColor: '#0d9488',
-                        backgroundColor: '#0d9488',
+                        borderColor: '#2563eb',
+                        backgroundColor: '#2563eb',
                         borderWidth: 2.5,
                         borderDash: [6, 4],
                         tension: 0.25,
@@ -486,7 +486,7 @@
                         pointRadius: 5,
                         pointHoverRadius: 8,
                         pointBackgroundColor: '#ffffff',
-                        pointBorderColor: '#0d9488',
+                        pointBorderColor: '#2563eb',
                         pointBorderWidth: 2.5,
                         yAxisID: 'y1',
                     }
@@ -551,8 +551,8 @@
                         beginAtZero: true,
                         grace: '15%',
                         grid: { drawOnChartArea: false },
-                        ticks: { precision: 0, font: { size: 11 }, color: '#0f766e' },
-                        title: { display: true, text: 'Daun (helai)', font: { size: 11, weight: 'bold' }, color: '#0f766e' }
+                        ticks: { precision: 0, font: { size: 11 }, color: '#1d4ed8' },
+                        title: { display: true, text: 'Daun (helai)', font: { size: 11, weight: 'bold' }, color: '#1d4ed8' }
                     }
                 }
             }

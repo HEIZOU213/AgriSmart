@@ -28,10 +28,10 @@
             <p class="text-2xl font-extrabold text-blue-700 mt-1">{{ number_format($stats['mutasi']) }}</p>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
-            <p class="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">Autentikasi & Akses</p>
-            <p class="text-2xl font-extrabold text-emerald-700 mt-1">{{ number_format($stats['auth']) }}</p>
+            <p class="text-[11px] font-bold text-green-600 uppercase tracking-wider">Autentikasi &amp; Akses</p>
+            <p class="text-2xl font-extrabold text-green-700 mt-1">{{ number_format($stats['auth']) }}</p>
         </div>
-        <div class="bg-white rounded-2xl border {{ ($stats['mencurigakan'] ?? 0) > 0 ? 'border-red-200 bg-red-50/40' : 'border-slate-200' }} shadow-sm p-4 col-span-2 lg:col-span-1">
+        <div class="bg-white rounded-2xl border {{ ($stats['mencurigakan'] ?? 0) > 0 ? 'border-red-200 bg-red-50' : 'border-slate-200' }} shadow-sm p-4 col-span-2 lg:col-span-1">
             <p class="text-[11px] font-bold {{ ($stats['mencurigakan'] ?? 0) > 0 ? 'text-red-600' : 'text-slate-400' }} uppercase tracking-wider">Login Gagal (24 Jam)</p>
             <p class="text-2xl font-extrabold {{ ($stats['mencurigakan'] ?? 0) > 0 ? 'text-red-700' : 'text-slate-700' }} mt-1">{{ number_format($stats['mencurigakan'] ?? 0) }}</p>
         </div>
@@ -39,7 +39,7 @@
 
     {{-- Panel Deteksi Aktivitas Mencurigakan (Segmentasi Log) --}}
     @if(!empty($suspiciousAlerts))
-        <div class="mb-6 bg-red-50/90 border border-red-200 rounded-2xl p-4 space-y-2.5 shadow-sm">
+        <div class="mb-6 bg-red-50 border border-red-200 rounded-2xl p-4 space-y-2.5 shadow-sm">
             <div class="flex items-center justify-between gap-2">
                 <h3 class="text-xs font-extrabold text-red-800 uppercase tracking-wider flex items-center gap-2">
                     <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
@@ -138,18 +138,18 @@
                     @forelse($logs as $log)
                         @php
                             $badge = match($log->jenis_aktivitas) {
-                                'LOGIN'          => 'bg-emerald-100 text-emerald-700',
-                                'LOGIN_GAGAL'    => 'bg-rose-100 text-rose-800 ring-1 ring-rose-300',
+                                'LOGIN'          => 'bg-green-100 text-green-800',
+                                'LOGIN_GAGAL'    => 'bg-red-100 text-red-700',
                                 'RESET_PASSWORD' => 'bg-amber-100 text-amber-800',
                                 'LOGOUT'         => 'bg-slate-200 text-slate-700',
-                                'AKSES'          => 'bg-sky-100 text-sky-700',
-                                'INSERT'         => 'bg-green-100 text-green-700',
-                                'UPDATE'         => 'bg-blue-100 text-blue-700',
+                                'AKSES'          => 'bg-blue-100 text-blue-800',
+                                'INSERT'         => 'bg-green-100 text-green-800',
+                                'UPDATE'         => 'bg-blue-100 text-blue-800',
                                 'DELETE'         => 'bg-red-100 text-red-700',
                                 default          => 'bg-slate-100 text-slate-600',
                             };
                         @endphp
-                        <tr class="hover:bg-slate-50/80 transition-colors">
+                        <tr class="hover:bg-slate-50 transition-colors">
                             <td class="px-4 py-3 whitespace-nowrap text-slate-600 font-medium">
                                 {{ $log->waktu_aktivitas?->timezone('Asia/Jakarta')->format('d M Y H:i:s') }}
                             </td>
@@ -167,7 +167,7 @@
                             </td>
                             <td class="px-4 py-3 whitespace-nowrap">
                                 @if($log->kode_bibit)
-                                    <span class="font-mono font-bold text-emerald-700">{{ $log->kode_bibit }}</span>
+                                    <span class="font-mono font-bold text-green-700">{{ $log->kode_bibit }}</span>
                                 @endif
                                 @if($log->id_record)
                                     <span class="text-slate-400">#{{ $log->id_record }}</span>

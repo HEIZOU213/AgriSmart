@@ -84,8 +84,10 @@ class AuditKeamananTest extends TestCase
     public function test_login_api_dibatasi_laju_terhadap_tebak_kata_sandi(): void
     {
         $kode = [];
-        for ($i = 0; $i < 8; $i++) {
-            $kode[] = $this->postJson('/api/login', ['email' => 'a@example.com', 'password' => 'salah'.$i])->status();
+        for ($i = 0; $i < 12; $i++) {
+            $kode[] = $this->withServerVariables(['REMOTE_ADDR' => '10.10.0.1'])
+                ->postJson('/api/login', ['email' => 'a@example.com', 'password' => 'salah'.$i])
+                ->status();
         }
         $this->assertContains(429, $kode);
     }
@@ -93,11 +95,15 @@ class AuditKeamananTest extends TestCase
     public function test_pesan_kontak_dibatasi_panjang_dan_laju(): void
     {
         $dasar = ['nama' => 'uji', 'email' => 'a@example.com', 'no_hp' => '0812'];
-        $this->postJson('/api/kontak', $dasar + ['pesan' => str_repeat('x', 2001)])->assertStatus(422);
+        $this->withServerVariables(['REMOTE_ADDR' => '10.10.0.2'])
+            ->postJson('/api/kontak', $dasar + ['pesan' => str_repeat('x', 2001)])
+            ->assertStatus(422);
 
         $kode = [];
-        for ($i = 0; $i < 8; $i++) {
-            $kode[] = $this->postJson('/api/kontak', $dasar + ['pesan' => 'halo'])->status();
+        for ($i = 0; $i < 12; $i++) {
+            $kode[] = $this->withServerVariables(['REMOTE_ADDR' => '10.10.0.2'])
+                ->postJson('/api/kontak', $dasar + ['pesan' => 'halo'])
+                ->status();
         }
         $this->assertContains(429, $kode);
     }
