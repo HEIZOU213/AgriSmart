@@ -32,7 +32,7 @@
                     <td class="px-5 py-3 whitespace-nowrap">
                         <div class="flex gap-2">
                             <a href="{{ route('portal.manajemen.stok.edit',$s) }}" class="text-xs px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 font-semibold transition">Edit</a>
-                            <form action="{{ route('portal.manajemen.stok.destroy',$s) }}" method="POST" onsubmit="return confirm('Hapus?')">
+                            <form action="{{ route('portal.manajemen.stok.destroy',$s) }}" method="POST" data-confirm="Hapus?">
                                 @csrf @method('DELETE')
                                 <button class="text-xs px-2.5 py-1 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 font-semibold transition">Hapus</button>
                             </form>

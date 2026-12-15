@@ -15,6 +15,11 @@ class SecurityHeaders
      */
     public function handle(Request $request, Closure $next): Response
     {
+        $nonce = base64_encode(random_bytes(16));
+        $request->attributes->set('csp_nonce', $nonce);
+        \Illuminate\Support\Facades\View::share('cspNonce', $nonce);
+        \Illuminate\Support\Facades\Vite::useCspNonce($nonce);
+
         $response = $next($request);
 
         if (!headers_sent()) {
@@ -39,7 +44,7 @@ class SecurityHeaders
             }
             if ($mode !== 'off') {
                 $nama = $mode === 'report-only' ? 'Content-Security-Policy-Report-Only' : 'Content-Security-Policy';
-                $response->header($nama, $request->is('api/*') ? $this->cspApi() : $this->cspWeb());
+                $response->header($nama, $request->is('api/*') ? $this->cspApi() : $this->cspWeb($nonce));
             }
 
             // HSTS hanya bila koneksi sudah HTTPS (di http lokal diabaikan browser, jadi tidak berbahaya).
@@ -69,7 +74,7 @@ class SecurityHeaders
         return "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
     }
 
-    private function cspWeb(): string
+    private function cspWeb(string $nonce): string
     {
         $c = config('keamanan.cdn');
         $j = fn (string $k) => implode(' ', $c[$k] ?? []);
@@ -85,8 +90,8 @@ class SecurityHeaders
 
         return implode('; ', [
             "default-src 'self'",
-            // 'unsafe-inline'/'unsafe-eval' masih dibutuhkan skrip inline halaman dan Tailwind CDN (lihat config/keamanan.php)
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' " . $j('script') . $viteHttp,
+            // Skrip inline memakai nonce per-request; 'unsafe-inline' dihapus dari script-src.
+            "script-src 'self' 'nonce-{$nonce}' 'unsafe-eval' " . $j('script') . $viteHttp,
             "style-src 'self' 'unsafe-inline' " . $j('style') . $viteHttp,
             "font-src 'self' data: " . $j('font') . $viteHttp,
             "img-src 'self' data: blob: https:" . $viteHttp,

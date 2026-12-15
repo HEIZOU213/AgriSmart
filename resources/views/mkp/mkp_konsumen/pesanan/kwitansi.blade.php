@@ -51,7 +51,7 @@
             Kembali
         </a>
         <div class="flex items-center gap-3">
-            <button onclick="window.print()"
+            <button type="button" data-print-btn
                     class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold shadow-sm transition">
                 <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
@@ -206,7 +206,7 @@
                         <img src="{{ $pesanan->qr_code_url }}" 
                              alt="QR Code Kwitansi" 
                              class="w-full h-full object-contain"
-                             onerror="if (!this.dataset.fallback) { this.dataset.fallback='1'; this.src='https://chart.googleapis.com/chart?chs=250x250&cht=qr&chl=' + encodeURIComponent('{{ $pesanan->kwitansi_qr_payload }}'); }" />
+                             data-fallback-src="https://chart.googleapis.com/chart?chs=250x250&cht=qr&chl={{ urlencode($pesanan->kwitansi_qr_payload) }}" />
                     </div>
                     <div>
                         <p class="text-xs font-mono font-bold text-slate-700">{{ $pesanan->kwitansi_nomor }}</p>
@@ -291,7 +291,7 @@
 
     {{-- Midtrans Snap Trigger Script --}}
     @if($pesanan->status === 'menunggu_pelunasan')
-        <script>
+        <script nonce="{{ $cspNonce ?? '' }}">
             document.getElementById('pay-button')?.addEventListener('click', function () {
                 const snapToken = @json($pesanan->pelunasan_snap_token);
                 if (snapToken && typeof window.snap !== 'undefined') {
@@ -332,5 +332,6 @@
             });
         </script>
     @endif
+    <script src="{{ asset('js/csp-helpers.js') }}" defer></script>
 </body>
 </html>

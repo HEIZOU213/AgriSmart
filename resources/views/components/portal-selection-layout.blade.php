@@ -38,7 +38,7 @@
     </main>
 
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js" integrity="sha384-wziAfh6b/qT+3LrqebF9WeK4+J5sehS6FA10J1t3a866kJ/fvU5UwofWnQyzLtwu" crossorigin="anonymous"></script>
-    <script>AOS.init({ once: true, duration: 600 });</script>
+    <script nonce="{{ $cspNonce ?? '' }}">AOS.init({ once: true, duration: 600 });</script>
     @stack('scripts')
     @include('partials.asisten-widget')
 </body>

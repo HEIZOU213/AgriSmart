@@ -58,6 +58,10 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'otp',
+        'otp_expires_at',
+        'midtrans_server_key',
+        'provider_id',
     ];
 
     /**

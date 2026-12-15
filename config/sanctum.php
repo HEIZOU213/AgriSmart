@@ -47,7 +47,8 @@ return [
     |
     */
 
-    'expiration' => null,
+    // Masa berlaku token (menit). Kosong = tidak pernah kedaluwarsa. Disarankan mis. 43200 (30 hari) untuk token mobile.
+    'expiration' => env('SANCTUM_EXPIRATION') ? (int) env('SANCTUM_EXPIRATION') : null,
 
     /*
     |--------------------------------------------------------------------------

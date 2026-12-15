@@ -22,9 +22,9 @@ class PubKontakController extends Controller
         // Validasi disesuaikan dengan database (tanpa subjek)
         $request->validate([
             'nama' => 'required|string|max:255',
-            'email' => 'required|email',
+            'email' => 'required|email|max:255',
             'no_hp' => 'required|string|max:20',
-            'pesan' => 'required|string',
+            'pesan' => 'required|string|max:2000',
         ]);
 
         // Simpan ke database
@@ -63,7 +63,7 @@ class PubKontakController extends Controller
             'nama' => 'required|string|max:255',
             'email' => 'required|email',
             'no_hp' => 'required|string|max:20',
-            'pesan' => 'required|string',
+            'pesan' => 'required|string|max:2000',
         ]);
 
         if ($validator->fails()) {

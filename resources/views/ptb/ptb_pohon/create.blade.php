@@ -119,7 +119,7 @@
                 </form>
             </div>
 
-            <script>
+            <script nonce="{{ $cspNonce ?? '' }}">
                 function updateMaxStok(select) {
                     var selected = select.options[select.selectedIndex];
                     var stok = selected.getAttribute('data-stok');

@@ -174,7 +174,7 @@
 </div>
 
 {{-- ─── Realtime notification polling ─── --}}
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
     function _updateBadge(id, count) {
         const el = document.getElementById(id);
         if (!el) return;

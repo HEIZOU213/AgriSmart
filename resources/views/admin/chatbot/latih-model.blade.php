@@ -37,7 +37,7 @@
                 <p class="text-xs text-slate-500">Pelatihan memakai seluruh pertanyaan di dataset{{ config('chatbot.latih_hanya_valid') ? ' berstatus tervalidasi' : '' }}. Data validasi dan uji tetap, supaya hasil antar pelatihan dapat dibandingkan.</p>
             </div>
             <form method="POST" action="{{ route('admin.latih-model.store') }}"
-                  onsubmit="return confirm('Latih model sekarang? Model lama tetap dipakai sampai model baru lolos pemeriksaan mutu.')">
+                  data-confirm="Latih model sekarang? Model lama tetap dipakai sampai model baru lolos pemeriksaan mutu.">
                 @csrf
                 <button type="submit" @disabled($berjalan)
                         class="px-5 py-2.5 rounded-xl font-semibold text-sm text-white {{ $berjalan ? 'bg-slate-400 cursor-not-allowed' : ($status->perubahan > 0 ? 'bg-red-600 hover:bg-red-700' : 'bg-green-600 hover:bg-green-700') }}">
@@ -73,6 +73,6 @@
     </div>
 
     @if ($berjalan)
-        <script>setTimeout(function () { location.reload(); }, 4000);</script>
+        <script nonce="{{ $cspNonce ?? '' }}">setTimeout(function () { location.reload(); }, 4000);</script>
     @endif
 </x-admin-layout>

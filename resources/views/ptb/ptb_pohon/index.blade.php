@@ -16,7 +16,7 @@
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 flex-shrink-0"></span>
                 <span>{{ session('success') }}</span>
             </div>
-            <button onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-700 text-xs font-bold px-2 py-1">✕</button>
+            <button data-dismiss-parent class="text-emerald-500 hover:text-emerald-700 text-xs font-bold px-2 py-1">✕</button>
         </div>
     @endif
 
@@ -168,7 +168,7 @@
                                 </a>
 
                                 {{-- Tombol Hapus --}}
-                                <form action="{{ route('portal.pertumbuhan.pohon.destroy', $p) }}" method="POST" class="inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data pohon {{ $p->kode_pohon }} - {{ $p->nama_varietas }}?')">
+                                <form action="{{ route('portal.pertumbuhan.pohon.destroy', $p) }}" method="POST" class="inline" data-confirm="Apakah Anda yakin ingin menghapus data pohon {{ $p->kode_pohon }} - {{ $p->nama_varietas }}?">
                                     @csrf @method('DELETE')
                                     <button type="submit" title="Hapus Pohon"
                                             class="p-1.5 bg-red-50 hover:bg-red-600 text-red-600 hover:text-white rounded-xl text-xs font-bold transition-all shadow-sm inline-flex items-center justify-center">

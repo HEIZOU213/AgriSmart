@@ -125,7 +125,7 @@
     </div>
 </div>
 
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
 (function () {
     if (window.__agriMobileModalBound) return;
     window.__agriMobileModalBound = true;

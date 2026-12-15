@@ -80,7 +80,7 @@
                 <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
                     <a href="{{ route('portal.pembibitan.katalog.edit', $item) }}" class="text-xs px-3 py-1.5 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 font-semibold">Edit</a>
                     @if($item->user_id === Auth::id())
-                    <form action="{{ route('portal.pembibitan.katalog.destroy', $item) }}" method="POST" onsubmit="return confirm('Hapus referensi katalog daun ini?')">
+                    <form action="{{ route('portal.pembibitan.katalog.destroy', $item) }}" method="POST" data-confirm="Hapus referensi katalog daun ini?">
                         @csrf @method('DELETE')
                         <button class="text-xs px-3 py-1.5 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 font-semibold">Hapus</button>
                     </form>

@@ -39,19 +39,17 @@ class AssetAndStorageFallbackTest extends TestCase
         $response->assertStatus(404);
     }
 
-    public function test_link_storage_helper_endpoint(): void
+    public function test_link_storage_helper_endpoint_is_disabled(): void
     {
         $response = $this->get('/link-storage');
 
-        $response->assertStatus(200);
-        $response->assertJsonStructure(['status', 'message', 'target']);
+        $response->assertStatus(404);
     }
 
-    public function test_run_migrate_endpoint(): void
+    public function test_run_migrate_endpoint_is_disabled(): void
     {
         $response = $this->get('/run-migrate');
 
-        $response->assertStatus(200);
-        $response->assertJsonStructure(['status', 'message', 'output']);
+        $response->assertStatus(404);
     }
 }

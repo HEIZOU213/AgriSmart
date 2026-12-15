@@ -20,6 +20,7 @@ class LatihModelChatbot implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public int $timeout = 1000;
+
     public int $tries = 1;
 
     public function __construct(public int $pelatihanId)

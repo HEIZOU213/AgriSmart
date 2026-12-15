@@ -130,7 +130,7 @@
                                         <p class="mb-1 text-sm text-slate-500"><span class="font-bold text-green-600">Klik upload</span> atau drag</p>
                                         <p class="text-xs text-slate-400">PNG, JPG (Max. 2MB)</p>
                                     </div>
-                                    <input id="foto_sampul" name="foto_sampul" type="file" class="hidden" onchange="previewImage(event)" accept="image/*" />
+                                    <input id="foto_sampul" name="foto_sampul" type="file" class="hidden" accept="image/*" />
                                 </label>
                             </div>
                             {{-- Preview Container --}}
@@ -157,7 +157,7 @@
     </div>
 
     {{-- Script JavaScript untuk Interaktivitas --}}
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         // 1. Toggle URL Video Input
         function toggleVideoInput() {
             const tipe = document.getElementById('tipe_konten').value;
@@ -186,6 +186,7 @@
                 reader.readAsDataURL(event.target.files[0]);
             }
         }
+        document.getElementById('foto_sampul')?.addEventListener('change', previewImage);
 
         // 3. Jalankan saat load (Untuk mengatasi old input jika validasi gagal)
         document.addEventListener("DOMContentLoaded", function() {

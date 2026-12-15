@@ -634,8 +634,16 @@ class SystemAuditFixesTest extends TestCase
             'is_pump_on' => false,
         ]);
 
+        // Unauthenticated telemetry without secret must be rejected
+        $this->postJson('/api/iot/receive-data', [
+            'serial_number' => $device->serial_number,
+            'moisture' => 32.5,
+        ])->assertStatus(401);
+
         // Telemetry 1: Soil moisture < 40% (dry soil) -> pump should turn ON automatically
-        $response1 = $this->postJson('/api/iot/receive-data', [
+        $response1 = $this->withHeaders([
+            'X-Device-Secret' => $device->api_secret,
+        ])->postJson('/api/iot/receive-data', [
             'serial_number' => $device->serial_number,
             'moisture' => 32.5,
             'temperature' => 31.0,
@@ -651,7 +659,9 @@ class SystemAuditFixesTest extends TestCase
         $this->assertTrue($device->fresh()->is_pump_on);
 
         // Telemetry 2: Soil moisture >= 60% (well-watered) -> pump should turn OFF automatically
-        $response2 = $this->postJson('/api/iot/receive-data', [
+        $response2 = $this->withHeaders([
+            'X-Device-Secret' => $device->api_secret,
+        ])->postJson('/api/iot/receive-data', [
             'serial_number' => $device->serial_number,
             'moisture' => 64.0,
             'temperature' => 29.5,

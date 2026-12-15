@@ -32,7 +32,7 @@
             @endif
             <div class="flex gap-2">
                 <a href="{{ route('portal.manajemen.lahan.edit',$l) }}" class="flex-1 text-center text-xs py-1.5 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 font-semibold transition">Edit</a>
-                <form action="{{ route('portal.manajemen.lahan.destroy',$l) }}" method="POST" onsubmit="return confirm('Hapus lahan ini?')" class="flex-1">
+                <form action="{{ route('portal.manajemen.lahan.destroy',$l) }}" method="POST" data-confirm="Hapus lahan ini?" class="flex-1">
                     @csrf @method('DELETE')
                     <button class="w-full text-xs py-1.5 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 font-semibold transition">Hapus</button>
                 </form>

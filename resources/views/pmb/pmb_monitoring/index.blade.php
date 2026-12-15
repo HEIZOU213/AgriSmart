@@ -93,7 +93,7 @@
                             <a href="{{ route('portal.pembibitan.riwayat.index', ['bibit_id' => $m->bibit_id]) }}" class="text-xs px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-lg hover:bg-emerald-100 font-semibold transition">Riwayat & Grafik</a>
                             @endif
                             <a href="{{ route('portal.pembibitan.monitoring.edit', $m) }}" class="text-xs px-2.5 py-1 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 font-semibold transition">Edit / Update</a>
-                            <form action="{{ route('portal.pembibitan.monitoring.destroy', $m) }}" method="POST" class="inline" onsubmit="return confirm('Hapus data kondisi pertumbuhan ini? (Jejak penghapusan tetap tercatat di Audit Trail)')">
+                            <form action="{{ route('portal.pembibitan.monitoring.destroy', $m) }}" method="POST" class="inline" data-confirm="Hapus data kondisi pertumbuhan ini? (Jejak penghapusan tetap tercatat di Audit Trail)">
                                 @csrf @method('DELETE')
                                 <button class="text-xs px-2.5 py-1 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 font-semibold transition">Hapus</button>
                             </form>

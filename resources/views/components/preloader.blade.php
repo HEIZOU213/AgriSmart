@@ -1,4 +1,5 @@
 <!-- ============================= AGRISMART PRELOADER ============================= -->
+<script src="{{ asset('js/csp-helpers.js') }}" defer></script>
 <div id="agrismart-preloader" class="fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-white/95 backdrop-blur-md transition-all duration-500 ease-out">
     <div class="flex flex-col items-center text-center p-6 select-none">
         <!-- Logo with Spinning Ring -->
@@ -30,7 +31,7 @@
     </div>
 </div>
 
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
     (function() {
         var preloader = document.getElementById('agrismart-preloader');
         if (!preloader) return;

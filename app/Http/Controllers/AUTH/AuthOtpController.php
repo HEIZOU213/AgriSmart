@@ -64,7 +64,7 @@ class AuthOtpController extends Controller
         }
 
         // --- JIKA OTP AKTIF, KIRIM OTP ---
-        $otp = rand(100000, 999999);
+        $otp = random_int(100000, 999999);
 
         $user->update([
             'otp' => $otp,
@@ -144,7 +144,7 @@ class AuthOtpController extends Controller
         }
 
         $user = User::where('email', $email)->first();
-        $otp = rand(100000, 999999);
+        $otp = random_int(100000, 999999);
         
         $user->update([
             'otp' => $otp,

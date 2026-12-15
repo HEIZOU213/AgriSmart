@@ -105,7 +105,7 @@
 </div>
 
 @push('scripts')
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
 (function() {
     const prevT = {{ $monitoring->tinggi_cm !== null ? (float) $monitoring->tinggi_cm : 'null' }};
     const prevD = {{ $monitoring->jumlah_daun !== null ? (int) $monitoring->jumlah_daun : 'null' }};

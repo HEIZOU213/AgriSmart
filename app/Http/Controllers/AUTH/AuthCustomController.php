@@ -63,7 +63,7 @@ class AuthCustomController extends Controller
         }
 
         // 2. Generate OTP
-        $otp = rand(100000, 999999);
+        $otp = random_int(100000, 999999);
 
         // 3. Simpan OTP ke User
         $user->update([

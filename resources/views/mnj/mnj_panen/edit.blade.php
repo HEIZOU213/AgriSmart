@@ -109,7 +109,7 @@
     </div>
 </div>
 
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
 function onPohonSelected(select) {
     const selected = select.options[select.selectedIndex];
     if (selected && selected.value) {

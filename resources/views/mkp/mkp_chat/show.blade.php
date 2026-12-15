@@ -119,7 +119,7 @@
                             <div class="text-slate-600 text-xs truncate" id="reply-to-text">Message Content</div>
                         </div>
                     </div>
-                    <button onclick="cancelReply()"
+                    <button id="btn-cancel-reply" type="button"
                         class="ml-3 p-1.5 text-slate-400 hover:text-red-500 hover:bg-slate-200 rounded-full transition-colors flex-shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -151,7 +151,10 @@
         </div>
     </div>
 
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
+        const esc = s => String(s ?? '').replace(/[&<>"']/g,
+            c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
         // Configuration
         const config = {
             receiverId: "{{ $receiver->id }}",
@@ -213,6 +216,14 @@
             ui.reply.inputId.value = '';
             ui.reply.box.classList.add('hidden');
         };
+
+        document.getElementById('btn-cancel-reply')?.addEventListener('click', window.cancelReply);
+        ui.chatBox?.addEventListener('click', function (e) {
+            const replyBtn = e.target.closest('.btn-reply-msg');
+            if (replyBtn) {
+                window.triggerReply(replyBtn.dataset.id, replyBtn.dataset.name, replyBtn.dataset.msg);
+            }
+        });
 
         ui.messageInput.addEventListener('keydown', function (e) {
             if (e.key === 'Enter' && !e.shiftKey) {
@@ -321,38 +332,35 @@
                     if (msg.reply_to) {
                         const replyName = msg.reply_to.sender_id == config.currentUserId ? "Anda" : (msg.reply_to.sender ? msg.reply_to.sender.name : "Pengguna");
                         replyHtml = `
-                            <div class="mb-1 p-1.5 rounded bg-black/5 border-l-4 border-green-600 text-xs cursor-pointer opacity-80 hover:opacity-100 transition" onclick="document.getElementById('msg-${msg.reply_to_id}')?.scrollIntoView({behavior: 'smooth', block: 'center'})">
-                                <div class="font-bold text-green-700 text-[10px] mb-0.5">${replyName}</div>
-                                <div class="truncate text-slate-600 italic line-clamp-1">${msg.reply_to.message}</div>
+                            <div class="mb-1 p-1.5 rounded bg-black/5 border-l-4 border-green-600 text-xs cursor-pointer opacity-80 hover:opacity-100 transition" data-scroll-target="msg-${Number(msg.reply_to_id)}">
+                                <div class="font-bold text-green-700 text-[10px] mb-0.5">${esc(replyName)}</div>
+                                <div class="truncate text-slate-600 italic line-clamp-1">${esc(msg.reply_to.message)}</div>
                             </div>
                         `;
                     }
 
-                    const safeName = isMe ? "Anda" : "{{ $receiver->name }}";
-                    // [SARAN] Penggunaan replace manual untuk sanitasi rentan terhadap XSS jika pesan berisi karakter lain.
-                    const safeMsg = msg.message.replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                    const safeName = isMe ? "Anda" : @json($receiver->name);
 
                     const html = `
-                        <div id="${msgId}" class="flex ${align} mb-2 group animate-fade-in-up">
+                        <div id="${esc(msgId)}" class="flex ${align} mb-2 group animate-fade-in-up">
                              <div class="max-w-[85%] sm:max-w-[70%] min-w-[100px] flex gap-2 ${isMe ? 'flex-row-reverse' : 'flex-row'} items-end group">
                                 
-                                <button onclick="triggerReply('${msg.id}', '${safeName}', '${safeMsg}')" 
-                                    class="mb-3 opacity-0 group-hover:opacity-100 transition bg-slate-100 hover:bg-slate-200 rounded-full p-1.5 text-slate-500 shadow-sm border border-slate-200" title="Balas">
+                                <button type="button" data-id="${esc(msg.id)}" data-name="${esc(safeName)}" data-msg="${esc(msg.message)}"
+                                    class="btn-reply-msg mb-3 opacity-0 group-hover:opacity-100 transition bg-slate-100 hover:bg-slate-200 rounded-full p-1.5 text-slate-500 shadow-sm border border-slate-200" title="Balas">
                                     <svg class="w-3 h-3 transform scale-x-[-1]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path></svg>
                                 </button>
 
                                 <div class="px-3 py-2 rounded-2xl ${bubbleColor} text-sm relative shadow-sm w-full">
                                     ${replyHtml}
-                                    <div class="break-words leading-relaxed mb-1 text-xs text-slate-900 font-medium">${msg.message}</div>
+                                    <div class="break-words leading-relaxed mb-1 text-xs text-slate-900 font-medium">${esc(msg.message)}</div>
                                     <div class="flex justify-end items-center -mb-1 mt-1 opacity-70 select-none">
-                                        <span class="text-[10px] mr-1 text-slate-500">${time}</span>
+                                        <span class="text-[10px] mr-1 text-slate-500">${esc(time)}</span>
                                         ${checkStatus}
                                     </div>
                                 </div>
                             </div>
                         </div>`;
 
-                    // [SARAN] insertAdjacentHTML dengan input user berpotensi XSS jika 'msg.message' tidak disanitasi total di backend.
                     ui.chatBox.insertAdjacentHTML('beforeend', html);
 
                     if (!isMe) notifSound.play().catch(e => { });
@@ -393,8 +401,8 @@
             if (replyId) {
                 tempReplyHtml = `
                     <div class="mb-1 p-1.5 rounded bg-black/5 border-l-4 border-green-600 text-xs opacity-80">
-                        <div class="font-bold text-green-700 text-[10px] mb-0.5">${replyNamePreview}</div>
-                        <div class="truncate text-slate-600 italic line-clamp-1">${replyTextPreview}</div>
+                        <div class="font-bold text-green-700 text-[10px] mb-0.5">${esc(replyNamePreview)}</div>
+                        <div class="truncate text-slate-600 italic line-clamp-1">${esc(replyTextPreview)}</div>
                     </div>
                 `;
             }
@@ -404,9 +412,9 @@
                      <div class="max-w-[85%] sm:max-w-[70%] flex gap-2 flex-row-reverse items-end">
                         <div class="px-3 py-2 rounded-2xl bg-green-100 text-slate-800 border border-green-200 rounded-tr-none shadow-sm text-sm relative w-full">
                             ${tempReplyHtml}
-                            <div class="break-words leading-relaxed mb-1 text-[15px] font-medium">${text}</div>
+                            <div class="break-words leading-relaxed mb-1 text-[15px] font-medium">${esc(text)}</div>
                             <div class="flex justify-end items-center -mb-1 mt-1 opacity-70">
-                                <span class="text-[10px] mr-1 text-slate-500">${fakeTime}</span>
+                                <span class="text-[10px] mr-1 text-slate-500">${esc(fakeTime)}</span>
                                 <span class="text-slate-400 ml-1 text-[11px]">✓✓</span>
                             </div>
                         </div>
@@ -478,6 +486,7 @@
 
         setStatusOnline();
     </script>
+    <script src="{{ asset('js/csp-helpers.js') }}" defer></script>
 </body>
 
 </html>

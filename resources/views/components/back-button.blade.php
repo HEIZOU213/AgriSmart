@@ -4,7 +4,7 @@
     </svg>
 </button>
 
-<script>
+<script nonce="{{ $cspNonce ?? '' }}">
     // Gunakan DOMContentLoaded agar script jalan setelah HTML siap
     document.addEventListener('DOMContentLoaded', () => {
         const backToTopBtn = document.getElementById('backToTop');

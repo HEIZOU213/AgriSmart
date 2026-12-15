@@ -101,7 +101,7 @@
         </div>
     </div>
 
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         function onPohonSelected(select) {
             var selected = select.options[select.selectedIndex];
             var varietas = selected.getAttribute('data-varietas');

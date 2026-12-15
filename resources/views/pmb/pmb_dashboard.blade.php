@@ -8,7 +8,7 @@
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 flex-shrink-0"></span>
             <span>{{ session('success') }}</span>
         </div>
-        <button onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-700 text-xs font-bold px-2 py-1">✕</button>
+        <button data-dismiss-parent class="text-emerald-500 hover:text-emerald-700 text-xs font-bold px-2 py-1">✕</button>
     </div>
 @endif
 
@@ -173,7 +173,7 @@
                            class="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition-colors inline-flex items-center justify-center">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                         </a>
-                        <form action="{{ route('portal.pembibitan.jadwal.destroy', $j) }}" method="POST" class="inline" onsubmit="return confirm('Hapus jadwal perawatan ini?')">
+                        <form action="{{ route('portal.pembibitan.jadwal.destroy', $j) }}" method="POST" class="inline" data-confirm="Hapus jadwal perawatan ini?">
                             @csrf @method('DELETE')
                             <button type="submit" title="Hapus Jadwal"
                                     class="p-1.5 bg-red-50 hover:bg-red-600 text-red-600 hover:text-white rounded-xl text-xs font-bold transition-all shadow-sm inline-flex items-center justify-center">
@@ -244,7 +244,7 @@
                            class="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition-colors inline-flex items-center justify-center">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                         </a>
-                        <form action="{{ route('portal.pembibitan.bibit.destroy', $b) }}" method="POST" class="inline" onsubmit="return confirm('Hapus data bibit ini?')">
+                        <form action="{{ route('portal.pembibitan.bibit.destroy', $b) }}" method="POST" class="inline" data-confirm="Hapus data bibit ini?">
                             @csrf @method('DELETE')
                             <button type="submit" title="Hapus Bibit"
                                     class="p-1.5 bg-red-50 hover:bg-red-600 text-red-600 hover:text-white rounded-xl text-xs font-bold transition-all shadow-sm inline-flex items-center justify-center">
@@ -320,7 +320,7 @@
                            class="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition-colors inline-flex items-center justify-center">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                         </a>
-                        <form action="{{ route('portal.pembibitan.monitoring.destroy', $m) }}" method="POST" class="inline" onsubmit="return confirm('Hapus data monitoring ini?')">
+                        <form action="{{ route('portal.pembibitan.monitoring.destroy', $m) }}" method="POST" class="inline" data-confirm="Hapus data monitoring ini?">
                             @csrf @method('DELETE')
                             <button type="submit" title="Hapus Monitoring"
                                     class="p-1.5 bg-red-50 hover:bg-red-600 text-red-600 hover:text-white rounded-xl text-xs font-bold transition-all shadow-sm inline-flex items-center justify-center">
@@ -378,7 +378,7 @@
                                class="p-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold transition-colors inline-flex items-center justify-center">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
                             </a>
-                            <form action="{{ route('portal.pembibitan.pengadaan.destroy', $p) }}" method="POST" class="inline" onsubmit="return confirm('Hapus data pengadaan ini?')">
+                            <form action="{{ route('portal.pembibitan.pengadaan.destroy', $p) }}" method="POST" class="inline" data-confirm="Hapus data pengadaan ini?">
                                 @csrf @method('DELETE')
                                 <button type="submit" title="Hapus Pengadaan"
                                         class="p-1.5 bg-red-50 hover:bg-red-600 text-red-600 hover:text-white rounded-xl text-xs font-bold transition-all shadow-sm inline-flex items-center justify-center">

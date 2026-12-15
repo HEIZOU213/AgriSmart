@@ -28,7 +28,7 @@
                         <td class="px-4 py-2 text-xs">{{ $r->status_validasi }}</td>
                         <td class="px-4 py-2 text-right whitespace-nowrap">
                             <a class="text-green-700 underline mr-3" href="{{ route('admin.chatbot.dataset.edit', $r->id_dataset) }}">Ubah</a>
-                            <form method="POST" action="{{ route('admin.chatbot.dataset.destroy', $r->id_dataset) }}" class="inline" onsubmit="return confirm('Hapus pertanyaan ini?')">
+                            <form method="POST" action="{{ route('admin.chatbot.dataset.destroy', $r->id_dataset) }}" class="inline" data-confirm="Hapus pertanyaan ini?">
                                 @csrf @method('DELETE')<button class="text-red-600 underline">Hapus</button></form>
                         </td>
                     </tr>

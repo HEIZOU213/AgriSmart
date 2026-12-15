@@ -112,9 +112,12 @@
                                         $itemIsProd = $itemPekebun?->isMidtransProduction() ?? false;
                                         $itemClientKey = $itemPekebun?->getMidtransClientKey() ?? config('services.midtrans.client_key');
                                     @endphp
-                                    <button type="button" 
-                                        onclick="openSnapPayment({{ $item->id }}, '{{ $item->snap_token }}', {{ $itemIsProd ? 'true' : 'false' }}, '{{ $itemClientKey }}')"
-                                        class="flex-1 sm:flex-none text-center px-4 py-2.5 bg-yellow-500 hover:bg-yellow-600 text-white text-sm font-bold rounded-xl transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 focus:ring-2 focus:ring-offset-2 focus:ring-yellow-400 flex items-center justify-center gap-2">
+                                    <button type="button"
+                                        data-snap-order="{{ $item->id }}"
+                                        data-snap-token="{{ $item->snap_token }}"
+                                        data-snap-prod="{{ $itemIsProd ? '1' : '0' }}"
+                                        data-snap-client="{{ $itemClientKey }}"
+                                        class="btn-snap-pay flex-1 sm:flex-none text-center px-4 py-2.5 bg-yellow-500 hover:bg-yellow-600 text-white text-sm font-bold rounded-xl transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5 focus:ring-2 focus:ring-offset-2 focus:ring-yellow-400 flex items-center justify-center gap-2">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                                         </svg>
@@ -134,7 +137,7 @@
                                 @if ($item->status == 'pending')
                                     {{-- Form Cancel Manual --}}
                                     <form action="{{ route('pesanan.cancel', $item->id) }}" method="POST" 
-                                          onsubmit="return confirm('Yakin ingin membatalkan pesanan? Stok akan dikembalikan.');">
+                                          data-confirm="Yakin ingin membatalkan pesanan? Stok akan dikembalikan.">
                                         @csrf
                                         <button type="submit" class="px-3 py-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-200 text-xs font-bold transition">
                                             Batalkan Pesanan
@@ -145,7 +148,7 @@
                                 @if ($item->status == 'shipping')
                                     {{-- Konfirmasi Pesanan Diterima --}}
                                     <form action="{{ route('konsumen.pesanan.selesai', $item->id) }}" method="POST"
-                                          onsubmit="return confirm('Apakah pesanan sudah Anda terima dengan baik? Konfirmasi ini akan menyelesaikan pesanan.');">
+                                          data-confirm="Apakah pesanan sudah Anda terima dengan baik? Konfirmasi ini akan menyelesaikan pesanan.">
                                         @csrf
                                         @method('PATCH')
                                         <button type="submit" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition shadow-sm hover:shadow">
@@ -170,7 +173,7 @@
                                 </a>
                                 
                                 {{-- Tombol Arsip --}}
-                                <form action="{{ route('konsumen.pesanan.destroy', $item->id) }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin mengarsipkan/menghapus riwayat pesanan ini?');">
+                                <form action="{{ route('konsumen.pesanan.destroy', $item->id) }}" method="POST" data-confirm="Apakah Anda yakin ingin mengarsipkan/menghapus riwayat pesanan ini?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" 
@@ -206,7 +209,19 @@
     </div>
 
     {{-- Dynamic Midtrans Snap Script & Handler --}}
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
+        document.addEventListener('click', function (e) {
+            const payBtn = e.target.closest('.btn-snap-pay');
+            if (payBtn) {
+                openSnapPayment(
+                    payBtn.dataset.snapOrder,
+                    payBtn.dataset.snapToken,
+                    payBtn.dataset.snapProd === '1',
+                    payBtn.dataset.snapClient
+                );
+            }
+        });
+
         function openSnapPayment(orderId, token, isProduction, clientKey) {
             if (!token || token.indexOf('FALLBACK-SNAP') !== -1 || token.indexOf('MOCK-SNAP') !== -1) {
                 // Tampilkan loading / auto-refresh token dari server
