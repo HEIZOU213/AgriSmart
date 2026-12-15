@@ -23,11 +23,10 @@
         <form action="{{ route('portal.pembibitan.bibit.update', $bibit) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
             @csrf 
             @method('PUT')
-            <input type="hidden" name="jumlah" value="{{ $bibit->jumlah ?: 1 }}">
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Kode Tag Bibit *</label>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Kode Bibit *</label>
                     <input type="text" name="kode_bibit" value="{{ old('kode_bibit', $bibit->kode_bibit) }}" required 
                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-green-500 outline-none text-sm font-semibold text-slate-800">
                     @error('kode_bibit')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
@@ -63,30 +62,39 @@
                 </div>
             </div>
 
-            <div>
-                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Asal Benih / Metode Perbanyakan</label>
-                @php
-                    $abOpts = [];
-                    foreach(($asalBenihList ?? []) as $ab) { $abOpts[$ab] = $ab; }
-                    if (!empty($bibit->asal_benih) && !isset($abOpts[$bibit->asal_benih])) {
-                        $abOpts[$bibit->asal_benih] = $bibit->asal_benih;
-                    }
-                    $abOpts['__custom__'] = 'Tulis Asal Benih Lain...';
-                @endphp
-                <x-custom-dropdown 
-                    name="asal_benih" 
-                    id="asal_benih_select" 
-                    placeholder="-- Pilih Asal / Metode Benih (Opsional) --" 
-                    :options="$abOpts" 
-                    :value="old('asal_benih', $bibit->asal_benih)" 
-                    searchable 
-                    customWrapId="asal_custom_wrap" 
-                    customInputId="asal_custom_input" 
-                />
-                <div id="asal_custom_wrap" class="mt-2 hidden">
-                    <input type="text" name="asal_benih_custom" id="asal_custom_input" 
-                           class="w-full px-4 py-2 rounded-xl border border-emerald-300 focus:border-green-500 outline-none text-sm text-slate-800" 
-                           placeholder="Ketik asal benih...">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Asal Benih / Metode Perbanyakan</label>
+                    @php
+                        $abOpts = [];
+                        foreach(($asalBenihList ?? []) as $ab) { $abOpts[$ab] = $ab; }
+                        if (!empty($bibit->asal_benih) && !isset($abOpts[$bibit->asal_benih])) {
+                            $abOpts[$bibit->asal_benih] = $bibit->asal_benih;
+                        }
+                        $abOpts['__custom__'] = 'Tulis Asal Benih Lain...';
+                    @endphp
+                    <x-custom-dropdown 
+                        name="asal_benih" 
+                        id="asal_benih_select" 
+                        placeholder="-- Pilih Asal / Metode Benih (Opsional) --" 
+                        :options="$abOpts" 
+                        :value="old('asal_benih', $bibit->asal_benih)" 
+                        searchable 
+                        customWrapId="asal_custom_wrap" 
+                        customInputId="asal_custom_input" 
+                    />
+                    <div id="asal_custom_wrap" class="mt-2 hidden">
+                        <input type="text" name="asal_benih_custom" id="asal_custom_input" 
+                               class="w-full px-4 py-2 rounded-xl border border-emerald-300 focus:border-green-500 outline-none text-sm text-slate-800" 
+                               placeholder="Ketik asal benih...">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Jumlah Bibit *</label>
+                    <input type="number" name="jumlah" value="{{ old('jumlah', $bibit->jumlah ?: 1) }}" min="1" required
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-green-500 outline-none text-sm font-semibold text-slate-800">
+                    @error('jumlah')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
             </div>
 

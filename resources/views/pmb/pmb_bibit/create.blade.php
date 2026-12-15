@@ -11,10 +11,10 @@
         </div>
     </div>
 
-    {{-- Callout 1 Bibit = 1 Kode Tag --}}
+    {{-- Callout Konsep Batch Bibit --}}
     <div class="mb-5 p-4 bg-green-50 border border-green-200 rounded-2xl text-xs text-green-900 shadow-sm">
-        <span class="font-extrabold block text-green-950 mb-0.5">Prinsip Ketertelusuran (1 Tag = 1 Bibit)</span>
-        Satu kode tag bibit mewakili 1 tanaman bibit durian secara individual. Ketika bibit ini ditanam ke lahan, tag ini akan langsung bertransformasi menjadi 1 pohon durian di kebun Anda.
+        <span class="font-extrabold block text-green-950 mb-0.5">Kode Identitas Batch Bibit</span>
+        Satu kode bibit mewakili 1 kelompok/batch bibit dengan varietas dan tanggal semai yang sama (isi Jumlah = 1 jika bibit tunggal). Saat dipindahkan ke lahan, Anda dapat menanam sebagian atau seluruh jumlah bibit dalam batch ini.
     </div>
 
     @if($errors->any())
@@ -28,15 +28,13 @@
     <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-8">
         <form action="{{ route('portal.pembibitan.bibit.store') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
             @csrf
-            {{-- Default 1 bibit per kode tag --}}
-            <input type="hidden" name="jumlah" value="1">
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Kode Tag Bibit *</label>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Kode Bibit *</label>
                     <input type="text" name="kode_bibit" value="{{ old('kode_bibit') }}" required 
                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-green-500 focus:ring-2 focus:ring-green-100 outline-none text-sm font-semibold text-slate-800"
-                           placeholder="Contoh: BBT-MK-001">
+                           placeholder="Contoh: BIB-MK-001">
                     @error('kode_bibit')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
 
@@ -67,27 +65,36 @@
                 </div>
             </div>
 
-            <div>
-                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Asal Benih / Metode Perbanyakan</label>
-                @php
-                    $abOpts = [];
-                    foreach(($asalBenihList ?? []) as $ab) { $abOpts[$ab] = $ab; }
-                    $abOpts['__custom__'] = 'Tulis Asal Benih Lain...';
-                @endphp
-                <x-custom-dropdown 
-                    name="asal_benih" 
-                    id="asal_benih_select" 
-                    placeholder="-- Pilih Asal / Metode Benih (Opsional) --" 
-                    :options="$abOpts" 
-                    :value="old('asal_benih')" 
-                    searchable 
-                    customWrapId="asal_custom_wrap" 
-                    customInputId="asal_custom_input" 
-                />
-                <div id="asal_custom_wrap" class="mt-2 {{ old('asal_benih_custom') ? '' : 'hidden' }}">
-                    <input type="text" name="asal_benih_custom" id="asal_custom_input" value="{{ old('asal_benih_custom') }}" 
-                           class="w-full px-4 py-2 rounded-xl border border-emerald-300 focus:border-green-500 outline-none text-sm text-slate-800" 
-                           placeholder="Ketik asal benih...">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Asal Benih / Metode Perbanyakan</label>
+                    @php
+                        $abOpts = [];
+                        foreach(($asalBenihList ?? []) as $ab) { $abOpts[$ab] = $ab; }
+                        $abOpts['__custom__'] = 'Tulis Asal Benih Lain...';
+                    @endphp
+                    <x-custom-dropdown 
+                        name="asal_benih" 
+                        id="asal_benih_select" 
+                        placeholder="-- Pilih Asal / Metode Benih (Opsional) --" 
+                        :options="$abOpts" 
+                        :value="old('asal_benih')" 
+                        searchable 
+                        customWrapId="asal_custom_wrap" 
+                        customInputId="asal_custom_input" 
+                    />
+                    <div id="asal_custom_wrap" class="mt-2 {{ old('asal_benih_custom') ? '' : 'hidden' }}">
+                        <input type="text" name="asal_benih_custom" id="asal_custom_input" value="{{ old('asal_benih_custom') }}" 
+                               class="w-full px-4 py-2 rounded-xl border border-emerald-300 focus:border-green-500 outline-none text-sm text-slate-800" 
+                               placeholder="Ketik asal benih...">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Jumlah Bibit *</label>
+                    <input type="number" name="jumlah" value="{{ old('jumlah', 1) }}" min="1" required
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-green-500 outline-none text-sm font-semibold text-slate-800">
+                    @error('jumlah')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
             </div>
 
@@ -144,7 +151,7 @@
             </div>
 
             <button type="submit" class="w-full py-3 bg-green-600 hover:bg-green-700 text-white font-bold rounded-xl transition-colors shadow-sm">
-                Simpan Data Bibit (1 Bibit)
+                Simpan Data Bibit
             </button>
         </form>
     </div>

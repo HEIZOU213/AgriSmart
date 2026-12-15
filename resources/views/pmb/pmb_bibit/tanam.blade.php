@@ -45,11 +45,11 @@
                     <input type="hidden" name="jumlah" value="1">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Bibit yang Ditanam</label>
-                        <div class="px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-emerald-800 flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            1 Bibit Individual ({{ $bibit->kode_bibit }})
+                        <div class="px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold text-green-800 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-green-600"></span>
+                            1 Bibit ({{ $bibit->kode_bibit }})
                         </div>
-                        <p class="text-[11px] text-slate-400 mt-1">Tag bibit ini akan bertransformasi menjadi pohon</p>
+                        <p class="text-[11px] text-slate-400 mt-1">Bibit ini akan langsung dicatat sebagai 1 pohon di kebun</p>
                     </div>
                 @else
                     <div>

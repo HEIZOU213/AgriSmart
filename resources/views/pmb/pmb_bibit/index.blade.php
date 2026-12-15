@@ -100,7 +100,7 @@
                 <tr>
                     <th class="text-left px-5 py-3 font-semibold whitespace-nowrap">Kode Bibit</th>
                     <th class="text-left px-5 py-3 font-semibold whitespace-nowrap">Varietas</th>
-                    <th class="text-left px-5 py-3 font-semibold whitespace-nowrap">Tanggal Tanam</th>
+                    <th class="text-left px-5 py-3 font-semibold whitespace-nowrap">Tanggal Semai</th>
                     <th class="text-left px-5 py-3 font-semibold whitespace-nowrap">Status</th>
                     <th class="text-left px-5 py-3 font-semibold whitespace-nowrap">Kondisi Terakhir</th>
                     <th class="text-left px-5 py-3 font-semibold whitespace-nowrap">Tinggi Bibit</th>

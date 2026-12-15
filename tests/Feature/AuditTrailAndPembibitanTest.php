@@ -459,9 +459,9 @@ class AuditTrailAndPembibitanTest extends TestCase
             ->assertSee('Monitoring Audit Trail & Pembibitan');
 
         // 6. Admin melihat halaman Audit Trail tidak mencatat log AKSES milik admin sendiri
-        $aksCountBefore = AuditTrail::where('user_id', $admin->id)->where('aksi', 'AKSES')->count();
+        $aksCountBefore = AuditTrail::where('user_id', $admin->id)->where('jenis_aktivitas', 'AKSES')->count();
         $this->actingAs($admin)->get(route('admin.audit-trail.index'))->assertOk();
-        $aksCountAfter = AuditTrail::where('user_id', $admin->id)->where('aksi', 'AKSES')->count();
+        $aksCountAfter = AuditTrail::where('user_id', $admin->id)->where('jenis_aktivitas', 'AKSES')->count();
         $this->assertEquals($aksCountBefore, $aksCountAfter);
     }
 }
