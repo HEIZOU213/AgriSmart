@@ -737,6 +737,7 @@ class SkripsiPembibitanSeeder extends Seeder
                 ->where('jenis_aktivitas', $entry['aksi'])
                 ->where('modul', $entry['modul'])
                 ->where('keterangan', $entry['ket'])
+                ->whereDate('waktu_aktivitas', substr($ts, 0, 10))
                 ->exists();
 
             if ($exists) {

@@ -2,15 +2,7 @@
 
 namespace Database\Seeders;
 
-// Impor semua Model dan Facade yang kita butuhkan
-use App\Models\User;
-use App\Models\KategoriEdukasi;
-use App\Models\KategoriProduk;
-use App\Models\KontenEdukasi;
-use App\Models\Produk;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -21,6 +13,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             KatalogDaunSeeder::class,
+            ChatbotSeeder::class,
             SkripsiPembibitanSeeder::class,
         ]);
     }

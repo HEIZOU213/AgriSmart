@@ -78,22 +78,7 @@ class AdmAuditTrailController extends Controller
             ];
         }
 
-        // 2. Deteksi percobaan login admin lewat jalur umum / ditolak
-        $adminRejects = AuditTrail::where('jenis_aktivitas', 'LOGIN_GAGAL')
-            ->where('waktu_aktivitas', '>=', $since)
-            ->where('keterangan', 'like', '%Admin%')
-            ->count();
-
-        if ($adminRejects > 0) {
-            $alerts[] = [
-                'level'  => 'medium',
-                'title'  => 'Upaya Akses Admin Tidak Sah / Ditolak',
-                'detail' => "Tercatat {$adminRejects}x upaya login akun Admin di luar jalur resmi dalam 24 jam terakhir.",
-                'filter' => ['jenis_aktivitas' => 'LOGIN_GAGAL'],
-            ];
-        }
-
-        // 3. Deteksi penghapusan data massal (>= 3 operasi DELETE oleh 1 pengguna dalam 24 jam)
+        // 2. Deteksi penghapusan data massal (>= 3 operasi DELETE oleh 1 pengguna dalam 24 jam)
         $bulkDeletes = AuditTrail::with('user')
             ->where('jenis_aktivitas', 'DELETE')
             ->where('waktu_aktivitas', '>=', $since)

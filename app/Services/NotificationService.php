@@ -132,16 +132,6 @@ class NotificationService
         $auditUrl = '/admin/audit-trail';
 
         if ($audit->jenis_aktivitas === 'LOGIN_GAGAL') {
-            if (str_contains((string) $audit->keterangan, 'Admin')) {
-                self::notifyAdmins(
-                    judul: 'Upaya Akses Admin Ditolak',
-                    pesan: (string) $audit->keterangan,
-                    type: 'danger',
-                    url: $auditUrl . '?jenis_aktivitas=LOGIN_GAGAL',
-                    dedupeMinutes: 10
-                );
-            }
-
             if ($audit->ip_address) {
                 $recentFails = AuditTrail::where('jenis_aktivitas', 'LOGIN_GAGAL')
                     ->where('ip_address', $audit->ip_address)

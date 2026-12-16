@@ -83,6 +83,22 @@ class AuditTrailAndPembibitanTest extends TestCase
             'modul'           => 'autentikasi',
             'jenis_aktivitas' => 'LOGOUT',
         ]);
+
+        // Admin juga login melalui 1 halaman login yang sama (/login-otp) dan diarahkan ke admin.dashboard; rute Master Control sudah dihapus
+        $admin = $this->makeAdmin();
+        $this->get('/master-control/masuk')->assertNotFound();
+
+        $this->post('/login-otp', [
+            'email'    => 'admin_sistem',
+            'password' => 'password123',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->assertAuthenticatedAs($admin);
+        $this->assertDatabaseHas('audit_trail', [
+            'user_id'         => $admin->id,
+            'modul'           => 'autentikasi',
+            'jenis_aktivitas' => 'LOGIN',
+        ]);
     }
 
     public function test_crud_pembibitan_okulasi_pertumbuhan_jadwal_tercatat_di_audit_trail(): void
