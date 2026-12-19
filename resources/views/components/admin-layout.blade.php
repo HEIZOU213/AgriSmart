@@ -12,7 +12,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.17.6/dist/cdn.min.js" integrity="sha384-xIMl+lkjsjDN8G/RIDBscY4bn6EwDgUiYfxXAt02gtaARqjJCvekwd9j1fMnY6n5x" crossorigin="anonymous"></script>
     <style>body{font-family:'Figtree',sans-serif;} [x-cloak]{display:none!important}</style>
 </head>
-<body class="font-sans antialiased bg-green-50 text-slate-800">
+<body class="font-sans antialiased bg-slate-50 text-slate-800">
     <x-preloader />
 
 {{-- Navbar terpadu (role admin) --}}
@@ -25,9 +25,11 @@
 <div class="pt-16 lg:pt-20 flex h-screen overflow-hidden">
 
     {{-- ─── SIDEBAR DESKTOP (navigasi saja, tanpa profil/logout) ─── --}}
-    <aside class="hidden lg:flex flex-col w-60 bg-white border-r border-slate-200 flex-shrink-0 overflow-y-auto">
-        <div class="p-3 pt-5">
-            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2 px-3">Navigasi</p>
+    <aside class="hidden lg:flex flex-col w-64 bg-white border-r border-slate-200 flex-shrink-0 overflow-y-auto">
+        <div class="px-3.5 py-5">
+            <div class="px-3 pb-2.5 mb-3 border-b border-slate-100">
+                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Navigasi</p>
+            </div>
 
             @php
                 $perluLatih = \App\Models\ChatbotModelStatus::jumlahBelumDilatih();
@@ -42,18 +44,18 @@
                 ];
             @endphp
 
-            <nav class="space-y-0.5">
+            <nav class="space-y-1">
                 @foreach($adminNav as $nav)
                     @php $active = request()->routeIs($nav['match']); @endphp
                     <a href="{{ route($nav['route']) }}"
-                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors
-                              {{ $active ? 'bg-green-50 text-green-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
-                        <svg class="flex-shrink-0 {{ $active ? 'text-green-600' : 'text-slate-400' }}"
+                       class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] transition-colors duration-150 border
+                              {{ $active ? 'bg-green-50 text-green-800 font-bold border-green-200' : 'text-slate-600 font-medium border-transparent hover:bg-slate-50 hover:text-slate-900' }}">
+                        <svg class="flex-shrink-0 {{ $active ? 'text-green-600' : 'text-slate-400 group-hover:text-slate-600' }}"
                              style="width:1.125rem;height:1.125rem"
                              fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="{{ $nav['icon'] }}"/>
                         </svg>
-                        {{ $nav['label'] }}
+                        <span class="truncate flex-1">{{ $nav['label'] }}</span>
                         @if(!empty($nav['badge']))
                             <span class="ml-auto inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full bg-red-500 text-white text-[11px] font-bold" title="{{ $nav['badge'] }} perubahan data belum dilatih ke model">{{ $nav['badge'] > 99 ? '99+' : $nav['badge'] }}</span>
                         @endif
@@ -83,23 +85,25 @@
          x-transition:leave="transition ease-in duration-200"
          x-transition:leave-start="translate-x-0 opacity-100"
          x-transition:leave-end="-translate-x-full opacity-0"
-         class="lg:hidden fixed top-16 left-0 bottom-0 w-64 bg-white border-r border-green-100 shadow-xl z-50 overflow-y-auto"
+         class="lg:hidden fixed top-16 left-0 bottom-0 w-64 bg-white border-r border-slate-200 shadow-xl z-50 overflow-y-auto"
          style="display:none">
 
-        <div class="p-3 pt-4">
-            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-2 px-3">Navigasi</p>
-            <nav class="space-y-0.5">
+        <div class="px-3.5 py-4">
+            <div class="px-3 pb-2.5 mb-3 border-b border-slate-100">
+                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-widest">Navigasi</p>
+            </div>
+            <nav class="space-y-1">
                 @foreach($adminNav as $nav)
                     @php $active = request()->routeIs($nav['match']); @endphp
                     <a href="{{ route($nav['route']) }}" @click="$store.sidebar.open = false"
-                       class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors
-                              {{ $active ? 'bg-green-50 text-green-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">
-                        <svg class="flex-shrink-0 {{ $active ? 'text-green-600' : 'text-slate-400' }}"
+                       class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13.5px] transition-colors duration-150 border
+                              {{ $active ? 'bg-green-50 text-green-800 font-bold border-green-200' : 'text-slate-600 font-medium border-transparent hover:bg-slate-50 hover:text-slate-900' }}">
+                        <svg class="flex-shrink-0 {{ $active ? 'text-green-600' : 'text-slate-400 group-hover:text-slate-600' }}"
                              style="width:1.125rem;height:1.125rem"
                              fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="{{ $nav['icon'] }}"/>
                         </svg>
-                        {{ $nav['label'] }}
+                        <span class="truncate flex-1">{{ $nav['label'] }}</span>
                         @if(!empty($nav['badge']))
                             <span class="ml-auto inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full bg-red-500 text-white text-[11px] font-bold" title="{{ $nav['badge'] }} perubahan data belum dilatih ke model">{{ $nav['badge'] > 99 ? '99+' : $nav['badge'] }}</span>
                         @endif
@@ -138,7 +142,7 @@
     </div>
 
     {{-- ─── KONTEN UTAMA ─── --}}
-    <div class="flex-1 overflow-y-auto bg-green-50/50">
+    <div class="flex-1 overflow-y-auto bg-slate-50">
         <div class="p-5 md:p-8">
             @if(isset($header))
                 <h1 class="text-xl md:text-2xl font-bold text-slate-800 mb-6">{{ $header }}</h1>

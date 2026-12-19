@@ -6,6 +6,7 @@ use App\Models\Bibit;
 use App\Models\HasilOkulasi;
 use App\Models\Lahan;
 use App\Models\PohonDurian;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -90,7 +91,17 @@ class PmbBibitController extends PmbBaseController
 
         $data['jumlah'] = $data['jumlah'] ?? 1;
         $data['user_id'] = Auth::id();
-        Bibit::create($data);
+        $bibit = Bibit::create($data);
+
+        if ($bibit->status === 'siap_tanam') {
+            NotificationService::sendToUser(
+                userId: Auth::id(),
+                judul: "Bibit Siap Tanam ({$bibit->kode_bibit})",
+                pesan: "Bibit {$bibit->kode_bibit} ({$bibit->nama_varietas}) berstatus Siap Tanam dan siap dipindahkan ke lahan.",
+                type: 'success',
+                url: route('portal.pembibitan.bibit.index', ['status' => 'siap_tanam'], false)
+            );
+        }
 
         return redirect()->route('portal.pembibitan.bibit.index')
             ->with('success', 'Data bibit berhasil ditambahkan.');
@@ -134,8 +145,19 @@ class PmbBibitController extends PmbBaseController
             $data['foto_bibit'] = $request->file('foto_bibit')->store('bibit', 'public');
         }
 
+        $oldStatus = $bibit->status;
         $data['jumlah'] = $data['jumlah'] ?? $bibit->jumlah ?? 1;
         $bibit->update($data);
+
+        if ($oldStatus !== 'siap_tanam' && $bibit->status === 'siap_tanam') {
+            NotificationService::sendToUser(
+                userId: Auth::id(),
+                judul: "Bibit Siap Tanam ({$bibit->kode_bibit})",
+                pesan: "Bibit {$bibit->kode_bibit} ({$bibit->nama_varietas}) kini berstatus Siap Tanam.",
+                type: 'success',
+                url: route('portal.pembibitan.bibit.index', ['status' => 'siap_tanam'], false)
+            );
+        }
 
         return redirect()->route('portal.pembibitan.bibit.index')
             ->with('success', 'Data bibit berhasil diperbarui.');

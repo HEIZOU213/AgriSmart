@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 class ChatbotPelatihan extends Model
 {
     protected $table = 'chatbot_pelatihan';
+
     protected $guarded = [];
+
     protected $casts = ['aktif' => 'boolean', 'mulai_at' => 'datetime', 'selesai_at' => 'datetime'];
 
     public const STATUS_AKTIF = ['antre', 'berjalan'];

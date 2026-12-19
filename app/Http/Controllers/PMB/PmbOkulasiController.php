@@ -4,6 +4,7 @@ namespace App\Http\Controllers\PMB;
 
 use App\Models\Bibit;
 use App\Models\HasilOkulasi;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -61,7 +62,9 @@ class PmbOkulasiController extends PmbBaseController
         ]);
 
         $data['user_id'] = Auth::id();
-        HasilOkulasi::create($data);
+        $okulasi = HasilOkulasi::create($data);
+
+        $this->notifyOkulasiOutcome($okulasi);
 
         return redirect()->route('portal.pembibitan.okulasi.index')
             ->with('success', 'Data hasil okulasi berhasil dicatat.');
@@ -93,10 +96,33 @@ class PmbOkulasiController extends PmbBaseController
             'keterangan'      => 'nullable|string',
         ]);
 
+        $oldStatus = $okulasi->status_okulasi;
         $okulasi->update($data);
+
+        if ($oldStatus !== $okulasi->status_okulasi) {
+            $this->notifyOkulasiOutcome($okulasi);
+        }
 
         return redirect()->route('portal.pembibitan.okulasi.index')
             ->with('success', 'Data hasil okulasi berhasil diperbarui.');
+    }
+
+    private function notifyOkulasiOutcome(HasilOkulasi $okulasi): void
+    {
+        if (!in_array($okulasi->status_okulasi, ['berhasil', 'gagal'], true)) {
+            return;
+        }
+
+        $kode = $okulasi->bibit?->kode_bibit ?? ('Bibit #' . $okulasi->bibit_id);
+        $isSuccess = $okulasi->status_okulasi === 'berhasil';
+
+        NotificationService::sendToUser(
+            userId: Auth::id(),
+            judul: $isSuccess ? "Okulasi Berhasil ({$kode})" : "Okulasi Gagal ({$kode})",
+            pesan: "Hasil okulasi {$okulasi->batang_bawah} + {$okulasi->batang_atas} pada bibit {$kode} berstatus {$okulasi->status_okulasi}.",
+            type: $isSuccess ? 'success' : 'warning',
+            url: route('portal.pembibitan.okulasi.index', [], false)
+        );
     }
 
     public function destroy(HasilOkulasi $okulasi)

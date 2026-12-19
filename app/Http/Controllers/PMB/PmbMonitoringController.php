@@ -4,6 +4,7 @@ namespace App\Http\Controllers\PMB;
 
 use App\Models\Bibit;
 use App\Models\MonitoringBibit;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -42,7 +43,6 @@ class PmbMonitoringController extends PmbBaseController
 
         $availableBibitCount = Bibit::where('user_id', $userId)
             ->whereNotIn('status', ['mati', 'ditanam'])
-            ->whereDoesntHave('monitoring')
             ->count();
 
         return view('pmb.pmb_monitoring.index', [
@@ -73,13 +73,27 @@ class PmbMonitoringController extends PmbBaseController
 
         $bibitList = Bibit::where('user_id', $userId)
             ->whereNotIn('status', ['mati', 'ditanam'])
-            ->whereDoesntHave('monitoring')
+            ->with('latestMonitoring')
             ->orderBy('kode_bibit')
             ->get();
 
+        $existingSnapshots = $bibitList->mapWithKeys(function (Bibit $b) {
+            $lm = $b->latestMonitoring;
+            if (!$lm) {
+                return [$b->id => null];
+            }
+            return [$b->id => [
+                'tinggi_cm'   => $lm->tinggi_cm !== null ? (float) $lm->tinggi_cm : null,
+                'jumlah_daun' => $lm->jumlah_daun !== null ? (int) $lm->jumlah_daun : null,
+                'kondisi'     => $lm->kondisi,
+                'tanggal'     => $lm->tanggal?->format('d M Y'),
+            ]];
+        });
+
         return view('pmb.pmb_monitoring.create', [
-            'menuItems' => $this->menuItems(),
-            'bibitList' => $bibitList,
+            'menuItems'         => $this->menuItems(),
+            'bibitList'         => $bibitList,
+            'existingSnapshots' => $existingSnapshots,
         ]);
     }
 
@@ -91,25 +105,49 @@ class PmbMonitoringController extends PmbBaseController
             'bibit_id' => [
                 'required',
                 Rule::exists('bibit', 'id')->where(fn ($q) => $q->where('user_id', $userId)),
-                Rule::unique('monitoring_bibit', 'bibit_id'),
             ],
             'tinggi_cm'   => 'nullable|numeric|min:0|max:500',
             'jumlah_daun' => 'nullable|integer|min:0|max:500',
             'kondisi'     => 'required|in:sehat,kurang_sehat,kritis',
             'catatan'     => 'nullable|string',
             'tanggal'     => 'required|date',
-        ], [
-            'bibit_id.unique' => 'Bibit ini sudah memiliki data kondisi pertumbuhan. Gunakan tombol Update / Edit untuk memperbarui kondisinya.',
         ]);
 
-        $data['user_id'] = $userId;
-        MonitoringBibit::create($data);
+        $existing = MonitoringBibit::where('user_id', $userId)
+            ->where('bibit_id', $data['bibit_id'])
+            ->first();
+
+        if ($existing) {
+            [$baselineTinggi, $baselineDaun] = $this->resolveAnomalyBaseline($existing, $data['tanggal']);
+            $anomalyMessage = $this->detectInputAnomaly(
+                $baselineTinggi,
+                $baselineDaun,
+                $data['tinggi_cm'] ?? null,
+                $data['jumlah_daun'] ?? null
+            );
+            if ($anomalyMessage !== null) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['tinggi_cm' => $anomalyMessage])
+                    ->with('anomaly_warning', $anomalyMessage);
+            }
+            $existing->update($data);
+            $msg = 'Perkembangan bibit berhasil diperbarui dan tercatat di Riwayat & Audit Trail.';
+        } else {
+            $data['user_id'] = $userId;
+            MonitoringBibit::create($data);
+            $msg = 'Data kondisi pertumbuhan awal bibit berhasil dicatat.';
+        }
 
         $bibitModel = Bibit::find($data['bibit_id']);
-        $bibitModel?->update(['kondisi' => $data['kondisi']]);
+        if ($bibitModel && $bibitModel->kondisi !== $data['kondisi']) {
+            $bibitModel->update(['kondisi' => $data['kondisi']]);
+        }
+
+        $this->notifyConditionAlert($bibitModel, $data['kondisi']);
 
         return redirect()->route('portal.pembibitan.monitoring.index')
-            ->with('success', 'Data kondisi pertumbuhan awal bibit berhasil dicatat.');
+            ->with('success', $msg);
     }
 
     public function edit(MonitoringBibit $monitoring)
@@ -157,10 +195,32 @@ class PmbMonitoringController extends PmbBaseController
         $monitoring->update($data);
 
         $bibitModel = Bibit::find($data['bibit_id']);
-        $bibitModel?->update(['kondisi' => $data['kondisi']]);
+        if ($bibitModel && $bibitModel->kondisi !== $data['kondisi']) {
+            $bibitModel->update(['kondisi' => $data['kondisi']]);
+        }
+
+        $this->notifyConditionAlert($bibitModel, $data['kondisi']);
 
         return redirect()->route('portal.pembibitan.monitoring.index')
             ->with('success', 'Kondisi pertumbuhan bibit berhasil diperbarui dan perubahan tercatat di Audit Trail.');
+    }
+
+    private function notifyConditionAlert(?Bibit $bibit, string $kondisi): void
+    {
+        if (!$bibit || !in_array($kondisi, ['kritis', 'kurang_sehat'], true)) {
+            return;
+        }
+
+        $isCritical = $kondisi === 'kritis';
+        $label = $isCritical ? 'Kritis' : 'Kurang Sehat';
+
+        NotificationService::sendToUser(
+            userId: Auth::id(),
+            judul: "Peringatan Kondisi Bibit {$label} ({$bibit->kode_bibit})",
+            pesan: "Bibit {$bibit->kode_bibit} ({$bibit->nama_varietas}) tercatat dalam kondisi {$label}. Segera jadwalkan perawatan.",
+            type: $isCritical ? 'danger' : 'warning',
+            url: route('portal.pembibitan.riwayat.index', ['bibit_id' => $bibit->id], false)
+        );
     }
 
     public function destroy(MonitoringBibit $monitoring)

@@ -41,7 +41,7 @@ class HtmlBersih
 
         $dom = new DOMDocument('1.0', 'UTF-8');
         $lama = libxml_use_internal_errors(true);
-        $dom->loadHTML('<?xml encoding="UTF-8"><div id="__akar">' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+        $dom->loadHTML('<?xml encoding="UTF-8"><div id="__akar">'.$html.'</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
         libxml_clear_errors();
         libxml_use_internal_errors($lama);
 
@@ -66,6 +66,7 @@ class HtmlBersih
                 if ($anak->nodeType === XML_COMMENT_NODE || $anak->nodeType === XML_PI_NODE) {
                     $simpul->removeChild($anak);
                 }
+
                 continue;
             }
 
@@ -73,6 +74,7 @@ class HtmlBersih
 
             if (in_array($tag, self::BUANG_ISI, true)) {
                 $simpul->removeChild($anak);
+
                 continue;
             }
 
@@ -84,6 +86,7 @@ class HtmlBersih
                     $simpul->insertBefore($anak->firstChild, $anak);
                 }
                 $simpul->removeChild($anak);
+
                 continue;
             }
 
@@ -99,6 +102,7 @@ class HtmlBersih
             $nama = strtolower($atr->nodeName);
             if (! in_array($nama, $boleh, true)) {
                 $el->removeAttribute($atr->nodeName);
+
                 continue;
             }
             if (in_array($nama, ['href', 'src'], true) && ! self::urlAman((string) $atr->nodeValue, $nama === 'src')) {

@@ -27,7 +27,7 @@ class ChatbotSeeder extends Seeder
         'harga_produk' => 'Harga produk di marketplace.',
         'stok_produk' => 'Ketersediaan stok produk di marketplace.',
         'identifikasi_gejala' => 'Gejala hama/penyakit; diarahkan ke API modul hama dan penyakit (chatbot tidak mendiagnosis sendiri).',
-        'panduan_umum_penyakit' => 'Informasi umum penyakit durian dari knowledge base tervalidasi.',
+        'panduan_umum_penyakit' => 'Informasi umum penyakit durian dari knowledge base (disusun dari referensi, belum divalidasi pakar).',
         'cara_memilih_bibit' => 'Pedoman memilih bibit durian (knowledge base pembibitan).',
         'panduan_perawatan' => 'Pedoman umum perawatan tanaman durian (knowledge base).',
         'out_of_domain' => 'Pertanyaan di luar domain perkebunan durian; dijawab dengan fallback.',
@@ -49,6 +49,30 @@ class ChatbotSeeder extends Seeder
         'Belum diisi; menunggu validasi pengembang modul hama dan penyakit',
     ];
 
+    /**
+     * Isi awal versi sebelumnya (gaya baku): diperbarui ke gaya santai HANYA bila teksnya masih persis sama
+     * (dicek lewat hash), jadi hasil edit admin tidak pernah tertimpa walau kolom referensinya tidak diubah.
+     */
+    private const REF_GAYA_LAMA = 'Draf AI berdasarkan panduan Kementan/BSIP; perlu validasi ahli budidaya';
+    private const HASH_GAYA_LAMA = [
+        'cara_memilih_bibit' => '4072e8135575de52161316aed00ef01a8aa60deb7a170af27f7a0c1a4e043bfa',
+        'panduan_perawatan' => 'f56ae911518c049e665e826e704f49301ed01995bd7a15e7d6a53ca1daf5259d',
+        'panduan_umum_penyakit' => '81fd81da26f2ec3ac0a1e71ea697f551baf1512955f6d43b92215d9719dbf65a',
+        'identifikasi_gejala' => 'b94e6f323a157ac1c46db5b5cf2fce1332c5eae938a2a771e0339fceef964062',
+    ];
+
+    /**
+     * Isi awal versi "draf AI bahasa santai" (sebelum diganti isi dari Buku Lapang): sama seperti di atas, hanya diperbarui
+     * bila teksnya masih persis sama (hash), sehingga hasil edit admin tidak tertimpa.
+     */
+    private const REF_DRAF_SANTAI = 'Draf AI (bahasa santai) dari panduan Kementan/BSIP; perlu validasi ahli budidaya';
+    private const HASH_DRAF_SANTAI = [
+        'cara_memilih_bibit' => 'eab1247e4969b2954d9e8916388215ed2c9a5e8265cf7e1447e322a2d2ff7e59',
+        'panduan_perawatan' => '6d788563aa6287db0e848890d61e98a9d4d590e3889c6f506db2b9da49068ec6',
+        'panduan_umum_penyakit' => '96ac85761d6990225214c486ecd6bd14ab4068db51e24f68d33673a872303e93',
+        'identifikasi_gejala' => '0ea3ee537dbce8b3beff659600c0676cb44b6373588ba5fc8fb744b155ed0263',
+    ];
+
     /** Intent yang knowledge base-nya diisi dari chatbot/service/knowledge_id.json (satu sumber teks, format [umum] / [kata: ...]). */
     private const KB_INTENT = ['cara_memilih_bibit', 'panduan_perawatan', 'panduan_umum_penyakit', 'identifikasi_gejala'];
 
@@ -56,7 +80,7 @@ class ChatbotSeeder extends Seeder
     {
         $path = base_path('chatbot/service/knowledge_id.json');
         $json = is_file($path) ? json_decode((string) file_get_contents($path), true) : null;
-        $ref = is_array($json) && is_string($json['_sumber_referensi'] ?? null) ? $json['_sumber_referensi'] : 'Draf umum, perlu divalidasi tim/ahli budidaya';
+        $ref = is_array($json) && is_string($json['_sumber_referensi'] ?? null) ? $json['_sumber_referensi'] : 'Buku Lapang Budidaya Durian (Kementan, 2021); belum divalidasi pakar';
         $out = [];
         foreach (self::KB_INTENT as $intent) {
             $baris = is_array($json) ? ($json[$intent] ?? null) : null;
@@ -122,7 +146,11 @@ class ChatbotSeeder extends Seeder
             $kb = ChatbotKnowledgeBase::where('id_intent', $intents[$intent]->id_intent)->first();
             if (!$kb) {
                 ChatbotKnowledgeBase::create(['id_intent' => $intents[$intent]->id_intent, 'jawaban' => $jawaban, 'sumber_referensi' => $ref]);
-            } elseif (in_array($kb->sumber_referensi, self::REF_LAMA, true)) {      // masih isi awal lama -> perbarui; hasil edit admin dibiarkan
+            } elseif (in_array($kb->sumber_referensi, self::REF_LAMA, true)
+                || ($kb->sumber_referensi === self::REF_GAYA_LAMA
+                    && hash('sha256', (string) $kb->jawaban) === (self::HASH_GAYA_LAMA[$intent] ?? null))
+                || ($kb->sumber_referensi === self::REF_DRAF_SANTAI
+                    && hash('sha256', (string) $kb->jawaban) === (self::HASH_DRAF_SANTAI[$intent] ?? null))) {   // masih isi awal lama -> perbarui; hasil edit admin dibiarkan
                 $kb->update(['jawaban' => $jawaban, 'sumber_referensi' => $ref]);
             }
         }

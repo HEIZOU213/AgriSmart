@@ -1,10 +1,10 @@
 <x-portal-layout portalName="Pembibitan" pageTitle="Pengadaan Bibit" :menuItems="$menuItems">
 <div class="flex items-center justify-between mb-5">
     <div><h2 class="text-lg font-bold text-slate-800">Pengadaan Bibit</h2><p class="text-sm text-slate-500">Riwayat pembelian dan pengadaan bibit durian</p></div>
-    <a href="{{ route('portal.pembibitan.pengadaan.create') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white text-sm font-bold rounded-xl hover:bg-emerald-700 shadow-sm transition">+ Catat Pengadaan</a>
+    <a href="{{ route('portal.pembibitan.pengadaan.create') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white text-sm font-bold rounded-xl hover:bg-green-700 shadow-sm transition">+ Catat Pengadaan</a>
 </div>
-@if(session('success'))<div class="mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-sm font-medium">{{ session('success') }}</div>@endif
-<div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+@if(session('success'))<div class="mb-4 p-3 bg-green-50 border border-green-200 rounded-xl text-green-800 text-sm font-medium">{{ session('success') }}</div>@endif
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
         <table class="w-full text-sm min-w-[700px]">
             <thead class="bg-slate-50 border-b border-slate-100"><tr>

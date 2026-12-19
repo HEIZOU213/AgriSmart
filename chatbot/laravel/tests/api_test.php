@@ -261,7 +261,7 @@ check('POST ke endpoint chatbot ditolak (405)', $r2->getStatusCode() === 405, 'g
 [$s] = call($kernel, '/api/chatbot/knowledge/cara_memilih_bibit', $tC);      check('knowledge oleh konsumen -> 403', $s === 403, "got $s");
 [$s] = call($kernel, '/api/chatbot/knowledge/cara_memilih_bibit', $tD);      check('knowledge oleh admin lewat token API -> 403', $s === 403, "got $s");
 [$s,$b] = call($kernel, '/api/chatbot/knowledge/cara_memilih_bibit', $tA);
-check('knowledge cara_memilih_bibit -> 200 berisi jawaban + sumber', $s === 200 && str_contains($b['data']['jawaban'] ?? '', 'Memilih bibit durian') && !empty($b['data']['sumber_referensi']), $raw($b));
+check('knowledge cara_memilih_bibit -> 200 berisi jawaban + sumber', $s === 200 && str_contains($b['data']['jawaban'] ?? '', 'memilih bibit durian') && !empty($b['data']['sumber_referensi']), $raw($b));
 [$s] = call($kernel, '/api/chatbot/knowledge/stok_bibit', $tA);               check('intent tanpa KB -> 404', $s === 404, "got $s");
 [$s] = call($kernel, '/api/chatbot/knowledge/tidak_ada', $tA);                check('intent tidak dikenal -> 404', $s === 404, "got $s");
 [$s] = call($kernel, '/api/chatbot/knowledge/' . urlencode("x' OR 1=1 --"), $tA); check('intent berisi SQL -> 404 (tidak cocok pola rute)', $s === 404, "got $s");

@@ -13,8 +13,11 @@ use Illuminate\Support\Facades\Schema;
 class ChatbotModelStatus extends Model
 {
     protected $table = 'chatbot_model_status';
+
     public $incrementing = false;
+
     protected $guarded = [];
+
     protected $casts = ['dilatih_at' => 'datetime', 'perubahan_terakhir_at' => 'datetime'];
 
     public static function ambil(): self

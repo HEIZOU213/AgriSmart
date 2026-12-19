@@ -17,93 +17,107 @@ class PmbRiwayatController extends PmbBaseController
         $userId = Auth::id();
         $bibitList = Bibit::where('user_id', $userId)->orderBy('kode_bibit')->get();
 
-        $selectedBibitId = $request->filled('bibit_id') ? (int) $request->bibit_id : null;
+        $selectedBibit = null;
+        if ($request->filled('bibit_id')) {
+            $selectedBibit = Bibit::where('user_id', $userId)->find((int) $request->bibit_id);
+        }
+
         $dariTanggal = $request->input('dari_tanggal');
         $sampaiTanggal = $request->input('sampai_tanggal');
 
-        $targetQuery = Bibit::where('user_id', $userId)->orderBy('kode_bibit');
-        if ($selectedBibitId) {
-            $targetQuery->where('id', $selectedBibitId);
+        // Mode 1: Belum memilih bibit -> tampilkan daftar kartu ringkas per-bibit (rapi & tidak menumpuk panjang)
+        if (!$selectedBibit) {
+            $bibitQuery = Bibit::where('user_id', $userId)
+                ->with('latestMonitoring')
+                ->orderBy('kode_bibit');
+
+            if ($request->filled('search')) {
+                $s = $request->search;
+                $bibitQuery->where(function ($q) use ($s) {
+                    $q->where('kode_bibit', 'like', "%{$s}%")
+                      ->orWhere('nama_varietas', 'like', "%{$s}%");
+                });
+            }
+
+            $paginatedBibit = $bibitQuery->paginate(9)->withQueryString();
+            $bibitSummaries = $paginatedBibit->getCollection()->map(function (Bibit $b) {
+                $chart = AuditTrailService::buildGrowthChartFromAuditTrail($b->id);
+                return [
+                    'bibit'            => $b,
+                    'latestMonitoring' => $b->latestMonitoring,
+                    'summary'          => $chart['summary'] ?? [],
+                ];
+            });
+
+            return view('pmb.pmb_riwayat.index', [
+                'menuItems'      => $this->menuItems(),
+                'bibitList'      => $bibitList,
+                'selectedBibit'  => null,
+                'paginatedBibit' => $paginatedBibit,
+                'bibitSummaries' => $bibitSummaries,
+                'dariTanggal'    => $dariTanggal,
+                'sampaiTanggal'  => $sampaiTanggal,
+                'search'         => $request->search,
+            ]);
         }
 
-        $paginatedBibit = $targetQuery->paginate(5)->withQueryString();
+        // Mode 2: 1 bibit terpilih -> tampilkan Detail + Grafik Garis + Timeline Perkembangan Bersih + Aktivitas
+        $chartData = AuditTrailService::buildGrowthChartFromAuditTrail(
+            $selectedBibit->id,
+            $dariTanggal,
+            $sampaiTanggal
+        );
 
-        $bibitItems = $paginatedBibit->getCollection()->map(function (Bibit $bibit) use ($dariTanggal, $sampaiTanggal) {
-            // 1. Timeline Perkembangan: HANYA dari modul kondisi_pertumbuhan
-            $growthLogs = AuditTrail::with('user')
-                ->where('bibit_id', $bibit->id)
-                ->where('modul', 'kondisi_pertumbuhan')
-                ->orderBy('waktu_aktivitas', 'desc')
-                ->orderBy('id', 'desc')
-                ->get()
-                ->filter(function (AuditTrail $log) use ($dariTanggal, $sampaiTanggal) {
-                    $payload = is_array($log->data_baru) ? $log->data_baru : (is_array($log->data_lama) ? $log->data_lama : []);
-                    $tgl = isset($payload['tanggal'])
-                        ? substr((string) $payload['tanggal'], 0, 10)
-                        : $log->waktu_aktivitas?->timezone('Asia/Jakarta')->format('Y-m-d');
+        // Timeline Perkembangan: HANYA milestone perkembangan fisik yang valid (dari poin grafik tervalidasi, urutan terbaru di atas)
+        $timelinePerkembangan = collect(array_reverse($chartData['points'] ?? []));
 
-                    if ($dariTanggal && $tgl < $dariTanggal) {
-                        return false;
-                    }
-                    if ($sampaiTanggal && $tgl > $sampaiTanggal) {
-                        return false;
-                    }
-                    return true;
-                })
-                ->values();
+        // Aktivitas yang Dilakukan: terpisah (Data Bibit, Hasil Okulasi, Jadwal Perawatan) tanpa log sinkronisasi otomatis kondisi
+        $activityQuery = AuditTrail::with('user')
+            ->where('bibit_id', $selectedBibit->id)
+            ->whereIn('modul', ['data_bibit', 'hasil_okulasi', 'jadwal_perawatan']);
 
-            // 2. Aktivitas yang Dilakukan: terpisah (data_bibit, hasil_okulasi, jadwal_perawatan)
-            $activityQuery = AuditTrail::with('user')
-                ->where('bibit_id', $bibit->id)
-                ->whereIn('modul', ['data_bibit', 'hasil_okulasi', 'jadwal_perawatan']);
+        if ($dariTanggal) {
+            $activityQuery->whereDate('waktu_aktivitas', '>=', $dariTanggal);
+        }
+        if ($sampaiTanggal) {
+            $activityQuery->whereDate('waktu_aktivitas', '<=', $sampaiTanggal);
+        }
 
-            if ($dariTanggal) {
-                $activityQuery->whereDate('waktu_aktivitas', '>=', $dariTanggal);
-            }
-            if ($sampaiTanggal) {
-                $activityQuery->whereDate('waktu_aktivitas', '<=', $sampaiTanggal);
-            }
+        $aktivitasDilakukan = $activityQuery
+            ->orderBy('waktu_aktivitas', 'desc')
+            ->orderBy('id', 'desc')
+            ->get()
+            ->reject(function (AuditTrail $act) {
+                if ($act->modul === 'data_bibit' && $act->jenis_aktivitas === 'UPDATE') {
+                    $changedKeys = array_keys($act->changed_fields);
+                    return $changedKeys === ['kondisi'];
+                }
+                return false;
+            })
+            ->values();
 
-            $aktivitasDilakukan = $activityQuery
-                ->orderBy('waktu_aktivitas', 'desc')
-                ->orderBy('id', 'desc')
-                ->get();
+        $latestMonitoring = MonitoringBibit::where('bibit_id', $selectedBibit->id)
+            ->latest('tanggal')
+            ->latest('id')
+            ->first();
 
-            // 3. Grafik Pertumbuhan & Laju Pertumbuhan dari Audit Trail
-            $chartData = AuditTrailService::buildGrowthChartFromAuditTrail(
-                $bibit->id,
-                $dariTanggal,
-                $sampaiTanggal
-            );
-
-            $latestMonitoring = MonitoringBibit::where('bibit_id', $bibit->id)
-                ->latest('tanggal')
-                ->latest('id')
-                ->first();
-
-            $latestOkulasi = HasilOkulasi::where('bibit_id', $bibit->id)
-                ->latest('tanggal_okulasi')
-                ->latest('id')
-                ->first();
-
-            return [
-                'bibit'                => $bibit,
-                'timelinePerkembangan' => $growthLogs,
-                'aktivitasDilakukan'   => $aktivitasDilakukan,
-                'chartData'            => $chartData,
-                'latestMonitoring'     => $latestMonitoring,
-                'latestOkulasi'        => $latestOkulasi,
-            ];
-        });
+        $latestOkulasi = HasilOkulasi::where('bibit_id', $selectedBibit->id)
+            ->latest('tanggal_okulasi')
+            ->latest('id')
+            ->first();
 
         return view('pmb.pmb_riwayat.index', [
-            'menuItems'       => $this->menuItems(),
-            'bibitList'       => $bibitList,
-            'selectedBibitId' => $selectedBibitId,
-            'paginatedBibit'  => $paginatedBibit,
-            'bibitItems'      => $bibitItems,
-            'dariTanggal'     => $dariTanggal,
-            'sampaiTanggal'   => $sampaiTanggal,
+            'menuItems'            => $this->menuItems(),
+            'bibitList'            => $bibitList,
+            'selectedBibit'        => $selectedBibit,
+            'chartData'            => $chartData,
+            'timelinePerkembangan' => $timelinePerkembangan,
+            'aktivitasDilakukan'   => $aktivitasDilakukan,
+            'latestMonitoring'     => $latestMonitoring,
+            'latestOkulasi'        => $latestOkulasi,
+            'dariTanggal'          => $dariTanggal,
+            'sampaiTanggal'        => $sampaiTanggal,
+            'search'               => $request->search,
         ]);
     }
 }

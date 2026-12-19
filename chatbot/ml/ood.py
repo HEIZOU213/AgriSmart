@@ -150,6 +150,7 @@ class ChatbotModel:
         if USES_SIM[self.method] and sim[0] < self.tau_s:
             reasons.append(f"kemiripan {sim[0]:.3f} < {self.tau_s:.2f}")
         return {"input": text, "prapemrosesan": cleaned,
+                "teks_koreksi": self.pipe.named_steps["prep"].koreksi_teks(text),
                 "intent": str(pred[0]) if ok[0] else None,
                 "confidence": round(float(pmax[0]), 4), "similarity": round(float(sim[0]), 4),
                 "fallback": not bool(ok[0]), "alasan": "; ".join(reasons),

@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Process;
 class ChatbotPelatihanService
 {
     private const OOD = 'out_of_domain';
+
     private const BERKAS_MODEL = ['threshold.json', 'metadata.json', 'chatbot_model.joblib'];   // joblib terakhir: Flask memantau berkas ini
 
     /** Pelatihan yang tertahan lebih lama dari ini dianggap macet (worker mati) dan tidak lagi memblokir tombol. */
@@ -129,6 +130,7 @@ class ChatbotPelatihanService
         foreach ($q->cursor() as $r) {
             if (isset($tetap[$r->teks_hash])) {
                 $dilewati++;
+
                 continue;
             }
             $baris = [$r->teks_pertanyaan, $r->intent->nama_intent, $r->sumber_modul, $r->status_validasi];

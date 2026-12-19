@@ -32,7 +32,7 @@
                 </div>
                 <div>
                     <span class="text-xs text-slate-400 font-bold uppercase block">Target Record / Kode Bibit</span>
-                    <span class="font-mono font-bold text-emerald-700">{{ $auditTrail->kode_bibit ?? '-' }}</span>
+                    <span class="font-mono font-bold text-green-700">{{ $auditTrail->kode_bibit ?? '-' }}</span>
                     @if($auditTrail->id_record)
                         <span class="text-xs text-slate-500">(ID Record: #{{ $auditTrail->id_record }})</span>
                     @endif
@@ -70,16 +70,16 @@
                 @endif
             </div>
 
-            <div class="bg-white rounded-2xl border border-emerald-100 shadow-sm p-6">
+            <div class="bg-white rounded-2xl border border-green-200 shadow-sm p-6">
                 <div class="flex items-center justify-between mb-3">
-                    <h3 class="text-sm font-bold text-emerald-700 uppercase tracking-wider">Data Baru (After)</h3>
+                    <h3 class="text-sm font-bold text-green-700 uppercase tracking-wider">Data Baru (After)</h3>
                     <span class="text-[11px] text-slate-400">Kondisi sesudah aksi</span>
                 </div>
                 @if(is_array($auditTrail->data_baru) && !empty($auditTrail->data_baru))
                     <div class="divide-y divide-slate-100 text-xs">
                         @foreach($auditTrail->data_baru as $key => $val)
                             @php $isChanged = array_key_exists($key, $auditTrail->changed_fields); @endphp
-                            <div class="py-2 flex justify-between gap-4 {{ $isChanged && $auditTrail->jenis_aktivitas === 'UPDATE' ? 'bg-emerald-50/70 px-2 rounded' : '' }}">
+                            <div class="py-2 flex justify-between gap-4 {{ $isChanged && $auditTrail->jenis_aktivitas === 'UPDATE' ? 'bg-green-50 px-2 rounded' : '' }}">
                                 <span class="font-semibold text-slate-500">{{ $key }}</span>
                                 <span class="font-mono text-slate-800 text-right break-all">{{ is_array($val) ? json_encode($val) : ($val ?? 'NULL') }}</span>
                             </div>

@@ -12,6 +12,7 @@
                 <label class="block text-sm font-semibold mb-1" for="jawaban">Jawaban</label>
                 <textarea id="jawaban" name="jawaban" rows="16" required minlength="5" maxlength="12000" class="w-full rounded-lg border-slate-300">{{ old('jawaban', $kb->jawaban ?? '') }}</textarea>
                 <p class="text-xs text-slate-500 mt-1">Opsional, agar jawaban sesuai pertanyaan: tulis <code>[umum]</code> lalu teks umum, kemudian bagian khusus diawali baris <code>[kata: jarak tanam, jarak antar]</code>. Bagian yang kata kuncinya muncul pada pertanyaan pengguna akan ditampilkan; tanpa penanda, seluruh teks ditampilkan.</p>
+                <p class="text-xs text-slate-500 mt-1">Agar mudah dibaca di chatbot, tulis dengan kalimat pendek dan santai. Format yang didukung: <code>- poin</code>, <code>1. langkah</code>, <code>## Subjudul</code>, dan <code>**tebal**</code>.</p>
                 @error('jawaban')<p class="text-sm text-red-600 mt-1">{{ $message }}</p>@enderror
             </div>
             <div>

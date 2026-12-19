@@ -107,31 +107,7 @@ class AuthCustomController extends Controller
         $remember = $request->has('remember'); // Ambil status checkbox "Ingat Saya"
 
         if (Auth::attempt($credentials, $remember)) {
-            
-            // --- 🛡️ SATPAM (LOGIKA KEAMANAN TAMBAHAN) ---
-            
-            // Cek Role User yang baru saja login
             $user = Auth::user();
-
-            // Jika ternyata dia adalah ADMIN
-            if ($user->role === 'admin') {
-                AuditTrailService::logFailedLogin((string) $request->email, $user, 'Admin mencoba login melalui jalur umum', $request);
-                
-                // TENDANG KELUAR (Logout Paksa)
-                Auth::logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
-
-                // Kembalikan ke form login dengan pesan error
-                return back()->withErrors([
-                    'email' => 'Akun Admin DILARANG masuk lewat sini! Gunakan jalur khusus.',
-                ])->withInput(); // Biar emailnya tidak hilang
-            }
-
-            // --- 🛡️ AKHIR LOGIKA SATPAM ---
-
-
-            // 3. Jika bukan Admin (Berarti Pekebun/Konsumen), izinkan lanjut
             $request->session()->regenerate();
             AuditTrailService::logLogin($user, 'web', $request);
             return redirect()->intended('/dashboard');

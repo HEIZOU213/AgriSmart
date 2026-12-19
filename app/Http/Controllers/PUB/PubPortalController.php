@@ -13,12 +13,12 @@ class PubPortalController extends Controller
         $portals = [
             [
                 'key'         => 'pembibitan',
-                'icon'        => '<svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>',
+                'icon'        => '<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 21V10m0 0c0-3.5 2.5-6 6-6-.5 3.5-2.5 6-6 6zm0 3c0-3-2.2-5-5.5-5 .4 3 2.3 5 5.5 5z"></path></svg>',
                 'name'        => 'Pembibitan',
                 'description' => 'Manajemen data bibit, penyemaian, pengadaan, dan pencatatan monitoring secara terstruktur.',
                 'route'       => route('portal.pembibitan.dashboard'),
                 'active'      => true,
-                'color'       => 'emerald',
+                'color'       => 'green',
             ],
             [
                 'key'         => 'pertumbuhan',

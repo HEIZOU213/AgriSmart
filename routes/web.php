@@ -45,7 +45,6 @@ use App\Http\Middleware\UserActivity;
 
 // ADM
 use App\Http\Controllers\ADM\AdmAuditTrailController as AdminAuditTrailController;
-use App\Http\Controllers\ADM\AdmAuthController as AdminAuthController;
 use App\Http\Controllers\ADM\AdmController as AdminController;
 use App\Http\Controllers\ADM\AdmDashboardController as AdminDashboard;
 use App\Http\Controllers\ADM\AdmEdukasiController as AdminKontenEdukasi;
@@ -251,10 +250,6 @@ Route::middleware('guest')->group(function () {
     Route::get('/reset-password', [AuthForgotPasswordController::class, 'showResetForm'])->name('password.reset');
     Route::post('/reset-password', [AuthForgotPasswordController::class, 'resetPassword'])->name('password.reset.update');
     // ---------------------------------------
-
-    // Admin Login
-    Route::get('/master-control/masuk', [AdminAuthController::class, 'showLoginForm'])->name('admin.login');
-    Route::post('/master-control/masuk', [AdminAuthController::class, 'login'])->name('admin.login.submit')->middleware('throttle:auth');
 });
 
 /*
@@ -303,6 +298,12 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/profile', [CustomAuthController::class, 'showProfile'])->name('profile.edit');
     Route::patch('/profile/info', [CustomAuthController::class, 'updateProfile'])->name('profile.update');
     Route::put('/profile/password', [CustomAuthController::class, 'updatePassword'])->name('password.update');
+
+    // Notifikasi (Admin & Petani/Pekebun)
+    Route::get('/notifikasi', [\App\Http\Controllers\NotifikasiWebController::class, 'index'])->name('notifikasi.index');
+    Route::get('/notifikasi/json', [\App\Http\Controllers\NotifikasiWebController::class, 'feed'])->name('notifikasi.json');
+    Route::post('/notifikasi/{notifikasi}/read', [\App\Http\Controllers\NotifikasiWebController::class, 'markRead'])->name('notifikasi.read');
+    Route::post('/notifikasi/read-all', [\App\Http\Controllers\NotifikasiWebController::class, 'markAllRead'])->name('notifikasi.read-all');
 
     // ====================================================
     // MARKET CHAT ROUTES (UPDATED)

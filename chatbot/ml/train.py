@@ -12,7 +12,8 @@ Masukan (folder data/), kolom: teks_pertanyaan, intent, sumber_modul, status_val
   Opsional:
     ood_latih.csv           contoh out-of-domain untuk melatih kelas ke-11 (varian V2/V3)
     uji_akhir_v2.csv        uji yang belum dipakai memilih apa pun (sudah pernah dilihat saat pengembangan tahap 2)
-    uji_akhir_v3.csv        uji ditulis tangan, TIDAK pernah dipakai melatih/memilih/menyetel (angka utama bila ada)
+    uji_akhir_v3.csv        uji ditulis tangan; satu kegagalannya mendorong penambahan data latih (tidak sepenuhnya independen)
+    uji_akhir_v4.csv        uji ditulis SEBELUM pelatihan ulang dan dibekukan (sha256), dievaluasi satu kali (angka utama bila ada)
 
 Keluaran:
     results/   tabel metrik, confusion matrix, threshold, report.md (bahan Bab 4)
@@ -37,7 +38,7 @@ from sklearn.base import clone
 from sklearn.metrics import (accuracy_score, classification_report,
                              confusion_matrix, f1_score,
                              precision_recall_fscore_support)
-from sklearn.model_selection import StratifiedKFold
+from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
 
 from ood import (METHODS, OOD, SEED, USES_OOD_CLASS, USES_SIM, ChatbotModel, build_pipeline, decide,
                  features, metrics, reference_matrix, select)
@@ -121,7 +122,7 @@ def main():
     plots = not args.no_plots
 
     required = {"latih": "dataset_latih.csv", "validasi": "validasi_threshold.csv", "uji_v1": "uji_akhir.csv"}
-    optional = {"ood_latih": "ood_latih.csv", "uji_v2": "uji_akhir_v2.csv", "uji_v3": "uji_akhir_v3.csv"}
+    optional = {"ood_latih": "ood_latih.csv", "uji_v2": "uji_akhir_v2.csv", "uji_v3": "uji_akhir_v3.csv", "uji_v4": "uji_akhir_v4.csv"}
     files = {k: data_dir / v for k, v in required.items()}
     for p in files.values():
         if not p.exists():
@@ -129,8 +130,8 @@ def main():
     files.update({k: data_dir / v for k, v in optional.items() if (data_dir / v).exists()})
     D = {k: pd.read_csv(p) for k, p in files.items()}
     train, val = D["latih"], D["validasi"]
-    tests = {k: D[k] for k in ("uji_v1", "uji_v2", "uji_v3") if k in D}   # urutan: v1, v2, v3 (terakhir = angka utama)
-    primary = [k for k in ("uji_v3", "uji_v2", "uji_v1") if k in tests][0]
+    tests = {k: D[k] for k in ("uji_v1", "uji_v2", "uji_v3", "uji_v4") if k in D}   # urutan: v1 sampai v4 (terakhir = angka utama)
+    primary = [k for k in ("uji_v4", "uji_v3", "uji_v2", "uji_v1") if k in tests][0]
     has_ood_train = "ood_latih" in D
     methods = list(METHODS) if has_ood_train else [m for m in METHODS if not USES_OOD_CLASS[m]]
 
@@ -161,9 +162,20 @@ def main():
     base = build_pipeline(args.stopwords, not args.no_slang)
 
     # ================== 1. Stratified 5-Fold CV (intent in-domain) ==================
-    skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
+    # Bila data latih punya kolom `kelompok` (variasi pertanyaan dari topik yang sama), lipatan dibuat per kelompok
+    # supaya parafrasa satu topik tidak tersebar ke lipatan latih dan lipatan uji (Stratified Group K-Fold).
+    grouped = "kelompok" in train.columns and train["kelompok"].fillna("").ne("").any()
+    if grouped:
+        groups = train["kelompok"].fillna("").to_numpy()
+        groups = np.where(groups == "", np.arange(len(groups)).astype(str), groups)   # tanpa kelompok -> satu baris satu kelompok
+        skf = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=SEED)
+        splits = skf.split(X, y, groups)
+        print("  validasi silang: Stratified Group 5-Fold (per kelompok topik)")
+    else:
+        skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
+        splits = skf.split(X, y)
     rows, cv_true, cv_pred, cv_text = [], [], [], []
-    for k, (tr, va) in enumerate(skf.split(X, y), 1):
+    for k, (tr, va) in enumerate(splits, 1):
         t0 = time.time()
         pipe = clone(base).fit(X[tr], y[tr])          # TF-IDF hanya di-fit pada data latih fold
         pred = pipe.predict(X[va])
@@ -292,7 +304,8 @@ def main():
         "numpy": np.__version__, "pandas": pd.__version__,
         "konfigurasi": {"tfidf": {"ngram_range": [1, 2], "sublinear_tf": True},
                         "svm": {"kernel": "linear", "C": 1.0, "probability": True, "random_state": SEED},
-                        "cv": {"n_splits": 5, "shuffle": True, "random_state": SEED},
+                        "cv": {"n_splits": 5, "shuffle": True, "random_state": SEED,
+                               "metode": "StratifiedGroupKFold" if grouped else "StratifiedKFold"},
                         "stopwords": stop_label, "slang": not args.no_slang,
                         "koreksi_typo": {"kamus_sastrawi": True, "aturan_ketat": True}},
         "ood": {"varian": method, "tau_p": tau_p, "tau_s": tau_s}, "kelas_in_domain": intents,
@@ -318,7 +331,7 @@ Dibuat: {meta['dibuat']} | scikit-learn {sklearn.__version__} | sumber stopword:
 Data: {', '.join(f'{k} {len(d)}' for k, d in D.items())}; {len(intents)} intent.
 PERINGATAN: bila data masih draf buatan AI, angka di sini bukan hasil untuk skripsi. Jalankan ulang dengan data tim.
 
-## 1. Stratified 5-Fold Cross-Validation (data latih, 10 intent)
+## 1. Stratified 5-Fold Cross-Validation (data latih, 10 intent; metode: {'Group (per kelompok topik)' if grouped else 'biasa'})
 {md_table(per_fold.drop(columns='detik'))}
 
 Rata-rata ± std: accuracy {summ.iloc[0].rata_rata:.4f} ± {summ.iloc[0]['std']:.4f}; F1 macro {summ.iloc[3].rata_rata:.4f} ± {summ.iloc[3]['std']:.4f}
@@ -339,7 +352,7 @@ Varian dipakai: **{NAMA_VARIAN[method]}** (tau_p = {tau_p:.2f}, tau_s = {tau_s:.
 
 In-domain vs out-of-domain pada {primary}: penerimaan in-domain {ip['terima_in']:.4f}, penolakan OOD {ip['tolak_ood']:.4f}, F1 {ip['f1_in_vs_ood']:.4f}; akurasi intent pada pertanyaan yang diterima {ip['akurasi_intent_diterima']:.4f}.
 
-Catatan: `uji_v1` dan `uji_v2` sudah pernah dilihat saat pengembangan; `uji_v3` ditulis tangan dan tidak pernah dipakai melatih/memilih/menyetel. Data latih bertemplat membuat validasi silang cenderung optimis; rujuk `uji_v3`.
+Catatan: `uji_v1` dan `uji_v2` sudah pernah dilihat saat pengembangan; `uji_v3` ditulis tangan tetapi satu kegagalannya mendorong penambahan data latih; `uji_v4` ditulis dan dibekukan sebelum pelatihan ulang dan tidak dipakai melatih/memilih/menyetel. Data latih bertemplat membuat validasi silang cenderung optimis; rujuk `uji_v3`.
 
 Berkas pendukung di folder results/: confusion matrix (.csv/.png), daftar salah prediksi, laporan per intent.
 """

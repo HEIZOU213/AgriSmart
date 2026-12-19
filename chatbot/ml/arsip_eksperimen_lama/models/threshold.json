@@ -1,0 +1,6 @@
+{
+  "varian": "V3",
+  "tau_p": 0.3,
+  "tau_s": 0.15,
+  "baseline_v0_threshold": 0.9
+}

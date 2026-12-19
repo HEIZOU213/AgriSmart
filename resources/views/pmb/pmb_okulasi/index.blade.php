@@ -10,15 +10,15 @@
 </div>
 
 @if(session('success'))
-    <div class="mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-sm font-medium">{{ session('success') }}</div>
+    <div class="mb-4 p-3 bg-green-50 border border-green-200 rounded-xl text-green-800 text-sm font-medium">{{ session('success') }}</div>
 @endif
 
-<div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 mb-5 flex flex-col md:flex-row items-center justify-between gap-3">
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-5 flex flex-col md:flex-row items-center justify-between gap-3">
     <div class="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto">
         <a href="{{ route('portal.pembibitan.okulasi.index') }}" class="px-3 py-1.5 rounded-lg text-xs font-bold {{ empty($currentStatus) ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">Semua</a>
-        <a href="{{ route('portal.pembibitan.okulasi.index', ['status_okulasi' => 'proses']) }}" class="px-3 py-1.5 rounded-lg text-xs font-bold {{ $currentStatus === 'proses' ? 'bg-yellow-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">Proses</a>
-        <a href="{{ route('portal.pembibitan.okulasi.index', ['status_okulasi' => 'berhasil']) }}" class="px-3 py-1.5 rounded-lg text-xs font-bold {{ $currentStatus === 'berhasil' ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">Berhasil</a>
-        <a href="{{ route('portal.pembibitan.okulasi.index', ['status_okulasi' => 'gagal']) }}" class="px-3 py-1.5 rounded-lg text-xs font-bold {{ $currentStatus === 'gagal' ? 'bg-red-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">Gagal</a>
+        <a href="{{ route('portal.pembibitan.okulasi.index', ['status_okulasi' => 'proses']) }}" class="px-3 py-1.5 rounded-lg text-xs font-bold {{ $currentStatus === 'proses' ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">Proses</a>
+        <a href="{{ route('portal.pembibitan.okulasi.index', ['status_okulasi' => 'berhasil']) }}" class="px-3 py-1.5 rounded-lg text-xs font-bold {{ $currentStatus === 'berhasil' ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">Berhasil</a>
+        <a href="{{ route('portal.pembibitan.okulasi.index', ['status_okulasi' => 'gagal']) }}" class="px-3 py-1.5 rounded-lg text-xs font-bold {{ $currentStatus === 'gagal' ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">Gagal</a>
     </div>
     <form method="GET" action="{{ route('portal.pembibitan.okulasi.index') }}" class="w-full md:w-64">
         @if($currentStatus)<input type="hidden" name="status_okulasi" value="{{ $currentStatus }}">@endif
@@ -26,7 +26,7 @@
     </form>
 </div>
 
-<div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
         <table class="w-full text-sm text-left min-w-[780px]">
             <thead class="bg-slate-50 border-b text-slate-600">
@@ -51,14 +51,14 @@
                     <td class="px-5 py-3 text-slate-700">{{ $o->batang_bawah }}</td>
                     <td class="px-5 py-3 text-slate-700 font-medium">{{ $o->batang_atas }}</td>
                     <td class="px-5 py-3 whitespace-nowrap">
-                        @php $oc = ['berhasil'=>'bg-emerald-100 text-emerald-700','proses'=>'bg-yellow-100 text-yellow-700','gagal'=>'bg-red-100 text-red-700'][$o->status_okulasi] ?? 'bg-slate-100 text-slate-600'; @endphp
+                        @php $oc = ['berhasil'=>'bg-green-100 text-green-800','proses'=>'bg-amber-100 text-amber-800','gagal'=>'bg-red-100 text-red-700'][$o->status_okulasi] ?? 'bg-slate-100 text-slate-600'; @endphp
                         <span class="px-2.5 py-1 text-xs font-bold rounded-full {{ $oc }}">{{ ucfirst($o->status_okulasi) }}</span>
                     </td>
                     <td class="px-5 py-3 text-slate-500 max-w-xs truncate">{{ $o->keterangan ?? '-' }}</td>
                     <td class="px-5 py-3 whitespace-nowrap">
                         <div class="flex items-center gap-1.5">
                             @if($o->bibit)
-                            <a href="{{ route('portal.pembibitan.riwayat.index', ['bibit_id' => $o->bibit_id]) }}" class="text-xs px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-lg hover:bg-emerald-100 font-semibold">Riwayat</a>
+                            <a href="{{ route('portal.pembibitan.riwayat.index', ['bibit_id' => $o->bibit_id]) }}" class="text-xs px-2.5 py-1 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 font-semibold">Riwayat</a>
                             @endif
                             <a href="{{ route('portal.pembibitan.okulasi.edit', $o) }}" class="text-xs px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 font-semibold">Edit</a>
                             <form action="{{ route('portal.pembibitan.okulasi.destroy', $o) }}" method="POST" data-confirm="Hapus data okulasi ini?">

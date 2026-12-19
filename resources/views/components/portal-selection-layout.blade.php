@@ -23,7 +23,7 @@
 
     @stack('styles')
 </head>
-<body class="font-sans antialiased bg-green-50 text-slate-800 min-h-screen">
+<body class="font-sans antialiased bg-slate-50 text-slate-800 min-h-screen">
     <x-preloader />
 
     {{-- Navbar tanpa sidebar --}}

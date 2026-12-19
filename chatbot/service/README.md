@@ -66,6 +66,9 @@ Bila widget dan Flask beda domain, isi `CHATBOT_ALLOWED_ORIGIN`.
   dan bagian `[kata: jarak tanam, jarak antar]` (dipilih bila pertanyaan memuat salah satu kata/frasa; kata tunggal boleh berawalan
   di-/me-/ber-/ter-, dst.). Teks tanpa penanda tampil utuh seperti biasa. Admin dapat mengedit format ini di `/admin/chatbot` (maks. 12.000 karakter).
   `ChatbotSeeder` mengisi KB dari `knowledge_id.json` dan memperbarui baris yang masih berisi draf awal lama; baris yang sudah diedit admin tidak ditimpa.
+- **Gaya jawaban dan format tampilan:** jawaban ditulis dengan kalimat pendek dan santai (tetap sopan, memakai "Anda"). Widget memahami format ringan:
+  `- poin`, `1. langkah`, `## Subjudul`, dan `**tebal**` (semua dirender sebagai node teks, bukan HTML, jadi aman dari XSS). Jawaban dari data
+  (`answers.py`) memakai format yang sama: angka penting ditebalkan, rincian dibuat poin. Pesan galat dan penolakan juga dibuat ramah.
 - `identifikasi_gejala` tetap bukan diagnosis: jawabannya informasi umum penyebab gejala dari KB, ditambah catatan bahwa modul hama dan penyakit belum tersedia.
 - Pemetaan intent -> endpoint dibaca dari `chatbot_intent_api_mapping` (`GET /api/chatbot/mapping`), tetapi hanya endpoint yang pemformatnya ada
   di kode (`bibit, pertumbuhan, jadwal, operasional, produk, hama-penyakit`) yang diterima; nilai lain (mis. `../`) diabaikan. Intent baru

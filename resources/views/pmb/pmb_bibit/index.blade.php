@@ -21,63 +21,63 @@
 {{-- 5 Kartu Ringkasan (Sesuai Rancangan Antarmuka Proposal) --}}
 @if(isset($bibitSummary))
 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-5">
-    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
         <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Bibit</p>
         <p class="text-2xl font-extrabold text-slate-900 mt-1">{{ number_format($bibitSummary['total']) }}</p>
         <p class="text-xs text-slate-500 mt-0.5">Semua Bibit</p>
     </div>
-    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
         <p class="text-[11px] font-bold text-green-600 uppercase tracking-wider">Bibit Aktif</p>
         <p class="text-2xl font-extrabold text-green-700 mt-1">{{ number_format($bibitSummary['aktif']) }}</p>
         <p class="text-xs text-slate-500 mt-0.5">Dalam Persemaian</p>
     </div>
-    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
-        <p class="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">Hasil Okulasi</p>
-        <p class="text-2xl font-extrabold text-emerald-700 mt-1">{{ number_format($bibitSummary['hasil_okulasi']) }}</p>
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+        <p class="text-[11px] font-bold text-green-600 uppercase tracking-wider">Hasil Okulasi</p>
+        <p class="text-2xl font-extrabold text-green-700 mt-1">{{ number_format($bibitSummary['hasil_okulasi']) }}</p>
         <p class="text-xs text-slate-500 mt-0.5">Okulasi Berhasil</p>
     </div>
-    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
         <p class="text-[11px] font-bold text-blue-600 uppercase tracking-wider">Bibit Siap Tanam</p>
         <p class="text-2xl font-extrabold text-blue-700 mt-1">{{ number_format($bibitSummary['siap_tanam']) }}</p>
         <p class="text-xs text-slate-500 mt-0.5">Siap Dipindahkan</p>
     </div>
-    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 col-span-2 sm:col-span-1">
-        <p class="text-[11px] font-bold text-red-500 uppercase tracking-wider">Bibit Nonaktif</p>
-        <p class="text-2xl font-extrabold text-red-600 mt-1">{{ number_format($bibitSummary['nonaktif']) }}</p>
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 col-span-2 sm:col-span-1">
+        <p class="text-[11px] font-bold text-red-600 uppercase tracking-wider">Bibit Nonaktif</p>
+        <p class="text-2xl font-extrabold text-red-700 mt-1">{{ number_format($bibitSummary['nonaktif']) }}</p>
         <p class="text-xs text-slate-500 mt-0.5">Mati / Ditanam</p>
     </div>
 </div>
 @endif
 
 {{-- Filter & Search Bar --}}
-<div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 mb-5 flex flex-col md:flex-row items-center justify-between gap-3">
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-5 flex flex-col md:flex-row items-center justify-between gap-3">
     <div class="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-1 md:pb-0">
         <a href="{{ route('portal.pembibitan.bibit.index') }}" 
-           class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors {{ empty($currentStatus) && empty($currentKondisi) ? 'bg-green-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+           class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors {{ empty($currentStatus) && empty($currentKondisi) ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
             Semua
         </a>
         <a href="{{ route('portal.pembibitan.bibit.index', ['status' => 'aktif']) }}" 
-           class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors {{ $currentStatus === 'aktif' ? 'bg-green-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+           class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors {{ $currentStatus === 'aktif' ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
             Aktif
         </a>
         <a href="{{ route('portal.pembibitan.bibit.index', ['status' => 'siap_tanam']) }}" 
-           class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors {{ $currentStatus === 'siap_tanam' ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+           class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors {{ $currentStatus === 'siap_tanam' ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
             Siap Tanam
         </a>
         <a href="{{ route('portal.pembibitan.bibit.index', ['status' => 'perawatan']) }}" 
-           class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors {{ $currentStatus === 'perawatan' ? 'bg-yellow-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+           class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors {{ $currentStatus === 'perawatan' ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
             Perawatan
         </a>
         <a href="{{ route('portal.pembibitan.bibit.index', ['kondisi' => 'kritis']) }}" 
-           class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors {{ $currentKondisi === 'kritis' ? 'bg-red-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+           class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors {{ $currentKondisi === 'kritis' ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
             Kritis
         </a>
         <a href="{{ route('portal.pembibitan.bibit.index', ['status' => 'mati']) }}" 
-           class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors {{ $currentStatus === 'mati' ? 'bg-slate-700 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
+           class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors {{ $currentStatus === 'mati' ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
             Mati
         </a>
         <a href="{{ route('portal.pembibitan.bibit.index', ['status' => 'ditanam']) }}" 
-           class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors {{ $currentStatus === 'ditanam' ? 'bg-emerald-700 text-white shadow-sm' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' }}">
+           class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-colors {{ $currentStatus === 'ditanam' ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200' }}">
             Sudah Ditanam
         </a>
     </div>
@@ -93,14 +93,14 @@
     </form>
 </div>
 
-<div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
     <div class="overflow-x-auto">
         <table class="w-full text-sm min-w-[900px]">
             <thead class="bg-slate-50 border-b text-slate-600">
                 <tr>
                     <th class="text-left px-5 py-3 font-semibold whitespace-nowrap">Kode Bibit</th>
                     <th class="text-left px-5 py-3 font-semibold whitespace-nowrap">Varietas</th>
-                    <th class="text-left px-5 py-3 font-semibold whitespace-nowrap">Tanggal Tanam</th>
+                    <th class="text-left px-5 py-3 font-semibold whitespace-nowrap">Tanggal Semai</th>
                     <th class="text-left px-5 py-3 font-semibold whitespace-nowrap">Status</th>
                     <th class="text-left px-5 py-3 font-semibold whitespace-nowrap">Kondisi Terakhir</th>
                     <th class="text-left px-5 py-3 font-semibold whitespace-nowrap">Tinggi Bibit</th>
@@ -112,8 +112,8 @@
             @forelse($bibit as $b)
             @php
                 $lm = $b->latestMonitoring;
-                $sc = ['aktif'=>'bg-green-100 text-green-700','perawatan'=>'bg-yellow-100 text-yellow-700','siap_tanam'=>'bg-blue-100 text-blue-700','mati'=>'bg-red-100 text-red-700','ditanam'=>'bg-emerald-100 text-emerald-800'][$b->status] ?? 'bg-slate-100 text-slate-600';
-                $cc = ['sehat'=>'bg-green-100 text-green-700','kurang_sehat'=>'bg-yellow-100 text-yellow-700','kritis'=>'bg-red-100 text-red-700'][$b->kondisi] ?? 'bg-slate-100 text-slate-600';
+                $sc = ['aktif'=>'bg-green-100 text-green-800','perawatan'=>'bg-amber-100 text-amber-800','siap_tanam'=>'bg-blue-100 text-blue-800','mati'=>'bg-red-100 text-red-700','ditanam'=>'bg-green-100 text-green-800'][$b->status] ?? 'bg-slate-100 text-slate-600';
+                $cc = ['sehat'=>'bg-green-100 text-green-800','kurang_sehat'=>'bg-amber-100 text-amber-800','kritis'=>'bg-red-100 text-red-700'][$b->kondisi] ?? 'bg-slate-100 text-slate-600';
             @endphp
             <tr class="hover:bg-slate-50 transition-colors">
                 <td class="px-5 py-3 font-mono font-bold text-slate-700 whitespace-nowrap">
@@ -150,18 +150,18 @@
                 </td>
                 <td class="px-5 py-3 whitespace-nowrap">
                     <div class="flex items-center gap-1.5">
-                        <a href="{{ route('portal.pembibitan.riwayat.index', ['bibit_id' => $b->id]) }}" class="text-xs px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-lg hover:bg-emerald-100 font-semibold" title="Lihat Riwayat & Grafik">Riwayat</a>
+                        <a href="{{ route('portal.pembibitan.riwayat.index', ['bibit_id' => $b->id]) }}" class="text-xs px-2.5 py-1 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 font-semibold" title="Lihat Riwayat & Grafik">Riwayat</a>
                         @if($b->status === 'siap_tanam' && $b->jumlah > 0)
-                        <a href="{{ route('portal.pembibitan.bibit.tanam.create', $b) }}" class="text-xs px-2.5 py-1 bg-green-600 text-white rounded-lg hover:bg-green-700 font-bold shadow-sm">Tanam</a>
+                        <a href="{{ route('portal.pembibitan.bibit.tanam.create', $b) }}" class="text-xs px-2.5 py-1 bg-green-600 text-white rounded-lg hover:bg-green-700 font-bold">Tanam</a>
                         @endif
                         @if($b->status === 'ditanam')
-                        <a href="{{ route('portal.pertumbuhan.pohon.index', ['search' => $b->nama_varietas]) }}" class="text-xs px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-lg hover:bg-emerald-100 font-semibold">Lihat Pohon &rarr;</a>
+                        <a href="{{ route('portal.pertumbuhan.pohon.index', ['search' => $b->nama_varietas]) }}" class="text-xs px-2.5 py-1 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 font-semibold">Lihat Pohon &rarr;</a>
                         @endif
                         @if(!in_array($b->status, ['mati', 'ditanam']))
                             @if($lm)
-                                <a href="{{ route('portal.pembibitan.monitoring.edit', $lm) }}" class="text-xs px-2.5 py-1 bg-teal-50 text-teal-700 rounded-lg hover:bg-teal-100 font-semibold">Update Kondisi</a>
+                                <a href="{{ route('portal.pembibitan.monitoring.edit', $lm) }}" class="text-xs px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200 font-semibold">Update Kondisi</a>
                             @else
-                                <a href="{{ route('portal.pembibitan.monitoring.create', ['bibit_id' => $b->id]) }}" class="text-xs px-2.5 py-1 bg-teal-50 text-teal-700 rounded-lg hover:bg-teal-100 font-semibold">Catat Kondisi</a>
+                                <a href="{{ route('portal.pembibitan.monitoring.create', ['bibit_id' => $b->id]) }}" class="text-xs px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg hover:bg-slate-200 font-semibold">Catat Kondisi</a>
                             @endif
                         @endif
                         <a href="{{ route('portal.pembibitan.bibit.edit', $b) }}" class="text-xs px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 font-semibold">Edit</a>

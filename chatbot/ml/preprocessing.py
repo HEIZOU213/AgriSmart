@@ -254,6 +254,17 @@ class TextPreprocessor(BaseEstimator, TransformerMixin):
         self.cand_ = frozenset(self.vocab_ | self.lex_)
         return self
 
+    def koreksi_teks(self, text):
+        """Kalimat dengan salah ketik dikoreksi, tanpa membuang stopword dan tanpa stemming.
+
+        Dipakai layanan untuk mengambil parameter (slot) dari kalimat, agar kata kunci yang salah ketik
+        (mis. "tnam" pada "siap tnam") tetap terbaca. Hanya kata yang dikoreksi yang berubah."""
+        toks = self._tokens(text)
+        if self.use_typo_correction:
+            konteks = [t for t in toks if t in self.vocab_ and t not in self.stopwords_]
+            toks = [self._correct(t, konteks) for t in toks]
+        return " ".join(toks)
+
     def transform(self, X):
         out = []
         for text in X:
