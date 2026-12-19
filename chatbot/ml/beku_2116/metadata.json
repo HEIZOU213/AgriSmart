@@ -1,0 +1,7 @@
+{
+  "n_latih": 2116,
+  "n_ood": 1124,
+  "n_validasi": 309,
+  "uji_akhir": false,
+  "scikit_learn": "1.8.0"
+}
