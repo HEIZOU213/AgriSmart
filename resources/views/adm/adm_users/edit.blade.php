@@ -91,6 +91,53 @@
                         @enderror
                     </div>
 
+                    {{-- Kontak, Lokasi Kebun & Rekening Pembayaran (Khusus Pekebun / Opsional) --}}
+                    <div class="pt-4 border-t border-slate-100 space-y-4">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-800">Kontak &amp; Rekening Pembayaran (Khusus Akun Pekebun / Petani)</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Data ini tersinkronisasi otomatis ke halaman checkout pembeli di aplikasi mobile.</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="no_telepon" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">No. Telepon / WhatsApp</label>
+                                <input type="text" id="no_telepon" name="no_telepon" value="{{ old('no_telepon', $user->no_telepon) }}" placeholder="contoh: 081234567890"
+                                       class="block w-full rounded-xl border border-slate-200 focus:border-green-500 focus:ring-2 focus:ring-green-100 transition">
+                            </div>
+                            <div>
+                                <label for="alamat" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Alamat / Lokasi Kebun</label>
+                                <input type="text" id="alamat" name="alamat" value="{{ old('alamat', $user->alamat) }}" placeholder="contoh: Desa Selat Baru, Kec. Bantan, Bengkalis"
+                                       class="block w-full rounded-xl border border-slate-200 focus:border-green-500 focus:ring-2 focus:ring-green-100 transition">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="nama_bank" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Nama Bank</label>
+                                <input type="text" id="nama_bank" name="nama_bank" value="{{ old('nama_bank', $user->nama_bank) }}" placeholder="contoh: BRI / BCA / BNI / Mandiri"
+                                       class="block w-full rounded-xl border border-slate-200 focus:border-green-500 focus:ring-2 focus:ring-green-100 transition">
+                            </div>
+                            <div>
+                                <label for="no_rekening" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Nomor Rekening Bank</label>
+                                <input type="text" id="no_rekening" name="no_rekening" value="{{ old('no_rekening', $user->no_rekening) }}" placeholder="contoh: 1234567890"
+                                       class="block w-full rounded-xl border border-slate-200 focus:border-green-500 focus:ring-2 focus:ring-green-100 transition">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="atas_nama_rekening" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Atas Nama Rekening</label>
+                                <input type="text" id="atas_nama_rekening" name="atas_nama_rekening" value="{{ old('atas_nama_rekening', $user->atas_nama_rekening) }}" placeholder="contoh: Syahri"
+                                       class="block w-full rounded-xl border border-slate-200 focus:border-green-500 focus:ring-2 focus:ring-green-100 transition">
+                            </div>
+                            <div>
+                                <label for="no_dana" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Nomor Akun DANA</label>
+                                <input type="text" id="no_dana" name="no_dana" value="{{ old('no_dana', $user->no_dana) }}" placeholder="contoh: 081234567890"
+                                       class="block w-full rounded-xl border border-slate-200 focus:border-green-500 focus:ring-2 focus:ring-green-100 transition">
+                            </div>
+                        </div>
+                    </div>
+
                     {{-- Tombol Simpan --}}
                     <div class="flex justify-end pt-4 border-t border-slate-100 mt-6">
                         <button type="submit" 

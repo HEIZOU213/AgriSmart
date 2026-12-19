@@ -162,7 +162,10 @@ class MkpCartController extends Controller
 
     public function apiIndex()
     {
-        $carts = Keranjang::with(['produk.user', 'produk.kategoriProduk'])
+        $carts = Keranjang::with([
+            'produk.user:id,name,foto_profil,alamat,no_telepon,nama_bank,no_rekening,atas_nama_rekening,no_dana',
+            'produk.kategoriProduk',
+        ])
             ->where('user_id', Auth::id())
             ->get();
 

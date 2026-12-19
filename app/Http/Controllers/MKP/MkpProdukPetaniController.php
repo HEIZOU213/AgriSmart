@@ -116,6 +116,12 @@ class MkpProdukPetaniController extends Controller
 
         $kategori = KategoriProduk::find($request->kategori_produk_id);
         $satuan = $request->input('satuan') ?: ($kategori?->satuan_default ?? 'pcs');
+        if (strtolower(trim((string) $satuan)) === 'pcs' &&
+            (in_array((int) $request->kategori_produk_id, [1, 6], true) ||
+             in_array(strtolower((string) ($kategori?->slug ?? '')), ['buah-durian', 'durian-segar'], true) ||
+             $request->input('tipe_produk') === 'booking_panen')) {
+            $satuan = 'kg';
+        }
 
         // 3. Buat dan simpan data
         $produk = new Produk();
@@ -196,6 +202,12 @@ class MkpProdukPetaniController extends Controller
         // 4. Update data produk
         $kategori = KategoriProduk::find($request->kategori_produk_id);
         $satuan = $request->input('satuan') ?: ($produk->satuan ?: ($kategori?->satuan_default ?? 'pcs'));
+        if (strtolower(trim((string) $satuan)) === 'pcs' &&
+            (in_array((int) $request->kategori_produk_id, [1, 6], true) ||
+             in_array(strtolower((string) ($kategori?->slug ?? '')), ['buah-durian', 'durian-segar'], true) ||
+             $request->input('tipe_produk', $produk->tipe_produk) === 'booking_panen')) {
+            $satuan = 'kg';
+        }
 
         $oldStok = (int) $produk->stok;
         $produk->kategori_produk_id = $request->kategori_produk_id;
@@ -253,16 +265,18 @@ class MkpProdukPetaniController extends Controller
         $user = $request->user();
 
         // Ambil produk dimana user_id sesuai dengan user yang login
-        $produk = Produk::where('user_id', $user->id)
+        $produk = Produk::with('kategoriProduk')
+                        ->where('user_id', $user->id)
                         ->orderBy('created_at', 'desc')
                         ->get();
 
-        // Modifikasi data foto agar URL-nya lengkap (untuk Flutter)
+        // Modifikasi data foto agar URL-nya lengkap dan normalkan satuan (untuk Flutter)
         $produk->transform(function ($item) {
             if ($item->foto_produk && !str_starts_with($item->foto_produk, 'http')) {
                 // Pastikan URL gambar lengkap
                 $item->foto_produk = url('storage/' . $item->foto_produk);
             }
+            $item->satuan = $item->getSatuanDisplayAttribute();
             return $item;
         });
 
@@ -356,6 +370,13 @@ class MkpProdukPetaniController extends Controller
                 if (empty($data['satuan'])) {
                     $kategori = KategoriProduk::find($data['kategori_produk_id'] ?? null);
                     $data['satuan'] = $kategori?->satuan_default ?? 'pcs';
+                }
+                $catObj = KategoriProduk::find($data['kategori_produk_id'] ?? null);
+                if (strtolower(trim((string) ($data['satuan'] ?? ''))) === 'pcs' &&
+                    (in_array((int) ($data['kategori_produk_id'] ?? 0), [1, 6], true) ||
+                     in_array(strtolower((string) ($catObj?->slug ?? '')), ['buah-durian', 'durian-segar'], true) ||
+                     ($data['tipe_produk'] ?? 'ready_stock') === 'booking_panen')) {
+                    $data['satuan'] = 'kg';
                 }
             }
 
@@ -454,6 +475,10 @@ class MkpProdukPetaniController extends Controller
             }
             if ($request->has('satuan') && Schema::hasColumn('produk', 'satuan')) {
                 $produk->satuan = $request->satuan;
+            }
+            $produk->load('kategoriProduk');
+            if (Schema::hasColumn('produk', 'satuan')) {
+                $produk->satuan = $produk->getSatuanDisplayAttribute();
             }
 
             // Cek Apakah Ada Gambar Baru?
@@ -578,6 +603,11 @@ class MkpProdukPetaniController extends Controller
             $produk->stok = $oldStok - $qty;
         }
 
+        $produk->loadMissing('kategoriProduk');
+        $normalizedUnit = $produk->getSatuanDisplayAttribute();
+        if (strtolower((string) $produk->satuan) !== strtolower($normalizedUnit)) {
+            $produk->satuan = $normalizedUnit;
+        }
         $produk->save();
         $newStok = (int) $produk->stok;
 
@@ -590,6 +620,10 @@ class MkpProdukPetaniController extends Controller
             $newStok,
             $notes !== '' ? $notes : ($request->type === 'in' ? 'Restok panen kebun' : 'Penjualan kebun langsung')
         );
+        if ($mutasi) {
+            $mutasi->load('produk.kategoriProduk');
+            $mutasi->satuan = MutasiStok::resolveHistorySatuan($mutasi);
+        }
 
         return response()->json([
             'success' => true,
@@ -611,12 +645,19 @@ class MkpProdukPetaniController extends Controller
 
         MutasiStok::ensureTableExists();
 
-        $query = MutasiStok::with('produk')->orderByDesc('id');
+        $query = MutasiStok::with('produk.kategoriProduk')->orderByDesc('id');
         if ($user->role !== 'admin') {
             $query->where('user_id', $user->id);
         }
 
         $histories = $query->limit(200)->get();
+        $histories->transform(function ($item) {
+            $item->satuan = MutasiStok::resolveHistorySatuan($item);
+            if ($item->produk) {
+                $item->produk->satuan = $item->produk->getSatuanDisplayAttribute();
+            }
+            return $item;
+        });
 
         return response()->json([
             'success' => true,

@@ -62,6 +62,12 @@ class AdmUserController extends Controller
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8',
             'role' => 'required|in:admin,pekebun,user',
+            'no_telepon' => 'nullable|string|max:20',
+            'alamat' => 'nullable|string|max:500',
+            'nama_bank' => 'nullable|string|max:80',
+            'no_rekening' => 'nullable|string|max:50',
+            'atas_nama_rekening' => 'nullable|string|max:120',
+            'no_dana' => 'nullable|string|max:25',
         ]);
 
         $user = User::create([
@@ -70,6 +76,12 @@ class AdmUserController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'role' => $request->role,
+            'no_telepon' => $request->filled('no_telepon') ? trim((string) $request->no_telepon) : null,
+            'alamat' => $request->filled('alamat') ? trim((string) $request->alamat) : null,
+            'nama_bank' => $request->filled('nama_bank') ? trim((string) $request->nama_bank) : null,
+            'no_rekening' => $request->filled('no_rekening') ? trim((string) $request->no_rekening) : null,
+            'atas_nama_rekening' => $request->filled('atas_nama_rekening') ? trim((string) $request->atas_nama_rekening) : null,
+            'no_dana' => $request->filled('no_dana') ? trim((string) $request->no_dana) : null,
         ]);
 
         AuditTrailService::log(
@@ -114,6 +126,12 @@ class AdmUserController extends Controller
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'password' => 'nullable|string|min:8',
             'role' => 'required|in:admin,pekebun,user',
+            'no_telepon' => 'nullable|string|max:20',
+            'alamat' => 'nullable|string|max:500',
+            'nama_bank' => 'nullable|string|max:80',
+            'no_rekening' => 'nullable|string|max:50',
+            'atas_nama_rekening' => 'nullable|string|max:120',
+            'no_dana' => 'nullable|string|max:25',
         ]);
 
         $oldData = ['name' => $user->name, 'username' => $user->username, 'email' => $user->email, 'role' => $user->role];
@@ -122,6 +140,12 @@ class AdmUserController extends Controller
         $user->username = $request->filled('username') ? $request->username : null;
         $user->email = $request->email;
         $user->role = $request->role;
+        $user->no_telepon = $request->filled('no_telepon') ? trim((string) $request->no_telepon) : null;
+        $user->alamat = $request->filled('alamat') ? trim((string) $request->alamat) : null;
+        $user->nama_bank = $request->filled('nama_bank') ? trim((string) $request->nama_bank) : null;
+        $user->no_rekening = $request->filled('no_rekening') ? trim((string) $request->no_rekening) : null;
+        $user->atas_nama_rekening = $request->filled('atas_nama_rekening') ? trim((string) $request->atas_nama_rekening) : null;
+        $user->no_dana = $request->filled('no_dana') ? trim((string) $request->no_dana) : null;
         
         if ($request->filled('password')) {
             $user->password = Hash::make($request->password);

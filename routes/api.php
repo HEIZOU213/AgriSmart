@@ -43,7 +43,7 @@ use App\Http\Middleware\UserActivity; // <--- TAMBAHKAN INI
 // 1. PUBLIC ROUTES (TIDAK BUTUH LOGIN)
 // ====================================================
 
-Route::post('/login/google', [App\Http\Controllers\Api\AuthController::class, 'loginByGoogle'])->middleware('throttle:10,1');
+Route::post('/login/google', [App\Http\Controllers\Api\AuthController::class, 'loginByGoogle'])->middleware('throttle:auth');
 Route::post('/auth/google/exchange-code', [App\Http\Controllers\Api\AuthController::class, 'exchangeGoogleMobileCode'])->middleware('throttle:10,1');
 
 // Payment Gateway Callback (Midtrans)
@@ -53,7 +53,7 @@ Route::post('midtrans-callback', [CheckoutController::class, 'callback']);
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 Route::post('/register/verify-otp', [AuthController::class, 'verifyRegisterOtp'])->middleware('throttle:10,1');
 Route::post('/register/resend-otp', [AuthController::class, 'resendRegisterOtp'])->middleware('throttle:10,1');
-Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:auth');
 
 // --- RUTE IOT UNTUK ESP32 (AUTENTIKASI SECRET PERANGKAT) ---
 Route::post('/iot/receive', [IotController::class, 'receiveData'])->middleware('throttle:60,1');
@@ -67,7 +67,7 @@ Route::get('/edukasi', [EdukasiController::class, 'apiIndex']);     // List Eduk
 Route::get('/edukasi/{slug}', [EdukasiController::class, 'apiShow']); // Detail Edukasi
 
 // Kontak Kami
-Route::post('/kontak', [KontakController::class, 'apiStore'])->middleware('throttle:10,1'); // Kirim Pesan Kontak
+Route::post('/kontak', [KontakController::class, 'apiStore'])->middleware('throttle:5,1'); // Kirim Pesan Kontak
 
 // Realtime Notifikasi (Bisa diakses Guest / Terautentikasi Sanctum atau Web)
 Route::get('/cek-notifikasi', [ChatController::class, 'checkNotifications']);
@@ -101,6 +101,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/cart/remove/{id}', [CartController::class, 'apiDestroy']);
 
     // --- CHECKOUT & ORDER HISTORY ---
+    Route::get('/checkout/seller-payment/{id}', [ProdukController::class, 'apiPaymentInfo']); // Info Rekening/DANA Penjual untuk Checkout
     Route::post('/checkout', [CheckoutController::class, 'apiProcess']); // Proses Pesanan
     Route::get('/orders', [KonsumenPesananController::class, 'apiIndex']); // List Semua Order User
     Route::get('/orders/{id}', [KonsumenPesananController::class, 'apiShow']); // Detail Order

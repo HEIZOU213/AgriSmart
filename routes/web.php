@@ -89,11 +89,24 @@ Route::get('/layanan/smart-garden/{serial_number}', [IotController::class, 'serv
 
 // Form Kontak
 Route::get('/kontak', [KontakController::class, 'show'])->name('kontak.show');
-Route::post('/kontak', [KontakController::class, 'store'])->middleware('throttle:10,1')->name('kontak.store');
+Route::post('/kontak', [KontakController::class, 'store'])->middleware('throttle:5,1')->name('kontak.store');
 
 // --- AUTHENTICATION (GOOGLE SOCIALITE - WEB & MOBILE HYBRID) ---
-Route::get('/auth/google/redirect', function (Request $request) {
+$resolveGoogleCallbackUrl = function (Request $request): string {
+    $configured = trim((string) config('services.google.redirect'));
+    $host = $request->getHost();
+    if (!in_array($host, ['127.0.0.1', 'localhost'], true)) {
+        $isHttps = $request->isSecure()
+            || str_starts_with(strtolower((string) $request->header('X-Forwarded-Proto', '')), 'https')
+            || str_contains($host, 'agrismart.biz.id');
+        return ($isHttps ? 'https' : $request->getScheme()) . '://' . $request->getHttpHost() . '/auth/callback';
+    }
+    return $configured !== '' ? $configured : ($request->getSchemeAndHttpHost() . '/auth/callback');
+};
+
+Route::get('/auth/google/redirect', function (Request $request) use ($resolveGoogleCallbackUrl) {
     $isMobile = $request->query('mobile') == '1' || $request->has('mobile');
+    $callbackUrl = $resolveGoogleCallbackUrl($request);
 
     if ($isMobile) {
         if (Auth::check()) {
@@ -104,6 +117,7 @@ Route::get('/auth/google/redirect', function (Request $request) {
         Cookie::queue(Cookie::make('is_mobile_app', '1', 15, '/', null, false, false));
 
         return Socialite::driver('google')
+            ->redirectUrl($callbackUrl)
             ->with(['prompt' => 'select_account'])
             ->redirect();
     }
@@ -112,11 +126,14 @@ Route::get('/auth/google/redirect', function (Request $request) {
         return redirect('/dashboard');
     }
 
-    return Socialite::driver('google')->redirect();
+    return Socialite::driver('google')
+        ->redirectUrl($callbackUrl)
+        ->redirect();
 })->name('socialite.google.redirect');
 
-Route::get('/auth/callback', function (Request $request) {
+Route::get('/auth/callback', function (Request $request) use ($resolveGoogleCallbackUrl) {
     $isMobile = session('is_mobile_app') || $request->cookie('is_mobile_app') == '1' || $request->query('mobile') == '1';
+    $callbackUrl = $resolveGoogleCallbackUrl($request);
 
     if ($request->has('error')) {
         if ($isMobile) {
@@ -127,10 +144,10 @@ Route::get('/auth/callback', function (Request $request) {
 
     try {
         try {
-            $socialiteUser = Socialite::driver('google')->user();
+            $socialiteUser = Socialite::driver('google')->redirectUrl($callbackUrl)->user();
         } catch (\Laravel\Socialite\Two\InvalidStateException $stateEx) {
             if ($isMobile) {
-                $socialiteUser = Socialite::driver('google')->stateless()->user();
+                $socialiteUser = Socialite::driver('google')->redirectUrl($callbackUrl)->stateless()->user();
             } else {
                 throw $stateEx;
             }
@@ -190,13 +207,21 @@ Route::get('/auth/callback', function (Request $request) {
     return redirect('/dashboard');
 })->name('socialite.google.callback');
 
-Route::get('/auth/google/mobile-success', function () {
-    return response('<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Login Berhasil</title><style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#F8FAFC;text-align:center}.card{background:#fff;padding:32px 24px;border-radius:20px;box-shadow:0 4px 15px rgba(0,0,0,0.06);max-width:320px;width:90%}.icon{width:56px;height:56px;background:#DCFCE7;color:#15803D;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 16px;font-weight:bold}h3{color:#0F172A;margin:0 0 8px}p{color:#64748B;font-size:13px;margin:0}</style></head><body><div class="card"><div class="icon">&#10003;</div><h3>Login Google Berhasil</h3><p>Sedang menghubungkan ke aplikasi AgriSmart...</p></div></body></html>', 200, ['Content-Type' => 'text/html']);
+Route::get('/auth/google/mobile-success', function (Request $request) {
+    $code = (string) $request->query('code', '');
+    $deepLink = 'agrismart://auth/google/success' . ($code !== '' ? '?code=' . urlencode($code) : '');
+    $safeDeepLink = htmlspecialchars($deepLink, ENT_QUOTES, 'UTF-8');
+    $jsDeepLink = json_encode($deepLink);
+    return response('<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Login Berhasil</title><style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#F8FAFC;text-align:center}.card{background:#fff;padding:32px 24px;border-radius:20px;box-shadow:0 4px 15px rgba(0,0,0,0.06);max-width:320px;width:90%}.icon{width:56px;height:56px;background:#DCFCE7;color:#15803D;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 16px;font-weight:bold}h3{color:#0F172A;margin:0 0 8px}p{color:#64748B;font-size:13px;margin:0 0 18px}.btn{display:inline-block;background:#15803D;color:#fff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:12px;font-size:14px}</style></head><body><div class="card"><div class="icon">&#10003;</div><h3>Login Google Berhasil</h3><p>Sedang mengarahkan kembali ke aplikasi AgriSmart...</p><a class="btn" href="' . $safeDeepLink . '">Buka Aplikasi AgriSmart</a></div><script>setTimeout(function(){ window.location.href = ' . $jsDeepLink . '; }, 250);</script></body></html>', 200, ['Content-Type' => 'text/html']);
 })->name('socialite.google.mobile.success');
 
 Route::get('/auth/google/mobile-failed', function (Request $request) {
-    $error = htmlspecialchars($request->query('error', 'Login Google dibatalkan atau gagal.'));
-    return response('<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Login Gagal</title><style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#F8FAFC;text-align:center}.card{background:#fff;padding:32px 24px;border-radius:20px;box-shadow:0 4px 15px rgba(0,0,0,0.06);max-width:320px;width:90%}.icon{width:56px;height:56px;background:#FEE2E2;color:#DC2626;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 16px;font-weight:bold}h3{color:#0F172A;margin:0 0 8px}p{color:#64748B;font-size:13px;margin:0}</style></head><body><div class="card"><div class="icon">&#10005;</div><h3>Login Google Gagal</h3><p>' . $error . '</p></div></body></html>', 200, ['Content-Type' => 'text/html']);
+    $rawError = (string) $request->query('error', 'Login Google dibatalkan atau gagal.');
+    $error = htmlspecialchars($rawError, ENT_QUOTES, 'UTF-8');
+    $deepLink = 'agrismart://auth/google/failed?error=' . urlencode($rawError);
+    $safeDeepLink = htmlspecialchars($deepLink, ENT_QUOTES, 'UTF-8');
+    $jsDeepLink = json_encode($deepLink);
+    return response('<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Login Gagal</title><style>body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;background:#F8FAFC;text-align:center}.card{background:#fff;padding:32px 24px;border-radius:20px;box-shadow:0 4px 15px rgba(0,0,0,0.06);max-width:320px;width:90%}.icon{width:56px;height:56px;background:#FEE2E2;color:#DC2626;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 16px;font-weight:bold}h3{color:#0F172A;margin:0 0 8px}p{color:#64748B;font-size:13px;margin:0 0 18px}.btn{display:inline-block;background:#DC2626;color:#fff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:12px;font-size:14px}</style></head><body><div class="card"><div class="icon">&#10005;</div><h3>Login Google Gagal</h3><p>' . $error . '</p><a class="btn" href="' . $safeDeepLink . '">Kembali ke Aplikasi</a></div><script>setTimeout(function(){ window.location.href = ' . $jsDeepLink . '; }, 400);</script></body></html>', 200, ['Content-Type' => 'text/html']);
 })->name('socialite.google.mobile.failed');
 
 // --- AUTHENTICATION (GUEST ONLY) ---

@@ -11,6 +11,7 @@ use Illuminate\Validation\Rule; // <--- Tambahkan ini
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use App\Mail\OtpLoginMail;
 use App\Models\User; // Wajib import Model User
@@ -468,17 +469,124 @@ class AuthController extends Controller
     public function deleteAccount(Request $request)
     {
         $user = $request->user();
-
-        // Cabut semua token autentikasi
-        $user->tokens()->delete();
-
-        // Hapus foto profil dari storage jika ada
-        if ($user->foto_profil && !preg_match('#^https?://#i', $user->foto_profil)) {
-            Storage::disk('public')->delete($user->foto_profil);
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Sesi tidak valid.',
+            ], 401);
         }
 
-        // Hapus record user
-        $user->delete();
+        if ($user->role === 'admin') {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akun administrator tidak dapat dihapus melalui API.',
+            ], 403);
+        }
+
+        $photoPath = $user->foto_profil;
+
+        try {
+            DB::transaction(function () use ($user) {
+                $uid = $user->id;
+
+                // Lepaskan kepemilikan perangkat IoT (FK devices.user_id tanpa cascade)
+                if (Schema::hasTable('devices')) {
+                    DB::table('devices')->where('user_id', $uid)->update(['user_id' => null]);
+                }
+
+                // Bersihkan detail pesanan & ulasan produk milik petani jika masih tertaut
+                if (Schema::hasTable('produk')) {
+                    $produkIds = DB::table('produk')->where('user_id', $uid)->pluck('id');
+                    if ($produkIds->isNotEmpty()) {
+                        foreach (['detail_pesanan', 'keranjangs', 'ulasan_produk', 'mutasi_stok'] as $pTable) {
+                            if (Schema::hasTable($pTable)) {
+                                DB::table($pTable)->whereIn('produk_id', $produkIds)->delete();
+                            }
+                        }
+                    }
+                }
+
+                if (Schema::hasTable('pesanan')) {
+                    $pesananIds = DB::table('pesanan')->where('user_id', $uid)->pluck('id');
+                    if ($pesananIds->isNotEmpty()) {
+                        foreach (['pesan_orders', 'ulasan_produk', 'detail_pesanan'] as $oTable) {
+                            if (Schema::hasTable($oTable)) {
+                                DB::table($oTable)->whereIn('pesanan_id', $pesananIds)->delete();
+                            }
+                        }
+                    }
+                }
+
+                // Bersihkan data turunan kebun/pembibitan sebelum hapus user
+                // agar trigger audit MySQL tetap valid saat eksekusi
+                $userOwnedTables = [
+                    'monitoring_bibit',
+                    'jadwal_perawatan_bibit',
+                    'hasil_okulasi',
+                    'pengadaan_bibit',
+                    'bibit',
+                    'monitoring_pertumbuhan',
+                    'jadwal_perawatan_pohon',
+                    'pohon_durian',
+                    'jadwal_kebun',
+                    'hasil_panen',
+                    'lahan',
+                    'stok_barang',
+                    'biaya_operasional',
+                    'mutasi_stok',
+                    'keranjangs',
+                    'ulasan_produk',
+                    'pesan_orders',
+                    'withdrawals',
+                    'notifikasis',
+                    'pesanan',
+                    'produk',
+                    'konten_edukasi',
+                ];
+
+                foreach ($userOwnedTables as $table) {
+                    if (Schema::hasTable($table)) {
+                        DB::table($table)->where('user_id', $uid)->delete();
+                    }
+                }
+
+                if (Schema::hasTable('chatbot_percakapan')) {
+                    DB::table('chatbot_percakapan')->where('id_pengguna', $uid)->delete();
+                }
+
+                if (Schema::hasTable('market_chats')) {
+                    DB::table('market_chats')
+                        ->where('sender_id', $uid)
+                        ->orWhere('receiver_id', $uid)
+                        ->delete();
+                }
+
+                if (Schema::hasTable('katalog_daun')) {
+                    DB::table('katalog_daun')->where('user_id', $uid)->update(['user_id' => null]);
+                }
+
+                if (Schema::hasTable('audit_trail')) {
+                    DB::table('audit_trail')->where('user_id', $uid)->update(['user_id' => null]);
+                }
+
+                // Cabut token & hapus user paling akhir di dalam transaksi atomik:
+                // bila terjadi error, token ikut di-rollback sehingga user tidak ter-logout paksa.
+                $user->tokens()->delete();
+                $user->delete();
+            });
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Delete account failed for user ' . $user->id . ': ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menghapus akun karena kendala data terkait. Silakan coba lagi.',
+            ], 500);
+        }
+
+        if ($photoPath && !preg_match('#^https?://#i', $photoPath)) {
+            try {
+                Storage::disk('public')->delete($photoPath);
+            } catch (\Throwable $e) {}
+        }
 
         return response()->json([
             'success' => true,
@@ -586,6 +694,7 @@ class AuthController extends Controller
         }
 
         $token = $user->createToken('auth_token')->plainTextToken;
+        AuditTrailService::logLogin($user, 'mobile_google_web', $request);
 
         return response()->json([
             'success' => true,
