@@ -224,7 +224,6 @@
         .hero-anim-title   { animation: hero-fade-right 0.8s cubic-bezier(0.22,1,0.36,1)    0.4s both; }
         .hero-anim-desc    { animation: hero-fade-up    0.7s ease-out                        0.65s both; }
         .hero-anim-btns    { animation: hero-fade-up    0.7s ease-out                        0.85s both; }
-        .hero-anim-stats   { animation: hero-fade-up    0.7s ease-out                        1.05s both; }
         .hero-anim-img     { animation: hero-fade-left  0.9s cubic-bezier(0.22,1,0.36,1)    0.5s both; }
         .hero-anim-floater { animation: hero-scale-in   0.6s cubic-bezier(0.34,1.56,0.64,1) var(--delay,0.8s) both; }
 
@@ -349,7 +348,7 @@
                         </p>
 
                         <!-- Container Tombol Aksi -->
-                        <div class="hero-anim-btns flex flex-col sm:flex-row gap-3 lg:gap-4 justify-center lg:justify-start w-full sm:w-auto mb-8 lg:mb-10">
+                        <div class="hero-anim-btns flex flex-col sm:flex-row gap-3 lg:gap-4 justify-center lg:justify-start w-full sm:w-auto">
                             <!-- Tombol Utama: Mulai Sekarang -->
                             <a href="#fitur-unggulan"
                                 class="group/btn relative inline-flex justify-center items-center px-6 lg:px-8 py-3 lg:py-4 bg-gradient-to-r from-green-600 to-emerald-600 text-white font-extrabold rounded-xl shadow-lg shadow-green-500/30 hover:shadow-green-500/50 hover:scale-105 transition-all duration-300 text-sm lg:text-base w-full sm:w-auto overflow-hidden">
@@ -367,21 +366,6 @@
                                 </svg>
                                 <span>Tonton Video</span>
                             </a>
-                        </div>
-
-                        <!-- Mini Stats Row (Data Real dari Database) -->
-                        <div class="hero-anim-stats flex flex-wrap gap-4 justify-center lg:justify-start">
-                            <div class="flex items-center gap-2 text-sm font-semibold text-slate-600">
-                                <span class="text-2xl font-extrabold text-green-600">{{ $heroStats['jumlah_petani'] }}</span> Mitra Kebun
-                            </div>
-                            <span class="text-slate-300">|</span>
-                            <div class="flex items-center gap-2 text-sm font-semibold text-slate-600">
-                                <span class="text-2xl font-extrabold text-green-600">{{ $heroStats['jumlah_produk'] }}</span> Varian Durian
-                            </div>
-                            <span class="text-slate-300">|</span>
-                            <div class="flex items-center gap-2 text-sm font-semibold text-slate-600">
-                                <span class="text-2xl font-extrabold text-green-600">{{ $heroStats['pesanan_selesai'] }}</span> Durian Terkirim
-                            </div>
                         </div>
                     </div>
 
