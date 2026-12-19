@@ -14,24 +14,27 @@
         $role = $user?->role ?? 'user';
     }
     $isAdmin    = $role === 'admin';
+    $isAdminMnj = $role === 'admin_mnj';
     $isPetani   = in_array($role, ['pekebun', 'petani']);
-    $isKonsumen = !$isAdmin && !$isPetani;
+    $isKonsumen = !$isAdmin && !$isAdminMnj && !$isPetani;
     if (is_null($hasSidebar)) {
-        $hasSidebar = ($isAdmin || $isPetani) && !request()->routeIs('portal.index'); // punya sidebar → hamburger di kiri
+        $hasSidebar = ($isAdmin || $isAdminMnj || $isPetani) && !request()->routeIs('portal.index'); // punya sidebar → hamburger di kiri
     }
 
     // ── Href logo ───────────────────────────────────────────────────
     $logoHref = match(true) {
-        $isAdmin  => route('admin.dashboard'),
-        $isPetani => route('portal.index'),
-        default   => '/',
+        $isAdmin    => route('admin.dashboard'),
+        $isAdminMnj => route('admin-mnj.dashboard'),
+        $isPetani   => route('portal.index'),
+        default     => '/',
     };
 
     // ── Label role (untuk badge tengah & dropdown) ───────────────────
     $roleLabel = match(true) {
-        $isAdmin  => 'Administrator',
-        $isPetani => 'Pekebun',
-        default   => 'Konsumen',
+        $isAdmin    => 'Administrator',
+        $isAdminMnj => 'Admin Manajemen',
+        $isPetani   => 'Pekebun',
+        default     => 'Konsumen',
     };
 
     // ── Foto profil (Google vs lokal) ────────────────────────────────
@@ -50,7 +53,7 @@
             }
         }
 
-        if (\Illuminate\Support\Facades\Schema::hasTable('notifikasis')) {
+        if (!$isAdminMnj && \Illuminate\Support\Facades\Schema::hasTable('notifikasis')) {
             $syncKey = 'notif_sync_' . $user->id;
             if (!session()->has($syncKey) || now()->timestamp - (int) session($syncKey) >= 600) {
                 session([$syncKey => now()->timestamp]);
@@ -122,7 +125,7 @@
                     <span class="block w-0.5 h-7 rounded-full bg-green-600"></span>
                     <div class="flex flex-col leading-none gap-0.5">
                         <span class="text-[10px] font-semibold text-green-600 uppercase tracking-[0.18em]">Panel</span>
-                        <span class="text-lg font-bold text-slate-800 leading-none">{{ $isAdmin ? 'Admin' : 'Pekebun' }}</span>
+                        <span class="text-lg font-bold text-slate-800 leading-none">{{ $isAdmin ? 'Admin' : ($isAdminMnj ? 'Admin MNJ' : 'Pekebun') }}</span>
                     </div>
                 </div>
                 @endif
@@ -178,8 +181,8 @@
             <div class="flex-1 flex justify-end items-center gap-1.5 sm:gap-4">
 
                 @auth
-                {{-- ── Lonceng Notifikasi (Admin, Pekebun, User) ── --}}
-                @if(\Illuminate\Support\Facades\Route::has('notifikasi.index'))
+                {{-- ── Lonceng Notifikasi (Admin, Pekebun, User — dilewati untuk Admin MNJ agar tidak menyentuh tabel non-MNJ) ── --}}
+                @if(!$isAdminMnj && \Illuminate\Support\Facades\Route::has('notifikasi.index'))
                 <div class="relative" x-data="{ notifOpen: false }">
                     <button type="button" @click="notifOpen = !notifOpen"
                             aria-label="Notifikasi"

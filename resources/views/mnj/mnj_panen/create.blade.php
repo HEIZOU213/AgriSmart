@@ -66,15 +66,35 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Hasil Panen (Kg) <span class="text-red-500">*</span></label>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Jumlah Panen <span class="text-red-500">*</span></label>
                         <input type="number" name="jumlah_kg" value="{{ old('jumlah_kg') }}" step="0.01" min="0" required 
                                placeholder="Contoh: 125.5"
                                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-green-500 outline-none text-sm text-slate-800 font-extrabold">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Estimasi Harga / Kg (Rp)</label>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Satuan</label>
+                        <x-custom-dropdown
+                            name="satuan"
+                            :options="$satuanList ?? ['Kg' => 'Kilogram (Kg)', 'Buah' => 'Buah', 'Kuintal' => 'Kuintal', 'Keranjang' => 'Keranjang']"
+                            :value="old('satuan', 'Kg')"
+                        />
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Kualitas Panen</label>
+                        <x-custom-dropdown
+                            name="kualitas"
+                            placeholder="-- Pilih Kualitas --"
+                            :options="$kualitasList ?? ['Super (Grade A)' => 'Super (Grade A)', 'Baik (Grade B)' => 'Baik (Grade B)', 'Sedang (Grade C)' => 'Sedang (Grade C)']"
+                            :value="old('kualitas')"
+                        />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Estimasi Harga / Satuan (Rp)</label>
                         <input type="number" name="harga_per_kg" value="{{ old('harga_per_kg') }}" min="0" step="500" 
                                placeholder="Contoh: 150000"
                                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-green-500 outline-none text-sm text-slate-800 font-medium">
