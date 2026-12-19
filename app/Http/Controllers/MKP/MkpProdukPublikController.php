@@ -323,5 +323,30 @@ class MkpProdukPublikController extends Controller
             'data' => $produk
         ]);
     }
+
+    /**
+     * API (Authenticated): Informasi rekening/DANA & lokasi penjual untuk Checkout pembeli.
+     */
+    public function apiPaymentInfo(string $id)
+    {
+        $produk = Produk::with([
+            'user:id,name,foto_profil,alamat,no_telepon,nama_bank,no_rekening,atas_nama_rekening,no_dana',
+        ])->find($id);
+
+        if (!$produk) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Produk tidak ditemukan'
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'produk_id' => $produk->id,
+                'user' => $produk->user,
+            ]
+        ]);
+    }
 }
 

@@ -72,14 +72,49 @@ class Produk extends Model
     }
 
     /**
+     * Apakah nama produk/kategori termasuk buah durian segar (satuan kg)?
+     */
+    public function isFreshDurianProduct(): bool
+    {
+        if ($this->tipe_produk === 'booking_panen') {
+            return true;
+        }
+
+        $slug = strtolower(trim((string) ($this->kategoriProduk?->slug ?? '')));
+        $catName = strtolower(trim((string) ($this->kategoriProduk?->nama_kategori ?? '')));
+        if (in_array((int) $this->kategori_produk_id, [1, 6], true) ||
+            in_array($slug, ['buah-durian', 'durian-segar'], true) ||
+            str_contains($catName, 'buah') ||
+            str_contains($catName, 'durian segar')) {
+            return true;
+        }
+
+        $name = strtolower(trim((string) $this->nama_produk));
+        if ($this->kategori_produk_id === null && str_contains($name, 'durian')) {
+            foreach (['dodol', 'lempuk', 'tempoyak', 'pancake', 'keripik', 'biji', 'bibit', 'pupuk', 'olahan', 'daging', 'beku'] as $nonFresh) {
+                if (str_contains($name, $nonFresh)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
      * Satuan display text (misal: 'kg', 'bibit', 'pcs')
      */
     public function getSatuanDisplayAttribute(): string
     {
-        if (!empty($this->satuan)) {
-            return $this->satuan;
+        $raw = trim((string) $this->satuan);
+        if ($raw === '' || (strtolower($raw) === 'pcs' && $this->isFreshDurianProduct())) {
+            if ($this->isFreshDurianProduct()) {
+                return 'kg';
+            }
+            return $this->kategoriProduk?->satuan_default ?? 'pcs';
         }
-        return $this->kategoriProduk?->satuan_default ?? 'pcs';
+        return $raw;
     }
 
     /**

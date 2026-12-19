@@ -412,7 +412,7 @@ class MkpPesananPetaniController extends Controller
         $detail = $pesanan->detailPesanan->first();
         $hargaPerKg = $pesanan->harga_per_kg ?: ($detail?->harga_satuan ?: ($detail?->produk?->harga ?: 0));
         $totalSetelahTimbang = $berat * $hargaPerKg;
-        $dpAmount = $pesanan->dp_amount > 0 ? (float) $pesanan->dp_amount : 100000.00;
+        $dpAmount = $pesanan->dp_amount > 0 ? (float) $pesanan->dp_amount : 50000.00;
         $sisaPelunasan = max(0, $totalSetelahTimbang - $dpAmount);
 
         $kwitansiNomor = $pesanan->kwitansi_nomor ?: $pesanan->generateKwitansiNomor();
@@ -441,7 +441,7 @@ class MkpPesananPetaniController extends Controller
                         ],
                     ];
                     $snapToken = Snap::getSnapToken($params);
-                } catch (\Exception $e) {
+                } catch (\Throwable $e) {
                     \Illuminate\Support\Facades\Log::warning('Pelunasan snap generation fallback: ' . $e->getMessage());
                     $snapToken = 'FALLBACK-PELUNASAN-SNAP-' . Str::random(12);
                 }
@@ -596,7 +596,7 @@ class MkpPesananPetaniController extends Controller
 
         if ($isBooking) {
             $type = 'booking_durian';
-            $dpAmount = (double) ($pesanan->dp_amount > 0 ? $pesanan->dp_amount : 100000.00);
+            $dpAmount = (double) ($pesanan->dp_amount > 0 ? $pesanan->dp_amount : 50000.00);
             $remaining = (double) ($pesanan->sisa_pelunasan !== null ? $pesanan->sisa_pelunasan : max(0, $total - $dpAmount));
             $needsSettlement = ($remaining > 0 && !in_array($pesanan->status, ['paid', 'selesai', 'done']));
             $isDpPaid = true;

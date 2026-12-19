@@ -287,7 +287,7 @@ class SecurityAuditHardeningTest extends TestCase
 
     public function test_login_and_kontak_api_endpoints_are_rate_limited(): void
     {
-        for ($i = 0; $i < 10; $i++) {
+        for ($i = 0; $i < 5; $i++) {
             $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.10'])->postJson('/api/login', [
                 'email' => 'wrong@example.com',
                 'password' => 'wrongpass',
@@ -298,7 +298,7 @@ class SecurityAuditHardeningTest extends TestCase
             'password' => 'wrongpass',
         ])->assertStatus(429);
 
-        for ($i = 0; $i < 10; $i++) {
+        for ($i = 0; $i < 5; $i++) {
             $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.20'])->postJson('/api/kontak', [
                 'nama' => 'Tester',
                 'email' => 'tester@example.com',
@@ -312,5 +312,52 @@ class SecurityAuditHardeningTest extends TestCase
             'no_hp' => '08123456789',
             'pesan' => 'Halo',
         ])->assertStatus(429);
+    }
+
+    public function test_authenticated_checkout_seller_payment_returns_payout_fields_without_secrets(): void
+    {
+        $seller = User::factory()->create([
+            'role' => 'pekebun',
+            'email' => 'seller-payout@example.com',
+            'no_telepon' => '081234567890',
+            'nama_bank' => 'BRI',
+            'no_rekening' => '123456789012',
+            'atas_nama_rekening' => 'Syahri Kebun',
+            'no_dana' => '081299998888',
+            'otp' => '654321',
+            'midtrans_server_key' => 'SB-Mid-server-SECRETKEY',
+            'provider_id' => 'google-secret-sub',
+            'saldo' => 5000000,
+        ]);
+        $buyer = User::factory()->create(['role' => 'user']);
+        $kategori = KategoriProduk::firstOrCreate(
+            ['slug' => 'buah-durian'],
+            ['nama_kategori' => 'Buah Durian']
+        );
+        $produk = Produk::create([
+            'user_id' => $seller->id,
+            'kategori_produk_id' => $kategori->id,
+            'nama_produk' => 'Durian Bengkalis',
+            'harga' => 80000,
+            'stok' => 10,
+        ]);
+
+        // Unauthenticated requests cannot access seller payout details
+        $this->getJson("/api/checkout/seller-payment/{$produk->id}")->assertStatus(401);
+
+        // Authenticated buyer gets payout fields but still no secrets
+        $res = $this->actingAs($buyer)->getJson("/api/checkout/seller-payment/{$produk->id}")
+            ->assertOk()
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.user.nama_bank', 'BRI')
+            ->assertJsonPath('data.user.no_rekening', '123456789012')
+            ->assertJsonPath('data.user.atas_nama_rekening', 'Syahri Kebun')
+            ->assertJsonPath('data.user.no_dana', '081299998888')
+            ->assertJsonPath('data.user.no_telepon', '081234567890');
+
+        $userPayload = $res->json('data.user');
+        foreach (['otp', 'otp_expires_at', 'midtrans_server_key', 'provider_id', 'saldo', 'email', 'password'] as $forbidden) {
+            $this->assertArrayNotHasKey($forbidden, $userPayload);
+        }
     }
 }

@@ -122,7 +122,7 @@ class MkpCheckoutController extends Controller
                 $adminFee = 0;
 
                 if ($isBookingDurian) {
-                    $dpAmount = 100000; // DP flat wajib Rp 100.000 dengan minimal pembelian 2 kg
+                    $dpAmount = 50000; // DP flat wajib Rp 50.000 dengan minimal pembelian 2 kg
                     $sellerIncome = $dpAmount;
                     $grossAmount = $dpAmount;
                     $kodePesanan = 'BKG-' . date('Ymd') . '-' . strtoupper(Str::random(6));
@@ -410,7 +410,7 @@ class MkpCheckoutController extends Controller
                 $adminFee = 0; // Zero admin fee
 
                 if ($isBookingDurian) {
-                    $dpAmount = 100000; // DP flat wajib Rp 100.000 dengan minimal pembelian 2 kg
+                    $dpAmount = 50000; // DP flat wajib Rp 50.000 dengan minimal pembelian 2 kg
                     $grandTotal = $dpAmount + $ongkir;
                     $sellerIncome = $dpAmount;
                     $prefix = 'BKG-';

@@ -31,13 +31,13 @@ class PetaniDashboardController extends Controller
         // Status sukses: paid, shipping, done, completed, shipped, confirmed
         $totalTerjual = DetailPesanan::whereIn('produk_id', $produkIds)
             ->join('pesanan', 'detail_pesanan.pesanan_id', '=', 'pesanan.id')
-            ->whereIn('pesanan.status', ['paid', 'shipping', 'done', 'completed', 'shipped', 'confirmed']) 
+            ->whereIn('pesanan.status', ['paid', 'shipping', 'done', 'completed', 'shipped', 'confirmed', 'selesai']) 
             ->sum('detail_pesanan.jumlah'); 
 
         // C. Total Pendapatan Bersih
         // Logic: Hitung (harga * jumlah) dari pesanan sukses
         $pendapatan = Pesanan::whereIn('id', DetailPesanan::whereIn('produk_id', $produkIds)->pluck('pesanan_id')->unique())
-            ->whereIn('status', ['paid', 'shipping', 'done', 'completed', 'shipped', 'confirmed'])
+            ->whereIn('status', ['paid', 'shipping', 'done', 'completed', 'shipped', 'confirmed', 'selesai'])
             ->sum('seller_income');
 
         // D. Pesanan Masuk (Aktif)

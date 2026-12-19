@@ -59,6 +59,36 @@ class MutasiStok extends Model
     }
 
     /**
+     * Normalkan satuan riwayat mutasi agar produk durian segar selalu bertanda KG (termasuk data lama).
+     */
+    public static function resolveHistorySatuan(self $item): string
+    {
+        $rawUnit = strtoupper(trim((string) $item->satuan));
+        if ($item->relationLoaded('produk') && $item->produk) {
+            $prodUnit = strtoupper(trim((string) $item->produk->getSatuanDisplayAttribute()));
+            if ($prodUnit !== '' && ($rawUnit === '' || ($rawUnit === 'PCS' && $prodUnit !== 'PCS'))) {
+                return $prodUnit;
+            }
+        }
+
+        $name = strtolower(trim((string) $item->product_name));
+        if (($rawUnit === '' || $rawUnit === 'PCS') && str_contains($name, 'durian')) {
+            $isNonFresh = false;
+            foreach (['dodol', 'lempuk', 'tempoyak', 'pancake', 'keripik', 'biji', 'bibit', 'pupuk', 'olahan', 'daging', 'beku'] as $kw) {
+                if (str_contains($name, $kw)) {
+                    $isNonFresh = true;
+                    break;
+                }
+            }
+            if (!$isNonFresh) {
+                return 'KG';
+            }
+        }
+
+        return $rawUnit !== '' ? $rawUnit : 'KG';
+    }
+
+    /**
      * Catat satu riwayat mutasi stok secara aman tanpa menggagalkan transaksi utama.
      */
     public static function record(
@@ -75,9 +105,14 @@ class MutasiStok extends Model
 
         try {
             self::ensureTableExists();
+            $produk->loadMissing('kategoriProduk');
             $unit = strtoupper(trim((string) $produk->getSatuanDisplayAttribute()));
             if ($unit === '') {
                 $unit = 'KG';
+            }
+            $cleanNotes = trim((string) ($notes ?: ($type === 'in' ? 'Restok panen kebun' : 'Pengurangan stok kebun')));
+            if (mb_strlen($cleanNotes) > 250) {
+                $cleanNotes = mb_substr($cleanNotes, 0, 250);
             }
 
             return self::create([
@@ -89,7 +124,7 @@ class MutasiStok extends Model
                 'quantity' => $quantity,
                 'stok_sebelum' => $stokSebelum,
                 'stok_sesudah' => $stokSesudah,
-                'notes' => $notes ?: ($type === 'in' ? 'Restok panen kebun' : 'Pengurangan stok kebun'),
+                'notes' => $cleanNotes,
             ]);
         } catch (\Throwable $e) {
             return null;
