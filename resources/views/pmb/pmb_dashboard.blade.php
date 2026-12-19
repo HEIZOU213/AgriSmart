@@ -193,7 +193,7 @@
                         <span class="mt-1.5 w-2.5 h-2.5 rounded-full flex-shrink-0 {{ $b->kondisi === 'kritis' ? 'bg-red-500' : 'bg-amber-500' }}"></span>
                         <div class="min-w-0">
                             <p class="text-sm font-bold text-slate-800 truncate">{{ $b->nama_varietas }}</p>
-                            <p class="text-xs text-slate-500 mt-0.5">Kode: <span class="font-mono text-slate-700 font-bold">{{ $b->kode_bibit }}</span> &bull; Stok: <span class="font-bold text-slate-700">{{ $b->jumlah }}</span> bibit</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Kode: <span class="font-mono text-slate-700 font-bold">{{ $b->kode_bibit }}</span>@if($b->jumlah > 1) &bull; Stok: <span class="font-bold text-slate-700">{{ $b->jumlah }}</span> bibit @elseif($b->tanggal_semai) &bull; Semai {{ $b->tanggal_semai->format('d M Y') }} @endif</p>
                             <div class="mt-1">
                                 <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold {{ $b->kondisi === 'kritis' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700' }}">
                                     Kondisi: {{ ucfirst(str_replace('_', ' ', $b->kondisi)) }}

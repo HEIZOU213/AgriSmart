@@ -56,8 +56,8 @@ class SkripsiPembibitanSeeder extends Seeder
         //    agar data setiap modul 100% identik dengan Audit Trail.
         $this->resetPembibitanAndAuditTables();
 
-        // 4. Dataset nyata: tepat 5 data inputan untuk setiap isi modul per mitra (total 10 batch bibit, 10 pengadaan,
-        //    10 hasil okulasi, 10 monitoring kondisi pertumbuhan terkini + riwayat audit, dan 10 jadwal perawatan).
+        // 4. Dataset nyata: tepat 5 data inputan bibit individual (1 kode = 1 bibit) per mitra per modul
+        //    (total 10 bibit, 10 pengadaan, 10 hasil okulasi, 10 monitoring terkini + riwayat audit, dan jadwal perawatan).
         $datasets = $this->buildDatasets($hsFarm, $wakDon);
 
         foreach ($datasets as $item) {
@@ -118,7 +118,7 @@ class SkripsiPembibitanSeeder extends Seeder
                     'jumlah'        => $item['jumlah'],
                     'harga_satuan'  => $item['harga'],
                     'tanggal'       => $semaiDate,
-                    'catatan'       => "Pengadaan awal batch {$item['kode_bibit']} ({$item['asal_benih']}).",
+                    'catatan'       => "Pengadaan awal bibit {$item['kode_bibit']} ({$item['asal_benih']}).",
                 ]);
                 $pengadaan->timestamps = false;
                 $pengadaan->created_at = $pengadaanTs;
@@ -461,13 +461,13 @@ class SkripsiPembibitanSeeder extends Seeder
                 'kode_bibit'      => 'BIB-HS-001',
                 'varietas'        => 'Musang King (D197)',
                 'asal_benih'      => 'Okulasi Mata Tempel Bersertifikat',
-                'jumlah'          => 15,
+                'jumlah'          => 1,
                 'harga'           => 45000,
                 'semai_days_ago'  => 55,
                 'final_status'    => 'siap_tanam',
                 'status_days_ago' => 2,
                 'status_time'     => '09:15:00',
-                'catatan'         => 'Batch unggulan Musang King kaki ganda Blok A1 HS Farm.',
+                'catatan'         => 'Bibit unggulan Musang King kaki ganda Blok A1 HS Farm.',
                 'snapshots'       => [
                     ['days_ago' => 50, 'time' => '08:30:00', 'tinggi_cm' => 14.0, 'jumlah_daun' => 8,  'kondisi' => 'sehat', 'catatan' => 'Pengukuran awal pasca pindah ke polybag pembesaran 35x40 cm.'],
                     ['days_ago' => 34, 'time' => '08:25:00', 'tinggi_cm' => 18.5, 'jumlah_daun' => 11, 'kondisi' => 'sehat', 'catatan' => 'Pertumbuhan tunas seragam setelah pemupukan NPK seimbang.'],
@@ -515,13 +515,13 @@ class SkripsiPembibitanSeeder extends Seeder
                 'kode_bibit'      => 'BIB-HS-002',
                 'varietas'        => 'Bawor',
                 'asal_benih'      => 'Sambung Pucuk (Top Grafting) Resmi',
-                'jumlah'          => 10,
+                'jumlah'          => 1,
                 'harga'           => 40000,
                 'semai_days_ago'  => 42,
                 'final_status'    => 'aktif',
                 'status_days_ago' => null,
                 'status_time'     => null,
-                'catatan'         => 'Batch pembesaran kaki ganda varietas Bawor Blok B2.',
+                'catatan'         => 'Bibit pembesaran kaki ganda varietas Bawor Blok B2.',
                 'snapshots'       => [
                     ['days_ago' => 38, 'time' => '08:20:00', 'tinggi_cm' => 12.0, 'jumlah_daun' => 6,  'kondisi' => 'sehat',        'catatan' => 'Kondisi awal adaptasi bibit Bawor stabil.'],
                     ['days_ago' => 22, 'time' => '08:45:00', 'tinggi_cm' => 15.0, 'jumlah_daun' => 8,  'kondisi' => 'sehat',        'catatan' => 'Muncul 2 helai daun muda lebar pada pucuk utama.'],
@@ -559,7 +559,7 @@ class SkripsiPembibitanSeeder extends Seeder
                 'kode_bibit'      => 'BIB-HS-003',
                 'varietas'        => 'Blackthorn / Duri Hitam (D200)',
                 'asal_benih'      => 'Sertifikasi Penangkar Resmi BBTH',
-                'jumlah'          => 12,
+                'jumlah'          => 1,
                 'harga'           => 55000,
                 'semai_days_ago'  => 28,
                 'final_status'    => 'aktif',
@@ -602,13 +602,13 @@ class SkripsiPembibitanSeeder extends Seeder
                 'kode_bibit'      => 'BIB-HS-004',
                 'varietas'        => 'Super Tembaga',
                 'asal_benih'      => 'Indukan Pohon Juara Kontes',
-                'jumlah'          => 8,
+                'jumlah'          => 1,
                 'harga'           => 50000,
                 'semai_days_ago'  => 14,
                 'final_status'    => 'perawatan',
                 'status_days_ago' => 0,
                 'status_time'     => '08:35:00',
-                'catatan'         => 'Batch Super Tembaga dalam pemantauan kelembapan & hama daun.',
+                'catatan'         => 'Bibit Super Tembaga dalam pemantauan kelembapan & hama daun.',
                 'snapshots'       => [
                     ['days_ago' => 11, 'time' => '08:15:00', 'tinggi_cm' => 12.5, 'jumlah_daun' => 6, 'kondisi' => 'sehat',        'catatan' => 'Pencatatan awal pasca pengadaan Desember.'],
                     ['days_ago' => 5,  'time' => '08:30:00', 'tinggi_cm' => 14.0, 'jumlah_daun' => 8, 'kondisi' => 'sehat',        'catatan' => 'Tunas daun baru muncul dengan sisik tembaga jelas.'],
@@ -622,7 +622,7 @@ class SkripsiPembibitanSeeder extends Seeder
                     'batang_bawah'    => 'Durian Lokal Bengkalis',
                     'batang_atas'     => 'Entres Super Tembaga',
                     'final_status'    => 'berhasil',
-                    'initial_note'    => 'Sambung pucuk batch Desember pagi hari.',
+                    'initial_note'    => 'Sambung pucuk pengadaan Desember pagi hari.',
                     'final_note'      => 'Sambungan mulai pecah tunas hijau.',
                 ],
                 'jadwal' => [
@@ -634,7 +634,7 @@ class SkripsiPembibitanSeeder extends Seeder
                         'done_days_ago'    => null,
                         'done_time'        => null,
                         'final_status'     => 'pending',
-                        'catatan'          => 'Penanganan bercak daun agar tidak menular ke batch lain.',
+                        'catatan'          => 'Penanganan bercak daun agar tidak menular ke bibit lain.',
                     ],
                 ],
             ],
@@ -645,13 +645,13 @@ class SkripsiPembibitanSeeder extends Seeder
                 'kode_bibit'      => 'BIB-HS-005',
                 'varietas'        => 'Tembaga (Lokal Unggul)',
                 'asal_benih'      => 'Semai Biji Pilihan (Rootstock)',
-                'jumlah'          => 20,
+                'jumlah'          => 1,
                 'harga'           => 38000,
                 'semai_days_ago'  => 5,
                 'final_status'    => 'aktif',
                 'status_days_ago' => null,
                 'status_time'     => null,
-                'catatan'         => 'Batch baru Desember untuk penguatan stok bibit Tembaga Lokal.',
+                'catatan'         => 'Bibit baru Desember untuk penguatan koleksi varietas Tembaga Lokal.',
                 'snapshots'       => [
                     ['days_ago' => 4, 'time' => '08:25:00', 'tinggi_cm' => 11.5, 'jumlah_daun' => 6, 'kondisi' => 'sehat', 'catatan' => 'Bibit baru adaptasi baik pada media tanah gambut-mineral.'],
                     ['days_ago' => 0, 'time' => '08:45:00', 'tinggi_cm' => 12.5, 'jumlah_daun' => 7, 'kondisi' => 'sehat', 'catatan' => 'Mulai tumbuh daun baru di pucuk batang.'],
@@ -680,13 +680,13 @@ class SkripsiPembibitanSeeder extends Seeder
                 'kode_bibit'      => 'BIB-WD-001',
                 'varietas'        => 'Masmuar (D168)',
                 'asal_benih'      => 'Okulasi Mata Tempel Bersertifikat',
-                'jumlah'          => 20,
+                'jumlah'          => 1,
                 'harga'           => 48000,
                 'semai_days_ago'  => 52,
                 'final_status'    => 'siap_tanam',
                 'status_days_ago' => 1,
                 'status_time'     => '10:05:00',
-                'catatan'         => 'Batch unggulan Masmuar D168 milik Durian Wak Don.',
+                'catatan'         => 'Bibit unggulan Masmuar D168 milik Durian Wak Don.',
                 'snapshots'       => [
                     ['days_ago' => 48, 'time' => '08:10:00', 'tinggi_cm' => 15.0, 'jumlah_daun' => 8,  'kondisi' => 'sehat', 'catatan' => 'Pengukuran awal pasca lepas sungkup.'],
                     ['days_ago' => 32, 'time' => '08:30:00', 'tinggi_cm' => 19.5, 'jumlah_daun' => 12, 'kondisi' => 'sehat', 'catatan' => 'Pertumbuhan daun V-shape sangat aktif.'],
@@ -702,7 +702,7 @@ class SkripsiPembibitanSeeder extends Seeder
                     'batang_atas'     => 'Entres Masmuar (D168)',
                     'final_status'    => 'berhasil',
                     'initial_note'    => 'Okulasi tempel/pucuk di rumah naungan Blok Utama.',
-                    'final_note'      => 'Tingkat keberhasilan sambungan sangat baik pada batch ini.',
+                    'final_note'      => 'Tingkat keberhasilan sambungan sangat baik pada bibit ini.',
                 ],
                 'jadwal' => [
                     [
@@ -734,7 +734,7 @@ class SkripsiPembibitanSeeder extends Seeder
                 'kode_bibit'      => 'BIB-WD-002',
                 'varietas'        => 'Super Tembaga',
                 'asal_benih'      => 'Sambung Pucuk (Top Grafting) Resmi',
-                'jumlah'          => 8,
+                'jumlah'          => 1,
                 'harga'           => 50000,
                 'semai_days_ago'  => 40,
                 'final_status'    => 'perawatan',
@@ -777,7 +777,7 @@ class SkripsiPembibitanSeeder extends Seeder
                 'kode_bibit'      => 'BIB-WD-003',
                 'varietas'        => 'Montong',
                 'asal_benih'      => 'Sertifikasi Penangkar Resmi BBTH',
-                'jumlah'          => 14,
+                'jumlah'          => 1,
                 'harga'           => 42000,
                 'semai_days_ago'  => 26,
                 'final_status'    => 'aktif',
@@ -820,7 +820,7 @@ class SkripsiPembibitanSeeder extends Seeder
                 'kode_bibit'      => 'BIB-WD-004',
                 'varietas'        => 'Musang King (D197)',
                 'asal_benih'      => 'Okulasi Mata Tempel Bersertifikat',
-                'jumlah'          => 12,
+                'jumlah'          => 1,
                 'harga'           => 58000,
                 'semai_days_ago'  => 12,
                 'final_status'    => 'aktif',
@@ -840,7 +840,7 @@ class SkripsiPembibitanSeeder extends Seeder
                     'batang_bawah'    => 'Durian Lokal Bengkalis',
                     'batang_atas'     => 'Entres Musang King (D197)',
                     'final_status'    => 'berhasil',
-                    'initial_note'    => 'Okulasi penguat cabang pada batch Desember.',
+                    'initial_note'    => 'Okulasi penguat cabang pada periode Desember.',
                     'final_note'      => 'Mata tempel tetap hijau dan mulai bertunas.',
                 ],
                 'jadwal' => [],
@@ -852,13 +852,13 @@ class SkripsiPembibitanSeeder extends Seeder
                 'kode_bibit'      => 'BIB-WD-005',
                 'varietas'        => 'Bawor',
                 'asal_benih'      => 'Sambung Pucuk (Top Grafting) Resmi',
-                'jumlah'          => 16,
+                'jumlah'          => 1,
                 'harga'           => 44000,
                 'semai_days_ago'  => 4,
                 'final_status'    => 'aktif',
                 'status_days_ago' => null,
                 'status_time'     => null,
-                'catatan'         => 'Batch baru Desember varietas Bawor untuk persiapan stok Januari.',
+                'catatan'         => 'Bibit baru Desember varietas Bawor untuk pengadaan periode Januari.',
                 'snapshots'       => [
                     ['days_ago' => 3, 'time' => '08:25:00', 'tinggi_cm' => 12.0, 'jumlah_daun' => 6, 'kondisi' => 'sehat', 'catatan' => 'Bibit datang sehat dengan akar serabut padat.'],
                     ['days_ago' => 0, 'time' => '08:30:00', 'tinggi_cm' => 13.0, 'jumlah_daun' => 7, 'kondisi' => 'sehat', 'catatan' => 'Penambahan 1 daun baru pada pucuk tanaman.'],
