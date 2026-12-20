@@ -176,20 +176,6 @@ class AuditTrailAndPembibitanTest extends TestCase
             'jenis_aktivitas' => 'UPDATE',
             'id_record'       => $jadwal->id,
         ]);
-
-        // 5. Pengadaan Bibit tercatat di audit_trail
-        $this->actingAs($petani)->post(route('portal.pembibitan.pengadaan.store'), [
-            'nama_supplier' => 'CV Bibit Unggul',
-            'nama_varietas' => 'Bawor',
-            'jumlah'        => 5,
-            'harga_satuan'  => 50000,
-            'tanggal'       => '2026-07-10',
-        ])->assertRedirect(route('portal.pembibitan.pengadaan.index'));
-
-        $this->assertDatabaseHas('audit_trail', [
-            'modul'           => 'pengadaan_bibit',
-            'jenis_aktivitas' => 'INSERT',
-        ]);
     }
 
     public function test_satu_bibit_satu_kondisi_filter_anomaly_guard_ketat_dan_riwayat_terpisah(): void

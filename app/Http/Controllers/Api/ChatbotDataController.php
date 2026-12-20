@@ -12,7 +12,6 @@ use App\Models\JadwalPerawatanBibit;
 use App\Models\JadwalPerawatanPohon;
 use App\Models\Lahan;
 use App\Models\MonitoringPertumbuhan;
-use App\Models\PengadaanBibit;
 use App\Models\PohonDurian;
 use App\Models\Produk;
 use App\Models\StokBarang;
@@ -88,12 +87,6 @@ class ChatbotDataController extends Controller
         $ditanam = (int) Bibit::where('user_id', $uid)->where('status', 'ditanam')
             ->when($in['varietas'] ?? null, fn ($q, $x) => $q->where('nama_varietas', 'like', $this->like($x)))->sum('jumlah');
 
-        $pengadaan = PengadaanBibit::query()
-            ->where('user_id', $uid)
-            ->when($in['varietas'] ?? null, fn ($q, $x) => $q->where('nama_varietas', 'like', $this->like($x)))
-            ->orderByDesc('tanggal')->orderByDesc('id')
-            ->first(['nama_supplier', 'nama_varietas', 'jumlah', 'tanggal']);
-
         return $this->ok([
             'total_semua'       => (int) $perStatus->sum(),           // stok bibit (tanpa yang mati/sudah ditanam) kecuali status dipilih
             'total_tidak_mati'  => (int) $perStatus->except('mati')->sum(),
@@ -102,12 +95,7 @@ class ChatbotDataController extends Controller
             'status_dipilih'    => $in['status'] ?? null,
             'per_status'        => $perStatus,
             'per_varietas'      => $perVarietas,
-            'pengadaan_terakhir' => $pengadaan ? [
-                'supplier' => $pengadaan->nama_supplier,
-                'varietas' => $pengadaan->nama_varietas,
-                'jumlah'   => (int) $pengadaan->jumlah,
-                'tanggal'  => optional($pengadaan->tanggal)->toDateString(),
-            ] : null,
+            'pengadaan_terakhir' => null,
         ]);
     }
 

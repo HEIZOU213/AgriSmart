@@ -19,7 +19,6 @@ use App\Models\JadwalPerawatanBibit;
 use App\Models\Keranjang;
 use App\Models\Lahan;
 use App\Models\MonitoringBibit;
-use App\Models\PengadaanBibit;
 use App\Models\StokBarang;
 use App\Observers\ManajemenAuditObserver;
 use App\Observers\PembibitanAuditObserver;
@@ -76,7 +75,6 @@ RateLimiter::for('chatbot', function (Request $request) {
         HasilOkulasi::observe(PembibitanAuditObserver::class);
         MonitoringBibit::observe(PembibitanAuditObserver::class);
         JadwalPerawatanBibit::observe(PembibitanAuditObserver::class);
-        PengadaanBibit::observe(PembibitanAuditObserver::class);
 
         Lahan::observe(ManajemenAuditObserver::class);
         StokBarang::observe(ManajemenAuditObserver::class);

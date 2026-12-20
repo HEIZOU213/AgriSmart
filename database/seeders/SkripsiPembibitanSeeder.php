@@ -9,7 +9,6 @@ use App\Models\JadwalPerawatanBibit;
 use App\Models\KatalogDaun;
 use App\Models\MonitoringBibit;
 use App\Models\Notifikasi;
-use App\Models\PengadaanBibit;
 use App\Models\User;
 use App\Services\AuditTrailService;
 use App\Services\NotificationService;
@@ -57,7 +56,7 @@ class SkripsiPembibitanSeeder extends Seeder
         $this->resetPembibitanAndAuditTables();
 
         // 4. Dataset nyata: tepat 5 data inputan bibit individual (1 kode = 1 bibit) per mitra per modul
-        //    (total 10 bibit, 10 pengadaan, 10 hasil okulasi, 10 monitoring terkini + riwayat audit, dan jadwal perawatan).
+        //    (total 10 bibit, 10 hasil okulasi, 10 monitoring terkini + riwayat audit, dan jadwal perawatan).
         $datasets = $this->buildDatasets($hsFarm, $wakDon);
 
         foreach ($datasets as $item) {
@@ -72,10 +71,9 @@ class SkripsiPembibitanSeeder extends Seeder
                 $lastSnap = end($item['snapshots']);
 
                 $semaiDate = $this->dateAgo($item['semai_days_ago']);
-                $pengadaanTs = $this->realisticTimestamp($item['semai_days_ago'], '08:05:00');
                 $bibitTs = $this->realisticTimestamp($item['semai_days_ago'], '08:15:00');
 
-                // A. Data Bibit (dibuat lebih dulu agar relasi bibit_id pada pengadaan juga terhubung konsisten)
+                // A. Data Bibit
                 $maxBefore = (int) AuditTrail::max('id');
                 $bibit = new Bibit([
                     'user_id'       => $owner->id,
@@ -109,39 +107,7 @@ class SkripsiPembibitanSeeder extends Seeder
                 ]);
                 $this->trackActivity($owner, $ip, $bibitTs, 'data_bibit', 'portal/pembibitan/bibit', $bibit->id, $bibit->kode_bibit);
 
-                // B. Pengadaan Bibit (5 data per mitra, selaras varietas, jumlah, supplier, & tanggal dengan batch bibit)
-                $maxBefore = (int) AuditTrail::max('id');
-                $pengadaan = new PengadaanBibit([
-                    'user_id'       => $owner->id,
-                    'nama_supplier' => $item['supplier'],
-                    'nama_varietas' => $item['varietas'],
-                    'jumlah'        => $item['jumlah'],
-                    'harga_satuan'  => $item['harga'],
-                    'tanggal'       => $semaiDate,
-                    'catatan'       => "Pengadaan awal bibit {$item['kode_bibit']} ({$item['asal_benih']}).",
-                ]);
-                $pengadaan->timestamps = false;
-                $pengadaan->created_at = $pengadaanTs;
-                $pengadaan->updated_at = $pengadaanTs;
-                $pengadaan->save();
-
-                $this->syncNewTriggerLogs($maxBefore, $pengadaanTs);
-                $this->ensureFallbackLog($maxBefore, [
-                    'user_id'         => $owner->id,
-                    'waktu_aktivitas' => $pengadaanTs,
-                    'modul'           => 'pengadaan_bibit',
-                    'jenis_aktivitas' => 'INSERT',
-                    'id_record'       => $pengadaan->id,
-                    'bibit_id'        => null,
-                    'kode_bibit'      => null,
-                    'data_lama'       => null,
-                    'data_baru'       => $pengadaan->only(['nama_supplier', 'nama_varietas', 'jumlah', 'harga_satuan', 'tanggal', 'catatan']),
-                    'keterangan'      => "Mencatat pengadaan bibit {$item['varietas']} sebanyak {$item['jumlah']} dari {$item['supplier']}",
-                    'ip_address'      => $ip,
-                ]);
-                $this->trackActivity($owner, $ip, $pengadaanTs, 'pengadaan_bibit', 'portal/pembibitan/pengadaan');
-
-                // C. Hasil Okulasi (5 data per mitra; dicatat 'proses' dulu lalu di-UPDATE jika sudah ada hasil evaluasi)
+                // B. Hasil Okulasi (5 data per mitra; dicatat 'proses' dulu lalu di-UPDATE jika sudah ada hasil evaluasi)
                 $ok = $item['okulasi'];
                 $okCreateDate = $this->dateAgo($ok['create_days_ago']);
                 $okCreateTs = $this->realisticTimestamp($ok['create_days_ago'], $ok['create_time']);
@@ -903,7 +869,6 @@ class SkripsiPembibitanSeeder extends Seeder
             'jadwal_perawatan_bibit',
             'monitoring_bibit',
             'hasil_okulasi',
-            'pengadaan_bibit',
             'bibit',
         ];
 

@@ -112,7 +112,6 @@ class AuditContextMiddleware
         return match (true) {
             $routeName === 'portal.pembibitan.dashboard' => 'dashboard_pembibitan',
             str_starts_with($routeName, 'portal.pembibitan.bibit.') => 'data_bibit',
-            str_starts_with($routeName, 'portal.pembibitan.pengadaan.') => 'pengadaan_bibit',
             str_starts_with($routeName, 'portal.pembibitan.okulasi.') => 'hasil_okulasi',
             str_starts_with($routeName, 'portal.pembibitan.monitoring.') => 'kondisi_pertumbuhan',
             str_starts_with($routeName, 'portal.pembibitan.jadwal.') => 'jadwal_perawatan',

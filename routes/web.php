@@ -60,7 +60,6 @@ use App\Http\Controllers\PMB\PmbKatalogDaunController;
 use App\Http\Controllers\PMB\PmbLaporanController;
 use App\Http\Controllers\PMB\PmbMonitoringController;
 use App\Http\Controllers\PMB\PmbOkulasiController;
-use App\Http\Controllers\PMB\PmbPengadaanController;
 use App\Http\Controllers\PMB\PmbRiwayatController;
 
 // PTB & MNJ
@@ -526,14 +525,6 @@ Route::middleware(['auth'])->group(function () {
             Route::delete('/bibit/{bibit}', [PmbBibitController::class, 'destroy'])->name('bibit.destroy');
             Route::get('/bibit/{bibit}/tanam', [PmbBibitController::class, 'tanamCreate'])->name('bibit.tanam.create');
             Route::post('/bibit/{bibit}/tanam', [PmbBibitController::class, 'tanamStore'])->name('bibit.tanam.store');
-
-            // Pengadaan
-            Route::get('/pengadaan', [PmbPengadaanController::class, 'index'])->name('pengadaan.index');
-            Route::get('/pengadaan/create', [PmbPengadaanController::class, 'create'])->name('pengadaan.create');
-            Route::post('/pengadaan', [PmbPengadaanController::class, 'store'])->name('pengadaan.store');
-            Route::get('/pengadaan/{pengadaan}/edit', [PmbPengadaanController::class, 'edit'])->name('pengadaan.edit');
-            Route::put('/pengadaan/{pengadaan}', [PmbPengadaanController::class, 'update'])->name('pengadaan.update');
-            Route::delete('/pengadaan/{pengadaan}', [PmbPengadaanController::class, 'destroy'])->name('pengadaan.destroy');
 
             // Hasil Okulasi
             Route::get('/okulasi', [PmbOkulasiController::class, 'index'])->name('okulasi.index');

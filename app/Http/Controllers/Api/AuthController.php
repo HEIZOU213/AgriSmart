@@ -523,7 +523,6 @@ class AuthController extends Controller
                     'monitoring_bibit',
                     'jadwal_perawatan_bibit',
                     'hasil_okulasi',
-                    'pengadaan_bibit',
                     'bibit',
                     'monitoring_pertumbuhan',
                     'jadwal_perawatan_pohon',

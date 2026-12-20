@@ -34,10 +34,6 @@
                        class="px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white text-xs font-bold rounded-xl transition-all shadow-sm">
                         Kelola Bibit di Pembibitan &rarr;
                     </a>
-                    <a href="{{ route('portal.pembibitan.pengadaan.create') }}" 
-                       class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-colors">
-                        + Pengadaan Bibit Baru
-                    </a>
                 </div>
             </div>
         @else

@@ -35,7 +35,6 @@ class AdmAuditTrailController extends Controller
             'autentikasi'          => 'Autentikasi',
             'dashboard_pembibitan' => 'Dashboard Pembibitan',
             'data_bibit'           => 'Data Bibit',
-            'pengadaan_bibit'      => 'Pengadaan Bibit',
             'hasil_okulasi'        => 'Hasil Okulasi',
             'kondisi_pertumbuhan'  => 'Kondisi Pertumbuhan',
             'jadwal_perawatan'     => 'Jadwal Perawatan',

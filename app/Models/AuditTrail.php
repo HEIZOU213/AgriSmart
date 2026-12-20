@@ -54,7 +54,6 @@ class AuditTrail extends Model
             'manajemen_pengguna' => 'Manajemen Pengguna',
             'audit_trail' => 'Audit Trail',
             'dashboard_pembibitan' => 'Dashboard Pembibitan',
-            'pengadaan_bibit' => 'Pengadaan Bibit',
             'laporan_pembibitan' => 'Laporan Pembibitan',
             default => ucwords(str_replace('_', ' ', (string) $this->modul)),
         };
