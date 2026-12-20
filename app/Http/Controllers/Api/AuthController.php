@@ -560,10 +560,6 @@ class AuthController extends Controller
                         ->delete();
                 }
 
-                if (Schema::hasTable('katalog_daun')) {
-                    DB::table('katalog_daun')->where('user_id', $uid)->update(['user_id' => null]);
-                }
-
                 if (Schema::hasTable('audit_trail')) {
                     DB::table('audit_trail')->where('user_id', $uid)->update(['user_id' => null]);
                 }

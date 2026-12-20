@@ -39,7 +39,6 @@ class AdmAuditTrailController extends Controller
             'kondisi_pertumbuhan'  => 'Kondisi Pertumbuhan',
             'jadwal_perawatan'     => 'Jadwal Perawatan',
             'riwayat_perkembangan' => 'Riwayat Perkembangan',
-            'katalog_daun'         => 'Katalog Daun',
             'laporan_pembibitan'   => 'Laporan Pembibitan',
             'manajemen_pengguna'   => 'Manajemen Pengguna',
             'audit_trail'          => 'Audit Trail',

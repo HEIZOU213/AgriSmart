@@ -6,7 +6,6 @@ use App\Models\AuditTrail;
 use App\Models\Bibit;
 use App\Models\HasilOkulasi;
 use App\Models\JadwalPerawatanBibit;
-use App\Models\KatalogDaun;
 use App\Models\MonitoringBibit;
 use App\Models\Notifikasi;
 use App\Models\User;
@@ -33,10 +32,7 @@ class SkripsiPembibitanSeeder extends Seeder
         $this->now = now();
         $this->activitySessions = [];
 
-        // 1. Pastikan Katalog Daun terisi lengkap (7 varietas referensi nyata)
-        (new KatalogDaunSeeder())->run();
-
-        // 2. Pastikan akun Admin & dua mitra perkebunan Bengkalis tersedia (akun existing TIDAK pernah dihapus)
+        // 1. Pastikan akun Admin & dua mitra perkebunan Bengkalis tersedia (akun existing TIDAK pernah dihapus)
         $admin = $this->resolveAdminAccount();
         $hsFarm = $this->resolvePartnerAccount(
             email: 'hsfarmdurianbengkalis@gmail.com',
@@ -51,11 +47,11 @@ class SkripsiPembibitanSeeder extends Seeder
             alamat: "Jalan H. Ja'far, Desa Resam Lapis, Kecamatan Bantan, Kabupaten Bengkalis, Riau"
         );
 
-        // 3. Bersihkan data lama modul pembibitan, audit trail, dan notifikasi (kecuali tabel users & katalog_daun)
+        // 2. Bersihkan data lama modul pembibitan, audit trail, dan notifikasi (kecuali tabel users)
         //    agar data setiap modul 100% identik dengan Audit Trail.
         $this->resetPembibitanAndAuditTables();
 
-        // 4. Dataset nyata: tepat 5 data inputan bibit individual (1 kode = 1 bibit) per mitra per modul
+        // 3. Dataset nyata: tepat 5 data inputan bibit individual (1 kode = 1 bibit) per mitra per modul
         //    (total 10 bibit, 10 hasil okulasi, 10 monitoring terkini + riwayat audit, dan jadwal perawatan).
         $datasets = $this->buildDatasets($hsFarm, $wakDon);
 
@@ -858,7 +854,7 @@ class SkripsiPembibitanSeeder extends Seeder
 
     /**
      * Bersihkan tabel modul pembibitan, audit_trail, dan notifikasis tanpa memicu trigger DELETE palsu
-     * serta tanpa menghapus akun users maupun katalog_daun.
+     * serta tanpa menghapus akun users.
      */
     private function resetPembibitanAndAuditTables(): void
     {

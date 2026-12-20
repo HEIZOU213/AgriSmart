@@ -56,7 +56,6 @@ use App\Http\Controllers\ADM\AdmUserController as AdminUserController;
 use App\Http\Controllers\PMB\PmbBibitController;
 use App\Http\Controllers\PMB\PmbDashboardController;
 use App\Http\Controllers\PMB\PmbJadwalController;
-use App\Http\Controllers\PMB\PmbKatalogDaunController;
 use App\Http\Controllers\PMB\PmbLaporanController;
 use App\Http\Controllers\PMB\PmbMonitoringController;
 use App\Http\Controllers\PMB\PmbOkulasiController;
@@ -553,14 +552,6 @@ Route::middleware(['auth'])->group(function () {
 
             // Riwayat Perkembangan Bibit (berbasis Audit Trail)
             Route::get('/riwayat-perkembangan', [PmbRiwayatController::class, 'index'])->name('riwayat.index');
-
-            // Katalog Daun
-            Route::get('/katalog-daun', [PmbKatalogDaunController::class, 'index'])->name('katalog.index');
-            Route::get('/katalog-daun/create', [PmbKatalogDaunController::class, 'create'])->name('katalog.create');
-            Route::post('/katalog-daun', [PmbKatalogDaunController::class, 'store'])->name('katalog.store');
-            Route::get('/katalog-daun/{katalog}/edit', [PmbKatalogDaunController::class, 'edit'])->name('katalog.edit');
-            Route::put('/katalog-daun/{katalog}', [PmbKatalogDaunController::class, 'update'])->name('katalog.update');
-            Route::delete('/katalog-daun/{katalog}', [PmbKatalogDaunController::class, 'destroy'])->name('katalog.destroy');
 
             // Laporan
             Route::get('/laporan', [PmbLaporanController::class, 'index'])->name('laporan');
