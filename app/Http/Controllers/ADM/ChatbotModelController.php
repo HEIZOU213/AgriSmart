@@ -31,6 +31,17 @@ class ChatbotModelController extends Controller
         abort_unless($request->user() && $request->user()->role === 'admin', 403,
             'Pengelolaan pelatihan model hanya untuk role admin.');
     }
+    /**
+     * Ketersediaan aktivasi/pemulihan model (CHATBOT_LATIH_AKTIVASI_TERSEDIA).
+     * Hanya boolean true yang membuka fitur; kosong/tidak valid = false.
+     * True tidak melewati gerbang kualitas/kelas/hash dan bukan jaminan
+     * endpoint Tencent tersedia.
+     */
+    private function aktivasiTersedia(): bool
+    {
+        return config('chatbot.latih_aktivasi_tersedia') === true;
+    }
+
     private function audit(Request $r, string $peristiwa, ?string $runId = null, ?string $hash = null, ?string $ket = null): void
     {
         if (Schema::hasTable('chatbot_audit_model')) {
@@ -79,6 +90,7 @@ class ChatbotModelController extends Controller
                 'f1' => config('chatbot.dev2_f1_macro'),
                 'kelas' => config('chatbot.dev2_kelas')],
             'hasilUji' => session('hasil_uji'),
+            'aktivasiTersedia' => $this->aktivasiTersedia(),
         ]);
     }
 
@@ -208,6 +220,13 @@ class ChatbotModelController extends Controller
         ChatbotLatihClient $client, ChatbotGerbangAktivasi $gerbang)
     {
         $this->hanyaAdmin($request);
+        if (! $this->aktivasiTersedia()) {
+            // Ditolak sebelum status apa pun diubah dan sebelum permintaan
+            // mutasi apa pun dikirim ke Tencent. Rekonsiliasi status yang
+            // sudah berjalan tetap tersedia lewat route rekonsiliasi.
+            return back()->withErrors(['aktivasi' =>
+                'Fitur penggunaan dan pemulihan model sementara belum tersedia.']);
+        }
         abort_unless($run->latih_status === 'berhasil' && $run->run_id, 422, 'Kandidat belum berhasil dilatih.');
         if ($run->aktivasi_status === 'diaktifkan' && $run->aktif) {
             return back()->with('success', 'Model kandidat ini sudah aktif (aktivasi idempoten, tidak diulang).');
@@ -400,6 +419,10 @@ class ChatbotModelController extends Controller
     public function pulihkan(Request $request, ChatbotLatihClient $client, ChatbotGerbangAktivasi $gerbang)
     {
         $this->hanyaAdmin($request);
+        if (! $this->aktivasiTersedia()) {
+            return back()->withErrors(['pulih' =>
+                'Fitur penggunaan dan pemulihan model sementara belum tersedia.']);
+        }
         $data = $request->validate(['sumber' => 'required|string|max:100']);
         $sumber = $data['sumber'];
         [$hashHarapan, $kelas, $f1, $sidik] = $this->infoSumberPulih($sumber, $gerbang);
@@ -519,6 +542,19 @@ class ChatbotModelController extends Controller
         $status = ChatbotModelStatus::ambil();
         $hashSnap = $snapshot->hash_model_aktif;
         $modelTerpulihkan = false;
+        if ($hashSnap !== ($status->hash_model_aktif ?? null) && ! $this->aktivasiTersedia()) {
+            // Pemulihan cadangan ini membutuhkan pergantian model, tetapi
+            // fitur penggunaan/pemulihan model belum tersedia: tolak utuh
+            // sebelum dataset/database diubah sebagian dan sebelum ada
+            // permintaan mutasi ke Tencent. Hash yang sama tidak masuk
+            // cabang ini, jadi pemulihan dataset tetap dapat dilakukan.
+            $this->audit($request, 'pemulihan-ditolak', null, $hashSnap,
+                'snapshot memerlukan pergantian model; aktivasi/pemulihan belum tersedia');
+            return back()->withErrors(['snapshot' =>
+                'Cadangan ini memerlukan pergantian model, sedangkan fitur penggunaan '
+                .'dan pemulihan model sementara belum tersedia. Cadangan belum dipulihkan '
+                .'agar dataset dan model tetap konsisten.']);
+        }
         if ($hashSnap !== ($status->hash_model_aktif ?? null)) {
             // Model aktif berubah sejak snapshot: pulihkan berkasnya di
             // Tencent dulu; jangan setengah memulihkan dataset saja.
@@ -558,7 +594,7 @@ class ChatbotModelController extends Controller
             .', sidik '.($hasil['sidik_cocok'] ? 'cocok' : 'berbeda').' '.$hasil['sidik_akhir']
             .($hasil['konflik'] ? '; '.implode(' | ', $hasil['konflik']) : '');
         $this->audit($request, 'pemulihan', null, $snapshot->hash_model_aktif, $ket);
-        $redirect = back()->with('success', "Snapshot dipulihkan: {$hasil['dikembalikan']} baris dikembalikan, "
+        $redirect = back()->with('success', "Cadangan dataset berhasil dipulihkan. {$hasil['dikembalikan']} baris dikembalikan, "
             ."{$hasil['dihapus_demo']} tambahan demo dihapus, {$hasil['dipertahankan']} perubahan lain dipertahankan. "
             .'Sidik dataset v1 '.($hasil['sidik_cocok'] ? 'cocok dengan snapshot.' : 'berbeda dari snapshot karena perubahan sah/konflik dipertahankan.'));
         if ($hasil['konflik']) {

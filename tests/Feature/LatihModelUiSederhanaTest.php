@@ -67,7 +67,11 @@ class LatihModelUiSederhanaTest extends TestCase
     public function test_kondisi_awal_dev2_tanpa_riwayat_konsisten(): void
     {
         $this->withoutVite();
-        $this->statusDev2();
+        $this->isiData();
+        $status = $this->statusDev2();
+        // Sidik dataset panel sama dengan sidik dataset model aktif.
+        $status->forceFill(['sidik_terlatih' =>
+            app(ChatbotPelatihanService::class)->ringkasan()['sidik']])->save();
 
         $this->actingAs($this->admin())->get('/admin/latih-model')->assertOk()
             ->assertSee('Chatbot sudah menggunakan data terbaru.')
@@ -107,7 +111,7 @@ class LatihModelUiSederhanaTest extends TestCase
         $this->runBerhasil(['sidik_data' => 'v1:'.str_repeat('a', 64)]);
 
         $this->actingAs($this->admin())->get('/admin/latih-model')->assertOk()
-            ->assertSee('Dataset telah diperbarui sejak pelatihan terakhir. Latih kembali model untuk menggunakan perubahan terbaru.')
+            ->assertSee('Dataset telah diperbarui sejak pelatihan terakhir. Latih kembali model untuk mempelajari perubahan terbaru.')
             ->assertDontSee('Model baru berhasil dilatih. Uji terlebih dahulu sebelum digunakan.')
             ->assertDontSee('Chatbot sudah menggunakan data terbaru.');
     }

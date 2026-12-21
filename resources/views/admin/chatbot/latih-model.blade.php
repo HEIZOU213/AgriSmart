@@ -45,50 +45,96 @@
         };
 
         $terakhir = $riwayat->first();
+        $aktivasiTersedia = ($aktivasiTersedia ?? false) === true;
         $menungguVerifikasi = $berjalan
             && in_array($berjalan->aktivasi_status, ['menunggu-verifikasi', 'proses-aktivasi'], true);
-        $kandidatSiap = $terakhir && $terakhir->latih_status === 'berhasil' && ! $terakhir->aktif
-            && ! in_array($terakhir->aktivasi_status, ['menunggu-verifikasi', 'proses-aktivasi'], true);
-        $kandidatDitolak = $kandidatSiap && isset($penilaian[$terakhir->id])
-            && ! ($penilaian[$terakhir->id]['boleh'] ?? false);
+        $sedangBerlatih = $berjalan
+            && in_array($berjalan->latih_status, ['antre', 'berjalan'], true);
         // Pelatihan berhasil terakhir yang tersedia di riwayat (termasuk
         // kandidat yang belum diaktifkan). Riwayat yang diteruskan ke
         // halaman dibatasi backend, jadi ini "terakhir yang tersedia".
         $berhasilTerakhir = $riwayat->first(fn ($r) => $r->latih_status === 'berhasil');
-        // Dataset berubah sejak pelatihan terakhir: bandingkan sidik
-        // kandidat terakhir dengan sidik panel saat ini bila keduanya ada.
-        $datasetBerubahSejakLatih = $berhasilTerakhir
-            && ! empty($berhasilTerakhir->sidik_data) && ! empty($ringkasan['sidik'])
-            && ! hash_equals((string) $berhasilTerakhir->sidik_data, (string) $ringkasan['sidik']);
+        $kandidatSiap = $berhasilTerakhir && ! $berhasilTerakhir->aktif
+            && ! in_array($berhasilTerakhir->aktivasi_status, ['menunggu-verifikasi', 'proses-aktivasi'], true);
+        $kandidatBoleh = $kandidatSiap && ($penilaian[$berhasilTerakhir->id]['boleh'] ?? false);
+        $kandidatDitolak = $kandidatSiap && isset($penilaian[$berhasilTerakhir->id])
+            && ! ($penilaian[$berhasilTerakhir->id]['boleh'] ?? false);
 
-        // Satu notifikasi status, jujur mengikuti kondisi sebenarnya.
+        // ── Kesesuaian dataset berbasis sidik, bukan jumlah pertanyaan ──
+        // A. sidik panel saat ini, B. sidik dataset model aktif,
+        // C. sidik kandidat berhasil terakhir. B hanya dipercaya dari
+        // metadata tercatat (status/versi aktif), bukan fallback Dev2.
+        $sidikPanel = $ringkasan['sidik'] ?? null;
+        $sidikAktif = null;
+        if (! empty($status->hash_model_aktif) && ! empty($status->sidik_terlatih)) {
+            $sidikAktif = (string) $status->sidik_terlatih;
+        } elseif ($versiAktif && ! empty($versiAktif->hash_model)
+            && ! empty($versiAktif->sidik_dataset)
+            && (empty($status->hash_model_aktif)
+                || hash_equals((string) $status->hash_model_aktif, (string) $versiAktif->hash_model))) {
+            $sidikAktif = (string) $versiAktif->sidik_dataset;
+        }
+        $sidikKandidat = $berhasilTerakhir->sidik_data ?? null;
+        $panelSamaAktif = $sidikAktif !== null && $sidikPanel
+            && hash_equals($sidikAktif, (string) $sidikPanel);
+        $panelBedaAktif = $sidikAktif !== null && $sidikPanel
+            && ! hash_equals($sidikAktif, (string) $sidikPanel);
+        $kandidatSesuaiPanel = $kandidatSiap && $sidikKandidat && $sidikPanel
+            && hash_equals((string) $sidikKandidat, (string) $sidikPanel);
+        $kandidatBedaPanel = $berhasilTerakhir && $sidikKandidat && $sidikPanel
+            && ! hash_equals((string) $sidikKandidat, (string) $sidikPanel);
+        $snapshotBaruDipulihkan = str_contains((string) session('success'),
+            'Cadangan dataset berhasil dipulihkan');
+        // Penolakan kandidat lama tidak relevan lagi bila dataset panel
+        // sudah sama dengan model aktif (mis. sesudah pemulihan cadangan);
+        // statusnya tetap tampil pada riwayat dan detail evaluasi.
+        $gagalRelevan = $terakhir
+            && ($terakhir->latih_status === 'gagal' || $terakhir->status === 'gagal')
+            && ! ($snapshotBaruDipulihkan && $panelSamaAktif);
+        $ditolakRelevan = $kandidatDitolak && ! $panelSamaAktif;
+
+        // Satu notifikasi utama. Prioritas: menunggu verifikasi >
+        // pelatihan berjalan > kegagalan relevan > kesesuaian model
+        // aktif > kandidat yang sesuai > perubahan belum dipelajari.
         if ($menungguVerifikasi) {
             $notif = ['kuning', 'Status penggunaan model baru masih menunggu verifikasi.',
                 'Hasilnya belum dipastikan sistem. Periksa status pada riwayat pelatihan sebelum mengambil tindakan lain.'];
-        } elseif ($berjalan) {
+        } elseif ($sedangBerlatih || $berjalan) {
             $notif = ['biru', 'Pelatihan model sedang berlangsung.',
                 'Chatbot tetap menggunakan model yang sedang aktif selama proses ini.'];
-        } elseif ($kandidatDitolak) {
+        } elseif ($ditolakRelevan) {
             $notif = ['merah', 'Model baru selesai dilatih, tetapi tidak memenuhi pemeriksaan kualitas.',
                 'Model tersebut belum dapat digunakan. Lihat alasan pada detail riwayat pelatihan.'];
-        } elseif ($terakhir && ($terakhir->latih_status === 'gagal' || $terakhir->status === 'gagal')) {
+        } elseif ($gagalRelevan) {
             $notif = ['merah', 'Pelatihan model gagal. Silakan periksa detail kesalahan.',
                 'Chatbot tetap menggunakan model yang sedang aktif.'];
-        } elseif ($datasetBerubahSejakLatih) {
-            // Kandidat terakhir tidak mempelajari perubahan sesudahnya,
-            // jadi jangan beri kesan seluruh perubahan sudah dipelajari.
-            $notif = ['kuning', 'Dataset telah diperbarui sejak pelatihan terakhir. Latih kembali model untuk menggunakan perubahan terbaru.',
-                'Model hasil pelatihan terakhir belum mempelajari perubahan data sesudah pelatihan tersebut.'];
-        } elseif ($kandidatSiap) {
+        } elseif ($panelSamaAktif && $kandidatSesuaiPanel && $kandidatBoleh) {
+            // Kandidat berhasil dengan dataset yang juga identik dengan
+            // model aktif: informasikan, tanpa menyatakan produksi berganti.
             $notif = ['hijau', 'Model baru berhasil dilatih. Uji terlebih dahulu sebelum digunakan.',
-                'Chatbot masih menggunakan model sebelumnya sampai Anda memilih untuk menggunakan model baru.'];
-        } elseif ((int) $status->perubahan > 0) {
-            $notif = ['kuning',
-                'Terdapat '.$fmt($status->perubahan).' perubahan data. Latih model untuk mempelajari perubahan terbaru.',
-                'Pertanyaan yang ditambah atau diubah baru dikenali chatbot setelah model dilatih.'];
-        } else {
+                'Dataset pelatihan sama dengan dataset model yang sedang digunakan, jadi chatbot tetap memakai model saat ini sampai Anda memilih menggunakan model baru.'
+                .($aktivasiTersedia ? '' : ' Fitur penggunaan model sementara belum tersedia, jadi model baru belum dapat digunakan.')];
+        } elseif ($panelSamaAktif) {
             $notif = ['hijau', 'Chatbot sudah menggunakan data terbaru.',
                 'Tidak ada perubahan pertanyaan yang menunggu pelatihan.'];
+        } elseif ($sidikAktif === null) {
+            $notif = ['kuning', 'Kesesuaian data dengan model aktif belum dapat diverifikasi.',
+                'Informasi model aktif belum tercatat lengkap di panel, sehingga kesesuaian dataset belum dapat dipastikan.'];
+        } elseif ($kandidatSesuaiPanel && $kandidatBoleh) {
+            $notif = ['hijau', 'Model baru berhasil dilatih. Uji terlebih dahulu sebelum digunakan.',
+                'Chatbot masih menggunakan model sebelumnya sampai Anda memilih untuk menggunakan model baru.'
+                .($aktivasiTersedia ? '' : ' Fitur penggunaan model sementara belum tersedia, jadi model baru belum dapat digunakan.')];
+        } elseif ($panelBedaAktif && $kandidatBedaPanel) {
+            $notif = ['kuning', 'Dataset telah diperbarui sejak pelatihan terakhir. Latih kembali model untuk mempelajari perubahan terbaru.',
+                'Model hasil pelatihan terakhir belum mempelajari perubahan data sesudah pelatihan tersebut.'];
+        } elseif ($panelBedaAktif) {
+            $notif = ['kuning', (int) $status->perubahan > 0
+                    ? 'Terdapat '.$fmt($status->perubahan).' perubahan data. Latih model untuk mempelajari perubahan terbaru.'
+                    : 'Terdapat perubahan data. Latih model untuk mempelajari perubahan terbaru.',
+                'Pertanyaan yang ditambah atau diubah baru dikenali chatbot setelah model dilatih.'];
+        } else {
+            $notif = ['kuning', 'Kesesuaian data dengan model aktif belum dapat diverifikasi.',
+                'Informasi model aktif belum tercatat lengkap di panel, sehingga kesesuaian dataset belum dapat dipastikan.'];
         }
         $gayaNotif = [
             'hijau' => 'bg-agritech-primary-50 border-agritech-primary-200 text-agritech-primary-900',
@@ -234,6 +280,12 @@
                     @unless ($metadataTercatat)
                         <p class="text-sm text-amber-800 mt-3">Informasi model yang digunakan belum tercatat di panel, sehingga statusnya belum dapat dipastikan dari halaman ini.</p>
                     @endunless
+                    @unless ($aktivasiTersedia)
+                        <p class="text-sm text-slate-600 bg-slate-50 border border-slate-100 rounded-xl px-3.5 py-2.5 mt-3">
+                            Fitur penggunaan dan pemulihan model sementara belum tersedia.
+                            Pelatihan dan pengujian model baru tetap dapat dilakukan.
+                        </p>
+                    @endunless
                 </div>
 
                 <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 w-full sm:w-auto">
@@ -296,6 +348,10 @@
                             </td>
                             <td class="px-4 py-3.5">
                                 <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap {{ $pakaiWarna }}">{{ $pakaiLabel }}</span>
+                                @if ($r->latih_status === 'berhasil' && $r->sidik_data && $sidikPanel
+                                    && ! hash_equals((string) $r->sidik_data, (string) $sidikPanel))
+                                    <span class="block text-xs text-slate-500 mt-1">Dataset pelatihan berbeda dari dataset saat ini.</span>
+                                @endif
                             </td>
                             <td class="px-4 py-3.5">
                                 <div class="flex flex-wrap gap-1.5 min-w-[220px]">
@@ -322,7 +378,9 @@
                                         <form method="POST" action="{{ route('admin.latih-model.aktifkan', $r) }}"
                                               data-confirm="Gunakan model hasil pelatihan ini untuk chatbot? Model sebelumnya akan dicadangkan dan dapat dipulihkan apabila terjadi masalah.">
                                             @csrf
-                                            <button class="px-3 py-1.5 rounded-lg bg-agritech-primary-600 hover:bg-agritech-primary-700 text-white text-xs font-semibold shadow-sm whitespace-nowrap">
+                                            <button @disabled(! $aktivasiTersedia)
+                                                    @unless($aktivasiTersedia) title="Fitur penggunaan dan pemulihan model sementara belum tersedia." @endunless
+                                                    class="px-3 py-1.5 rounded-lg text-xs font-semibold shadow-sm whitespace-nowrap {{ $aktivasiTersedia ? 'bg-agritech-primary-600 hover:bg-agritech-primary-700 text-white' : 'bg-slate-300 text-slate-600 cursor-not-allowed' }}">
                                                 Gunakan Model Ini
                                             </button>
                                         </form>
@@ -333,7 +391,9 @@
                                               data-confirm="Pulihkan model hasil pelatihan ini untuk digunakan kembali oleh chatbot?">
                                             @csrf
                                             <input type="hidden" name="sumber" value="{{ $r->run_id }}">
-                                            <button class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm">
+                                            <button @disabled(! $aktivasiTersedia)
+                                                    @unless($aktivasiTersedia) title="Fitur penggunaan dan pemulihan model sementara belum tersedia." @endunless
+                                                    class="px-3 py-1.5 rounded-lg text-xs font-semibold shadow-sm {{ $aktivasiTersedia ? 'bg-slate-700 hover:bg-slate-800 text-white' : 'bg-slate-300 text-slate-600 cursor-not-allowed' }}">
                                                 Pulihkan
                                             </button>
                                         </form>
@@ -468,10 +528,15 @@
                               data-confirm="Pulihkan model bawaan untuk digunakan kembali oleh chatbot?">
                             @csrf
                             <input type="hidden" name="sumber" value="dev2-arsip">
-                            <button class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white font-semibold shadow-sm">
+                            <button @disabled(! $aktivasiTersedia)
+                                    @unless($aktivasiTersedia) title="Fitur penggunaan dan pemulihan model sementara belum tersedia." @endunless
+                                    class="px-4 py-2 rounded-xl font-semibold shadow-sm {{ $aktivasiTersedia ? 'bg-slate-700 hover:bg-slate-800 text-white' : 'bg-slate-300 text-slate-600 cursor-not-allowed' }}">
                                 Pulihkan Model Bawaan
                             </button>
                         </form>
+                        @unless ($aktivasiTersedia)
+                            <p class="text-slate-600">Fitur penggunaan dan pemulihan model sementara belum tersedia.</p>
+                        @endunless
                     </div>
                 </details>
 
