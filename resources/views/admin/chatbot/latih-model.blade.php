@@ -46,12 +46,63 @@
             </form>
         </div>
 
+
+        {{-- Tahap 4: ringkasan dataset, model aktif, Dev2, kandidat, snapshot --}}
+        <div class="grid md:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 text-sm space-y-1">
+                <p class="font-semibold text-slate-900">Dataset panel</p>
+                <p>Total {{ $ringkasan['total'] }} · efektif {{ $ringkasan['efektif'] }}
+                   ({{ $ringkasan['in_domain'] }} in-domain + {{ $ringkasan['ood'] }} OOD)</p>
+                <p>Tersisih cocok evaluasi resmi: {{ $ringkasan['tersisih'] }}</p>
+                <p class="text-xs text-slate-500 break-all">Sidik {{ $ringkasan['sidik'] }}</p>
+                @foreach ($ringkasan['distribusi'] as $intent => $n)
+                    <p class="flex justify-between"><span>{{ $intent }}</span><span>{{ $n }}</span></p>
+                @endforeach
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 text-sm space-y-1">
+                <p class="font-semibold text-slate-900">Model aktif</p>
+                <p class="break-all">{{ $status->hash_model_aktif ?? 'belum tercatat di panel' }}</p>
+                <p>Sumber: {{ $status->sumber_model ?? '–' }} · F1 macro aktif:
+                   {{ $status->f1_aktif !== null ? number_format((float) $status->f1_aktif, 4) : '–' }}</p>
+                <p class="font-semibold text-slate-900 pt-2">Model penelitian Dev2 (beku)</p>
+                <p class="break-all text-xs">{{ $dev2['hash'] }}</p>
+                <p>{{ $dev2['jumlah'] }} pertanyaan · sidik <span class="break-all text-xs">{{ $dev2['sidik'] }}</span></p>
+                <form method="POST" action="{{ route('admin.latih-model.pulihkan') }}"
+                      data-confirm="Pulihkan model Dev2 arsip ke layanan produksi?">
+                    @csrf <input type="hidden" name="sumber" value="dev2-arsip">
+                    <button class="mt-2 px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-semibold">Pulihkan Model Dev2</button>
+                </form>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 text-sm space-y-2">
+                <p class="font-semibold text-slate-900">Uji Model Kandidat (5002 internal)</p>
+                <form method="POST" action="{{ route('admin.latih-model.uji') }}" class="space-y-2">
+                    @csrf
+                    <input name="pertanyaan" maxlength="300" required placeholder="Pertanyaan uji…"
+                           class="w-full border border-slate-300 rounded-xl px-3 py-2">
+                    <button class="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold">Uji Model Kandidat</button>
+                </form>
+                @if ($hasilUji)<pre class="text-xs bg-slate-50 rounded-xl p-3 overflow-x-auto">{{ json_encode($hasilUji, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE) }}</pre>@endif
+                <p class="font-semibold text-slate-900 pt-2">Snapshot pra-demo</p>
+                <form method="POST" action="{{ route('admin.latih-model.snapshot') }}" class="flex gap-2">
+                    @csrf <input name="nama" required maxlength="100" placeholder="Nama snapshot"
+                           class="flex-1 border border-slate-300 rounded-xl px-3 py-2">
+                    <button class="px-4 py-2 rounded-xl bg-slate-800 text-white font-semibold">Buat</button>
+                </form>
+                @foreach ($snapshot as $snap)
+                    <form method="POST" action="{{ route('admin.latih-model.snapshot-pulihkan', $snap) }}"
+                          data-confirm="Pulihkan snapshot ini? Perubahan sah pengguna lain dipertahankan.">
+                        @csrf <button class="text-blue-700 underline">{{ $snap->nama }} — pulihkan</button>
+                    </form>
+                @endforeach
+            </div>
+        </div>
+
         <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
             <p class="px-4 pt-4 font-semibold text-slate-900">Riwayat pelatihan</p>
             <table class="w-full text-sm mt-2">
                 <thead class="bg-slate-50 text-slate-500 text-left"><tr>
                     <th class="px-4 py-3">Waktu</th><th class="px-4 py-3">Status</th><th class="px-4 py-3">Data</th>
-                    <th class="px-4 py-3">F1 uji (baru / lama)</th><th class="px-4 py-3">Keterangan</th></tr></thead>
+                    <th class="px-4 py-3">F1 uji (baru / lama)</th><th class="px-4 py-3">Aktivasi</th><th class="px-4 py-3">Keterangan</th><th class="px-4 py-3">Aksi</th></tr></thead>
                 <tbody class="divide-y divide-slate-100">
                 @forelse ($riwayat as $r)
                     @php
@@ -62,10 +113,16 @@
                         <td class="px-4 py-3"><span class="text-xs px-2 py-0.5 rounded-full {{ $warna }}">{{ $r->status }}{{ $r->aktif ? ' · aktif' : '' }}</span></td>
                         <td class="px-4 py-3 whitespace-nowrap">{{ $r->jumlah_latih ?? '–' }} + {{ $r->jumlah_ood ?? '–' }}{{ $r->jumlah_dilewati ? ' (−'.$r->jumlah_dilewati.' sama dgn data uji)' : '' }}</td>
                         <td class="px-4 py-3 whitespace-nowrap">{{ $r->f1_baru !== null ? number_format((float) $r->f1_baru, 4) : '–' }} / {{ $r->f1_lama !== null ? number_format((float) $r->f1_lama, 4) : '–' }}</td>
-                        <td class="px-4 py-3 text-slate-600 max-w-md">{{ $r->pesan }}</td>
+                        <td class="px-4 py-3">{{ $r->aktivasi_status ?? 'belum' }}@if($r->progres) · {{ $r->progres }}% {{ $r->tahap }}@endif</td>
+                    <td class="px-4 py-3 text-slate-600 max-w-md">{{ $r->pesan }}</td>
+                    <td class="px-4 py-3">@if(($r->latih_status ?? '') === 'berhasil' && ! $r->aktif)
+                        <form method="POST" action="{{ route('admin.latih-model.aktifkan', $r) }}"
+                              data-confirm="Aktifkan model kandidat ini ke produksi? Backup dan rollback otomatis disiapkan.">
+                            @csrf <button class="px-3 py-1.5 rounded-lg bg-green-600 text-white text-xs font-semibold">Aktifkan Model</button>
+                        </form>@endif</td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">Belum ada pelatihan dari panel ini.</td></tr>
+                    <tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">Belum ada pelatihan dari panel ini.</td></tr>
                 @endforelse
                 </tbody>
             </table>
@@ -73,6 +130,6 @@
     </div>
 
     @if ($berjalan)
-        <script nonce="{{ $cspNonce ?? '' }}">setTimeout(function () { location.reload(); }, 4000);</script>
+        <script nonce="{{ $cspNonce ?? '' }}">setTimeout(function () { location.reload(); }, 4000); // progres disinkronkan server saat halaman dimuat; endpoint status tersedia untuk polling</script>
     @endif
 </x-admin-layout>

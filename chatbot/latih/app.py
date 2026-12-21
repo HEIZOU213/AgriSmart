@@ -16,8 +16,10 @@ import json
 import os
 import resource
 import sys
+import shutil
 import threading
 import time
+import urllib.request
 import uuid
 from datetime import datetime, timezone
 from pathlib import Path
@@ -36,6 +38,7 @@ BASE = Path(__file__).resolve().parent
 ML_DIR = Path(os.environ.get("CHATBOT_ML_DIR", BASE.parent / "ml"))
 sys.path.insert(0, str(ML_DIR))
 from ood import OOD, ChatbotModel, build_pipeline, reference_matrix  # noqa: E402
+from sidik import sidik_dataset_v1  # noqa: E402
 
 KONFIG_PATH = Path(os.environ.get("LATIH_KONFIG", ML_DIR / "konfig_dev2.json"))
 KANDIDAT_DIR = Path(os.environ.get("LATIH_KANDIDAT_DIR", BASE / "kandidat"))
@@ -43,6 +46,11 @@ STATUS_DIR = Path(os.environ.get("LATIH_STATUS_DIR", BASE / "status"))
 TOKEN = os.environ.get("LATIH_TOKEN", "")
 HMAC_SECRET = os.environ.get("LATIH_HMAC_SECRET", "")
 MAX_BODY = 8 * 1024 * 1024
+AKTIF_DIR = Path(os.environ.get("LATIH_AKTIF_DIR", BASE.parent / "ml" / "models_aktif_5001"))
+ARSIP_DIR = Path(os.environ.get("LATIH_ARSIP_DIR", BASE.parent / "arsip_permanen" / "dev2"))
+KANDIDAT_URL = os.environ.get("LATIH_KANDIDAT_URL", "http://127.0.0.1:5002")
+PRODUKSI_HEALTH = os.environ.get("LATIH_PRODUKSI_HEALTH", "http://127.0.0.1:5001/health")
+BERKAS_MODEL = ("threshold.json", "metadata.json", "chatbot_model.joblib")
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = MAX_BODY
@@ -102,8 +110,8 @@ def _latih(run, latih_csv, ood_csv, validasi_csv):
         konfig = _konfig()
         run.update(status="berjalan", tahap="memuat dataset", progres=5)
         _simpan_status(run)
-        train = pd.read_csv(io.StringIO(latih_csv))
-        ood = pd.read_csv(io.StringIO(ood_csv))
+        train = pd.read_csv(io.StringIO(latih_csv), dtype=str, keep_default_na=False, encoding="utf-8-sig")
+        ood = pd.read_csv(io.StringIO(ood_csv), dtype=str, keep_default_na=False, encoding="utf-8-sig")
         for d in (train, ood):
             d["teks_pertanyaan"] = d["teks_pertanyaan"].astype(str).str.strip()
         assert len(train) > 0 and len(ood) > 0
@@ -117,10 +125,10 @@ def _latih(run, latih_csv, ood_csv, validasi_csv):
         run["jumlah"] = {"in_domain": int(len(train)), "ood": int(len(ood)),
                          "total": int(len(train) + len(ood)),
                          "kelas": len(labels)}
-        sidik_src = "\n".join(sorted(
-            f"{r.intent}\t{r.teks_pertanyaan}"
-            for r in pd.concat([train, ood]).itertuples()))
-        run["sidik_dataset"] = hashlib.sha256(sidik_src.encode()).hexdigest()
+        run["sidik_dataset"] = sidik_dataset_v1(
+            [(r.intent, r.teks_pertanyaan) for r in pd.concat([train, ood]).itertuples()])
+        if run.get("sidik_diharapkan") and run["sidik_dataset"] != run["sidik_diharapkan"]:
+            raise ValueError("sidik dataset tidak sama dengan panel")
 
         # CV berkelompok pada data in-domain (sama seperti train.py Dev2);
         # TF-IDF/preprocessing di-fit hanya pada fold latih (clone pipeline).
@@ -132,7 +140,7 @@ def _latih(run, latih_csv, ood_csv, validasi_csv):
             groups = np.where(groups == "", np.arange(len(groups)).astype(str), groups)
         else:
             groups = np.arange(len(train)).astype(str)
-        base = build_pipeline()
+        base = build_pipeline(stopwords_source="file")
         skf = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)
         folds, cv_true, cv_pred = [], [], []
         for k, (tr, va) in enumerate(skf.split(X, y, groups), 1):
@@ -168,7 +176,7 @@ def _latih(run, latih_csv, ood_csv, validasi_csv):
         if validasi_csv:
             run.update(tahap="evaluasi validasi pengembangan", progres=85)
             _simpan_status(run)
-            val = pd.read_csv(io.StringIO(validasi_csv))
+            val = pd.read_csv(io.StringIO(validasi_csv), dtype=str, keep_default_na=False, encoding="utf-8-sig")
             pred = model.predict_label(val["teks_pertanyaan"].astype(str))
             run["validasi_pengembangan"] = _metrik(
                 val["intent"].astype(str), pred, labels)
@@ -178,7 +186,7 @@ def _latih(run, latih_csv, ood_csv, validasi_csv):
         _simpan_status(run)
         out = KANDIDAT_DIR / run["run_id"]
         out.mkdir(parents=True, exist_ok=True)
-        joblib.dump(model, out / "chatbot_model.joblib")
+        joblib.dump(model, out / "chatbot_model.joblib", compress=3)
         (out / "threshold.json").write_text(json.dumps(
             {"varian": konfig["varian_ood"], "tau_p": konfig["tau_p"],
              "tau_s": konfig["tau_s"]}, indent=2))
@@ -233,6 +241,7 @@ def latih():
            "aktivasi_status": "belum"}
     _runs[run["run_id"]] = run
     _simpan_status(run)
+    run["sidik_diharapkan"] = data.get("sidik_dataset")
     threading.Thread(target=_latih, daemon=True,
                      args=(run, data["dataset_latih_csv"],
                            data["ood_latih_csv"],
@@ -252,6 +261,97 @@ def status(run_id):
         run = json.loads(p.read_text())
     return jsonify(run)
 
+
+
+def _health_hash(url):
+    with urllib.request.urlopen(url, timeout=5) as r:
+        return json.loads(r.read()).get("model")
+
+def _pasang_model(sumber_dir):
+    """Backup aktif -> salin atomik -> health hash; gagal = rollback. Arsip tak pernah ditulis."""
+    if ARSIP_DIR.resolve() == AKTIF_DIR.resolve():
+        raise RuntimeError("direktori aktif tidak boleh arsip permanen")
+    cadangan = AKTIF_DIR.parent / ("cadangan-aktif-" + datetime.now().strftime("%Y%m%d-%H%M%S"))
+    cadangan.mkdir(parents=True, exist_ok=True)
+    for nama in BERKAS_MODEL:
+        if (AKTIF_DIR / nama).exists():
+            shutil.copy2(AKTIF_DIR / nama, cadangan / nama)
+    AKTIF_DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        for nama in BERKAS_MODEL:
+            tmp = AKTIF_DIR / ("." + nama + ".baru")
+            shutil.copy2(sumber_dir / nama, tmp); tmp.replace(AKTIF_DIR / nama)
+        h = hashlib.sha256((AKTIF_DIR / "chatbot_model.joblib").read_bytes()).hexdigest()
+        for _ in range(15):
+            try:
+                if _health_hash(PRODUKSI_HEALTH) == h[:16]:
+                    return h, str(cadangan)
+            except Exception:
+                pass
+            time.sleep(2)
+        raise RuntimeError("health produksi tidak memuat hash model baru")
+    except Exception:
+        for nama in BERKAS_MODEL:  # rollback otomatis
+            if (cadangan / nama).exists():
+                tmp = AKTIF_DIR / ("." + nama + ".baru")
+                shutil.copy2(cadangan / nama, tmp); tmp.replace(AKTIF_DIR / nama)
+        raise
+
+@app.post("/kandidat/uji")
+def kandidat_uji():
+    if not _auth_ok():
+        return jsonify(error="tidak berwenang"), 401
+    data = request.get_json(force=True, silent=True) or {}
+    pertanyaan = str(data.get("pertanyaan", ""))[:300]
+    if not pertanyaan:
+        return jsonify(error="pertanyaan wajib"), 422
+    body = json.dumps({"pertanyaan": pertanyaan,
+                       "token": data.get("token_pengguna", "")}).encode()
+    req = urllib.request.Request(KANDIDAT_URL + "/chat", data=body,
+                                 headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            return jsonify(json.loads(r.read()))
+    except Exception as e:
+        return jsonify(error=f"Flask kandidat tidak terjangkau: {type(e).__name__}"), 502
+
+@app.post("/aktifkan")
+def aktifkan():
+    if not _auth_ok():
+        return jsonify(error="tidak berwenang"), 401
+    run_id = str((request.get_json(force=True, silent=True) or {}).get("run_id", ""))
+    sumber = (KANDIDAT_DIR / run_id).resolve()
+    if KANDIDAT_DIR.resolve() not in sumber.parents or not sumber.is_dir():
+        return jsonify(error="kandidat tidak ditemukan"), 404
+    if not _lock.acquire(blocking=False):
+        return jsonify(error="proses lain sedang berjalan"), 409
+    try:
+        h, cadangan = _pasang_model(sumber)
+        return jsonify(hash_model=h, cadangan=cadangan, aktivasi_status="diaktifkan")
+    except Exception as e:
+        return jsonify(error=str(e), aktivasi_status="gagal-rollback"), 500
+    finally:
+        _lock.release()
+
+@app.post("/pulihkan")
+def pulihkan():
+    if not _auth_ok():
+        return jsonify(error="tidak berwenang"), 401
+    sumber_nama = str((request.get_json(force=True, silent=True) or {}).get("sumber", ""))
+    sumber = ARSIP_DIR if sumber_nama == "dev2-arsip" else (KANDIDAT_DIR / sumber_nama).resolve()
+    if sumber_nama != "dev2-arsip" and KANDIDAT_DIR.resolve() not in sumber.parents:
+        return jsonify(error="sumber tidak valid"), 422
+    if not sumber.is_dir():
+        return jsonify(error="sumber pemulihan tidak ditemukan"), 404
+    if not _lock.acquire(blocking=False):
+        return jsonify(error="proses lain sedang berjalan"), 409
+    try:
+        h, cadangan = _pasang_model(sumber)
+        return jsonify(hash_model=h, cadangan=cadangan, aktivasi_status="dipulihkan")
+    except Exception as e:
+        return jsonify(error=str(e), aktivasi_status="gagal-rollback"), 500
+    finally:
+        _lock.release()
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=int(os.environ.get("LATIH_PORT", "5010")))
