@@ -54,7 +54,9 @@ class LatihModelTencentCakupanTest extends TestCase
         }
         $this->admin = User::factory()->create(['role' => 'admin']);
         ChatbotModelStatus::ambil()->update(['kelas_aktif_json' =>
-            ['harga_produk', 'jadwal', 'out_of_domain']]);
+            ['harga_produk', 'jadwal', 'out_of_domain'],
+            'hash_model_aktif' => config('chatbot.dev2_hash'),
+            'sumber_model' => 'dev2-arsip']);
     }
     protected function tearDown(): void { File::deleteDirectory($this->tmp); parent::tearDown(); }
 
@@ -520,10 +522,10 @@ class LatihModelTencentCakupanTest extends TestCase
     // ── Snapshot demo ────────────────────────────────────────────────────
     public function test_snapshot_mencatat_sidik_hash_dan_isi(): void
     {
-        ChatbotModelStatus::ambil()->update(['hash_model_aktif' => 'hash-aktif']);
+        ChatbotModelStatus::ambil()->update(['hash_model_aktif' => str_repeat('a', 64)]);
         $snap = $this->snapshot();
         $this->assertStringStartsWith('v1:', $snap->sidik_dataset);
-        $this->assertSame('hash-aktif', $snap->hash_model_aktif);
+        $this->assertSame(str_repeat('a', 64), $snap->hash_model_aktif);
         $this->assertCount(9, $snap->isi_json['dataset']);
         $this->assertCount(3, $snap->isi_json['intent']);
         $this->assertCount(3, $snap->isi_json['kb']);
@@ -676,7 +678,7 @@ class LatihModelTencentCakupanTest extends TestCase
     public function test_snapshot_pulih_status_perubahan_dan_sidik_cocok(): void
     {
         ChatbotModelStatus::ambil()->update(['perubahan' => 2,
-            'hash_model_aktif' => 'hash-aktif', 'f1_aktif' => 0.95,
+            'hash_model_aktif' => str_repeat('a', 64), 'f1_aktif' => 0.95,
             'sidik_terlatih' => 'v1:sidik-awal']);
         $snap = $this->snapshot();
         ChatbotDataset::where('teks_pertanyaan', 'jadwal contoh 1')->first()->delete();
@@ -688,7 +690,7 @@ class LatihModelTencentCakupanTest extends TestCase
             ->assertRedirect()->assertSessionHas('success');
         $status = ChatbotModelStatus::ambil();
         $this->assertSame(2, (int) $status->perubahan);
-        $this->assertSame('hash-aktif', $status->hash_model_aktif);
+        $this->assertSame(str_repeat('a', 64), $status->hash_model_aktif);
         $this->assertEqualsWithDelta(0.95, (float) $status->f1_aktif, 0.0001);
         $this->assertSame($snap->sidik_dataset,
             app(\App\Services\ChatbotPelatihanService::class)->sidikData());

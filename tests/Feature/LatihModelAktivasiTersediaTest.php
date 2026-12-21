@@ -247,7 +247,7 @@ class LatihModelAktivasiTersediaTest extends TestCase
             'teks_pertanyaan' => 'pertanyaan tambahan demo',
             'teks_hash' => ChatbotDataset::hashTeks('pertanyaan tambahan demo')]);
         // Model aktif berubah sejak snapshot (hash berbeda).
-        ChatbotModelStatus::ambil()->forceFill(['hash_model_aktif' => 'hash-lain',
+        ChatbotModelStatus::ambil()->forceFill(['hash_model_aktif' => str_repeat('b', 64),
             'sumber_model' => 'kandidat'])->save();
 
         Http::fake();
@@ -258,7 +258,7 @@ class LatihModelAktivasiTersediaTest extends TestCase
         // Tidak ada pemulihan sebagian: dataset + status tidak berubah.
         $this->assertSame(10, ChatbotDataset::count());
         $this->assertNull($snap->fresh()->dipulihkan_at);
-        $this->assertSame('hash-lain', ChatbotModelStatus::ambil()->hash_model_aktif);
+        $this->assertSame(str_repeat('b', 64), ChatbotModelStatus::ambil()->hash_model_aktif);
     }
 
     // 12. True mempertahankan gerbang kualitas.

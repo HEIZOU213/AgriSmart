@@ -65,13 +65,20 @@
         // C. sidik kandidat berhasil terakhir. B hanya dipercaya dari
         // metadata tercatat (status/versi aktif), bukan fallback Dev2.
         $sidikPanel = $ringkasan['sidik'] ?? null;
+        // Hash model aktif hanya dipercaya bila SHA-256 valid; hash
+        // kosong/tidak valid berarti kesesuaian belum dapat diverifikasi,
+        // bukan bukti model tertentu aktif (tanpa fallback Dev2).
+        $hashValid = fn ($h) => is_string($h)
+            && preg_match('/\A[0-9a-fA-F]{64}\z/', $h) === 1;
         $sidikAktif = null;
-        if (! empty($status->hash_model_aktif) && ! empty($status->sidik_terlatih)) {
+        if ($hashValid($status->hash_model_aktif ?? null) && ! empty($status->sidik_terlatih)) {
             $sidikAktif = (string) $status->sidik_terlatih;
-        } elseif ($versiAktif && ! empty($versiAktif->hash_model)
+        } elseif ($versiAktif && $hashValid($versiAktif->hash_model ?? null)
             && ! empty($versiAktif->sidik_dataset)
             && (empty($status->hash_model_aktif)
-                || hash_equals((string) $status->hash_model_aktif, (string) $versiAktif->hash_model))) {
+                || ($hashValid($status->hash_model_aktif)
+                    && hash_equals(strtolower((string) $status->hash_model_aktif),
+                        strtolower((string) $versiAktif->hash_model))))) {
             $sidikAktif = (string) $versiAktif->sidik_dataset;
         }
         $sidikKandidat = $berhasilTerakhir->sidik_data ?? null;
@@ -83,14 +90,26 @@
             && hash_equals((string) $sidikKandidat, (string) $sidikPanel);
         $kandidatBedaPanel = $berhasilTerakhir && $sidikKandidat && $sidikPanel
             && ! hash_equals((string) $sidikKandidat, (string) $sidikPanel);
-        $snapshotBaruDipulihkan = str_contains((string) session('success'),
-            'Cadangan dataset berhasil dipulihkan');
-        // Penolakan kandidat lama tidak relevan lagi bila dataset panel
-        // sudah sama dengan model aktif (mis. sesudah pemulihan cadangan);
-        // statusnya tetap tampil pada riwayat dan detail evaluasi.
-        $gagalRelevan = $terakhir
-            && ($terakhir->latih_status === 'gagal' || $terakhir->status === 'gagal')
-            && ! ($snapshotBaruDipulihkan && $panelSamaAktif);
+        // Status utama ditentukan kondisi data aktual + metadata
+        // persisten, BUKAN teks flash session: flash hanya pemberitahuan
+        // tindakan yang baru dilakukan, sehingga sesudah refresh/login
+        // kembali status utama tetap sama. Kegagalan lama tidak relevan
+        // lagi bila dataset panel sudah sama dengan model aktif dan
+        // kegagalan itu terjadi sebelum pemulihan cadangan terakhir yang
+        // tercatat (dipulihkan_at), atau dilatih pada dataset yang sudah
+        // berbeda dari panel saat ini. Kegagalan BARU sesudah pemulihan
+        // tetap diinformasikan jujur. Riwayat kegagalan tidak dihapus.
+        $pulihTerakhirAt = collect($snapshot ?? [])
+            ->pluck('dipulihkan_at')->filter()->max();
+        $gagalTerakhir = $terakhir
+            && ($terakhir->latih_status === 'gagal' || $terakhir->status === 'gagal');
+        $waktuGagal = $gagalTerakhir
+            ? ($terakhir->selesai_at ?? $terakhir->mulai_at ?? $terakhir->created_at) : null;
+        $gagalSebelumPulih = $panelSamaAktif && $pulihTerakhirAt && $waktuGagal
+            && $waktuGagal->lessThanOrEqualTo($pulihTerakhirAt);
+        $gagalDatasetLama = $panelSamaAktif && $terakhir && $terakhir->sidik_data
+            && $sidikPanel && ! hash_equals((string) $terakhir->sidik_data, (string) $sidikPanel);
+        $gagalRelevan = $gagalTerakhir && ! $gagalSebelumPulih && ! $gagalDatasetLama;
         $ditolakRelevan = $kandidatDitolak && ! $panelSamaAktif;
 
         // Satu notifikasi utama. Prioritas: menunggu verifikasi >
@@ -107,7 +126,9 @@
                 'Model tersebut belum dapat digunakan. Lihat alasan pada detail riwayat pelatihan.'];
         } elseif ($gagalRelevan) {
             $notif = ['merah', 'Pelatihan model gagal. Silakan periksa detail kesalahan.',
-                'Chatbot tetap menggunakan model yang sedang aktif.'];
+                $sidikAktif !== null
+                    ? 'Chatbot tetap menggunakan model yang sedang aktif.'
+                    : 'Kesesuaian data dengan model aktif belum dapat diverifikasi.'];
         } elseif ($panelSamaAktif && $kandidatSesuaiPanel && $kandidatBoleh) {
             // Kandidat berhasil dengan dataset yang juga identik dengan
             // model aktif: informasikan, tanpa menyatakan produksi berganti.

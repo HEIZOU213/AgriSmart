@@ -85,6 +85,8 @@ class LatihModelTencentTest extends TestCase
     public function test_snapshot_dan_pulih_mempertahankan_perubahan_lain(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
+        \App\Models\ChatbotModelStatus::ambil()->update([
+            'hash_model_aktif' => config('chatbot.dev2_hash'), 'sumber_model' => 'dev2-arsip']);
         $this->actingAs($admin)->post(route('admin.latih-model.snapshot'), ['nama' => 'pra-demo'])
             ->assertRedirect();
         $i = ChatbotIntent::where('nama_intent', 'jadwal')->first();

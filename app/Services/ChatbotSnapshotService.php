@@ -36,6 +36,28 @@ class ChatbotSnapshotService
     /** Selama pemulihan, observer tidak mencatat/menghitung perubahan. */
     public static bool $sedangPulihkan = false;
 
+    public const PESAN_IDENTITAS_TIDAK_LENGKAP =
+        'Cadangan belum dapat dipulihkan karena informasi model tidak lengkap. '
+        .'Silakan hubungi pengelola sistem.';
+
+    /** Hash model hanya dipercaya bila SHA-256 valid (64 heksadesimal). */
+    public static function hashModelValid(mixed $hash): bool
+    {
+        return is_string($hash) && preg_match('/\A[0-9a-fA-F]{64}\z/', $hash) === 1;
+    }
+
+    /**
+     * Identitas model sama hanya bila kedua hash aktual valid dan sama.
+     * Dua nilai kosong/null TIDAK pernah dianggap model yang sama
+     * (fail-closed), dan fallback konfigurasi Dev2 tidak dipakai sebagai
+     * pengganti metadata yang hilang.
+     */
+    public static function identitasModelSama(mixed $hashSnapshot, mixed $hashAktif): bool
+    {
+        return self::hashModelValid($hashSnapshot) && self::hashModelValid($hashAktif)
+            && hash_equals(strtolower($hashSnapshot), strtolower($hashAktif));
+    }
+
     public function buat(string $nama, ?int $pelaku): ChatbotSnapshotDemo
     {
         $status = ChatbotModelStatus::ambil();
@@ -113,6 +135,14 @@ class ChatbotSnapshotService
     public function pulihkan(ChatbotSnapshotDemo $snap, bool $modelTerpulihkan = false): array
     {
         $isi = is_array($snap->isi_json) ? $snap->isi_json : [];
+        // Fail-closed juga pada pemanggilan internal: identitas model
+        // snapshot dan model aktif wajib hash SHA-256 valid. Kosong/null/
+        // tidak valid ditolak sebelum dataset, metadata, atau sesi diubah.
+        $hashSnapAwal = $isi['status']['hash_model_aktif'] ?? $snap->hash_model_aktif;
+        if (! self::hashModelValid($hashSnapAwal)
+            || ! self::hashModelValid(ChatbotModelStatus::ambil()->hash_model_aktif ?? null)) {
+            throw new RuntimeException(self::PESAN_IDENTITAS_TIDAK_LENGKAP);
+        }
         self::$sedangPulihkan = true;
         try {
             return DB::transaction(function () use ($snap, $isi, $modelTerpulihkan) {
@@ -297,7 +327,7 @@ class ChatbotSnapshotService
                 $statusSnap = $isi['status'] ?? [];
                 $status = ChatbotModelStatus::ambil();
                 $hashSnap = $statusSnap['hash_model_aktif'] ?? $snap->hash_model_aktif;
-                $modelSama = ($status->hash_model_aktif ?? null) === $hashSnap;
+                $modelSama = self::identitasModelSama($hashSnap, $status->hash_model_aktif ?? null);
                 $ubahStatus = ['perubahan' => (int) ($statusSnap['perubahan'] ?? 0)
                     + $jurnal['sah_dataset_intent']] + $ubahKonfig;
                 if ($modelSama || $modelTerpulihkan) {

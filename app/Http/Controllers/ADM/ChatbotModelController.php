@@ -540,14 +540,30 @@ class ChatbotModelController extends Controller
     {
         $this->hanyaAdmin($request);
         $status = ChatbotModelStatus::ambil();
-        $hashSnap = $snapshot->hash_model_aktif;
+        $isi = is_array($snapshot->isi_json) ? $snapshot->isi_json : [];
+        $hashSnap = $isi['status']['hash_model_aktif'] ?? $snapshot->hash_model_aktif;
+        $hashAktif = $status->hash_model_aktif ?? null;
         $modelTerpulihkan = false;
-        if ($hashSnap !== ($status->hash_model_aktif ?? null) && ! $this->aktivasiTersedia()) {
+        // Fail-closed: identitas model snapshot dan model aktif wajib
+        // hash SHA-256 valid. Kosong/null/tidak valid tidak pernah
+        // dianggap model yang sama, dan fallback konfigurasi Dev2 tidak
+        // menggantikan metadata yang hilang. Penolakan terjadi sebelum
+        // dataset, metadata, sesi snapshot, atau Tencent diubah.
+        if (! ChatbotSnapshotService::hashModelValid($hashSnap)
+            || ! ChatbotSnapshotService::hashModelValid($hashAktif)) {
+            $this->audit($request, 'pemulihan-ditolak', null,
+                ChatbotSnapshotService::hashModelValid($hashSnap) ? $hashSnap : null,
+                'identitas model snapshot/aktif kosong atau tidak valid; pemulihan ditolak fail-closed');
+            return back()->withErrors(['snapshot' =>
+                ChatbotSnapshotService::PESAN_IDENTITAS_TIDAK_LENGKAP]);
+        }
+        $modelSama = ChatbotSnapshotService::identitasModelSama($hashSnap, $hashAktif);
+        if (! $modelSama && ! $this->aktivasiTersedia()) {
             // Pemulihan cadangan ini membutuhkan pergantian model, tetapi
             // fitur penggunaan/pemulihan model belum tersedia: tolak utuh
             // sebelum dataset/database diubah sebagian dan sebelum ada
-            // permintaan mutasi ke Tencent. Hash yang sama tidak masuk
-            // cabang ini, jadi pemulihan dataset tetap dapat dilakukan.
+            // permintaan mutasi ke Tencent. Hash valid yang sama tidak
+            // masuk cabang ini, jadi pemulihan dataset tetap dapat dilakukan.
             $this->audit($request, 'pemulihan-ditolak', null, $hashSnap,
                 'snapshot memerlukan pergantian model; aktivasi/pemulihan belum tersedia');
             return back()->withErrors(['snapshot' =>
@@ -555,32 +571,45 @@ class ChatbotModelController extends Controller
                 .'dan pemulihan model sementara belum tersedia. Cadangan belum dipulihkan '
                 .'agar dataset dan model tetap konsisten.']);
         }
-        if ($hashSnap !== ($status->hash_model_aktif ?? null)) {
-            // Model aktif berubah sejak snapshot: pulihkan berkasnya di
-            // Tencent dulu; jangan setengah memulihkan dataset saja.
-            $isi = is_array($snapshot->isi_json) ? $snapshot->isi_json : [];
-            $sumber = $hashSnap === config('chatbot.dev2_hash') ? 'dev2-arsip'
-                : ($isi['model_versi']['run_id'] ?? null);
-            if ($sumber) {
-                try {
-                    $resp = $client->pulihkan($sumber, (string) Str::uuid());
-                    $modelTerpulihkan = isset($resp['hash_model'])
-                        && hash_equals((string) $hashSnap, (string) $resp['hash_model']);
-                } catch (\Throwable $e) {
-                    $hashAktif = $this->hashAktifTencent($client);
-                    $modelTerpulihkan = $hashAktif !== null && $hashSnap !== null
-                        && hash_equals((string) $hashSnap, $hashAktif);
-                    if (! $modelTerpulihkan) {
-                        $this->audit($request, 'pemulihan-tidak-diketahui', $sumber, $hashSnap, $e->getMessage());
-                        return back()->withErrors(['snapshot' => 'Model aktif berubah sejak snapshot dan '
-                            .'pemulihannya di Tencent belum terverifikasi; snapshot BELUM dipulihkan. '
-                            .'Periksa layanan latih lalu coba lagi.']);
-                    }
+        if (! $modelSama) {
+            // Model aktif berubah sejak snapshot: sumber pemulihan wajib
+            // tersedia dan identitasnya terverifikasi sebelum dataset
+            // dipulihkan; jangan setengah memulihkan dataset saja.
+            $sumber = hash_equals(strtolower((string) config('chatbot.dev2_hash')), strtolower($hashSnap))
+                && ChatbotSnapshotService::hashModelValid(config('chatbot.dev2_hash'))
+                ? 'dev2-arsip' : ($isi['model_versi']['run_id'] ?? null);
+            if ($sumber !== null && $sumber !== 'dev2-arsip') {
+                $runSumber = ChatbotPelatihan::where('run_id', $sumber)->latest('id')->first();
+                if (! $runSumber
+                    || ! ChatbotSnapshotService::identitasModelSama($hashSnap, $runSumber->hash_model)) {
+                    $sumber = null;
                 }
+            }
+            if (! $sumber) {
+                $this->audit($request, 'pemulihan-ditolak', null, $hashSnap,
+                    'sumber pemulihan model snapshot tidak tersedia/tidak terverifikasi');
+                return back()->withErrors(['snapshot' =>
+                    ChatbotSnapshotService::PESAN_IDENTITAS_TIDAK_LENGKAP]);
+            }
+            try {
+                $resp = $client->pulihkan($sumber, (string) Str::uuid());
+                $modelTerpulihkan = isset($resp['hash_model'])
+                    && ChatbotSnapshotService::identitasModelSama($hashSnap, (string) $resp['hash_model']);
+            } catch (\Throwable $e) {
+                $hashTencent = $this->hashAktifTencent($client);
+                $modelTerpulihkan = ChatbotSnapshotService::identitasModelSama($hashSnap, $hashTencent);
                 if (! $modelTerpulihkan) {
-                    return back()->withErrors(['snapshot' => 'Hash model hasil pemulihan tidak sama dengan '
-                        .'hash snapshot; snapshot belum dipulihkan.']);
+                    $this->audit($request, 'pemulihan-tidak-diketahui', $sumber, $hashSnap, $e->getMessage());
+                    return back()->withErrors(['snapshot' => 'Model aktif berubah sejak snapshot dan '
+                        .'pemulihannya di Tencent belum terverifikasi; snapshot BELUM dipulihkan. '
+                        .'Periksa layanan latih lalu coba lagi.']);
                 }
+            }
+            if (! $modelTerpulihkan) {
+                $this->audit($request, 'pemulihan-ditolak', $sumber, $hashSnap,
+                    'hash hasil pemulihan tidak sama dengan hash snapshot');
+                return back()->withErrors(['snapshot' => 'Hash model hasil pemulihan tidak sama dengan '
+                    .'hash snapshot; snapshot belum dipulihkan.']);
             }
         }
         try {
