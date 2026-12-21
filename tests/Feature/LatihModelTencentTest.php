@@ -71,9 +71,11 @@ class LatihModelTencentTest extends TestCase
     {
         Http::fake(['*' => Http::response(['hash_model' => 'abc'], 200)]);
         $admin = User::factory()->create(['role' => 'admin']);
-        \App\Models\ChatbotModelStatus::ambil()->update(['f1_aktif' => 0.95]);
+        \App\Models\ChatbotModelStatus::ambil()->update(['f1_aktif' => 0.95,
+            'kelas_aktif_json' => ['harga_produk', 'jadwal', 'out_of_domain']]);
         $run = ChatbotPelatihan::create(['status' => 'selesai', 'latih_status' => 'berhasil',
-            'aktivasi_status' => 'belum', 'run_id' => 'run-x', 'f1_baru' => 0.90]);
+            'aktivasi_status' => 'belum', 'run_id' => 'run-x', 'f1_baru' => 0.90,
+            'kelas_json' => ['harga_produk', 'jadwal', 'out_of_domain']]);
         $this->actingAs($admin)->post(route('admin.latih-model.aktifkan', $run))
             ->assertSessionHasErrors('aktivasi');
         $this->assertSame('ditolak-gerbang', $run->fresh()->aktivasi_status);
@@ -85,8 +87,11 @@ class LatihModelTencentTest extends TestCase
         $this->actingAs($admin)->post(route('admin.latih-model.snapshot'), ['nama' => 'pra-demo'])
             ->assertRedirect();
         $i = ChatbotIntent::where('nama_intent', 'jadwal')->first();
+        $lain = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($lain);
         ChatbotDataset::create(['id_intent' => $i->id_intent, 'teks_pertanyaan' => 'pertanyaan pengguna lain',
             'teks_hash' => ChatbotDataset::hashTeks('pertanyaan pengguna lain')]);
+        $this->actingAs($admin);
         $snap = \App\Models\ChatbotSnapshotDemo::first();
         $this->actingAs($admin)->post(route('admin.latih-model.snapshot-pulihkan', $snap))->assertRedirect();
         $this->assertDatabaseHas('chatbot_dataset_pertanyaan',

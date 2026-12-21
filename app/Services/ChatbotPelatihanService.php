@@ -34,6 +34,15 @@ class ChatbotPelatihanService
                 'pesan' => 'Pelatihan tidak selesai (worker antrean tidak berjalan atau berhenti). Jalankan "php artisan queue:work database --queue=chatbot" lalu coba lagi.']);
     }
 
+    private function latihHanyaValid(): bool
+    {
+        try {
+            return ChatbotModelStatus::ambil()->latihHanyaValid();
+        } catch (\Throwable) {
+            return (bool) config('chatbot.latih_hanya_valid');
+        }
+    }
+
     /** Sidik dataset standar v1 atas baris efektif (sama dengan Python layanan latih). */
     public function sidikData(): string
     {
@@ -65,7 +74,7 @@ class ChatbotPelatihanService
             }
         }
         $q = ChatbotDataset::with('intent:id_intent,nama_intent')->orderBy('id_dataset')
-            ->when(config('chatbot.latih_hanya_valid'), fn ($q) => $q->where('status_validasi', 'tervalidasi'));
+            ->when($this->latihHanyaValid(), fn ($q) => $q->where('status_validasi', 'tervalidasi'));
         $baris = []; $total = 0; $tersisih = 0;
         foreach ($q->cursor() as $r) {
             $total++;

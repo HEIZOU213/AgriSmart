@@ -428,6 +428,8 @@ Route::middleware(['auth'])->group(function () {
             ->middleware('throttle:20,1')->name('latih-model.uji');
         Route::post('/latih-model/aktifkan/{run}', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'aktifkan'])
             ->whereNumber('run')->name('latih-model.aktifkan');
+        Route::post('/latih-model/rekonsiliasi/{run}', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'rekonsiliasi'])
+            ->whereNumber('run')->name('latih-model.rekonsiliasi');
         Route::post('/latih-model/pulihkan', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'pulihkan'])
             ->name('latih-model.pulihkan');
         Route::post('/latih-model/snapshot', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'snapshotBuat'])

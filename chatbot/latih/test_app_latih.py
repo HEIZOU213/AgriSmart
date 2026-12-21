@@ -5,8 +5,9 @@ tmp, health produksi di-fake. Jalankan dari folder ini:
     LATIH_TOKEN=token-uji LATIH_HMAC_SECRET=rahasia-uji python test_app_latih.py
 atau dengan pytest. Butuh dependensi layanan latih (flask, pandas,
 scikit-learn, joblib, nltk, Sastrawi) seperti di venv server.
-Beberapa test MEMAKU (pin) perilaku saat ini yang berisiko, ditandai
-PERINGATAN; perilaku itu dilaporkan, bukan diubah di sini.
+Perilaku berisiko temuan 4B kini diperbaiki dan dipaku sebagai regression
+test: label di luar labels, verifikasi rollback, idempotensi aktivasi,
+dan endpoint status model aktif untuk rekonsiliasi.
 """
 import hashlib
 import hmac
@@ -141,7 +142,9 @@ def test_aktifkan_health_gagal_rollback_ke_model_lama():
         client = latih.app.test_client()
         r = _post(client, "/aktifkan", {"run_id": "run-uji"})
         assert r.status_code == 500
-        assert r.get_json()["aktivasi_status"] == "gagal-rollback"
+        # Berkas lama kembali, tetapi health mati -> rollback BELUM
+        # terverifikasi; tidak diklaim gagal-rollback.
+        assert r.get_json()["aktivasi_status"] == "rollback-tidak-terverifikasi"
         assert _baca(latih.AKTIF_DIR)["chatbot_model.joblib"].startswith(b"lama-")
         assert _baca(latih.ARSIP_DIR)["chatbot_model.joblib"].startswith(b"arsip-")
         assert env.hash_lama
@@ -197,14 +200,43 @@ def test_metrik_kelas_berbeda():
     # Kelas yang sama: metrik lengkap.
     m = latih._metrik(["a", "b"], ["a", "b"], ["a", "b"])
     assert m["f1_macro"] == 1.0 and m["accuracy"] == 1.0
-    # PERINGATAN (pin): label validasi di luar labels (kelas berbeda)
-    # hilang dari confusion matrix/support; f1_macro terlihat lebih baik
-    # (0.75) daripada accuracy sebenarnya (0.5).
+    assert m["label_di_luar_labels"] == []
+    # Regression 4B: label validasi di luar labels tidak hilang diam-diam;
+    # masuk confusion matrix/support/macro dan dilaporkan eksplisit.
     m = latih._metrik(["a", "b", "c", "c"], ["a", "b", "a", "a"], ["a", "b"])
     assert m["accuracy"] == 0.5
-    assert m["f1_macro"] == 0.75
-    assert sum(sum(b) for b in m["confusion_matrix"]["matrix"]) == 2
-    assert sum(v["support"] for v in m["per_kelas"].values()) == 2
+    assert m["label_di_luar_labels"] == ["c"]
+    assert m["n_label_di_luar_labels"] == 2
+    assert m["confusion_matrix"]["labels"] == ["a", "b", "c"]
+    assert sum(sum(b) for b in m["confusion_matrix"]["matrix"]) == 4
+    assert sum(v["support"] for v in m["per_kelas"].values()) == 4
+    assert abs(m["f1_macro"] - 0.5) < 1e-9  # (0.5 + 1.0 + 0.0) / 3
+
+
+def test_aktifkan_idempoten_dan_model_aktif():
+    with Lingkungan() as env:
+        latih._health_hash = lambda url: env.hash_baru[:16]
+        client = latih.app.test_client()
+        payload = {"run_id": "run-uji", "idempotency_key": "kunci-uji-1"}
+        r1 = _post(client, "/aktifkan", payload)
+        assert r1.status_code == 200, r1.get_json()
+        cadangan1 = r1.get_json()["cadangan"]
+        # Kunci sama: hasil tercatat, tidak memasang ulang (cadangan sama).
+        r2 = _post(client, "/aktifkan", payload)
+        assert r2.status_code == 200, r2.get_json()
+        assert r2.get_json().get("idempoten") is True
+        assert r2.get_json()["cadangan"] == cadangan1
+        assert r2.get_json()["hash_model"] == env.hash_baru
+        # Kunci tidak valid ditolak.
+        r3 = _post(client, "/aktifkan",
+                   {"run_id": "run-uji", "idempotency_key": "kunci jahat!"})
+        assert r3.status_code == 422
+        # Status aktual untuk rekonsiliasi panel.
+        r4 = client.get("/model-aktif", headers=_headers())
+        assert r4.status_code == 200, r4.get_json()
+        assert r4.get_json()["hash_model_aktif"] == env.hash_baru
+        assert r4.get_json()["health_cocok"] is True
+        assert client.get("/model-aktif").status_code == 401
 
 
 if __name__ == "__main__":

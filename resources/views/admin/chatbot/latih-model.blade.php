@@ -2,6 +2,7 @@
     <x-slot name="header"><h2 class="font-bold text-xl text-slate-900 leading-tight">Latih Model Chatbot</h2></x-slot>
     <div class="py-6 space-y-6">
         @if (session('success'))<div class="p-4 bg-green-50 border border-green-200 text-green-700 rounded-xl">{{ session('success') }}</div>@endif
+        @if (session('warning'))<div class="p-4 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl">{{ session('warning') }}</div>@endif
         @if ($errors->any())<div class="p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl">@foreach ($errors->all() as $e)<div>{{ $e }}</div>@endforeach</div>@endif
 
         @if ($berjalan)
@@ -34,7 +35,7 @@
                 @else
                     <p>Model bawaan dari repositori (belum pernah dilatih dari panel ini).</p>
                 @endif
-                <p class="text-xs text-slate-500">Pelatihan memakai seluruh pertanyaan di dataset{{ config('chatbot.latih_hanya_valid') ? ' berstatus tervalidasi' : '' }}. Data validasi dan uji tetap, supaya hasil antar pelatihan dapat dibandingkan.</p>
+                <p class="text-xs text-slate-500">Pelatihan memakai seluruh pertanyaan di dataset{{ $status->latihHanyaValid() ? ' berstatus tervalidasi' : '' }}. Data validasi dan uji tetap, supaya hasil antar pelatihan dapat dibandingkan.</p>
             </div>
             <form method="POST" action="{{ route('admin.latih-model.store') }}"
                   data-confirm="Latih model sekarang? Model lama tetap dipakai sampai model baru lolos pemeriksaan mutu.">
@@ -64,9 +65,15 @@
                 <p class="break-all">{{ $status->hash_model_aktif ?? 'belum tercatat di panel' }}</p>
                 <p>Sumber: {{ $status->sumber_model ?? '–' }} · F1 macro aktif:
                    {{ $status->f1_aktif !== null ? number_format((float) $status->f1_aktif, 4) : '–' }}</p>
+                <p>Kelas aktif: {{ $kelasAktif ? count($kelasAktif).' kelas ('.implode(', ', $kelasAktif).')' : 'belum tercatat' }}</p>
+                <p>Pembanding gerbang aktivasi:
+                   @if ($pembanding) F1 macro {{ number_format($pembanding['f1'], 4) }} ({{ $pembanding['sumber'] }},
+                   toleransi turun {{ number_format($status->toleransiF1(), 2) }})
+                   @else <span class="text-red-700 font-semibold">tidak tersedia — aktivasi akan ditolak</span> @endif</p>
                 <p class="font-semibold text-slate-900 pt-2">Model penelitian Dev2 (beku)</p>
                 <p class="break-all text-xs">{{ $dev2['hash'] }}</p>
                 <p>{{ $dev2['jumlah'] }} pertanyaan · sidik <span class="break-all text-xs">{{ $dev2['sidik'] }}</span></p>
+                <p>Baseline Dev2: F1 macro {{ number_format((float) $dev2['f1'], 4) }} validasi pengembangan 309 baris, {{ count($dev2['kelas']) }} kelas.</p>
                 <form method="POST" action="{{ route('admin.latih-model.pulihkan') }}"
                       data-confirm="Pulihkan model Dev2 arsip ke layanan produksi?">
                     @csrf <input type="hidden" name="sumber" value="dev2-arsip">
@@ -91,7 +98,7 @@
                 @foreach ($snapshot as $snap)
                     <form method="POST" action="{{ route('admin.latih-model.snapshot-pulihkan', $snap) }}"
                           data-confirm="Pulihkan snapshot ini? Perubahan sah pengguna lain dipertahankan.">
-                        @csrf <button class="text-blue-700 underline">{{ $snap->nama }} — pulihkan</button>
+                        @csrf <button class="text-blue-700 underline">{{ $snap->nama }} — pulihkan{{ ($snap->sesi_status ?? '') === 'aktif' ? ' (sesi demo aktif)' : '' }}</button>
                     </form>
                 @endforeach
             </div>
@@ -114,12 +121,27 @@
                         <td class="px-4 py-3 whitespace-nowrap">{{ $r->jumlah_latih ?? '–' }} + {{ $r->jumlah_ood ?? '–' }}{{ $r->jumlah_dilewati ? ' (−'.$r->jumlah_dilewati.' sama dgn data uji)' : '' }}</td>
                         <td class="px-4 py-3 whitespace-nowrap">{{ $r->f1_baru !== null ? number_format((float) $r->f1_baru, 4) : '–' }} / {{ $r->f1_lama !== null ? number_format((float) $r->f1_lama, 4) : '–' }}</td>
                         <td class="px-4 py-3">{{ $r->aktivasi_status ?? 'belum' }}@if($r->progres) · {{ $r->progres }}% {{ $r->tahap }}@endif</td>
-                    <td class="px-4 py-3 text-slate-600 max-w-md">{{ $r->pesan }}</td>
-                    <td class="px-4 py-3">@if(($r->latih_status ?? '') === 'berhasil' && ! $r->aktif)
-                        <form method="POST" action="{{ route('admin.latih-model.aktifkan', $r) }}"
-                              data-confirm="Aktifkan model kandidat ini ke produksi? Backup dan rollback otomatis disiapkan.">
-                            @csrf <button class="px-3 py-1.5 rounded-lg bg-green-600 text-white text-xs font-semibold">Aktifkan Model</button>
-                        </form>@endif</td>
+                    <td class="px-4 py-3 text-slate-600 max-w-md">{{ $r->pesan }}
+                        @isset($penilaian[$r->id])
+                            @if (! $penilaian[$r->id]['boleh'] && ! $r->aktif)
+                                <span class="block text-amber-800">{{ $penilaian[$r->id]['alasan'] }}</span>
+                            @endif
+                        @endisset</td>
+                    <td class="px-4 py-3 space-y-2">
+                        @if (in_array($r->aktivasi_status, ['menunggu-verifikasi', 'proses-aktivasi'], true))
+                            <form method="POST" action="{{ route('admin.latih-model.rekonsiliasi', $r) }}">
+                                @csrf <button class="px-3 py-1.5 rounded-lg bg-amber-600 text-white text-xs font-semibold">Rekonsiliasi Status</button>
+                            </form>
+                        @elseif(($r->latih_status ?? '') === 'berhasil' && ! $r->aktif)
+                            @if (($penilaian[$r->id]['boleh'] ?? false))
+                                <form method="POST" action="{{ route('admin.latih-model.aktifkan', $r) }}"
+                                      data-confirm="Aktifkan model kandidat ini ke produksi? Backup dan rollback otomatis disiapkan.">
+                                    @csrf <button class="px-3 py-1.5 rounded-lg bg-green-600 text-white text-xs font-semibold">Aktifkan Model</button>
+                                </form>
+                            @else
+                                <span class="text-xs text-slate-500">Aktivasi dilarang gerbang mutu/kelas (lihat keterangan). Uji kandidat tetap boleh.</span>
+                            @endif
+                        @endif</td>
                     </tr>
                 @empty
                     <tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">Belum ada pelatihan dari panel ini.</td></tr>

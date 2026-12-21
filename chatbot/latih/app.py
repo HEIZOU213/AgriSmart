@@ -87,20 +87,34 @@ def _simpan_status(run):
 
 
 def _metrik(y_true, y_pred, labels):
+    """Metrik macro atas labels + label lain yang benar-benar muncul.
+
+    Label validasi/prediksi di luar labels (mis. intent baru yang belum
+    ada di model aktif) TIDAK hilang diam-diam: label itu masuk confusion
+    matrix, per_kelas, dan rata-rata macro, serta dilaporkan eksplisit di
+    label_di_luar_labels agar F1 tidak terlihat lebih tinggi dari aslinya.
+    """
+    y_true, y_pred = list(y_true), list(y_pred)
+    labels = list(labels)
+    luar = sorted((set(y_true) | set(y_pred)) - set(labels))
+    semua = labels + luar
     p, r, f, sup = precision_recall_fscore_support(
-        y_true, y_pred, labels=labels, average=None, zero_division=0)
+        y_true, y_pred, labels=semua, average=None, zero_division=0)
     pm, rm, fm, _ = precision_recall_fscore_support(
-        y_true, y_pred, labels=labels, average="macro", zero_division=0)
+        y_true, y_pred, labels=semua, average="macro", zero_division=0)
     return {
         "accuracy": float(accuracy_score(y_true, y_pred)),
         "precision_macro": float(pm), "recall_macro": float(rm),
         "f1_macro": float(fm),
+        "labels": labels,
+        "label_di_luar_labels": luar,
+        "n_label_di_luar_labels": int(sum(1 for y in y_true if y in luar)),
         "per_kelas": {lab: {"precision": float(p[i]), "recall": float(r[i]),
                             "f1": float(f[i]), "support": int(sup[i])}
-                      for i, lab in enumerate(labels)},
-        "confusion_matrix": {"labels": labels,
+                      for i, lab in enumerate(semua)},
+        "confusion_matrix": {"labels": semua,
                              "matrix": confusion_matrix(
-                                 y_true, y_pred, labels=labels).tolist()},
+                                 y_true, y_pred, labels=semua).tolist()},
     }
 
 
@@ -122,6 +136,7 @@ def _latih(run, latih_csv, ood_csv, validasi_csv):
         run["distribusi"] = {k: int(v) for k, v in
                              pd.concat([train, ood])["intent"]
                              .value_counts().sort_index().items()}
+        run["kelas"] = labels
         run["jumlah"] = {"in_domain": int(len(train)), "ood": int(len(ood)),
                          "total": int(len(train) + len(ood)),
                          "kelas": len(labels)}
@@ -164,7 +179,7 @@ def _latih(run, latih_csv, ood_csv, validasi_csv):
                                              "recall_macro", "f1_macro")},
                      "gabungan": _metrik(cv_true, cv_pred, intents)}
 
-        run.update(tahap="latih final 11 kelas", progres=70)
+        run.update(tahap=f"latih final {len(labels)} kelas", progres=70)
         _simpan_status(run)
         Xa = np.concatenate([X, ood["teks_pertanyaan"].to_numpy()])
         ya = np.concatenate([y, ood["intent"].to_numpy()])
@@ -194,6 +209,7 @@ def _latih(run, latih_csv, ood_csv, validasi_csv):
         h = hashlib.sha256((out / "chatbot_model.joblib").read_bytes()).hexdigest()
         meta = {"run_id": run["run_id"], "sumber": "kandidat layanan latih tahap 2",
                 "hash_model": h, "sidik_dataset": run["sidik_dataset"],
+                "kelas": labels,
                 "jumlah": run["jumlah"], "distribusi": run["distribusi"],
                 "konfig": konfig, "cv_rata_rata": run["cv"]["rata_rata"],
                 "dibuat_at": datetime.now(timezone.utc).isoformat()}
@@ -267,11 +283,75 @@ def _health_hash(url):
     with urllib.request.urlopen(url, timeout=5) as r:
         return json.loads(r.read()).get("model")
 
+
+class AktivasiGagal(RuntimeError):
+    """Kegagalan pasang model dengan status kepastian rollback."""
+
+    def __init__(self, pesan, aktivasi_status):
+        super().__init__(pesan)
+        self.aktivasi_status = aktivasi_status
+
+
+def _hash_berkas(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
+
+
+def _tunggu_health(hash_penuh):
+    for _ in range(15):
+        try:
+            if _health_hash(PRODUKSI_HEALTH) == hash_penuh[:16]:
+                return True
+        except Exception:
+            pass
+        time.sleep(2)
+    return False
+
+
+def _info_model_aktif():
+    """Status aktual model aktif untuk rekonsiliasi panel."""
+    h = _hash_berkas(AKTIF_DIR / "chatbot_model.joblib")
+    health = None
+    try:
+        health = _health_hash(PRODUKSI_HEALTH)
+    except Exception:
+        health = None
+    return {"hash_model_aktif": h, "health_hash": health,
+            "health_cocok": bool(h and health and h[:16] == health)}
+
+
+def _ledger_path():
+    return STATUS_DIR / "aktivasi-idempotensi.json"
+
+
+def _ledger_baca():
+    try:
+        return json.loads(_ledger_path().read_text())
+    except Exception:
+        return {}
+
+
+def _ledger_simpan(kunci, catatan):
+    if not kunci:
+        return
+    STATUS_DIR.mkdir(parents=True, exist_ok=True)
+    ledger = _ledger_baca()
+    ledger[kunci] = catatan
+    tmp = _ledger_path().with_suffix(".tmp")
+    tmp.write_text(json.dumps(ledger, indent=2))
+    tmp.replace(_ledger_path())
+
+
+def _kunci_valid(kunci):
+    return isinstance(kunci, str) and 0 < len(kunci) <= 64 and all(
+        c.isalnum() or c in "-_" for c in kunci)
+
 def _pasang_model(sumber_dir):
     """Backup aktif -> salin atomik -> health hash; gagal = rollback. Arsip tak pernah ditulis."""
     if ARSIP_DIR.resolve() == AKTIF_DIR.resolve():
         raise RuntimeError("direktori aktif tidak boleh arsip permanen")
-    cadangan = AKTIF_DIR.parent / ("cadangan-aktif-" + datetime.now().strftime("%Y%m%d-%H%M%S"))
+    cadangan = AKTIF_DIR.parent / ("cadangan-aktif-"
+                                   + datetime.now().strftime("%Y%m%d-%H%M%S")
+                                   + "-" + uuid.uuid4().hex[:8])
     cadangan.mkdir(parents=True, exist_ok=True)
     for nama in BERKAS_MODEL:
         if (AKTIF_DIR / nama).exists():
@@ -282,20 +362,23 @@ def _pasang_model(sumber_dir):
             tmp = AKTIF_DIR / ("." + nama + ".baru")
             shutil.copy2(sumber_dir / nama, tmp); tmp.replace(AKTIF_DIR / nama)
         h = hashlib.sha256((AKTIF_DIR / "chatbot_model.joblib").read_bytes()).hexdigest()
-        for _ in range(15):
-            try:
-                if _health_hash(PRODUKSI_HEALTH) == h[:16]:
-                    return h, str(cadangan)
-            except Exception:
-                pass
-            time.sleep(2)
+        if _tunggu_health(h):
+            return h, str(cadangan)
         raise RuntimeError("health produksi tidak memuat hash model baru")
-    except Exception:
+    except Exception as e:
         for nama in BERKAS_MODEL:  # rollback otomatis
             if (cadangan / nama).exists():
                 tmp = AKTIF_DIR / ("." + nama + ".baru")
                 shutil.copy2(cadangan / nama, tmp); tmp.replace(AKTIF_DIR / nama)
-        raise
+        # Rollback hanya dinyatakan berhasil setelah hash berkas aktif
+        # sama dengan cadangan DAN health produksi memuat hash itu.
+        hash_cadangan = _hash_berkas(cadangan / "chatbot_model.joblib")
+        terverifikasi = bool(hash_cadangan
+                             and _hash_berkas(AKTIF_DIR / "chatbot_model.joblib") == hash_cadangan
+                             and _tunggu_health(hash_cadangan))
+        raise AktivasiGagal(
+            str(e),
+            "gagal-rollback" if terverifikasi else "rollback-tidak-terverifikasi") from e
 
 @app.post("/kandidat/uji")
 def kandidat_uji():
@@ -315,43 +398,92 @@ def kandidat_uji():
     except Exception as e:
         return jsonify(error=f"Flask kandidat tidak terjangkau: {type(e).__name__}"), 502
 
+def _pasang_idempoten(sumber_dir, kunci, identitas, status_sukses):
+    """Pasang model sekali per kunci idempotensi.
+
+    Kunci yang sama yang sudah selesai mengembalikan hasil tercatat tanpa
+    memasang ulang; kunci yang sedang berjalan dijawab 409
+    menunggu-verifikasi agar panel merekonsiliasi, bukan mengulang.
+    """
+    if kunci:
+        catatan = _ledger_baca().get(kunci)
+        if catatan:
+            if catatan.get("status") == "selesai":
+                return jsonify(hash_model=catatan["hash_model"],
+                               cadangan=catatan.get("cadangan"),
+                               aktivasi_status=status_sukses,
+                               idempoten=True), 200
+            if catatan.get("status") == "proses":
+                return jsonify(error="aktivasi dengan kunci ini sedang berjalan",
+                               aktivasi_status="menunggu-verifikasi"), 409
+            if catatan.get("status") in ("gagal-rollback",
+                                         "rollback-tidak-terverifikasi"):
+                return jsonify(error=catatan.get("error", "aktivasi gagal"),
+                               aktivasi_status=catatan["status"],
+                               idempoten=True), 500
+    if not _lock.acquire(blocking=False):
+        return jsonify(error="proses lain sedang berjalan"), 409
+    try:
+        _ledger_simpan(kunci, {"status": "proses", "identitas": identitas,
+                               "mulai_at": datetime.now(timezone.utc).isoformat()})
+        h, cadangan = _pasang_model(sumber_dir)
+        _ledger_simpan(kunci, {"status": "selesai", "identitas": identitas,
+                               "hash_model": h, "cadangan": cadangan,
+                               "selesai_at": datetime.now(timezone.utc).isoformat()})
+        return jsonify(hash_model=h, cadangan=cadangan,
+                       aktivasi_status=status_sukses), 200
+    except AktivasiGagal as e:
+        _ledger_simpan(kunci, {"status": e.aktivasi_status,
+                               "identitas": identitas, "error": str(e),
+                               "selesai_at": datetime.now(timezone.utc).isoformat()})
+        return jsonify(error=str(e), aktivasi_status=e.aktivasi_status), 500
+    except Exception as e:
+        _ledger_simpan(kunci, {"status": "rollback-tidak-terverifikasi",
+                               "identitas": identitas, "error": str(e)})
+        return jsonify(error=str(e),
+                       aktivasi_status="rollback-tidak-terverifikasi"), 500
+    finally:
+        _lock.release()
+
+
+@app.get("/model-aktif")
+def model_aktif():
+    if not _auth_ok():
+        return jsonify(error="tidak berwenang"), 401
+    return jsonify(**_info_model_aktif(), sibuk=_lock.locked())
+
+
 @app.post("/aktifkan")
 def aktifkan():
     if not _auth_ok():
         return jsonify(error="tidak berwenang"), 401
-    run_id = str((request.get_json(force=True, silent=True) or {}).get("run_id", ""))
+    data = request.get_json(force=True, silent=True) or {}
+    run_id = str(data.get("run_id", ""))
+    kunci = data.get("idempotency_key")
+    if kunci is not None and not _kunci_valid(kunci):
+        return jsonify(error="idempotency_key tidak valid"), 422
     sumber = (KANDIDAT_DIR / run_id).resolve()
     if KANDIDAT_DIR.resolve() not in sumber.parents or not sumber.is_dir():
         return jsonify(error="kandidat tidak ditemukan"), 404
-    if not _lock.acquire(blocking=False):
-        return jsonify(error="proses lain sedang berjalan"), 409
-    try:
-        h, cadangan = _pasang_model(sumber)
-        return jsonify(hash_model=h, cadangan=cadangan, aktivasi_status="diaktifkan")
-    except Exception as e:
-        return jsonify(error=str(e), aktivasi_status="gagal-rollback"), 500
-    finally:
-        _lock.release()
+    return _pasang_idempoten(sumber, kunci, f"aktifkan:{run_id}", "diaktifkan")
+
 
 @app.post("/pulihkan")
 def pulihkan():
     if not _auth_ok():
         return jsonify(error="tidak berwenang"), 401
-    sumber_nama = str((request.get_json(force=True, silent=True) or {}).get("sumber", ""))
+    data = request.get_json(force=True, silent=True) or {}
+    sumber_nama = str(data.get("sumber", ""))
+    kunci = data.get("idempotency_key")
+    if kunci is not None and not _kunci_valid(kunci):
+        return jsonify(error="idempotency_key tidak valid"), 422
     sumber = ARSIP_DIR if sumber_nama == "dev2-arsip" else (KANDIDAT_DIR / sumber_nama).resolve()
     if sumber_nama != "dev2-arsip" and KANDIDAT_DIR.resolve() not in sumber.parents:
         return jsonify(error="sumber tidak valid"), 422
     if not sumber.is_dir():
         return jsonify(error="sumber pemulihan tidak ditemukan"), 404
-    if not _lock.acquire(blocking=False):
-        return jsonify(error="proses lain sedang berjalan"), 409
-    try:
-        h, cadangan = _pasang_model(sumber)
-        return jsonify(hash_model=h, cadangan=cadangan, aktivasi_status="dipulihkan")
-    except Exception as e:
-        return jsonify(error=str(e), aktivasi_status="gagal-rollback"), 500
-    finally:
-        _lock.release()
+    return _pasang_idempoten(sumber, kunci, f"pulihkan:{sumber_nama}", "dipulihkan")
+
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=int(os.environ.get("LATIH_PORT", "5010")))

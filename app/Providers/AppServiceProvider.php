@@ -24,6 +24,7 @@ use App\Observers\ManajemenAuditObserver;
 use App\Observers\PembibitanAuditObserver;
 use App\Models\ChatbotDataset;
 use App\Models\ChatbotIntent;
+use App\Models\ChatbotKnowledgeBase;
 use App\Observers\ChatbotDataObserver;
 
 class AppServiceProvider extends ServiceProvider
@@ -49,6 +50,7 @@ class AppServiceProvider extends ServiceProvider
         // Penanda "perlu latih ulang model" (menu Latih Model di panel admin)
         ChatbotDataset::observe(ChatbotDataObserver::class);
         ChatbotIntent::observe(ChatbotDataObserver::class);
+        ChatbotKnowledgeBase::observe(ChatbotDataObserver::class); // jurnal sesi demo; KB tidak menaikkan penanda latih
 
         // PENCEGAHAN BRUTE FORCE LOGIN & OTP
         RateLimiter::for('auth', function (Request $request) {

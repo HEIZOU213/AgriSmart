@@ -5,16 +5,24 @@ use App\Models\ChatbotModelStatus;
 use App\Models\ChatbotModelVersi;
 use App\Models\ChatbotPelatihan;
 use App\Models\ChatbotSnapshotDemo;
+use App\Services\ChatbotGerbangAktivasi;
 use App\Services\ChatbotLatihClient;
+use App\Services\ChatbotLatihException;
 use App\Services\ChatbotPelatihanService;
 use App\Services\ChatbotSnapshotService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 /**
- * Panel Latih Model Tahap 4: pelatihan nyata di Tencent (5010 internal via
- * HTTPS+HMAC), kandidat dulu, aktivasi/pemulihan terpisah. Hanya role admin
- * (route group role:admin + pemeriksaan backend eksplisit di tiap aksi).
+ * Panel Latih Model Tahap 4/4B: pelatihan nyata di Tencent (5010 internal
+ * via HTTPS+HMAC), kandidat dulu, aktivasi/pemulihan terpisah. Hanya role
+ * admin (route group role:admin + pemeriksaan backend eksplisit).
+ *
+ * Aktivasi dijaga gerbang F1 + cakupan kelas (ChatbotGerbangAktivasi),
+ * idempoten (kunci + klaim status), dan kegagalan komunikasi dicatat
+ * menunggu-verifikasi sampai hash model aktif di Tencent direkonsiliasi —
+ * rollback hanya dinyatakan berhasil setelah terverifikasi.
  */
 class ChatbotModelController extends Controller
 {
@@ -32,7 +40,7 @@ class ChatbotModelController extends Controller
         }
     }
 
-    public function index(Request $request, ChatbotPelatihanService $service)
+    public function index(Request $request, ChatbotPelatihanService $service, ChatbotGerbangAktivasi $gerbang)
     {
         $this->hanyaAdmin($request);
         $status = ChatbotModelStatus::ambil();
@@ -41,22 +49,34 @@ class ChatbotModelController extends Controller
             && hash_equals($status->sidik_terlatih, $ringkasan['sidik'])) {
             $status->update(['perubahan' => 0]);
         }
+        $riwayat = ChatbotPelatihan::latest('id')->limit(10)->get();
+        $penilaian = [];
+        foreach ($riwayat as $r) {
+            if ($r->latih_status === 'berhasil') {
+                $penilaian[$r->id] = $gerbang->nilai($r, $status);
+            }
+        }
         return view('admin.chatbot.latih-model', [
             'status' => $status, 'ringkasan' => $ringkasan,
             'berjalan' => ChatbotPelatihan::berjalan(),
             'aktif' => ChatbotPelatihan::where('aktif', true)->latest('id')->first(),
             'versiAktif' => Schema::hasTable('chatbot_model_versi') ? ChatbotModelVersi::aktif() : null,
-            'riwayat' => ChatbotPelatihan::latest('id')->limit(10)->get(),
+            'riwayat' => $riwayat, 'penilaian' => $penilaian,
+            'pembanding' => $gerbang->pembanding($status),
+            'kelasAktif' => $gerbang->kelasAktif($status),
             'snapshot' => Schema::hasTable('chatbot_snapshot_demo')
                 ? ChatbotSnapshotDemo::latest('id')->limit(5)->get() : collect(),
             'dev2' => ['hash' => config('chatbot.dev2_hash'),
                 'sidik' => config('chatbot.dev2_sidik_dataset'),
-                'jumlah' => config('chatbot.dev2_jumlah_dataset')],
+                'jumlah' => config('chatbot.dev2_jumlah_dataset'),
+                'f1' => config('chatbot.dev2_f1_macro'),
+                'kelas' => config('chatbot.dev2_kelas')],
             'hasilUji' => session('hasil_uji'),
         ]);
     }
 
-    public function store(Request $request, ChatbotPelatihanService $service, ChatbotLatihClient $client)
+    public function store(Request $request, ChatbotPelatihanService $service,
+        ChatbotLatihClient $client, ChatbotGerbangAktivasi $gerbang)
     {
         $this->hanyaAdmin($request);
         if (ChatbotPelatihan::berjalan()) {
@@ -74,19 +94,37 @@ class ChatbotModelController extends Controller
             return back()->withErrors(['latih' => $e->getMessage()]);
         }
         $r = $payload['ringkasan'];
+        $kelas = array_keys($r['distribusi']);
+        sort($kelas);
         $run = ChatbotPelatihan::create(['dipicu_oleh' => $request->user()->id,
             'status' => 'antre', 'latih_status' => 'antre', 'aktivasi_status' => 'belum',
             'run_id' => $resp['run_id'] ?? null, 'jumlah_latih' => $r['in_domain'],
             'jumlah_ood' => $r['ood'], 'jumlah_dilewati' => $r['tersisih'],
             'jumlah_efektif' => $r['efektif'], 'jumlah_tersisih_evaluasi' => $r['tersisih'],
             'perubahan_saat_mulai' => ChatbotModelStatus::ambil()->perubahan,
-            'sidik_data' => $payload['sidik_dataset'], 'mulai_at' => now()]);
-        $this->audit($request, 'latih', $run->run_id, null, 'efektif '.$r['efektif']);
-        return redirect()->route('admin.latih-model.index')
+            'sidik_data' => $payload['sidik_dataset'], 'kelas_json' => $kelas,
+            'mulai_at' => now()]);
+        $kelasAktif = $gerbang->kelasAktif();
+        $bedaKelas = $kelasAktif !== null && $kelas !== $kelasAktif;
+        $this->audit($request, 'latih', $run->run_id, null, 'efektif '.$r['efektif']
+            .($bedaKelas ? '; kelas berbeda dari model aktif ('.count($kelas).' vs '
+                .count($kelasAktif).')' : ''));
+        $redirect = redirect()->route('admin.latih-model.index')
             ->with('success', 'Pelatihan nyata dimulai di Tencent. Progres tampil di halaman ini.');
+        if ($bedaKelas) {
+            // Latih + uji boleh; aktivasi berbasis F1 tidak sebanding.
+            $redirect->with('warning', 'Himpunan kelas dataset berbeda dari model aktif ('
+                .count($kelas).' kelas kandidat vs '.count($kelasAktif).' kelas aktif; baru: '
+                .(implode(', ', array_diff($kelas, $kelasAktif)) ?: '-').'; hilang: '
+                .(implode(', ', array_diff($kelasAktif, $kelas)) ?: '-')
+                .'). Pelatihan dan uji kandidat tetap berjalan, tetapi aktivasi berbasis '
+                .'gerbang F1 dilarang karena F1 antar himpunan kelas berbeda tidak sebanding; '
+                .'diperlukan evaluasi tambahan yang sebanding untuk himpunan kelas baru.');
+        }
+        return $redirect;
     }
 
-    /** Polling progres nyata dari layanan latih; menyinkronkan status run. */
+    /** Polling progres nyata; juga merekonsiliasi aktivasi yang belum pasti. */
     public function status(Request $request, ChatbotPelatihan $run, ChatbotLatihClient $client)
     {
         $this->hanyaAdmin($request);
@@ -94,20 +132,28 @@ class ChatbotModelController extends Controller
             try {
                 $s = $client->status($run->run_id);
                 $f1 = $s['validasi_pengembangan']['f1_macro'] ?? null;
+                $kelas = $s['kelas'] ?? (isset($s['distribusi']) && is_array($s['distribusi'])
+                    ? array_keys($s['distribusi']) : $run->kelas_json);
+                if (is_array($kelas)) sort($kelas);
                 $run->update(['latih_status' => $s['status'] ?? $run->latih_status,
                     'status' => ($s['status'] ?? '') === 'berhasil' ? 'selesai' : ($s['status'] ?? $run->status),
                     'progres' => $s['progres'] ?? $run->progres, 'tahap' => $s['tahap'] ?? null,
                     'hash_model' => $s['hash_model'] ?? $run->hash_model,
-                    'f1_baru' => $f1, 'metrik_json' => $s,
+                    'f1_baru' => $f1, 'metrik_json' => $s, 'kelas_json' => $kelas,
                     'pesan' => $s['pesan'] ?? $run->pesan,
                     'selesai_at' => in_array($s['status'] ?? '', ['berhasil', 'gagal'], true) ? now() : null]);
             } catch (\Throwable $e) {
                 return response()->json(['error' => $e->getMessage()], 502);
             }
         }
+        if (in_array($run->aktivasi_status, ['menunggu-verifikasi', 'proses-aktivasi'], true)) {
+            $this->rekonsiliasiRun($request, $run, $client);
+            $run->refresh();
+        }
         return response()->json(['latih_status' => $run->latih_status,
             'aktivasi_status' => $run->aktivasi_status, 'progres' => $run->progres,
-            'tahap' => $run->tahap, 'hash_model' => $run->hash_model]);
+            'tahap' => $run->tahap, 'hash_model' => $run->hash_model,
+            'kelas' => $run->kelasKandidat(), 'pesan' => $run->pesan]);
     }
 
     public function uji(Request $request, ChatbotLatihClient $client)
@@ -123,68 +169,302 @@ class ChatbotModelController extends Controller
         return back()->with('hasil_uji', $hasil);
     }
 
-    public function aktifkan(Request $request, ChatbotPelatihan $run, ChatbotLatihClient $client)
+    public function aktifkan(Request $request, ChatbotPelatihan $run,
+        ChatbotLatihClient $client, ChatbotGerbangAktivasi $gerbang)
     {
         $this->hanyaAdmin($request);
         abort_unless($run->latih_status === 'berhasil' && $run->run_id, 422, 'Kandidat belum berhasil dilatih.');
-        // Gerbang Macro F1 toleransi 0,02 pada evaluasi pengembangan sebanding.
-        $f1Kandidat = $run->f1_baru !== null ? (float) $run->f1_baru : null;
-        $f1Aktif = ChatbotModelStatus::ambil()->f1_aktif;
-        if ($f1Kandidat !== null && $f1Aktif !== null
-            && $f1Kandidat + (float) config('chatbot.latih_toleransi_f1') < (float) $f1Aktif) {
-            $run->update(['aktivasi_status' => 'ditolak-gerbang']);
-            return back()->withErrors(['aktivasi' => sprintf(
-                'Kandidat ditolak gerbang mutu: F1 macro %.4f turun melebihi toleransi %.2f dari model aktif %.4f.',
-                $f1Kandidat, config('chatbot.latih_toleransi_f1'), $f1Aktif)]);
+        if ($run->aktivasi_status === 'diaktifkan' && $run->aktif) {
+            return back()->with('success', 'Model kandidat ini sudah aktif (aktivasi idempoten, tidak diulang).');
         }
-        try {
-            $resp = $client->aktifkan($run->run_id); // backup+health+hash+rollback di layanan Tencent
-        } catch (\Throwable $e) {
-            $run->update(['aktivasi_status' => 'gagal-rollback']);
-            $this->audit($request, 'rollback', $run->run_id, $run->hash_model, $e->getMessage());
-            return back()->withErrors(['aktivasi' => 'Aktivasi gagal dan di-rollback: '.$e->getMessage()]);
-        }
-        DB::transaction(function () use ($request, $run, $resp) {
-            ChatbotPelatihan::where('aktif', true)->update(['aktif' => false]);
-            $run->update(['aktif' => true, 'aktivasi_status' => 'diaktifkan',
-                'diaktifkan_oleh' => $request->user()->id, 'diaktifkan_at' => now()]);
-            if (Schema::hasTable('chatbot_model_versi')) {
-                ChatbotModelVersi::where('aktif', true)->update(['aktif' => false]);
-                ChatbotModelVersi::create(['hash_model' => $resp['hash_model'] ?? $run->hash_model,
-                    'sumber' => 'kandidat', 'run_id' => $run->run_id,
-                    'jumlah_dataset' => $run->jumlah_efektif, 'sidik_dataset' => $run->sidik_data,
-                    'varian' => 'V3', 'tau_p' => 0.30, 'tau_s' => 0.15, 'f1_macro' => $run->f1_baru,
-                    'aktif' => true, 'pelaku' => $request->user()->id, 'diaktifkan_at' => now()]);
+        if (in_array($run->aktivasi_status, ['menunggu-verifikasi', 'proses-aktivasi'], true)) {
+            $hasil = $this->rekonsiliasiRun($request, $run, $client);
+            $run->refresh();
+            if ($hasil === 'diaktifkan') {
+                return back()->with('success', 'Aktivasi terverifikasi lewat rekonsiliasi: model kandidat aktif di Tencent.');
             }
-            $status = ChatbotModelStatus::ambil();
-            $status->update(['perubahan' => max(0, $status->perubahan - $run->perubahan_saat_mulai),
-                'sidik_terlatih' => $run->sidik_data, 'f1_aktif' => $run->f1_baru,
-                'hash_model_aktif' => $resp['hash_model'] ?? $run->hash_model, 'sumber_model' => 'kandidat']);
-        });
+            if ($hasil !== 'gagal-rollback') {
+                return back()->withErrors(['aktivasi' => 'Hasil aktivasi sebelumnya belum diketahui '
+                    .'(status menunggu-verifikasi). Aktivasi tidak diulang agar tidak ganda; '
+                    .'periksa koneksi layanan latih lalu tekan Rekonsiliasi Status.']);
+            }
+            // Terverifikasi model lama tetap aktif: percobaan baru boleh.
+        }
+        $nilai = $gerbang->nilai($run);
+        if (! $nilai['boleh']) {
+            $run->update(['aktivasi_status' => $nilai['status'], 'pesan' => $nilai['alasan']]);
+            $this->audit($request, 'aktivasi-ditolak', $run->run_id, $run->hash_model, $nilai['alasan']);
+            return back()->withErrors(['aktivasi' => $nilai['alasan']]);
+        }
+        // Klaim atomik + kunci idempotensi baru untuk percobaan ini.
+        $kunci = (string) Str::uuid();
+        $diklaim = ChatbotPelatihan::where('id', $run->id)
+            ->whereIn('aktivasi_status', ['belum', 'ditolak-gerbang', 'ditolak-kelas-berbeda',
+                'gagal-rollback', 'gagal-aktivasi'])
+            ->update(['aktivasi_status' => 'proses-aktivasi', 'aktivasi_kunci' => $kunci,
+                'f1_lama' => $nilai['pembanding']['f1'], 'pesan' => null]);
+        if (! $diklaim) {
+            return back()->withErrors(['aktivasi' => 'Aktivasi kandidat ini sedang diproses atau sudah selesai; tidak diulang.']);
+        }
+        $run->refresh();
+        try {
+            $resp = $client->aktifkan($run->run_id, $kunci); // backup+health+hash+rollback di Tencent
+        } catch (ChatbotLatihException $e) {
+            return $this->tanganiGagalAktivasi($request, $run, $client, $e);
+        } catch (\Throwable $e) {
+            return $this->tanganiGagalAktivasi($request, $run, $client,
+                new ChatbotLatihException($e->getMessage(), 'komunikasi'));
+        }
+        $hash = $resp['hash_model'] ?? $run->hash_model;
+        if ($run->hash_model && $hash && ! hash_equals($run->hash_model, (string) $hash)) {
+            $run->update(['aktivasi_status' => 'menunggu-verifikasi',
+                'pesan' => 'Hash hasil aktivasi berbeda dari hash kandidat; menunggu rekonsiliasi.']);
+            $this->audit($request, 'aktivasi-tidak-diketahui', $run->run_id, $run->hash_model,
+                'hash respons berbeda: '.$hash);
+            return back()->withErrors(['aktivasi' => 'Hash model hasil aktivasi berbeda dari kandidat; '
+                .'status menunggu-verifikasi, tekan Rekonsiliasi Status.']);
+        }
+        $this->catatDiaktifkan($request, $run, (string) $hash);
         $this->audit($request, 'aktivasi', $run->run_id, $run->hash_model);
         return back()->with('success', 'Model kandidat aktif dan terverifikasi health/hash.');
     }
 
-    public function pulihkan(Request $request, ChatbotLatihClient $client)
+    private function tanganiGagalAktivasi(Request $request, ChatbotPelatihan $run,
+        ChatbotLatihClient $client, ChatbotLatihException $e)
+    {
+        if ($e->jenis === 'konfigurasi') {
+            // Permintaan tidak pernah dikirim: aktivasi pasti tidak terjadi.
+            $run->update(['aktivasi_status' => 'belum', 'pesan' => $e->getMessage()]);
+            return back()->withErrors(['aktivasi' => $e->getMessage()]);
+        }
+        if ($e->jenis === 'ditolak') {
+            if ($e->statusServer === 'gagal-rollback') {
+                $run->update(['aktivasi_status' => 'gagal-rollback', 'pesan' => $e->getMessage()]);
+                $this->audit($request, 'rollback', $run->run_id, $run->hash_model,
+                    'rollback terverifikasi server: '.$e->getMessage());
+                return back()->withErrors(['aktivasi' => 'Aktivasi gagal dan rollback terverifikasi '
+                    .'di server (model lama kembali aktif): '.$e->getMessage()]);
+            }
+            if ($e->httpStatus === 409) {
+                $run->update(['aktivasi_status' => 'belum', 'pesan' => $e->getMessage()]);
+                return back()->withErrors(['aktivasi' => 'Proses lain sedang berjalan di layanan latih; '
+                    .'aktivasi belum dimulai, coba lagi sebentar.']);
+            }
+            if (in_array($e->statusServer, ['rollback-tidak-terverifikasi', 'menunggu-verifikasi'], true)) {
+                $run->update(['aktivasi_status' => 'menunggu-verifikasi', 'pesan' => $e->getMessage()]);
+                $this->audit($request, 'aktivasi-tidak-diketahui', $run->run_id, $run->hash_model, $e->getMessage());
+                return back()->withErrors(['aktivasi' => 'Aktivasi gagal dan rollback BELUM terverifikasi; '
+                    .'status menunggu-verifikasi. Tekan Rekonsiliasi Status, jangan aktifkan ulang dulu.']);
+            }
+            $run->update(['aktivasi_status' => 'gagal-aktivasi', 'pesan' => $e->getMessage()]);
+            $this->audit($request, 'aktivasi-gagal', $run->run_id, $run->hash_model, $e->getMessage());
+            return back()->withErrors(['aktivasi' => 'Aktivasi ditolak layanan latih: '.$e->getMessage()]);
+        }
+        // Komunikasi putus: hasil di server tidak diketahui panel.
+        $run->update(['aktivasi_status' => 'menunggu-verifikasi',
+            'pesan' => 'Komunikasi terputus saat aktivasi; hasil di server belum diketahui.']);
+        $this->audit($request, 'aktivasi-tidak-diketahui', $run->run_id, $run->hash_model, $e->getMessage());
+        $hasil = $this->rekonsiliasiRun($request, $run, $client);
+        if ($hasil === 'diaktifkan') {
+            return back()->with('success', 'Komunikasi sempat terputus, tetapi rekonsiliasi membuktikan '
+                .'model kandidat aktif di Tencent (hash terverifikasi).');
+        }
+        if ($hasil === 'gagal-rollback') {
+            return back()->withErrors(['aktivasi' => 'Komunikasi sempat terputus; rekonsiliasi membuktikan '
+                .'model lama tetap aktif di Tencent, aktivasi tidak terjadi/ter-rollback terverifikasi.']);
+        }
+        return back()->withErrors(['aktivasi' => 'Komunikasi terputus saat aktivasi dan hasil di server '
+            .'belum diketahui (status menunggu-verifikasi, BUKAN gagal-rollback). Jangan aktifkan ulang; '
+            .'tekan Rekonsiliasi Status setelah koneksi pulih.']);
+    }
+
+    /**
+     * Rekonsiliasi status aktual Tencent: bandingkan hash model aktif +
+     * health dengan hash kandidat dan hash model lama tercatat.
+     * @return string diaktifkan|gagal-rollback|tidak-diketahui
+     */
+    private function rekonsiliasiRun(Request $request, ChatbotPelatihan $run, ChatbotLatihClient $client): string
+    {
+        try {
+            $aktual = $client->modelAktif();
+        } catch (\Throwable) {
+            return 'tidak-diketahui';
+        }
+        $hashAktif = $aktual['hash_model_aktif'] ?? $aktual['hash_model'] ?? null;
+        $healthCocok = $aktual['health_cocok'] ?? null;
+        if ($healthCocok === null && isset($aktual['health_hash']) && $hashAktif) {
+            $healthCocok = str_starts_with((string) $hashAktif, (string) $aktual['health_hash']);
+        }
+        if ($hashAktif && $run->hash_model && hash_equals($run->hash_model, (string) $hashAktif)
+            && $healthCocok !== false) {
+            $this->catatDiaktifkan($request, $run, (string) $hashAktif);
+            $this->audit($request, 'rekonsiliasi', $run->run_id, $hashAktif,
+                'hash kandidat terbukti aktif + health cocok');
+            return 'diaktifkan';
+        }
+        $status = ChatbotModelStatus::ambil();
+        $hashLama = $status->hash_model_aktif
+            ?? (app(ChatbotGerbangAktivasi::class)->aktifAdalahDev2($status)
+                ? config('chatbot.dev2_hash') : null);
+        if ($hashAktif && $hashLama && hash_equals((string) $hashLama, (string) $hashAktif)
+            && ! ($run->hash_model && hash_equals($run->hash_model, (string) $hashAktif))
+            && $healthCocok !== false) {
+            $run->update(['aktivasi_status' => 'gagal-rollback', 'aktif' => false,
+                'pesan' => 'Rekonsiliasi: model lama terverifikasi tetap aktif di Tencent.']);
+            $this->audit($request, 'rekonsiliasi', $run->run_id, $hashAktif,
+                'model lama terbukti tetap aktif; aktivasi tidak terjadi/rollback terverifikasi');
+            return 'gagal-rollback';
+        }
+        $run->update(['aktivasi_status' => 'menunggu-verifikasi',
+            'pesan' => 'Rekonsiliasi: hash aktif di Tencent ('.($hashAktif ?? 'tidak diketahui')
+                .') tidak sama dengan kandidat maupun model lama tercatat, atau health belum cocok.']);
+        $this->audit($request, 'rekonsiliasi', $run->run_id, $hashAktif,
+            'hasil belum dapat dipastikan');
+        return 'tidak-diketahui';
+    }
+
+    public function rekonsiliasi(Request $request, ChatbotPelatihan $run, ChatbotLatihClient $client)
+    {
+        $this->hanyaAdmin($request);
+        $hasil = $this->rekonsiliasiRun($request, $run, $client);
+        return match ($hasil) {
+            'diaktifkan' => back()->with('success', 'Rekonsiliasi: model kandidat terbukti aktif di Tencent (hash + health cocok).'),
+            'gagal-rollback' => back()->with('warning', 'Rekonsiliasi: model lama terbukti tetap aktif di Tencent; '
+                .'aktivasi kandidat tidak terjadi/ter-rollback terverifikasi.'),
+            default => back()->withErrors(['aktivasi' => 'Rekonsiliasi belum dapat memastikan status model aktif '
+                .'di Tencent (menunggu-verifikasi). Periksa layanan latih, lalu coba lagi.']),
+        };
+    }
+
+    private function catatDiaktifkan(Request $request, ChatbotPelatihan $run, string $hash): void
+    {
+        DB::transaction(function () use ($request, $run, $hash) {
+            ChatbotPelatihan::where('aktif', true)->update(['aktif' => false]);
+            $run->update(['aktif' => true, 'aktivasi_status' => 'diaktifkan', 'pesan' => null,
+                'diaktifkan_oleh' => $request->user()?->id, 'diaktifkan_at' => now()]);
+            if (Schema::hasTable('chatbot_model_versi')) {
+                ChatbotModelVersi::where('aktif', true)->update(['aktif' => false]);
+                ChatbotModelVersi::create(['hash_model' => $hash,
+                    'sumber' => 'kandidat', 'run_id' => $run->run_id,
+                    'jumlah_dataset' => $run->jumlah_efektif, 'sidik_dataset' => $run->sidik_data,
+                    'varian' => 'V3', 'tau_p' => 0.30, 'tau_s' => 0.15, 'f1_macro' => $run->f1_baru,
+                    'kelas_json' => $run->kelasKandidat(), 'metrik_json' => $run->metrik_json,
+                    'aktif' => true, 'pelaku' => $request->user()?->id, 'diaktifkan_at' => now()]);
+            }
+            $status = ChatbotModelStatus::ambil();
+            $ubah = ['perubahan' => max(0, $status->perubahan - $run->perubahan_saat_mulai),
+                'sidik_terlatih' => $run->sidik_data, 'f1_aktif' => $run->f1_baru,
+                'hash_model_aktif' => $hash, 'sumber_model' => 'kandidat'];
+            if (Schema::hasColumn('chatbot_model_status', 'kelas_aktif_json')) {
+                $ubah['kelas_aktif_json'] = $run->kelasKandidat();
+            }
+            $status->update($ubah);
+        });
+    }
+
+    public function pulihkan(Request $request, ChatbotLatihClient $client, ChatbotGerbangAktivasi $gerbang)
     {
         $this->hanyaAdmin($request);
         $data = $request->validate(['sumber' => 'required|string|max:100']);
+        $sumber = $data['sumber'];
+        [$hashHarapan, $kelas, $f1, $sidik] = $this->infoSumberPulih($sumber, $gerbang);
+        $status = ChatbotModelStatus::ambil();
+        if ($hashHarapan && $status->hash_model_aktif
+            && hash_equals($hashHarapan, $status->hash_model_aktif)) {
+            return back()->with('success', 'Model dari sumber itu sudah aktif (pemulihan idempoten, tidak diulang).');
+        }
+        $hashLama = $status->hash_model_aktif;
         try {
-            $resp = $client->pulihkan($data['sumber']); // 'dev2-arsip' atau run_id riwayat
+            $resp = $client->pulihkan($sumber, (string) Str::uuid());
+        } catch (ChatbotLatihException $e) {
+            if ($e->hasilTidakDiketahui()) {
+                $this->audit($request, 'pemulihan-tidak-diketahui', $sumber, $hashHarapan, $e->getMessage());
+                $hashAktif = $this->hashAktifTencent($client);
+                if ($hashAktif && $hashHarapan && hash_equals($hashHarapan, $hashAktif)) {
+                    $this->catatPulihan($request, $sumber, $hashAktif, $kelas, $f1, $sidik);
+                    $this->audit($request, 'pemulihan', $sumber, $hashAktif, 'terverifikasi via rekonsiliasi');
+                    return back()->with('success', 'Komunikasi sempat terputus, tetapi rekonsiliasi membuktikan model berhasil dipulihkan.');
+                }
+                if ($hashAktif && $hashLama && hash_equals($hashLama, $hashAktif)) {
+                    return back()->withErrors(['pulih' => 'Komunikasi sempat terputus; rekonsiliasi membuktikan '
+                        .'model sebelumnya tetap aktif, pemulihan tidak terjadi/ter-rollback terverifikasi.']);
+                }
+                return back()->withErrors(['pulih' => 'Komunikasi terputus saat pemulihan dan hasil di server '
+                    .'belum diketahui (BUKAN gagal-rollback). Periksa status model aktif sebelum mencoba lagi.']);
+            }
+            if ($e->statusServer === 'gagal-rollback') {
+                $this->audit($request, 'rollback', $sumber, $hashHarapan,
+                    'rollback terverifikasi server: '.$e->getMessage());
+                return back()->withErrors(['pulih' => 'Pemulihan gagal dan rollback terverifikasi di server: '.$e->getMessage()]);
+            }
+            if (in_array($e->statusServer, ['rollback-tidak-terverifikasi', 'menunggu-verifikasi'], true)) {
+                $this->audit($request, 'pemulihan-tidak-diketahui', $sumber, $hashHarapan, $e->getMessage());
+                return back()->withErrors(['pulih' => 'Pemulihan gagal dan rollback BELUM terverifikasi; '
+                    .'periksa hash model aktif di Tencent sebelum mencoba lagi.']);
+            }
+            $this->audit($request, 'pemulihan-gagal', $sumber, $hashHarapan, $e->getMessage());
+            return back()->withErrors(['pulih' => 'Pemulihan ditolak layanan latih: '.$e->getMessage()]);
         } catch (\Throwable $e) {
-            $this->audit($request, 'rollback', null, null, $e->getMessage());
-            return back()->withErrors(['pulih' => 'Pemulihan gagal dan di-rollback: '.$e->getMessage()]);
+            $this->audit($request, 'pemulihan-tidak-diketahui', $sumber, $hashHarapan, $e->getMessage());
+            return back()->withErrors(['pulih' => 'Pemulihan belum dapat dipastikan hasilnya: '.$e->getMessage()]);
         }
-        if (Schema::hasTable('chatbot_model_versi')) {
-            ChatbotModelVersi::where('aktif', true)->update(['aktif' => false]);
-            ChatbotModelVersi::create(['hash_model' => $resp['hash_model'] ?? '',
-                'sumber' => 'pulihan', 'run_id' => $data['sumber'], 'aktif' => true,
-                'pelaku' => $request->user()->id, 'diaktifkan_at' => now()]);
-        }
-        ChatbotModelStatus::ambil()->update(['hash_model_aktif' => $resp['hash_model'] ?? null,
-            'sumber_model' => 'pulihan:'.$data['sumber']]);
-        $this->audit($request, 'pemulihan', $data['sumber'], $resp['hash_model'] ?? null);
+        $hash = (string) ($resp['hash_model'] ?? $hashHarapan ?? '');
+        $this->catatPulihan($request, $sumber, $hash, $kelas, $f1, $sidik);
+        $this->audit($request, 'pemulihan', $sumber, $hash ?: null);
         return back()->with('success', 'Model sebelumnya dipulihkan dan terverifikasi.');
+    }
+
+    /** @return array{0:?string,1:?array,2:?float,3:?string} hash, kelas, f1, sidik sumber pemulihan */
+    private function infoSumberPulih(string $sumber, ChatbotGerbangAktivasi $gerbang): array
+    {
+        if ($sumber === 'dev2-arsip') {
+            return [config('chatbot.dev2_hash'), $gerbang->kelasDev2(),
+                config('chatbot.dev2_f1_macro') !== null ? (float) config('chatbot.dev2_f1_macro') : null,
+                config('chatbot.dev2_sidik_dataset')];
+        }
+        $run = ChatbotPelatihan::where('run_id', $sumber)->latest('id')->first();
+        if ($run) {
+            return [$run->hash_model, $run->kelasKandidat(),
+                $run->f1_baru !== null ? (float) $run->f1_baru : null, $run->sidik_data];
+        }
+        return [null, null, null, null];
+    }
+
+    private function hashAktifTencent(ChatbotLatihClient $client): ?string
+    {
+        try {
+            $aktual = $client->modelAktif();
+            $hash = $aktual['hash_model_aktif'] ?? $aktual['hash_model'] ?? null;
+            return $hash ? (string) $hash : null;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    private function catatPulihan(Request $request, string $sumber, string $hash,
+        ?array $kelas, ?float $f1, ?string $sidik): void
+    {
+        DB::transaction(function () use ($request, $sumber, $hash, $kelas, $f1, $sidik) {
+            if (Schema::hasTable('chatbot_model_versi')) {
+                ChatbotModelVersi::where('aktif', true)->update(['aktif' => false]);
+                ChatbotModelVersi::create(['hash_model' => $hash,
+                    'sumber' => 'pulihan', 'run_id' => $sumber, 'aktif' => true,
+                    'kelas_json' => $kelas, 'f1_macro' => $f1, 'sidik_dataset' => $sidik,
+                    'pelaku' => $request->user()?->id, 'diaktifkan_at' => now()]);
+            }
+            ChatbotPelatihan::where('aktif', true)->update(['aktif' => false]);
+            if ($sumber !== 'dev2-arsip') {
+                ChatbotPelatihan::where('run_id', $sumber)
+                    ->update(['aktif' => true, 'aktivasi_status' => 'diaktifkan']);
+            }
+            $ubah = ['hash_model_aktif' => $hash ?: null,
+                'sumber_model' => 'pulihan:'.$sumber, 'f1_aktif' => $f1,
+                'sidik_terlatih' => $sidik];
+            if (Schema::hasColumn('chatbot_model_status', 'kelas_aktif_json')) {
+                $ubah['kelas_aktif_json'] = $kelas;
+            }
+            ChatbotModelStatus::ambil()->update($ubah);
+        });
     }
 
     public function snapshotBuat(Request $request, ChatbotSnapshotService $svc)
@@ -193,16 +473,62 @@ class ChatbotModelController extends Controller
         $data = $request->validate(['nama' => 'required|string|max:100']);
         $snap = $svc->buat($data['nama'], $request->user()->id);
         $this->audit($request, 'snapshot', null, $snap->hash_model_aktif, $data['nama']);
-        return back()->with('success', 'Snapshot pra-demo tersimpan.');
+        return back()->with('success', 'Snapshot pra-demo tersimpan dan sesi demo dimulai: '
+            .'perubahan Anda sejak sekarang dicatat untuk dipulihkan; perubahan sah pengguna lain dipertahankan.');
     }
 
-    public function snapshotPulihkan(Request $request, ChatbotSnapshotDemo $snapshot, ChatbotSnapshotService $svc)
+    public function snapshotPulihkan(Request $request, ChatbotSnapshotDemo $snapshot,
+        ChatbotSnapshotService $svc, ChatbotLatihClient $client, ChatbotGerbangAktivasi $gerbang)
     {
         $this->hanyaAdmin($request);
-        $hasil = $svc->pulihkan($snapshot);
-        $this->audit($request, 'pemulihan', null, $snapshot->hash_model_aktif,
-            "dataset dikembalikan {$hasil['dikembalikan']}, dipertahankan {$hasil['dipertahankan']}");
-        return back()->with('success', "Snapshot dipulihkan: {$hasil['dikembalikan']} baris dikembalikan, "
-            ."{$hasil['dipertahankan']} perubahan lain dipertahankan.");
+        $status = ChatbotModelStatus::ambil();
+        $hashSnap = $snapshot->hash_model_aktif;
+        $modelTerpulihkan = false;
+        if ($hashSnap !== ($status->hash_model_aktif ?? null)) {
+            // Model aktif berubah sejak snapshot: pulihkan berkasnya di
+            // Tencent dulu; jangan setengah memulihkan dataset saja.
+            $isi = is_array($snapshot->isi_json) ? $snapshot->isi_json : [];
+            $sumber = $hashSnap === config('chatbot.dev2_hash') ? 'dev2-arsip'
+                : ($isi['model_versi']['run_id'] ?? null);
+            if ($sumber) {
+                try {
+                    $resp = $client->pulihkan($sumber, (string) Str::uuid());
+                    $modelTerpulihkan = isset($resp['hash_model'])
+                        && hash_equals((string) $hashSnap, (string) $resp['hash_model']);
+                } catch (\Throwable $e) {
+                    $hashAktif = $this->hashAktifTencent($client);
+                    $modelTerpulihkan = $hashAktif !== null && $hashSnap !== null
+                        && hash_equals((string) $hashSnap, $hashAktif);
+                    if (! $modelTerpulihkan) {
+                        $this->audit($request, 'pemulihan-tidak-diketahui', $sumber, $hashSnap, $e->getMessage());
+                        return back()->withErrors(['snapshot' => 'Model aktif berubah sejak snapshot dan '
+                            .'pemulihannya di Tencent belum terverifikasi; snapshot BELUM dipulihkan. '
+                            .'Periksa layanan latih lalu coba lagi.']);
+                    }
+                }
+                if (! $modelTerpulihkan) {
+                    return back()->withErrors(['snapshot' => 'Hash model hasil pemulihan tidak sama dengan '
+                        .'hash snapshot; snapshot belum dipulihkan.']);
+                }
+            }
+        }
+        try {
+            $hasil = $svc->pulihkan($snapshot, $modelTerpulihkan);
+        } catch (\Throwable $e) {
+            $this->audit($request, 'pemulihan-gagal', null, $snapshot->hash_model_aktif, $e->getMessage());
+            return back()->withErrors(['snapshot' => 'Pemulihan snapshot gagal: '.$e->getMessage()]);
+        }
+        $ket = "dataset dikembalikan {$hasil['dikembalikan']}, tambahan demo dihapus {$hasil['dihapus_demo']}, "
+            ."dipertahankan {$hasil['dipertahankan']}, konflik ".count($hasil['konflik'])
+            .', sidik '.($hasil['sidik_cocok'] ? 'cocok' : 'berbeda').' '.$hasil['sidik_akhir']
+            .($hasil['konflik'] ? '; '.implode(' | ', $hasil['konflik']) : '');
+        $this->audit($request, 'pemulihan', null, $snapshot->hash_model_aktif, $ket);
+        $redirect = back()->with('success', "Snapshot dipulihkan: {$hasil['dikembalikan']} baris dikembalikan, "
+            ."{$hasil['dihapus_demo']} tambahan demo dihapus, {$hasil['dipertahankan']} perubahan lain dipertahankan. "
+            .'Sidik dataset v1 '.($hasil['sidik_cocok'] ? 'cocok dengan snapshot.' : 'berbeda dari snapshot karena perubahan sah/konflik dipertahankan.'));
+        if ($hasil['konflik']) {
+            $redirect->with('warning', 'Konflik tidak ditimpa otomatis: '.implode(' ', $hasil['konflik']));
+        }
+        return $redirect;
     }
 }

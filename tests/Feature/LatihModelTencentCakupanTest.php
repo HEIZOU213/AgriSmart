@@ -18,8 +18,9 @@ use Tests\TestCase;
 /**
  * Tahap 4B: cakupan tambahan integrasi panel <-> layanan latih Tencent.
  * HTTP layanan latih di-fake, DB sqlite in-memory (phpunit.xml).
- * Beberapa test sengaja MEMAKU (pin) perilaku saat ini yang berisiko dan
- * diberi komentar PERINGATAN; perilaku itu dilaporkan, bukan diubah di sini.
+ * Perilaku berisiko temuan 4B kini diperbaiki dan dipaku sebagai regression
+ * test: gerbang F1/kelas, menunggu-verifikasi + rekonsiliasi, idempotensi,
+ * dan snapshot demo per sesi dengan identitas baris stabil.
  */
 class LatihModelTencentCakupanTest extends TestCase
 {
@@ -51,6 +52,8 @@ class LatihModelTencentCakupanTest extends TestCase
             }
         }
         $this->admin = User::factory()->create(['role' => 'admin']);
+        ChatbotModelStatus::ambil()->update(['kelas_aktif_json' =>
+            ['harga_produk', 'jadwal', 'out_of_domain']]);
     }
     protected function tearDown(): void { File::deleteDirectory($this->tmp); parent::tearDown(); }
 
@@ -60,6 +63,7 @@ class LatihModelTencentCakupanTest extends TestCase
             'latih_status' => 'berhasil', 'aktivasi_status' => 'belum', 'aktif' => false,
             'run_id' => 'run-kandidat', 'hash_model' => 'hash-kandidat',
             'sidik_data' => 'v1:sidik-kandidat', 'jumlah_efektif' => 9,
+            'kelas_json' => ['harga_produk', 'jadwal', 'out_of_domain'],
             'perubahan_saat_mulai' => 0, 'f1_baru' => 0.94], $extra));
     }
     private function snapshot(): ChatbotSnapshotDemo
@@ -81,6 +85,7 @@ class LatihModelTencentCakupanTest extends TestCase
         $this->post(route('admin.latih-model.uji'), ['pertanyaan' => 'halo'])->assertRedirect(route('login'));
         $this->post(route('admin.latih-model.aktifkan', $run))->assertRedirect(route('login'));
         $this->post(route('admin.latih-model.pulihkan'), ['sumber' => 'dev2-arsip'])->assertRedirect(route('login'));
+        $this->post(route('admin.latih-model.rekonsiliasi', $run))->assertRedirect(route('login'));
         $this->post(route('admin.latih-model.snapshot'), ['nama' => 'x'])->assertRedirect(route('login'));
         $this->post(route('admin.latih-model.snapshot-pulihkan', $snap))->assertRedirect(route('login'));
         Http::fake();
@@ -99,6 +104,7 @@ class LatihModelTencentCakupanTest extends TestCase
             $this->actingAs($u)->post(route('admin.latih-model.uji'), ['pertanyaan' => 'halo'])->assertForbidden();
             $this->actingAs($u)->post(route('admin.latih-model.aktifkan', $run))->assertForbidden();
             $this->actingAs($u)->post(route('admin.latih-model.pulihkan'), ['sumber' => 'dev2-arsip'])->assertForbidden();
+            $this->actingAs($u)->post(route('admin.latih-model.rekonsiliasi', $run))->assertForbidden();
             $this->actingAs($u)->post(route('admin.latih-model.snapshot'), ['nama' => 'x'])->assertForbidden();
             $this->actingAs($u)->post(route('admin.latih-model.snapshot-pulihkan', $snap))->assertForbidden();
         }
@@ -247,45 +253,90 @@ class LatihModelTencentCakupanTest extends TestCase
         $this->assertSame('diaktifkan', $run->fresh()->aktivasi_status);
     }
 
-    // PERINGATAN (pin perilaku saat ini): tanpa metrik pembanding gerbang
-    // dilewati sepenuhnya — kandidat F1 rendah pun bisa diaktifkan.
-    public function test_aktivasi_tanpa_metrik_pembanding_saat_ini_tetap_jalan(): void
+    // Regression 4B: tanpa f1_aktif, baseline Dev2 0,9083 (11 kelas) jadi
+    // pembanding; kandidat jauh di bawahnya ditolak tanpa HTTP.
+    public function test_aktivasi_tanpa_f1_aktif_dijaga_baseline_dev2(): void
     {
-        ChatbotModelStatus::ambil()->update(['f1_aktif' => null]);
-        $run = $this->runKandidat(['f1_baru' => 0.50]);
-        Http::fake(['*' => Http::response(['hash_model' => 'hash-kandidat'], 200)]);
+        ChatbotModelStatus::ambil()->update(['f1_aktif' => null,
+            'hash_model_aktif' => null, 'sumber_model' => null, 'kelas_aktif_json' => null]);
+        $run = $this->runKandidat(['f1_baru' => 0.50,
+            'kelas_json' => config('chatbot.dev2_kelas')]);
+        Http::fake();
         $this->actingAs($this->admin)->post(route('admin.latih-model.aktifkan', $run))
+            ->assertSessionHasErrors('aktivasi');
+        $this->assertSame('ditolak-gerbang', $run->fresh()->aktivasi_status);
+        $this->assertStringContainsString('baseline Dev2', $run->fresh()->pesan);
+        Http::assertNothingSent();
+        // Dalam toleransi baseline (0,9083 - 0,02 = 0,8883) boleh aktif.
+        $run2 = $this->runKandidat(['run_id' => 'run-baseline-ok', 'f1_baru' => 0.89,
+            'kelas_json' => config('chatbot.dev2_kelas')]);
+        Http::fake(['*' => Http::response(['hash_model' => 'hash-kandidat'], 200)]);
+        $this->actingAs($this->admin)->post(route('admin.latih-model.aktifkan', $run2))
             ->assertSessionHas('success');
-        $this->assertSame('diaktifkan', $run->fresh()->aktivasi_status);
+        $this->assertSame('diaktifkan', $run2->fresh()->aktivasi_status);
+        $this->assertEqualsWithDelta(0.9083, (float) $run2->fresh()->f1_lama, 0.0001);
     }
 
-    // PERINGATAN (pin): kandidat tanpa F1 (mis. validasi kosong) juga
-    // melewati gerbang walau model aktif punya F1 pembanding.
-    public function test_aktivasi_kandidat_tanpa_f1_saat_ini_tetap_jalan(): void
+    // Regression 4B: pembanding benar-benar tidak tersedia (model aktif
+    // bukan Dev2 dan f1_aktif kosong) = aktivasi ditolak, gerbang tidak
+    // dilewati walau F1 kandidat tinggi.
+    public function test_aktivasi_pembanding_tidak_tersedia_ditolak(): void
+    {
+        ChatbotModelStatus::ambil()->update(['f1_aktif' => null,
+            'hash_model_aktif' => 'hash-asing', 'sumber_model' => 'kandidat']);
+        $run = $this->runKandidat(['f1_baru' => 0.99]);
+        Http::fake();
+        $this->actingAs($this->admin)->post(route('admin.latih-model.aktifkan', $run))
+            ->assertSessionHasErrors('aktivasi');
+        $this->assertSame('ditolak-gerbang', $run->fresh()->aktivasi_status);
+        $this->assertStringContainsString('tidak tersedia', $run->fresh()->pesan);
+        Http::assertNothingSent();
+    }
+
+    // Regression 4B: kandidat tanpa F1 ditolak walau pembanding ada.
+    public function test_aktivasi_kandidat_tanpa_f1_ditolak(): void
     {
         ChatbotModelStatus::ambil()->update(['f1_aktif' => 0.95]);
         $run = $this->runKandidat(['f1_baru' => null]);
-        Http::fake(['*' => Http::response(['hash_model' => 'hash-kandidat'], 200)]);
+        Http::fake();
         $this->actingAs($this->admin)->post(route('admin.latih-model.aktifkan', $run))
-            ->assertSessionHas('success');
-        $this->assertSame('diaktifkan', $run->fresh()->aktivasi_status);
-        $this->assertNull(ChatbotModelStatus::ambil()->f1_aktif);
+            ->assertSessionHasErrors('aktivasi');
+        $this->assertSame('ditolak-gerbang', $run->fresh()->aktivasi_status);
+        $this->assertEqualsWithDelta(0.95, (float) ChatbotModelStatus::ambil()->f1_aktif, 0.0001);
+        Http::assertNothingSent();
     }
 
-    // PERINGATAN (pin): panel tidak membandingkan himpunan kelas kandidat
-    // vs model aktif; label metrik berbeda tidak menghentikan aktivasi.
-    public function test_aktivasi_kelas_berbeda_saat_ini_tidak_diperiksa_panel(): void
+    // Regression 4B: kelas berbeda (intent hilang/baru) — aktivasi berbasis
+    // F1 dilarang, info jelas di flash/pesan/audit; tanpa HTTP aktivasi.
+    public function test_aktivasi_kelas_berbeda_dilarang_dengan_info_jelas(): void
     {
         ChatbotModelStatus::ambil()->update(['f1_aktif' => 0.95]);
-        // metrik_json tanpa cast array di model: simpan sebagai string JSON.
-        $run = $this->runKandidat(['metrik_json' => json_encode(['validasi_pengembangan' => [
-            'f1_macro' => 0.94,
-            'confusion_matrix' => ['labels' => ['harga_produk', 'jadwal']], // tanpa out_of_domain
-        ]])]);
-        Http::fake(['*' => Http::response(['hash_model' => 'hash-kandidat'], 200)]);
+        $run = $this->runKandidat(['f1_baru' => 0.99,
+            'kelas_json' => ['harga_produk', 'jadwal', 'intent_baru']]);
+        Http::fake();
         $this->actingAs($this->admin)->post(route('admin.latih-model.aktifkan', $run))
-            ->assertSessionHas('success');
-        $this->assertSame('diaktifkan', $run->fresh()->aktivasi_status);
+            ->assertSessionHasErrors('aktivasi');
+        $run->refresh();
+        $this->assertSame('ditolak-kelas-berbeda', $run->aktivasi_status);
+        $this->assertStringContainsString('intent_baru', $run->pesan);
+        $this->assertStringContainsString('out_of_domain', $run->pesan);
+        $this->assertStringContainsString('evaluasi tambahan', $run->pesan);
+        $this->assertDatabaseHas('chatbot_audit_model',
+            ['peristiwa' => 'aktivasi-ditolak', 'run_id' => 'run-kandidat']);
+        Http::assertNothingSent();
+        // Panel menampilkan alasan yang sama ke admin.
+        $this->actingAs($this->admin)->get(route('admin.latih-model.index'))
+            ->assertOk()->assertSee('tidak sebanding');
+    }
+
+    public function test_metrik_json_cast_array_dan_kelas_dari_metrik(): void
+    {
+        $run = $this->runKandidat(['kelas_json' => null, 'metrik_json' => [
+            'kelas' => ['jadwal', 'harga_produk', 'out_of_domain'],
+            'validasi_pengembangan' => ['f1_macro' => 0.94]]]);
+        $this->assertIsArray($run->fresh()->metrik_json);
+        $this->assertSame(['harga_produk', 'jadwal', 'out_of_domain'],
+            $run->fresh()->kelasKandidat());
     }
 
     // ── Health/hash gagal & rollback (sisi panel) ────────────────────────
@@ -310,19 +361,87 @@ class LatihModelTencentCakupanTest extends TestCase
             ['peristiwa' => 'rollback', 'run_id' => 'run-kandidat']);
     }
 
-    // PERINGATAN (pin): putus komunikasi saat aktivasi dicatat panel sebagai
-    // 'gagal-rollback' padahal hasil di server tidak diketahui panel.
-    public function test_aktivasi_komunikasi_gagal_dicatat_gagal_rollback(): void
+    // Regression 4B: putus komunikasi saat aktivasi = menunggu-verifikasi
+    // (bukan gagal-rollback); rekonsiliasi hash membuktikan hasil akhirnya.
+    public function test_aktivasi_komunikasi_gagal_menunggu_verifikasi_lalu_rekonsiliasi(): void
     {
         ChatbotModelStatus::ambil()->update(['f1_aktif' => 0.95, 'hash_model_aktif' => 'hash-lama']);
         $run = $this->runKandidat();
-        Http::fake(fn () => throw new ConnectionException('koneksi putus'));
+        $mode = 'putus';
+        $terkirimAktifkan = 0;
+        Http::fake(function ($req) use (&$mode, &$terkirimAktifkan) {
+            if (str_contains($req->url(), '/aktifkan')) $terkirimAktifkan++;
+            if ($mode === 'putus') throw new ConnectionException('koneksi putus');
+            return Http::response(['hash_model_aktif' => 'hash-kandidat',
+                'health_hash' => 'hash-kandidat', 'health_cocok' => true], 200);
+        });
         $this->actingAs($this->admin)->post(route('admin.latih-model.aktifkan', $run))
             ->assertSessionHasErrors('aktivasi');
+        $run->refresh();
+        $this->assertSame('menunggu-verifikasi', $run->aktivasi_status);
+        $this->assertNotNull($run->aktivasi_kunci);
+        $this->assertFalse((bool) $run->aktif);
+        $this->assertSame('hash-lama', ChatbotModelStatus::ambil()->hash_model_aktif);
+        $this->assertDatabaseHas('chatbot_audit_model',
+            ['peristiwa' => 'aktivasi-tidak-diketahui', 'run_id' => 'run-kandidat']);
+        // Aktivasi ulang saat menunggu tidak mengirim POST /aktifkan lagi.
+        $sebelum = $terkirimAktifkan;
+        $this->actingAs($this->admin)->post(route('admin.latih-model.aktifkan', $run))
+            ->assertSessionHasErrors('aktivasi');
+        $this->assertSame($sebelum, $terkirimAktifkan);
+        $this->assertSame('menunggu-verifikasi', $run->fresh()->aktivasi_status);
+        // Koneksi pulih: hash kandidat terbukti aktif + health cocok.
+        $mode = 'pulih';
+        $this->actingAs($this->admin)->post(route('admin.latih-model.rekonsiliasi', $run))
+            ->assertSessionHas('success');
+        $run->refresh();
+        $this->assertSame('diaktifkan', $run->aktivasi_status);
+        $this->assertTrue((bool) $run->aktif);
+        $this->assertSame('hash-kandidat', ChatbotModelStatus::ambil()->hash_model_aktif);
+        $this->assertSame('hash-kandidat', ChatbotModelVersi::aktif()->hash_model);
+    }
+
+    public function test_rekonsiliasi_hash_lama_membuktikan_rollback(): void
+    {
+        ChatbotModelStatus::ambil()->update(['f1_aktif' => 0.95, 'hash_model_aktif' => 'hash-lama']);
+        $run = $this->runKandidat(['aktivasi_status' => 'menunggu-verifikasi']);
+        Http::fake(['*' => Http::response(['hash_model_aktif' => 'hash-lama',
+            'health_cocok' => true], 200)]);
+        $this->actingAs($this->admin)->post(route('admin.latih-model.rekonsiliasi', $run))
+            ->assertSessionHas('warning');
         $this->assertSame('gagal-rollback', $run->fresh()->aktivasi_status);
         $this->assertFalse((bool) $run->fresh()->aktif);
-        $this->assertSame('hash-lama', ChatbotModelStatus::ambil()->hash_model_aktif);
-        $this->assertSame(0, ChatbotModelVersi::count());
+    }
+
+    public function test_aktivasi_rollback_tidak_terverifikasi_jadi_menunggu(): void
+    {
+        ChatbotModelStatus::ambil()->update(['f1_aktif' => 0.95, 'hash_model_aktif' => 'hash-lama']);
+        $run = $this->runKandidat();
+        Http::fake(['*' => Http::response(['error' => 'health tidak memuat hash baru',
+            'aktivasi_status' => 'rollback-tidak-terverifikasi'], 500)]);
+        $this->actingAs($this->admin)->post(route('admin.latih-model.aktifkan', $run))
+            ->assertSessionHasErrors('aktivasi');
+        $this->assertSame('menunggu-verifikasi', $run->fresh()->aktivasi_status);
+    }
+
+    // Idempotensi panel: klik aktivasi kedua tidak mengirim ulang, dan
+    // permintaan membawa idempotency_key.
+    public function test_aktivasi_idempoten_tidak_ganda(): void
+    {
+        ChatbotModelStatus::ambil()->update(['f1_aktif' => 0.95, 'hash_model_aktif' => 'hash-lama']);
+        $run = $this->runKandidat();
+        $terkirim = 0;
+        Http::fake(function ($req) use (&$terkirim) {
+            $terkirim++;
+            return Http::response(['hash_model' => 'hash-kandidat'], 200);
+        });
+        $this->actingAs($this->admin)->post(route('admin.latih-model.aktifkan', $run))
+            ->assertSessionHas('success');
+        $this->actingAs($this->admin)->post(route('admin.latih-model.aktifkan', $run->fresh()))
+            ->assertSessionHas('success');
+        $this->assertSame(1, $terkirim);
+        $this->assertSame(1, ChatbotModelVersi::count());
+        Http::assertSent(fn ($req) => str_contains($req->body(), 'idempotency_key'));
     }
 
     // ── Pemulihan model ──────────────────────────────────────────────────
@@ -401,9 +520,8 @@ class LatihModelTencentCakupanTest extends TestCase
         $this->assertSame(9, ChatbotDataset::count());
     }
 
-    // PERINGATAN (pin): ubah teks pertanyaan saat demo tidak ter-undo penuh —
-    // teks asli dikembalikan, tetapi teks ubahan dipertahankan sebagai baris
-    // baru (deteksi snapshot hanya via teks_hash).
+    // Regression 4B: ubah teks pertanyaan saat demo ter-undo penuh ke baris
+    // yang sama (identitas id_dataset stabil + jurnal sesi demo).
     public function test_snapshot_pulih_ubah_teks_pertanyaan(): void
     {
         $snap = $this->snapshot();
@@ -413,16 +531,15 @@ class LatihModelTencentCakupanTest extends TestCase
         $this->actingAs($this->admin)
             ->post(route('admin.latih-model.snapshot-pulihkan', $snap))->assertRedirect();
         $this->assertDatabaseHas('chatbot_dataset_pertanyaan',
-            ['teks_pertanyaan' => 'jadwal contoh 1']);
-        $this->assertDatabaseHas('chatbot_dataset_pertanyaan',
+            ['id_dataset' => $baris->id_dataset, 'teks_pertanyaan' => 'jadwal contoh 1']);
+        $this->assertDatabaseMissing('chatbot_dataset_pertanyaan',
             ['teks_pertanyaan' => 'jadwal contoh satu diubah demo']);
-        $this->assertSame(10, ChatbotDataset::count());
+        $this->assertSame(9, ChatbotDataset::count());
     }
 
-    // PERINGATAN (pin): pertanyaan TAMBAHAN saat demo tidak dihapus oleh
-    // pemulihan snapshot (semua baris non-snapshot dipertahankan, demo
-    // maupun pengguna lain tidak bisa dibedakan).
-    public function test_snapshot_pulih_tambah_pertanyaan_demo_dipertahankan(): void
+    // Regression 4B: pertanyaan TAMBAHAN demo dihapus pemulihan snapshot
+    // (jurnal sesi membedakan demo dari perubahan sah pelaku lain).
+    public function test_snapshot_pulih_tambah_pertanyaan_demo_dihapus(): void
     {
         $snap = $this->snapshot();
         $jadwal = ChatbotIntent::where('nama_intent', 'jadwal')->first();
@@ -431,22 +548,26 @@ class LatihModelTencentCakupanTest extends TestCase
             'teks_hash' => ChatbotDataset::hashTeks('pertanyaan tambahan demo')]);
         $this->actingAs($this->admin)
             ->post(route('admin.latih-model.snapshot-pulihkan', $snap))->assertRedirect();
-        $this->assertDatabaseHas('chatbot_dataset_pertanyaan',
+        $this->assertDatabaseMissing('chatbot_dataset_pertanyaan',
             ['teks_pertanyaan' => 'pertanyaan tambahan demo']);
-        $this->assertSame(10, ChatbotDataset::count());
+        $this->assertSame(9, ChatbotDataset::count());
     }
 
     public function test_snapshot_pulih_tambah_intent_dan_hapus_intent_snapshot(): void
     {
         $snap = $this->snapshot();
-        // Intent baru sah pengguna lain (+ dataset + KB) harus dipertahankan.
+        // Intent baru sah pengguna LAIN (+ dataset + KB) harus dipertahankan.
+        $lain = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($lain);
         $baru = ChatbotIntent::create(['nama_intent' => 'intent_baru_sah']);
         ChatbotDataset::create(['id_intent' => $baru->id_intent,
             'teks_pertanyaan' => 'pertanyaan intent baru sah',
             'teks_hash' => ChatbotDataset::hashTeks('pertanyaan intent baru sah')]);
         ChatbotKnowledgeBase::create(['id_intent' => $baru->id_intent,
             'jawaban' => 'jawaban intent baru', 'sumber_referensi' => 'uji']);
-        // Intent snapshot dihapus saat demo (cascade dataset+KB ikut hilang).
+        // Intent snapshot dihapus saat demo oleh pembuat snapshot
+        // (cascade dataset+KB ikut hilang).
+        $this->actingAs($this->admin);
         ChatbotIntent::where('nama_intent', 'jadwal')->delete();
         $this->assertDatabaseMissing('chatbot_dataset_pertanyaan',
             ['teks_pertanyaan' => 'jadwal contoh 1']);
@@ -475,5 +596,99 @@ class LatihModelTencentCakupanTest extends TestCase
             ->post(route('admin.latih-model.snapshot-pulihkan', $snap))->assertRedirect();
         $this->assertDatabaseHas('chatbot_knowledge_base',
             ['id_intent' => $harga->id_intent, 'jawaban' => 'jawaban harga_produk']);
+    }
+
+    public function test_snapshot_pulih_tambah_intent_demo_dan_ubah_label(): void
+    {
+        $snap = $this->snapshot();
+        // Demo: intent baru + dataset + KB, dan ubah label pertanyaan lama.
+        $demo = ChatbotIntent::create(['nama_intent' => 'intent_demo']);
+        ChatbotDataset::create(['id_intent' => $demo->id_intent,
+            'teks_pertanyaan' => 'pertanyaan intent demo',
+            'teks_hash' => ChatbotDataset::hashTeks('pertanyaan intent demo')]);
+        ChatbotKnowledgeBase::create(['id_intent' => $demo->id_intent,
+            'jawaban' => 'jawaban demo', 'sumber_referensi' => 'demo']);
+        $harga = ChatbotIntent::where('nama_intent', 'harga_produk')->first();
+        $baris = ChatbotDataset::where('teks_pertanyaan', 'jadwal contoh 1')->first();
+        $baris->update(['id_intent' => $harga->id_intent]);
+        $this->actingAs($this->admin)
+            ->post(route('admin.latih-model.snapshot-pulihkan', $snap))
+            ->assertRedirect()->assertSessionHas('success');
+        $this->assertDatabaseMissing('chatbot_intent', ['nama_intent' => 'intent_demo']);
+        $this->assertDatabaseMissing('chatbot_dataset_pertanyaan',
+            ['teks_pertanyaan' => 'pertanyaan intent demo']);
+        $jadwal = ChatbotIntent::where('nama_intent', 'jadwal')->first();
+        $this->assertSame($jadwal->id_intent, $baris->fresh()->id_intent);
+        $this->assertSame(9, ChatbotDataset::count());
+    }
+
+    public function test_snapshot_konflik_baris_sama_tidak_ditimpa(): void
+    {
+        $snap = $this->snapshot();
+        $baris = ChatbotDataset::where('teks_pertanyaan', 'jadwal contoh 1')->first();
+        // Demo mengubah teks, lalu pelaku lain mengubah baris yang sama.
+        $baris->update(['teks_pertanyaan' => 'ubahan demo',
+            'teks_hash' => ChatbotDataset::hashTeks('ubahan demo')]);
+        $lain = User::factory()->create(['role' => 'admin']);
+        $this->actingAs($lain);
+        $baris->fresh()->update(['teks_pertanyaan' => 'ubahan sah pengguna lain',
+            'teks_hash' => ChatbotDataset::hashTeks('ubahan sah pengguna lain')]);
+        $this->actingAs($this->admin)
+            ->post(route('admin.latih-model.snapshot-pulihkan', $snap))
+            ->assertRedirect()->assertSessionHas('warning');
+        // Konflik dilaporkan, perubahan sah tidak ditimpa otomatis.
+        $this->assertSame('ubahan sah pengguna lain', $baris->fresh()->teks_pertanyaan);
+        $this->assertDatabaseHas('chatbot_audit_model', ['peristiwa' => 'pemulihan']);
+    }
+
+    public function test_snapshot_pulih_status_perubahan_dan_sidik_cocok(): void
+    {
+        ChatbotModelStatus::ambil()->update(['perubahan' => 2,
+            'hash_model_aktif' => 'hash-aktif', 'f1_aktif' => 0.95,
+            'sidik_terlatih' => 'v1:sidik-awal']);
+        $snap = $this->snapshot();
+        ChatbotDataset::where('teks_pertanyaan', 'jadwal contoh 1')->first()->delete();
+        ChatbotDataset::where('teks_pertanyaan', 'jadwal contoh 2')->first()
+            ->update(['status_validasi' => 'tervalidasi']);
+        $this->assertNotSame(2, (int) ChatbotModelStatus::ambil()->perubahan);
+        $this->actingAs($this->admin)
+            ->post(route('admin.latih-model.snapshot-pulihkan', $snap))
+            ->assertRedirect()->assertSessionHas('success');
+        $status = ChatbotModelStatus::ambil();
+        $this->assertSame(2, (int) $status->perubahan);
+        $this->assertSame('hash-aktif', $status->hash_model_aktif);
+        $this->assertEqualsWithDelta(0.95, (float) $status->f1_aktif, 0.0001);
+        $this->assertSame($snap->sidik_dataset,
+            app(\App\Services\ChatbotPelatihanService::class)->sidikData());
+    }
+
+    public function test_snapshot_pulih_konfigurasi_latih(): void
+    {
+        config(['chatbot.latih_toleransi_f1' => 0.05, 'chatbot.latih_hanya_valid' => true]);
+        $snap = $this->snapshot();
+        config(['chatbot.latih_toleransi_f1' => 0.02, 'chatbot.latih_hanya_valid' => false]);
+        $this->actingAs($this->admin)
+            ->post(route('admin.latih-model.snapshot-pulihkan', $snap))->assertRedirect();
+        $status = ChatbotModelStatus::ambil();
+        $this->assertEqualsWithDelta(0.05, $status->toleransiF1(), 0.0001);
+        $this->assertTrue($status->latihHanyaValid());
+    }
+
+    // Intent baru: latih tetap boleh, admin diperingatkan aktivasi F1
+    // tidak sebanding sejak awal.
+    public function test_latih_kelas_berbeda_boleh_dengan_peringatan(): void
+    {
+        $baru = ChatbotIntent::create(['nama_intent' => 'intent_baru']);
+        for ($n = 1; $n <= 3; $n++) {
+            ChatbotDataset::create(['id_intent' => $baru->id_intent,
+                'teks_pertanyaan' => "intent baru contoh $n",
+                'teks_hash' => ChatbotDataset::hashTeks("intent baru contoh $n")]);
+        }
+        Http::fake(['*' => Http::response(['run_id' => 'run-kelas-baru', 'status' => 'antre'], 202)]);
+        $this->actingAs($this->admin)->post(route('admin.latih-model.store'))
+            ->assertRedirect()->assertSessionHas('warning');
+        $run = ChatbotPelatihan::firstOrFail();
+        $this->assertContains('intent_baru', $run->kelas_json);
+        $this->assertSame('antre', $run->latih_status);
     }
 }
