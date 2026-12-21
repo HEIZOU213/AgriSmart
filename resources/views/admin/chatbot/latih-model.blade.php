@@ -51,6 +51,15 @@
             && ! in_array($terakhir->aktivasi_status, ['menunggu-verifikasi', 'proses-aktivasi'], true);
         $kandidatDitolak = $kandidatSiap && isset($penilaian[$terakhir->id])
             && ! ($penilaian[$terakhir->id]['boleh'] ?? false);
+        // Pelatihan berhasil terakhir yang tersedia di riwayat (termasuk
+        // kandidat yang belum diaktifkan). Riwayat yang diteruskan ke
+        // halaman dibatasi backend, jadi ini "terakhir yang tersedia".
+        $berhasilTerakhir = $riwayat->first(fn ($r) => $r->latih_status === 'berhasil');
+        // Dataset berubah sejak pelatihan terakhir: bandingkan sidik
+        // kandidat terakhir dengan sidik panel saat ini bila keduanya ada.
+        $datasetBerubahSejakLatih = $berhasilTerakhir
+            && ! empty($berhasilTerakhir->sidik_data) && ! empty($ringkasan['sidik'])
+            && ! hash_equals((string) $berhasilTerakhir->sidik_data, (string) $ringkasan['sidik']);
 
         // Satu notifikasi status, jujur mengikuti kondisi sebenarnya.
         if ($menungguVerifikasi) {
@@ -62,12 +71,17 @@
         } elseif ($kandidatDitolak) {
             $notif = ['merah', 'Model baru selesai dilatih, tetapi tidak memenuhi pemeriksaan kualitas.',
                 'Model tersebut belum dapat digunakan. Lihat alasan pada detail riwayat pelatihan.'];
-        } elseif ($kandidatSiap) {
-            $notif = ['hijau', 'Model baru berhasil dilatih. Uji terlebih dahulu sebelum digunakan.',
-                'Chatbot masih menggunakan model sebelumnya sampai Anda memilih untuk menggunakan model baru.'];
         } elseif ($terakhir && ($terakhir->latih_status === 'gagal' || $terakhir->status === 'gagal')) {
             $notif = ['merah', 'Pelatihan model gagal. Silakan periksa detail kesalahan.',
                 'Chatbot tetap menggunakan model yang sedang aktif.'];
+        } elseif ($datasetBerubahSejakLatih) {
+            // Kandidat terakhir tidak mempelajari perubahan sesudahnya,
+            // jadi jangan beri kesan seluruh perubahan sudah dipelajari.
+            $notif = ['kuning', 'Dataset telah diperbarui sejak pelatihan terakhir. Latih kembali model untuk menggunakan perubahan terbaru.',
+                'Model hasil pelatihan terakhir belum mempelajari perubahan data sesudah pelatihan tersebut.'];
+        } elseif ($kandidatSiap) {
+            $notif = ['hijau', 'Model baru berhasil dilatih. Uji terlebih dahulu sebelum digunakan.',
+                'Chatbot masih menggunakan model sebelumnya sampai Anda memilih untuk menggunakan model baru.'];
         } elseif ((int) $status->perubahan > 0) {
             $notif = ['kuning',
                 'Terdapat '.$fmt($status->perubahan).' perubahan data. Latih model untuk mempelajari perubahan terbaru.',
@@ -98,8 +112,22 @@
         $jumlahDataModel = $versiAktif->jumlah_dataset
             ?? $aktif->jumlah_efektif
             ?? ($adalahBawaan ? $dev2['jumlah'] : null);
-        $terakhirDilatihPanel = $aktif->selesai_at ?? $status->dilatih_at ?? null;
+        // Terakhir dilatih melalui panel: pelatihan berhasil terakhir yang
+        // tersedia di riwayat, termasuk kandidat yang belum diaktifkan.
+        // Bukan hanya model aktif. Tanpa riwayat berhasil, pakai catatan
+        // lama status->dilatih_at bila ada; selain itu jujur belum pernah /
+        // tidak tercatat pada riwayat yang ditampilkan.
+        $terakhirDilatihPanel = $berhasilTerakhir
+            ? ($berhasilTerakhir->selesai_at ?? $berhasilTerakhir->mulai_at ?? $berhasilTerakhir->created_at)
+            : ($status->dilatih_at ?? null);
+        $labelTerakhirDilatih = $terakhirDilatihPanel
+            ? $terakhirDilatihPanel->timezone(config('app.timezone'))->translatedFormat('d M Y H:i')
+            : ($riwayat->isEmpty() ? 'Belum pernah' : 'Tidak tercatat pada riwayat yang ditampilkan');
+        // Terakhir diaktifkan terpisah dari terakhir dilatih.
         $waktuAktivasi = $versiAktif->diaktifkan_at ?? $aktif->diaktifkan_at ?? null;
+        $labelTerakhirDiaktifkan = $waktuAktivasi
+            ? $waktuAktivasi->timezone(config('app.timezone'))->translatedFormat('d M Y H:i')
+            : 'Tidak tercatat';
         $hashAktif = $status->hash_model_aktif ?? ($adalahBawaan ? $dev2['hash'] : null);
     @endphp
 
@@ -196,18 +224,12 @@
                         @endif
                         <div class="flex items-center gap-2">
                             <dt class="text-slate-500">Terakhir dilatih melalui panel</dt>
-                            <dd class="font-semibold text-slate-800">
-                                {{ $terakhirDilatihPanel
-                                    ? $terakhirDilatihPanel->timezone(config('app.timezone'))->translatedFormat('d M Y H:i')
-                                    : ($adalahBawaan || ! $metadataTercatat ? 'Belum pernah' : 'Tidak tercatat') }}
-                            </dd>
+                            <dd class="font-semibold text-slate-800">{{ $labelTerakhirDilatih }}</dd>
                         </div>
-                        @if ($waktuAktivasi)
-                            <div class="flex items-center gap-2">
-                                <dt class="text-slate-500">Waktu aktivasi</dt>
-                                <dd class="font-semibold text-slate-800">{{ $waktuAktivasi->timezone(config('app.timezone'))->translatedFormat('d M Y H:i') }}</dd>
-                            </div>
-                        @endif
+                        <div class="flex items-center gap-2">
+                            <dt class="text-slate-500">Terakhir diaktifkan</dt>
+                            <dd class="font-semibold text-slate-800">{{ $labelTerakhirDiaktifkan }}</dd>
+                        </div>
                     </dl>
                     @unless ($metadataTercatat)
                         <p class="text-sm text-amber-800 mt-3">Informasi model yang digunakan belum tercatat di panel, sehingga statusnya belum dapat dipastikan dari halaman ini.</p>
@@ -609,7 +631,8 @@
             </form>
 
             @if ($hasilUji)
-                <div class="mt-5 rounded-2xl bg-agritech-primary-50 border border-agritech-primary-100 p-4">
+                <div id="hasil-uji" data-run-id="{{ $hasilUji['run_id'] ?? '' }}"
+                     class="mt-5 rounded-2xl bg-agritech-primary-50 border border-agritech-primary-100 p-4">
                     <p class="text-xs font-semibold uppercase tracking-wide text-agritech-primary-700">Jawaban chatbot</p>
                     <p class="text-sm text-slate-800 mt-1.5 whitespace-pre-line">{{ $hasilUji['jawaban'] ?? '–' }}</p>
                     <details class="mt-3">
@@ -929,6 +952,19 @@
 
     <script nonce="{{ $cspNonce ?? '' }}">
     (function () {
+        // Hasil pengujian hanya berlaku untuk run_id yang menghasilkannya.
+        // Mengganti kandidat (dropdown atau tombol kandidat lain) harus
+        // menyembunyikan jawaban + detail lama agar tidak tampil seolah
+        // berasal dari kandidat yang baru dipilih. Memilih kandidat yang
+        // sama mempertahankan jawaban yang benar sesudah pengujian.
+        function bersihkanHasilUji(runBaru) {
+            var hasil = document.getElementById('hasil-uji');
+            if (hasil && hasil.dataset.runId !== String(runBaru || '')) {
+                hasil.remove();
+                var status = document.getElementById('status-uji');
+                if (status) status.classList.add('hidden');
+            }
+        }
         function bukaModal(id) {
             var modal = document.getElementById(id);
             if (!modal) return;
@@ -951,6 +987,7 @@
                 if (pembuka.dataset.ujiRun) {
                     var pilihan = document.getElementById('uji-run-id');
                     var identitas = document.getElementById('identitas-uji');
+                    bersihkanHasilUji(pembuka.dataset.ujiRun);
                     if (pilihan) pilihan.value = pembuka.dataset.ujiRun;
                     if (identitas && pembuka.dataset.ujiIdentitas) {
                         identitas.textContent = pembuka.dataset.ujiIdentitas;
@@ -999,6 +1036,7 @@
         var pilihanUji = document.getElementById('uji-run-id');
         if (pilihanUji) {
             pilihanUji.addEventListener('change', function () {
+                bersihkanHasilUji(pilihanUji.value);
                 var opsi = pilihanUji.options[pilihanUji.selectedIndex];
                 var identitas = document.getElementById('identitas-uji');
                 if (identitas) {
