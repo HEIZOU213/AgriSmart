@@ -33,6 +33,7 @@ class CheckRole
         // Normalisasi alias legacy jika ada
         if ($userRole === 'petani') $userRole = 'pekebun';
         if ($userRole === 'konsumen') $userRole = 'user';
+        if (in_array($userRole, ['admin manajemen', 'admin-mnj'], true)) $userRole = 'admin_mnj';
 
         // 2. Kumpulkan role yang diizinkan (mendukung role tunggal atau koma)
         $allowedRoles = [];
@@ -41,6 +42,7 @@ class CheckRole
                 $r = trim($r);
                 if ($r === 'petani') $r = 'pekebun';
                 if ($r === 'konsumen') $r = 'user';
+                if (in_array($r, ['admin manajemen', 'admin-mnj'], true)) $r = 'admin_mnj';
                 $allowedRoles[] = $r;
             }
         }

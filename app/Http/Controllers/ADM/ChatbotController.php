@@ -178,9 +178,9 @@ class ChatbotController extends Controller
 
         return response()->streamDownload(function () use ($q) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['teks_pertanyaan', 'intent', 'sumber_modul', 'status_validasi']);
+            fputcsv($out, ['teks_pertanyaan', 'intent', 'sumber_modul', 'status_validasi', 'kelompok']);
             foreach ($q->cursor() as $r) {
-                fputcsv($out, [self::netralkan($r->teks_pertanyaan), $r->intent->nama_intent, $r->sumber_modul, $r->status_validasi]);
+                fputcsv($out, [self::netralkan($r->teks_pertanyaan), $r->intent->nama_intent, $r->sumber_modul, $r->status_validasi, $r->kelompok ?? '']);
             }
             fclose($out);
         }, $nama, ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'no-store']);
@@ -200,6 +200,9 @@ class ChatbotController extends Controller
             'teks_pertanyaan' => ['required', 'string', 'min:3', 'max:300', 'not_regex:/^[=+\-@\t\r\n]/', 'regex:/^[^\x00-\x08\x0B\x0C\x0E-\x1F]+$/u'],
             'sumber_modul' => ['required', Rule::in(ChatbotDataset::SUMBER_MODUL)],
             'status_validasi' => ['required', Rule::in(ChatbotDataset::STATUS)],
+            // Kelompok variasi untuk CV berkelompok; kosong = turunan hash teks saat ekspor.
+            // Variasi pertanyaan lama: isi kelompok yang sama (mis. K023) agar tidak bocor antar fold.
+            'kelompok' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9._-]+$/'],
         ], [
             'teks_pertanyaan.not_regex' => 'Teks tidak boleh diawali karakter = + - atau @.',
             'teks_pertanyaan.regex' => 'Teks mengandung karakter kontrol yang tidak diizinkan.',

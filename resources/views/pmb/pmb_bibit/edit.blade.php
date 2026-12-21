@@ -92,8 +92,14 @@
 
                 <div>
                     <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Jumlah Bibit *</label>
-                    <input type="number" name="jumlah" value="{{ old('jumlah', $bibit->jumlah ?: 1) }}" min="1" required
-                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-green-500 outline-none text-sm font-semibold text-slate-800">
+                    @if(($bibit->jumlah ?: 1) <= 1)
+                        <input type="number" name="jumlah" value="1" min="1" max="1" readonly required
+                               class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-500 cursor-not-allowed outline-none text-sm font-semibold">
+                        <p class="text-[11px] text-slate-400 mt-1">1 bibit per kode tag agar pemantauan pertumbuhan akurat.</p>
+                    @else
+                        <input type="number" name="jumlah" value="{{ old('jumlah', $bibit->jumlah) }}" min="1" required
+                               class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-green-500 outline-none text-sm font-semibold text-slate-800">
+                    @endif
                     @error('jumlah')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
             </div>

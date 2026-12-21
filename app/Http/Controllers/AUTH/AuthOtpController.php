@@ -156,10 +156,11 @@ class AuthOtpController extends Controller
     private function redirectBasedOnRole($user)
     {
         return match ($user->role) {
-            'admin'    => redirect()->route('admin.dashboard'),
+            'admin'     => redirect()->route('admin.dashboard'),
+            'admin_mnj' => redirect()->route('admin-mnj.dashboard'),
             'pekebun'   => redirect()->route('portal.index'), // <-- Diubah ke Portal
-            'user' => redirect()->route('homepage'),
-            default    => redirect()->route('homepage'),
+            'user'      => redirect()->route('homepage'),
+            default     => redirect()->route('homepage'),
         };
     }
 }

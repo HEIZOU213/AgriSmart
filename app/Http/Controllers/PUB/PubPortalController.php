@@ -15,7 +15,7 @@ class PubPortalController extends Controller
                 'key'         => 'pembibitan',
                 'icon'        => '<svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 21V10m0 0c0-3.5 2.5-6 6-6-.5 3.5-2.5 6-6 6zm0 3c0-3-2.2-5-5.5-5 .4 3 2.3 5 5.5 5z"></path></svg>',
                 'name'        => 'Pembibitan',
-                'description' => 'Manajemen data bibit, penyemaian, pengadaan, dan pencatatan monitoring secara terstruktur.',
+                'description' => 'Manajemen data bibit, hasil okulasi, kondisi pertumbuhan, jadwal perawatan, dan riwayat perkembangan.',
                 'route'       => route('portal.pembibitan.dashboard'),
                 'active'      => true,
                 'color'       => 'green',

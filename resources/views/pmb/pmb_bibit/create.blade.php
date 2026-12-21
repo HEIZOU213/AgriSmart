@@ -11,10 +11,10 @@
         </div>
     </div>
 
-    {{-- Callout Konsep Batch Bibit --}}
+    {{-- Callout Konsep 1 Kode = 1 Bibit Individual --}}
     <div class="mb-5 p-4 bg-green-50 border border-green-200 rounded-2xl text-xs text-green-900 shadow-sm">
-        <span class="font-extrabold block text-green-950 mb-0.5">Kode Identitas Batch Bibit</span>
-        Satu kode bibit mewakili 1 kelompok/batch bibit dengan varietas dan tanggal semai yang sama (isi Jumlah = 1 jika bibit tunggal). Saat dipindahkan ke lahan, Anda dapat menanam sebagian atau seluruh jumlah bibit dalam batch ini.
+        <span class="font-extrabold block text-green-950 mb-0.5">Kode Identitas Bibit Individual (1 Kode = 1 Bibit)</span>
+        Setiap kode bibit mewakili 1 bibit individu agar pencatatan pertumbuhan tinggi, jumlah daun, hasil okulasi, dan jadwal perawatannya terpantau akurat. Saat dipindahkan ke lahan, bibit ini akan langsung dicatat sebagai 1 pohon di Portal Pertumbuhan.
     </div>
 
     @if($errors->any())
@@ -92,8 +92,9 @@
 
                 <div>
                     <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Jumlah Bibit *</label>
-                    <input type="number" name="jumlah" value="{{ old('jumlah', 1) }}" min="1" required
-                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-green-500 outline-none text-sm font-semibold text-slate-800">
+                    <input type="number" name="jumlah" value="1" min="1" max="1" readonly required
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-500 cursor-not-allowed outline-none text-sm font-semibold">
+                    <p class="text-[11px] text-slate-400 mt-1">1 bibit per kode tag agar pemantauan pertumbuhan akurat.</p>
                     @error('jumlah')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
             </div>

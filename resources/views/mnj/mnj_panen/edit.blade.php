@@ -67,16 +67,37 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Jumlah Panen (Kg) *</label>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Jumlah Panen *</label>
                     <input type="number" name="jumlah_kg" value="{{ old('jumlah_kg', $panen->jumlah_kg) }}" step="0.1" min="0.1" required 
                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-green-500 outline-none text-sm font-black text-slate-800">
                     @error('jumlah_kg')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Estimasi Harga / Kg (Rp)</label>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Satuan</label>
+                    <x-custom-dropdown
+                        name="satuan"
+                        :options="$satuanList ?? ['Kg' => 'Kilogram (Kg)', 'Buah' => 'Buah', 'Kuintal' => 'Kuintal', 'Keranjang' => 'Keranjang']"
+                        :value="old('satuan', $panen->satuan ?? 'Kg')"
+                    />
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Kualitas Panen</label>
+                    <x-custom-dropdown
+                        name="kualitas"
+                        placeholder="-- Pilih Kualitas --"
+                        :options="$kualitasList ?? ['Super (Grade A)' => 'Super (Grade A)', 'Baik (Grade B)' => 'Baik (Grade B)', 'Sedang (Grade C)' => 'Sedang (Grade C)']"
+                        :value="old('kualitas', $panen->kualitas)"
+                    />
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">Estimasi Harga / Satuan (Rp)</label>
                     <input type="number" name="harga_per_kg" value="{{ old('harga_per_kg', $panen->harga_per_kg) }}" min="0" 
                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-green-500 outline-none text-sm font-semibold text-slate-800">
                     @error('harga_per_kg')<p class="text-red-500 text-xs mt-1">{{ $message }}</p>@enderror

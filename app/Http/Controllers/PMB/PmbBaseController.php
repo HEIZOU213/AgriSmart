@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\PMB;
 
 use App\Http\Controllers\Controller;
-use App\Models\PengadaanBibit;
 use Illuminate\Support\Facades\Auth;
 
 abstract class PmbBaseController extends Controller
@@ -22,12 +21,6 @@ abstract class PmbBaseController extends Controller
                 'label' => 'Data Bibit',
                 'route' => 'portal.pembibitan.bibit.index',
                 'match' => 'portal.pembibitan.bibit.*',
-            ],
-            [
-                'icon'  => '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>',
-                'label' => 'Pengadaan Bibit',
-                'route' => 'portal.pembibitan.pengadaan.index',
-                'match' => 'portal.pembibitan.pengadaan.*',
             ],
             [
                 'icon'  => '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879M12 12L9.121 9.121m0 5.758a3 3 0 10-4.243 4.243 3 3 0 004.243-4.243zm0-5.758a3 3 0 10-4.243-4.243 3 3 0 004.243 4.243z"/></svg>',
@@ -54,12 +47,6 @@ abstract class PmbBaseController extends Controller
                 'match' => 'portal.pembibitan.riwayat.*',
             ],
             [
-                'icon'  => '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M5 21c.5-4.5 2.5-8 7-10 3-1.4 6-2 7-7-5 1-8.5 3-11 6.5C6.2 13 5.3 16.5 5 21zm0 0l6.5-6.5"/></svg>',
-                'label' => 'Katalog Daun',
-                'route' => 'portal.pembibitan.katalog.index',
-                'match' => 'portal.pembibitan.katalog.*',
-            ],
-            [
                 'icon'  => '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>',
                 'label' => 'Laporan Pembibitan',
                 'route' => 'portal.pembibitan.laporan',
@@ -82,22 +69,6 @@ abstract class PmbBaseController extends Controller
             'Namlung / Cumasi',
             'Petruk Jepara',
         ];
-    }
-
-    public function getStandardSuppliers(): array
-    {
-        $defaults = [
-            'PT Benih Unggul Nusantara',
-            'Balai Benih Tanaman Hortikultura (BBTH)',
-            'Sentra Bibit Durian Majalengka',
-            'Penangkar Bibit Durian Banyumas',
-            'Balitbu Tropika Solok',
-            'Sertifikasi Penangkar Jawa Timur',
-            'CV Tani Makmur Sejahtera',
-            'Penangkar Bibit Lokal Mandiri',
-        ];
-        $existing = PengadaanBibit::where('user_id', Auth::id())->pluck('nama_supplier')->filter()->unique()->toArray();
-        return array_values(array_unique(array_merge($defaults, $existing)));
     }
 
     public function getStandardAsalBenih(): array

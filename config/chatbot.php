@@ -44,4 +44,25 @@ return [
 
     // true = hanya baris berstatus "tervalidasi" yang dipakai melatih.
     'latih_hanya_valid' => filter_var(env('CHATBOT_LATIH_HANYA_VALID', false), FILTER_VALIDATE_BOOL),
+
+    // ── Tahap 4: layanan latih Tencent (5010 internal via HTTPS path khusus) ──
+    'latih_url' => env('CHATBOT_LATIH_URL', ''),
+    'latih_token' => env('CHATBOT_LATIH_TOKEN', ''),
+    'latih_hmac_secret' => env('CHATBOT_LATIH_HMAC_SECRET', ''),
+    'latih_http_timeout' => (int) env('CHATBOT_LATIH_HTTP_TIMEOUT', 30),
+    // Dataset evaluasi resmi (satu-satunya yang menyisihkan data latih).
+    'berkas_evaluasi' => ['validasi_threshold.csv', 'uji_akhir.csv', 'uji_akhir_v2.csv',
+        'uji_akhir_v3.csv', 'uji_akhir_v4.csv'],
+    // Model penelitian Dev2 beku (info panel; arsip permanen di Tencent).
+    'dev2_hash' => '7b48d622ad5869e8ed90e7cb9a353424ed6557194137346742daa01f9e9d468b',
+    'dev2_sidik_dataset' => 'v1:6b6c523b4493ae7710592ce409435f6f53242c2a72bfaea6694addc225fe5488',
+    'dev2_jumlah_dataset' => 3663,
+    // Baseline awal gerbang F1: validasi pengembangan 309 baris, 11 kelas.
+    // Presisi penuh terverifikasi dari confusion matrix laporan Tahap 2
+    // (accuracy 282/309, F1 macro di bawah). Hanya untuk evaluasi sebanding;
+    // pembanding tidak tersedia = aktivasi ditolak. Bukan hasil uji akhir v8.
+    'dev2_f1_macro' => 0.9082704061420369,
+    'dev2_kelas' => ['cara_memilih_bibit', 'harga_produk', 'identifikasi_gejala',
+        'jadwal', 'operasional', 'panduan_perawatan', 'panduan_umum_penyakit',
+        'status_pertumbuhan', 'stok_bibit', 'stok_produk', 'out_of_domain'],
 ];

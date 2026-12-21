@@ -41,7 +41,7 @@ class PmbBibitController extends PmbBaseController
 
         $bibitSummary = [
             'total'         => Bibit::where('user_id', $userId)->count(),
-            'aktif'         => Bibit::where('user_id', $userId)->whereIn('status', ['aktif', 'perawatan'])->count(),
+            'aktif'         => Bibit::where('user_id', $userId)->where('status', 'aktif')->count(),
             'hasil_okulasi' => HasilOkulasi::where('user_id', $userId)->where('status_okulasi', 'berhasil')->distinct('bibit_id')->count('bibit_id'),
             'siap_tanam'    => Bibit::where('user_id', $userId)->where('status', 'siap_tanam')->count(),
             'nonaktif'      => Bibit::where('user_id', $userId)->whereIn('status', ['mati', 'ditanam'])->count(),

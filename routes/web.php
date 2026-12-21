@@ -44,21 +44,21 @@ use App\Http\Controllers\IOT\IotController;
 use App\Http\Middleware\UserActivity;
 
 // ADM
+use App\Http\Controllers\ADM\AdmAuditLogHashController as AdminAuditLogHashController;
 use App\Http\Controllers\ADM\AdmAuditTrailController as AdminAuditTrailController;
 use App\Http\Controllers\ADM\AdmController as AdminController;
 use App\Http\Controllers\ADM\AdmDashboardController as AdminDashboard;
 use App\Http\Controllers\ADM\AdmEdukasiController as AdminKontenEdukasi;
+use App\Http\Controllers\ADM\AdmManajemenController as AdminManajemenController;
 use App\Http\Controllers\ADM\AdmUserController as AdminUserController;
 
 // PMB (Pembibitan)
 use App\Http\Controllers\PMB\PmbBibitController;
 use App\Http\Controllers\PMB\PmbDashboardController;
 use App\Http\Controllers\PMB\PmbJadwalController;
-use App\Http\Controllers\PMB\PmbKatalogDaunController;
 use App\Http\Controllers\PMB\PmbLaporanController;
 use App\Http\Controllers\PMB\PmbMonitoringController;
 use App\Http\Controllers\PMB\PmbOkulasiController;
-use App\Http\Controllers\PMB\PmbPengadaanController;
 use App\Http\Controllers\PMB\PmbRiwayatController;
 
 // PTB & MNJ
@@ -366,6 +366,8 @@ Route::middleware(['auth'])->group(function () {
         switch ($role) {
             case 'admin':
                 return redirect()->route('admin.dashboard');
+            case 'admin_mnj':
+                return redirect()->route('admin-mnj.dashboard');
             case 'pekebun':
                 return redirect()->route('portal.index'); // → Portal
             case 'user':
@@ -402,6 +404,12 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/audit-trail/export', [AdminAuditTrailController::class, 'export'])->name('audit-trail.export');
         Route::get('/audit-trail/{auditTrail}', [AdminAuditTrailController::class, 'show'])->name('audit-trail.show');
 
+        // Audit Log Hash Chain (Tabel Terpisah audit_logs untuk Modul MNJ)
+        Route::get('/audit-log', [AdminAuditLogHashController::class, 'index'])->name('audit-log.index');
+        Route::post('/audit-log/verify', [AdminAuditLogHashController::class, 'verify'])->name('audit-log.verify');
+        Route::get('/audit-log/export', [AdminAuditLogHashController::class, 'export'])->name('audit-log.export');
+        Route::get('/audit-log/{auditLog}', [AdminAuditLogHashController::class, 'show'])->name('audit-log.show');
+
         // ── Chatbot: kelola intent, dataset pertanyaan, knowledge base ──
         Route::prefix('chatbot')->name('chatbot.')->group(function () {
             $c = \App\Http\Controllers\ADM\ChatbotController::class;
@@ -427,6 +435,42 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/latih-model', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'index'])->name('latih-model.index');
         Route::post('/latih-model', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'store'])
             ->middleware('throttle:4,1')->name('latih-model.store');
+        Route::get('/latih-model/status/{run}', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'status'])
+            ->whereNumber('run')->name('latih-model.status');
+        Route::post('/latih-model/uji', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'uji'])
+            ->middleware('throttle:20,1')->name('latih-model.uji');
+        Route::post('/latih-model/aktifkan/{run}', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'aktifkan'])
+            ->whereNumber('run')->name('latih-model.aktifkan');
+        Route::post('/latih-model/rekonsiliasi/{run}', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'rekonsiliasi'])
+            ->whereNumber('run')->name('latih-model.rekonsiliasi');
+        Route::post('/latih-model/pulihkan', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'pulihkan'])
+            ->name('latih-model.pulihkan');
+        Route::post('/latih-model/snapshot', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'snapshotBuat'])
+            ->name('latih-model.snapshot');
+        Route::post('/latih-model/snapshot/{snapshot}/pulihkan', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'snapshotPulihkan'])
+            ->whereNumber('snapshot')->name('latih-model.snapshot-pulihkan');
+    });
+
+    // 1B. ADMIN MANAJEMEN ROUTES (role: admin_mnj — sesuai skripsi: Dashboard Admin, Kelola Data Pengguna, Audit Log & Verifikasi Hash Chain)
+    Route::middleware(['role:admin_mnj'])->prefix('admin-mnj')->name('admin-mnj.')->group(function () {
+        Route::get('/', fn () => redirect()->route('admin-mnj.dashboard'));
+        Route::get('/dashboard', [AdminManajemenController::class, 'dashboard'])->name('dashboard');
+
+        // Kelola Data Pengguna MNJ (Tambah, Ubah, Hapus — hanya role pekebun & admin_mnj)
+        Route::prefix('pengguna')->name('pengguna.')->group(function () {
+            Route::get('/', [AdminManajemenController::class, 'indexPengguna'])->name('index');
+            Route::get('/create', [AdminManajemenController::class, 'createPengguna'])->name('create');
+            Route::post('/', [AdminManajemenController::class, 'storePengguna'])->name('store');
+            Route::get('/{user}/edit', [AdminManajemenController::class, 'editPengguna'])->whereNumber('user')->name('edit');
+            Route::put('/{user}', [AdminManajemenController::class, 'updatePengguna'])->whereNumber('user')->name('update');
+            Route::delete('/{user}', [AdminManajemenController::class, 'destroyPengguna'])->whereNumber('user')->name('destroy');
+        });
+
+        // Audit Log Hash Chain (Tabel audit_logs untuk Modul MNJ)
+        Route::get('/audit-log', [AdminAuditLogHashController::class, 'index'])->name('audit-log.index');
+        Route::post('/audit-log/verify', [AdminAuditLogHashController::class, 'verify'])->name('audit-log.verify');
+        Route::get('/audit-log/export', [AdminAuditLogHashController::class, 'export'])->name('audit-log.export');
+        Route::get('/audit-log/{auditLog}', [AdminAuditLogHashController::class, 'show'])->name('audit-log.show');
     });
 
     // 2. PETANI MARKETPLACE WEB ROUTES (diarahkan ke Informasi Download Aplikasi Mobile)
@@ -508,14 +552,6 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/bibit/{bibit}/tanam', [PmbBibitController::class, 'tanamCreate'])->name('bibit.tanam.create');
             Route::post('/bibit/{bibit}/tanam', [PmbBibitController::class, 'tanamStore'])->name('bibit.tanam.store');
 
-            // Pengadaan
-            Route::get('/pengadaan', [PmbPengadaanController::class, 'index'])->name('pengadaan.index');
-            Route::get('/pengadaan/create', [PmbPengadaanController::class, 'create'])->name('pengadaan.create');
-            Route::post('/pengadaan', [PmbPengadaanController::class, 'store'])->name('pengadaan.store');
-            Route::get('/pengadaan/{pengadaan}/edit', [PmbPengadaanController::class, 'edit'])->name('pengadaan.edit');
-            Route::put('/pengadaan/{pengadaan}', [PmbPengadaanController::class, 'update'])->name('pengadaan.update');
-            Route::delete('/pengadaan/{pengadaan}', [PmbPengadaanController::class, 'destroy'])->name('pengadaan.destroy');
-
             // Hasil Okulasi
             Route::get('/okulasi', [PmbOkulasiController::class, 'index'])->name('okulasi.index');
             Route::get('/okulasi/create', [PmbOkulasiController::class, 'create'])->name('okulasi.create');
@@ -543,14 +579,6 @@ Route::middleware(['auth'])->group(function () {
 
             // Riwayat Perkembangan Bibit (berbasis Audit Trail)
             Route::get('/riwayat-perkembangan', [PmbRiwayatController::class, 'index'])->name('riwayat.index');
-
-            // Katalog Daun
-            Route::get('/katalog-daun', [PmbKatalogDaunController::class, 'index'])->name('katalog.index');
-            Route::get('/katalog-daun/create', [PmbKatalogDaunController::class, 'create'])->name('katalog.create');
-            Route::post('/katalog-daun', [PmbKatalogDaunController::class, 'store'])->name('katalog.store');
-            Route::get('/katalog-daun/{katalog}/edit', [PmbKatalogDaunController::class, 'edit'])->name('katalog.edit');
-            Route::put('/katalog-daun/{katalog}', [PmbKatalogDaunController::class, 'update'])->name('katalog.update');
-            Route::delete('/katalog-daun/{katalog}', [PmbKatalogDaunController::class, 'destroy'])->name('katalog.destroy');
 
             // Laporan
             Route::get('/laporan', [PmbLaporanController::class, 'index'])->name('laporan');
@@ -637,8 +665,22 @@ Route::middleware(['auth'])->group(function () {
             Route::delete('/jadwal/{jadwal}', [ManajemenController::class, 'jadwalDestroy'])->name('jadwal.destroy');
             Route::patch('/jadwal/{jadwal}/selesai', [ManajemenController::class, 'jadwalSelesai'])->name('jadwal.selesai');
 
+            // Informasi Cuaca
+            Route::get('/cuaca', [ManajemenController::class, 'cuacaIndex'])->name('cuaca.index');
+            Route::get('/cuaca/create', [ManajemenController::class, 'cuacaCreate'])->name('cuaca.create');
+            Route::post('/cuaca', [ManajemenController::class, 'cuacaStore'])->name('cuaca.store');
+            Route::post('/cuaca/sync', [ManajemenController::class, 'cuacaSync'])->name('cuaca.sync');
+            Route::get('/cuaca/{cuaca}/edit', [ManajemenController::class, 'cuacaEdit'])->name('cuaca.edit');
+            Route::put('/cuaca/{cuaca}', [ManajemenController::class, 'cuacaUpdate'])->name('cuaca.update');
+            Route::delete('/cuaca/{cuaca}', [ManajemenController::class, 'cuacaDestroy'])->name('cuaca.destroy');
+
             // Laporan
             Route::get('/laporan', [ManajemenController::class, 'laporan'])->name('laporan');
+            Route::get('/laporan/export', [ManajemenController::class, 'laporanExport'])->name('laporan.export');
+
+            // Aktivitas & Verifikasi Audit Log Hash Chain (MNJ)
+            Route::get('/aktivitas', [ManajemenController::class, 'aktivitasIndex'])->name('aktivitas');
+            Route::post('/aktivitas/verifikasi', [ManajemenController::class, 'aktivitasVerifikasi'])->name('aktivitas.verifikasi');
         });
 
         // ── Portal Marketplace (dialihkan ke Informasi Aplikasi Mobile) ──

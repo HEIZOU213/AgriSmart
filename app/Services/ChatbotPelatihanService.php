@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\ChatbotDataset;
 use App\Models\ChatbotModelStatus;
 use App\Models\ChatbotPelatihan;
+use App\Support\SidikDataset;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Process;
@@ -33,16 +34,138 @@ class ChatbotPelatihanService
                 'pesan' => 'Pelatihan tidak selesai (worker antrean tidak berjalan atau berhenti). Jalankan "php artisan queue:work database --queue=chatbot" lalu coba lagi.']);
     }
 
-    /** Sidik jari data latih saat ini (intent + teks ternormalisasi). Sama berarti model sudah mencerminkan data. */
+    private function latihHanyaValid(): bool
+    {
+        try {
+            return ChatbotModelStatus::ambil()->latihHanyaValid();
+        } catch (\Throwable) {
+            return (bool) config('chatbot.latih_hanya_valid');
+        }
+    }
+
+    /** Sidik dataset standar v1 atas baris efektif (sama dengan Python layanan latih). */
     public function sidikData(): string
     {
-        $baris = ChatbotDataset::query()->join('chatbot_intent as i', 'i.id_intent', '=', 'chatbot_dataset_pertanyaan.id_intent')
-            ->when(config('chatbot.latih_hanya_valid'), fn ($q) => $q->where('status_validasi', 'tervalidasi'))
-            ->orderBy('i.nama_intent')->orderBy('teks_hash')
-            ->get(['i.nama_intent', 'teks_hash'])
-            ->map(fn ($r) => $r->nama_intent.'|'.$r->teks_hash);
+        return SidikDataset::hitung($this->barisEfektif()['baris']);
+    }
 
-        return hash('sha256', $baris->implode("\n"));
+    /** Dataset evaluasi resmi: hanya berkas ini yang menyisihkan data latih (bukan referensi). */
+    public function berkasEvaluasi(): array
+    {
+        return config('chatbot.berkas_evaluasi', ['validasi_threshold.csv', 'uji_akhir.csv',
+            'uji_akhir_v2.csv', 'uji_akhir_v3.csv', 'uji_akhir_v4.csv']);
+    }
+
+    /**
+     * Baris efektif pelatihan: seluruh dataset panel (dinamis CRUD) dikurangi
+     * yang persis sama dengan dataset evaluasi resmi. Dataset referensi TIDAK
+     * menyisihkan (perbaikan audit 533). Status validasi manual dipertahankan.
+     * @return array{baris:array,total:int,tersisih:int,tersisih_per_berkas:array,distribusi:array,masalah:?string}
+     */
+    public function barisEfektif(): array
+    {
+        $sumber = rtrim(config('chatbot.dataset_dir'), '/\\');
+        $tetap = []; $perBerkas = [];
+        foreach ($this->berkasEvaluasi() as $nama) {
+            $f = $sumber.'/'.$nama; $perBerkas[$nama] = 0;
+            if (! is_file($f)) continue;
+            foreach ($this->bacaCsv($f) as $r) {
+                $tetap[ChatbotDataset::hashTeks($r['teks_pertanyaan'] ?? '')] = $nama;
+            }
+        }
+        $kelompokAsli = $this->kelompokPenelitian();
+        $q = ChatbotDataset::with('intent:id_intent,nama_intent')->orderBy('id_dataset')
+            ->when($this->latihHanyaValid(), fn ($q) => $q->where('status_validasi', 'tervalidasi'));
+        $baris = []; $total = 0; $tersisih = 0;
+        foreach ($q->cursor() as $r) {
+            $total++;
+            if (isset($tetap[$r->teks_hash])) { $tersisih++; $perBerkas[$tetap[$r->teks_hash]]++; continue; }
+            $baris[] = [$r->intent->nama_intent, $r->teks_pertanyaan, $r->sumber_modul, $r->status_validasi,
+                $this->kelompokBaris($r, $kelompokAsli)];
+        }
+        $distribusi = array_count_values(array_column($baris, 0)); ksort($distribusi);
+        $inDomain = array_diff_key($distribusi, [self::OOD => 0]);
+        $min = (int) config('chatbot.latih_min_per_intent');
+        $kurang = array_keys(array_filter($inDomain, fn ($n) => $n < $min));
+        $masalah = null;
+        if (count($inDomain) < 2) $masalah = 'Data latih belum cukup: dibutuhkan minimal 2 intent yang punya pertanyaan.';
+        elseif ($kurang) $masalah = "Intent berikut punya kurang dari {$min} pertanyaan: ".implode(', ', $kurang).'. Tambahkan pertanyaan lalu latih lagi.';
+        elseif (empty($distribusi[self::OOD])) $masalah = 'Contoh pertanyaan di luar domain (intent out_of_domain) belum ada.';
+        return ['baris' => $baris, 'total' => $total, 'tersisih' => $tersisih,
+            'jumlah_kelompok' => count(array_unique(array_column(
+                array_filter($baris, fn ($b) => $b[0] !== self::OOD), 4))),
+            'tersisih_per_berkas' => $perBerkas, 'distribusi' => $distribusi, 'masalah' => $masalah];
+    }
+
+    /**
+     * Peta kelompok asli penelitian: kunci "intent|teks_hash" -> kelompok
+     * dari dataset_latih.csv (2.407 in-domain, 722 kelompok unik). Dataset
+     * penelitian tidak diubah; peta ini hanya dibaca.
+     */
+    public function kelompokPenelitian(): array
+    {
+        $f = rtrim(config('chatbot.dataset_dir'), '/\\').'/dataset_latih.csv';
+        $peta = [];
+        if (! is_file($f)) return $peta;
+        foreach ($this->bacaCsv($f) as $r) {
+            $kel = trim((string) ($r['kelompok'] ?? ''));
+            if ($kel !== '' && isset($r['teks_pertanyaan'], $r['intent'])) {
+                $peta[$r['intent'].'|'.ChatbotDataset::hashTeks($r['teks_pertanyaan'])] = $kel;
+            }
+        }
+        return $peta;
+    }
+
+    /**
+     * Kelompok CV satu baris, dapat dijelaskan:
+     * 1) kolom kelompok admin (variasi lama memakai kelompok yang sama);
+     * 2) kelompok asli CSV penelitian untuk baris Dev2 yang cocok;
+     * 3) pertanyaan baru berdiri sendiri: "baru-<16 hex hash teks ternormalisasi>"
+     *    (teks yang sama sesudah normalisasi berbagi kelompok; bukan per-baris acak).
+     */
+    public function kelompokBaris(ChatbotDataset $r, ?array $kelompokAsli = null): string
+    {
+        if (! empty($r->kelompok)) return (string) $r->kelompok;
+        $kelompokAsli ??= $this->kelompokPenelitian();
+        $kunci = $r->intent->nama_intent.'|'.$r->teks_hash;
+        if (isset($kelompokAsli[$kunci])) return $kelompokAsli[$kunci];
+        return 'baru-'.substr($r->teks_hash, 0, 16);
+    }
+
+    /** Ringkasan pra-latih untuk panel: total, efektif, distribusi, sidik v1. */
+    public function ringkasan(): array
+    {
+        $e = $this->barisEfektif();
+        $ood = $e['distribusi'][self::OOD] ?? 0;
+        return ['total' => $e['total'], 'efektif' => count($e['baris']),
+            'in_domain' => count($e['baris']) - $ood, 'ood' => $ood,
+            'tersisih' => $e['tersisih'], 'tersisih_per_berkas' => $e['tersisih_per_berkas'],
+            'distribusi' => $e['distribusi'], 'masalah' => $e['masalah'],
+            'jumlah_kelompok' => $e['jumlah_kelompok'] ?? 0,
+            'sidik' => SidikDataset::hitung(array_map(fn ($b) => [$b[0], $b[1]], $e['baris']))];
+    }
+
+    /** Payload CSV untuk layanan latih Tencent (tanpa kredensial, tanpa data uji akhir). */
+    public function payloadLatih(): array
+    {
+        $e = $this->barisEfektif();
+        $latih = array_values(array_filter($e['baris'], fn ($b) => $b[0] !== self::OOD));
+        $ood = array_values(array_filter($e['baris'], fn ($b) => $b[0] === self::OOD));
+        $csv = function (array $rows): string {
+            $out = "teks_pertanyaan,intent,sumber_modul,status_validasi,kelompok\n";
+            foreach ($rows as $b) {
+                $out .= implode(',', array_map(fn ($v) => '"'.str_replace('"', '""', (string) $v).'"',
+                    [$b[1], $b[0], $b[2] ?? '', $b[3] ?? 'belum', $b[4] ?? '']))."\n";
+            }
+            return $out;
+        };
+        $validasi = '';
+        $vf = rtrim(config('chatbot.dataset_dir'), '/\\').'/validasi_threshold.csv';
+        if (is_file($vf)) $validasi = file_get_contents($vf);
+        return ['dataset_latih_csv' => $csv($latih), 'ood_latih_csv' => $csv($ood),
+            'validasi_csv' => $validasi,
+            'sidik_dataset' => SidikDataset::hitung(array_map(fn ($b) => [$b[0], $b[1]], $e['baris'])),
+            'ringkasan' => $this->ringkasan()];
     }
 
     public function jalankan(ChatbotPelatihan $run): void
@@ -108,54 +231,23 @@ class ChatbotPelatihanService
     /** @return array{latih:int, ood:int, dilewati:int, sidik:string, masalah:?string} */
     public function siapkanData(string $dir): array
     {
+        // Jalur lokal lama dipertahankan untuk reproduksi; penyaringan sama:
+        // hanya dataset evaluasi resmi yang menyisihkan (referensi tidak).
         $sumber = rtrim(config('chatbot.dataset_dir'), '/\\');
-        $tetap = [];                                              // pertanyaan validasi/uji (ternormalisasi): tidak boleh ikut data latih
-        foreach (glob($sumber.'/*') ?: [] as $f) {
-            $nama = basename($f);
-            if (in_array($nama, ['dataset_latih.csv', 'ood_latih.csv'], true) || ! is_file($f)) {
-                continue;
-            }
-            copy($f, $dir.'/'.$nama);
-            if (str_ends_with($nama, '.csv')) {
-                foreach ($this->bacaCsv($f) as $r) {
-                    $tetap[ChatbotDataset::hashTeks($r['teks_pertanyaan'] ?? '')] = true;
-                }
-            }
+        foreach ($this->berkasEvaluasi() as $nama) {
+            if (is_file($sumber.'/'.$nama)) copy($sumber.'/'.$nama, $dir.'/'.$nama);
         }
-
-        $q = ChatbotDataset::with('intent:id_intent,nama_intent')->orderBy('id_dataset')
-            ->when(config('chatbot.latih_hanya_valid'), fn ($q) => $q->where('status_validasi', 'tervalidasi'));
+        $e = $this->barisEfektif();
         $latih = $ood = [];
-        $dilewati = 0;
-        foreach ($q->cursor() as $r) {
-            if (isset($tetap[$r->teks_hash])) {
-                $dilewati++;
-
-                continue;
-            }
-            $baris = [$r->teks_pertanyaan, $r->intent->nama_intent, $r->sumber_modul, $r->status_validasi];
-            if ($r->intent->nama_intent === self::OOD) {
-                $ood[] = $baris;
-            } else {
-                $latih[] = $baris;
-            }
+        foreach ($e['baris'] as $b) {
+            $row = [$b[1], $b[0], $b[2], $b[3], $b[4] ?? ''];
+            if ($b[0] === self::OOD) $ood[] = $row; else $latih[] = $row;
         }
         $this->tulisCsv($dir.'/dataset_latih.csv', $latih);
         $this->tulisCsv($dir.'/ood_latih.csv', $ood);
-
-        $masalah = null;
-        $perIntent = array_count_values(array_column($latih, 1));
-        $min = (int) config('chatbot.latih_min_per_intent');
-        $kurang = array_keys(array_filter($perIntent, fn ($n) => $n < $min));
-        if (count($perIntent) < 2) {
-            $masalah = 'Data latih belum cukup: dibutuhkan minimal 2 intent yang punya pertanyaan.';
-        } elseif ($kurang) {
-            $masalah = "Intent berikut punya kurang dari {$min} pertanyaan: ".implode(', ', $kurang).'. Tambahkan pertanyaan lalu latih lagi.';
-        } elseif (! $ood) {
-            $masalah = 'Contoh pertanyaan di luar domain (intent out_of_domain) belum ada; chatbot tidak akan bisa menolak pertanyaan di luar topik.';
-        }
-
-        return ['latih' => count($latih), 'ood' => count($ood), 'dilewati' => $dilewati, 'sidik' => $this->sidikData(), 'masalah' => $masalah];
+        return ['latih' => count($latih), 'ood' => count($ood), 'dilewati' => $e['tersisih'],
+            'sidik' => SidikDataset::hitung(array_map(fn ($b) => [$b[0], $b[1]], $e['baris'])),
+            'masalah' => $e['masalah']];
     }
 
     /** F1-macro skenario end-to-end pada uji utama (uji terakhir di berkas ringkasan). */
@@ -254,6 +346,7 @@ class ChatbotPelatihanService
     {
         $f = fopen($path, 'r');
         $kepala = fgetcsv($f);
+        if ($kepala) $kepala[0] = ltrim((string) $kepala[0], "\xEF\xBB\xBF");
         while ($kepala && ($r = fgetcsv($f)) !== false) {
             if (count($r) === count($kepala)) {
                 yield array_combine($kepala, $r);
@@ -265,7 +358,7 @@ class ChatbotPelatihanService
     private function tulisCsv(string $path, array $baris): void
     {
         $f = fopen($path, 'w');
-        fputcsv($f, ['teks_pertanyaan', 'intent', 'sumber_modul', 'status_validasi']);
+        fputcsv($f, ['teks_pertanyaan', 'intent', 'sumber_modul', 'status_validasi', 'kelompok']);
         foreach ($baris as $b) {
             fputcsv($f, $b);
         }

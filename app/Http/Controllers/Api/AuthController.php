@@ -523,7 +523,6 @@ class AuthController extends Controller
                     'monitoring_bibit',
                     'jadwal_perawatan_bibit',
                     'hasil_okulasi',
-                    'pengadaan_bibit',
                     'bibit',
                     'monitoring_pertumbuhan',
                     'jadwal_perawatan_pohon',
@@ -559,10 +558,6 @@ class AuthController extends Controller
                         ->where('sender_id', $uid)
                         ->orWhere('receiver_id', $uid)
                         ->delete();
-                }
-
-                if (Schema::hasTable('katalog_daun')) {
-                    DB::table('katalog_daun')->where('user_id', $uid)->update(['user_id' => null]);
                 }
 
                 if (Schema::hasTable('audit_trail')) {

@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Services\AuditTrailService;
+use App\Services\MnjAuditLogService;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -30,6 +31,24 @@ class AuditContextMiddleware
 
         $routeName = $request->route()?->getName();
         if (!$routeName) {
+            return;
+        }
+
+        $mnjModul = $this->mapMnjRouteToModul($routeName);
+        if ($mnjModul) {
+            $cacheKey = 'mnj_audit_access_' . Auth::id() . '_' . $routeName;
+            if (session()->has($cacheKey) && now()->timestamp - (int) session($cacheKey) < 45) {
+                return;
+            }
+            session([$cacheKey => now()->timestamp]);
+
+            MnjAuditLogService::log(
+                modul: $mnjModul,
+                aktivitas: 'AKSES',
+                userId: Auth::id(),
+                keterangan: 'Mengakses halaman ' . str_replace('_', ' ', $mnjModul) . ' (' . $request->path() . ')',
+                ipAddress: $request->ip()
+            );
             return;
         }
 
@@ -73,17 +92,30 @@ class AuditContextMiddleware
         );
     }
 
+    private function mapMnjRouteToModul(string $routeName): ?string
+    {
+        return match (true) {
+            $routeName === 'portal.manajemen.dashboard' => 'dashboard_manajemen',
+            str_starts_with($routeName, 'portal.manajemen.lahan.') => 'data_lahan',
+            str_starts_with($routeName, 'portal.manajemen.stok.') => 'persediaan_kebun',
+            str_starts_with($routeName, 'portal.manajemen.panen.') => 'hasil_panen',
+            str_starts_with($routeName, 'portal.manajemen.jadwal.') => 'jadwal_tanam_panen',
+            str_starts_with($routeName, 'portal.manajemen.biaya.') => 'biaya_operasional',
+            str_starts_with($routeName, 'portal.manajemen.cuaca.') => 'informasi_cuaca',
+            $routeName === 'portal.manajemen.laporan' || $routeName === 'portal.manajemen.laporan.export' => 'laporan_manajemen',
+            default => null,
+        };
+    }
+
     private function mapRouteToModul(string $routeName): ?string
     {
         return match (true) {
             $routeName === 'portal.pembibitan.dashboard' => 'dashboard_pembibitan',
             str_starts_with($routeName, 'portal.pembibitan.bibit.') => 'data_bibit',
-            str_starts_with($routeName, 'portal.pembibitan.pengadaan.') => 'pengadaan_bibit',
             str_starts_with($routeName, 'portal.pembibitan.okulasi.') => 'hasil_okulasi',
             str_starts_with($routeName, 'portal.pembibitan.monitoring.') => 'kondisi_pertumbuhan',
             str_starts_with($routeName, 'portal.pembibitan.jadwal.') => 'jadwal_perawatan',
             str_starts_with($routeName, 'portal.pembibitan.riwayat.') => 'riwayat_perkembangan',
-            str_starts_with($routeName, 'portal.pembibitan.katalog.') => 'katalog_daun',
             $routeName === 'portal.pembibitan.laporan' => 'laporan_pembibitan',
             $routeName === 'admin.audit-trail.export' => 'audit_trail',
             str_starts_with($routeName, 'admin.users.') => 'manajemen_pengguna',

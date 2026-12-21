@@ -1,0 +1,29 @@
+[Unit]
+Description=AgriSmart chatbot Flask kandidat terisolasi (demo, port 5002)
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/agrismart/chatbot/service
+Environment=LARAVEL_URL=https://agrismartid.web.id
+# Direktori aktif kandidat: layanan latih menyalin kandidat terpilih (by run_id)
+# ke sini secara atomik dan memverifikasi hash health sebelum uji diproses.
+Environment=CHATBOT_MODEL_DIR=/var/www/agrismart/chatbot/latih/kandidat-aktif
+# Model awal deployment pertama: direktori run kandidat terverifikasi
+# (sesuaikan run_id). Diabaikan bila kandidat-aktif sudah valid.
+Environment=CHATBOT_KANDIDAT_AWAL_DIR=/var/www/agrismart/chatbot/latih/kandidat/GANTI-RUN-ID-KANDIDAT
+# Inisialisasi+verifikasi checksum sebelum Flask joblib.load; direktori
+# kosong tertangani, model rusak ditolak, kandidat valid tidak ditimpa.
+ExecStartPre=/var/www/agrismart/chatbot/venv_dev2/bin/python /var/www/agrismart/chatbot/kandidat/inisialisasi.py
+ExecStart=/var/www/agrismart/chatbot/venv_dev2/bin/gunicorn -w 1 -b 127.0.0.1:5002 --timeout 60 "app:create_app()"
+Restart=on-failure
+RestartSec=5
+CPUQuota=60%
+MemoryMax=768M
+Nice=10
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

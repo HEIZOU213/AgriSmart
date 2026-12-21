@@ -5,7 +5,6 @@ namespace App\Http\Controllers\PMB;
 use App\Models\Bibit;
 use App\Models\JadwalPerawatanBibit;
 use App\Models\MonitoringBibit;
-use App\Models\PengadaanBibit;
 use Illuminate\Support\Facades\Auth;
 
 class PmbDashboardController extends PmbBaseController
@@ -43,18 +42,12 @@ class PmbDashboardController extends PmbBaseController
             ->take(5)
             ->get();
 
-        $pengadaanTerbaru = PengadaanBibit::where('user_id', $userId)
-            ->latest()
-            ->take(4)
-            ->get();
-
         return view('pmb.pmb_dashboard', [
             'menuItems'        => $this->menuItems(),
             'stats'            => $stats,
             'jadwalHariIni'    => $jadwalHariIni,
             'bibitPerhatian'   => $bibitPerhatian,
             'aktivitasTerbaru' => $aktivitasTerbaru,
-            'pengadaanTerbaru' => $pengadaanTerbaru,
         ]);
     }
 }

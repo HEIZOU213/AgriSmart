@@ -1,10 +1,10 @@
-<x-portal-layout portalName="Manajemen Kebun" pageTitle="Jadwal Kebun" :menuItems="$menuItems">
+<x-portal-layout portalName="Manajemen Kebun" pageTitle="Jadwal Tanam & Panen" :menuItems="$menuItems">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-            <h2 class="text-xl font-extrabold text-slate-800">Jadwal Manajemen Kebun</h2>
-            <p class="text-xs text-slate-500 mt-1">Kelola agenda kegiatan operasional, pembersihan, dan perawatan blok lahan kebun</p>
+            <h2 class="text-xl font-extrabold text-slate-800">Jadwal Tanam &amp; Panen</h2>
+            <p class="text-xs text-slate-500 mt-1">Kelola jadwal penanaman varietas durian, target panen, dan kegiatan operasional lahan</p>
         </div>
-        <a href="{{ route('portal.manajemen.jadwal.create') }}" 
+        <a href="{{ route('portal.manajemen.jadwal.create') }}"
            class="inline-flex items-center justify-center px-4 py-2.5 bg-green-600 hover:bg-green-700 text-white text-sm font-bold rounded-xl shadow-sm transition-all flex-shrink-0 self-start sm:self-auto">
             + Buat Jadwal
         </a>
@@ -20,14 +20,32 @@
         </div>
     @endif
 
+    @if(isset($lahanList) && $lahanList->isNotEmpty())
+    <form method="GET" action="{{ route('portal.manajemen.jadwal.index') }}" class="mb-4 flex flex-wrap items-center gap-2">
+        <div class="w-64">
+            <select name="lahan_id" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 outline-none focus:border-green-500">
+                <option value="">Semua Lahan</option>
+                @foreach($lahanList as $l)
+                    <option value="{{ $l->id }}" {{ request('lahan_id') == $l->id ? 'selected' : '' }}>{{ $l->nama_lahan }}</option>
+                @endforeach
+            </select>
+        </div>
+        <button type="submit" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition">Filter Lahan</button>
+        @if(request('lahan_id'))
+            <a href="{{ route('portal.manajemen.jadwal.index') }}" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl transition">Reset</a>
+        @endif
+    </form>
+    @endif
+
     <div class="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-sm text-left min-w-[700px]">
+            <table class="w-full text-sm text-left min-w-[780px]">
                 <thead class="bg-slate-50/80 border-b border-slate-100 text-slate-600 uppercase text-[11px] tracking-wider font-bold">
                     <tr>
                         <th class="px-5 py-4 whitespace-nowrap">Lahan Target</th>
-                        <th class="px-5 py-4 whitespace-nowrap">Aktivitas</th>
-                        <th class="px-5 py-4 whitespace-nowrap">Tanggal Pelaksanaan</th>
+                        <th class="px-5 py-4 whitespace-nowrap">Varietas / Aktivitas</th>
+                        <th class="px-5 py-4 whitespace-nowrap">Tgl Tanam / Kegiatan</th>
+                        <th class="px-5 py-4 whitespace-nowrap">Estimasi Panen</th>
                         <th class="px-5 py-4 whitespace-nowrap">Status</th>
                         <th class="px-5 py-4 text-center whitespace-nowrap">Aksi</th>
                     </tr>
@@ -42,18 +60,30 @@
                             @endif
                         </td>
                         <td class="px-5 py-4">
-                            <div class="font-extrabold text-slate-900">{{ $j->jenis_aktivitas }}</div>
+                            @if($j->varietas_durian)
+                                <div class="font-extrabold text-emerald-700 text-sm">{{ $j->varietas_durian }}</div>
+                            @endif
+                            <div class="{{ $j->varietas_durian ? 'text-xs text-slate-600 font-semibold' : 'font-extrabold text-slate-900' }}">
+                                {{ $j->jenis_aktivitas }}
+                            </div>
                             @if($j->catatan)
                                 <div class="text-xs text-slate-400 mt-0.5 max-w-xs truncate">{{ $j->catatan }}</div>
                             @endif
                         </td>
                         <td class="px-5 py-4 text-xs font-semibold text-slate-600">
-                            {{ $j->tanggal ? $j->tanggal->format('d M Y') : '-' }}
+                            {{ $j->tanggal_tanam ? $j->tanggal_tanam->format('d M Y') : ($j->tanggal ? $j->tanggal->format('d M Y') : '-') }}
+                        </td>
+                        <td class="px-5 py-4 text-xs font-semibold text-slate-600">
+                            {{ $j->tanggal_panen ? $j->tanggal_panen->format('d M Y') : '-' }}
                         </td>
                         <td class="px-5 py-4">
                             @if($j->status == 'selesai')
                                 <span class="px-3 py-1 text-xs font-bold rounded-full bg-emerald-100 text-emerald-700 inline-flex items-center gap-1">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Selesai
+                                </span>
+                            @elseif($j->status == 'batal')
+                                <span class="px-3 py-1 text-xs font-bold rounded-full bg-red-100 text-red-700 inline-flex items-center gap-1">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Batal
                                 </span>
                             @else
                                 <span class="px-3 py-1 text-xs font-bold rounded-full bg-amber-100 text-amber-700 inline-flex items-center gap-1">
@@ -75,7 +105,7 @@
                                     </form>
                                 @endif
 
-                                <a href="{{ route('portal.manajemen.jadwal.edit', $j) }}" 
+                                <a href="{{ route('portal.manajemen.jadwal.edit', $j) }}"
                                    title="Edit Jadwal"
                                    class="p-1.5 bg-slate-50 hover:bg-blue-600 text-slate-600 hover:text-white rounded-xl text-xs font-bold transition-all shadow-sm inline-flex items-center justify-center">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
@@ -94,12 +124,12 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="5" class="px-5 py-12 text-center text-slate-400">
+                        <td colspan="6" class="px-5 py-12 text-center text-slate-400">
                             <div class="w-12 h-12 rounded-2xl bg-slate-50 text-slate-300 mx-auto flex items-center justify-center mb-3">
                                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                             </div>
-                            <p class="font-bold text-slate-600">Belum ada agenda jadwal kebun.</p>
-                            <p class="text-xs text-slate-400 mt-1">Buat jadwal baru untuk membantu pengelolaan kebun berjalan teratur.</p>
+                            <p class="font-bold text-slate-600">Belum ada agenda jadwal tanam &amp; panen.</p>
+                            <p class="text-xs text-slate-400 mt-1">Buat jadwal baru untuk membantu pengelolaan tanam dan panen kebun berjalan teratur.</p>
                             <a href="{{ route('portal.manajemen.jadwal.create') }}" class="inline-block mt-4 px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-bold rounded-xl transition-colors">Buat Jadwal</a>
                         </td>
                     </tr>

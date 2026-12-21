@@ -50,11 +50,9 @@ class AuditTrail extends Model
             'kondisi_pertumbuhan' => 'Kondisi Pertumbuhan',
             'jadwal_perawatan' => 'Jadwal Perawatan',
             'riwayat_perkembangan' => 'Riwayat Perkembangan',
-            'katalog_daun' => 'Katalog Daun',
             'manajemen_pengguna' => 'Manajemen Pengguna',
             'audit_trail' => 'Audit Trail',
             'dashboard_pembibitan' => 'Dashboard Pembibitan',
-            'pengadaan_bibit' => 'Pengadaan Bibit',
             'laporan_pembibitan' => 'Laporan Pembibitan',
             default => ucwords(str_replace('_', ' ', (string) $this->modul)),
         };

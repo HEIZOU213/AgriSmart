@@ -10,7 +10,6 @@ class Bibit extends Model
     protected $casts = ['tanggal_semai' => 'date'];
 
     public function user() { return $this->belongsTo(User::class); }
-    public function pengadaan() { return $this->hasMany(PengadaanBibit::class); }
     public function okulasi() { return $this->hasMany(HasilOkulasi::class); }
     public function jadwal() { return $this->hasMany(JadwalPerawatanBibit::class); }
     public function monitoring() { return $this->hasMany(MonitoringBibit::class); }

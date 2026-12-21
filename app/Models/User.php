@@ -112,6 +112,26 @@ class User extends Authenticatable
         return $this->hasMany(Device::class);
     }
 
+    public function lahan(): HasMany
+    {
+        return $this->hasMany(Lahan::class, 'user_id');
+    }
+
+    public function informasiCuaca(): HasMany
+    {
+        return $this->hasMany(InformasiCuaca::class, 'user_id');
+    }
+
+    public function auditTrails(): HasMany
+    {
+        return $this->hasMany(AuditTrail::class, 'user_id');
+    }
+
+    public function auditLogs(): HasMany
+    {
+        return $this->hasMany(AuditLog::class, 'user_id');
+    }
+
     /**
      * Accessor untuk URL foto profil (Support lokal storage & OAuth URL)
      */
@@ -130,7 +150,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Otomatis normalisasi role ke: admin, pekebun, user
+     * Otomatis normalisasi role ke: admin, admin_mnj, pekebun, user
      */
     public function setRoleAttribute($value)
     {
@@ -138,6 +158,8 @@ class User extends Authenticatable
             $value = 'pekebun';
         } elseif ($value === 'konsumen') {
             $value = 'user';
+        } elseif ($value === 'admin manajemen' || $value === 'admin-mnj') {
+            $value = 'admin_mnj';
         }
         $this->attributes['role'] = $value;
     }
@@ -148,6 +170,8 @@ class User extends Authenticatable
             return 'pekebun';
         } elseif ($value === 'konsumen') {
             return 'user';
+        } elseif ($value === 'admin manajemen' || $value === 'admin-mnj') {
+            return 'admin_mnj';
         }
         return $value;
     }

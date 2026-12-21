@@ -3,7 +3,6 @@
 use App\Models\Bibit;
 use App\Models\JadwalPerawatanBibit;
 use App\Models\MonitoringBibit;
-use App\Models\PengadaanBibit;
 use App\Models\User;
 
 test('pekebun can access pembibitan dashboard with statistics', function () {
@@ -78,37 +77,6 @@ test('pekebun can filter and search bibit list', function () {
 
     $resSearch = $this->actingAs($pekebun)->get(route('portal.pembibitan.bibit.index', ['search' => 'MK']));
     $resSearch->assertOk()->assertSee('Musang King')->assertDontSee('Duri Hitam');
-});
-
-test('pekebun can record pengadaan and it updates or creates bibit inventory with asal_benih', function () {
-    $pekebun = User::factory()->create(['role' => 'pekebun']);
-
-    $response = $this->actingAs($pekebun)->post(route('portal.pembibitan.pengadaan.store'), [
-        'nama_supplier' => 'PT Benih Unggul',
-        'nama_varietas' => 'Bawor Banyumas',
-        'jumlah'        => 30,
-        'harga_satuan'  => 45000,
-        'tanggal'       => now()->format('Y-m-d'),
-        'catatan'       => 'Batch pertama kualitas super',
-    ]);
-
-    $response->assertRedirect(route('portal.pembibitan.pengadaan.index'));
-    $response->assertSessionHas('success');
-
-    $this->assertDatabaseHas('pengadaan_bibit', [
-        'user_id'       => $pekebun->id,
-        'nama_supplier' => 'PT Benih Unggul',
-        'nama_varietas' => 'Bawor Banyumas',
-        'jumlah'        => 30,
-    ]);
-
-    $this->assertDatabaseHas('bibit', [
-        'user_id'       => $pekebun->id,
-        'nama_varietas' => 'Bawor Banyumas',
-        'asal_benih'    => 'Pengadaan: PT Benih Unggul',
-        'jumlah'        => 30,
-        'status'        => 'aktif',
-    ]);
 });
 
 test('pekebun can mark perawatan schedule as selesai from dashboard or schedule page', function () {
@@ -238,41 +206,6 @@ test('pekebun can transfer siap_tanam bibit to lahan', function () {
     ]);
 });
 
-test('pekebun can edit and delete pengadaan', function () {
-    $pekebun = User::factory()->create(['role' => 'pekebun']);
-
-    $pengadaan = PengadaanBibit::create([
-        'user_id'       => $pekebun->id,
-        'nama_supplier' => 'CV Sumber Bibit',
-        'nama_varietas' => 'Musang King',
-        'jumlah'        => 10,
-        'harga_satuan'  => 50000,
-        'tanggal'       => now()->format('Y-m-d'),
-    ]);
-
-    // Test edit form
-    $this->actingAs($pekebun)->get(route('portal.pembibitan.pengadaan.edit', $pengadaan))->assertOk();
-
-    // Test update
-    $response = $this->actingAs($pekebun)->put(route('portal.pembibitan.pengadaan.update', $pengadaan), [
-        'nama_supplier' => 'CV Sumber Bibit Unggul',
-        'nama_varietas' => 'Musang King Super',
-        'jumlah'        => 12,
-        'harga_satuan'  => 55000,
-        'tanggal'       => now()->format('Y-m-d'),
-    ]);
-    $response->assertRedirect(route('portal.pembibitan.pengadaan.index'));
-
-    $pengadaan->refresh();
-    expect($pengadaan->nama_supplier)->toBe('CV Sumber Bibit Unggul');
-    expect($pengadaan->jumlah)->toBe(12);
-
-    // Test delete
-    $delResponse = $this->actingAs($pekebun)->delete(route('portal.pembibitan.pengadaan.destroy', $pengadaan));
-    $delResponse->assertSessionHas('success');
-    $this->assertDatabaseMissing('pengadaan_bibit', ['id' => $pengadaan->id]);
-});
-
 test('pekebun can edit and delete monitoring', function () {
     $pekebun = User::factory()->create(['role' => 'pekebun']);
 
@@ -385,15 +318,6 @@ test('dashboard renders edit and delete actions for activities', function () {
         'tanggal'   => now()->format('Y-m-d'),
     ]);
 
-    $pengadaan = PengadaanBibit::create([
-        'user_id'       => $pekebun->id,
-        'nama_supplier' => 'Toko Bibit Hijau',
-        'nama_varietas' => 'Durian Runtuh',
-        'jumlah'        => 5,
-        'harga_satuan'  => 60000,
-        'tanggal'       => now()->format('Y-m-d'),
-    ]);
-
     $response = $this->actingAs($pekebun)->get(route('portal.pembibitan.dashboard'));
 
     $response->assertOk();
@@ -401,13 +325,11 @@ test('dashboard renders edit and delete actions for activities', function () {
     $response->assertSee(route('portal.pembibitan.jadwal.edit', $jadwal));
     $response->assertSee(route('portal.pembibitan.bibit.edit', $bibit));
     $response->assertSee(route('portal.pembibitan.monitoring.edit', $monitoring));
-    $response->assertSee(route('portal.pembibitan.pengadaan.edit', $pengadaan));
 
     // Delete actions exist on dashboard for the entities
     $response->assertSee(route('portal.pembibitan.jadwal.destroy', $jadwal));
     $response->assertSee(route('portal.pembibitan.bibit.destroy', $bibit));
     $response->assertSee(route('portal.pembibitan.monitoring.destroy', $monitoring));
-    $response->assertSee(route('portal.pembibitan.pengadaan.destroy', $pengadaan));
 });
 
 
