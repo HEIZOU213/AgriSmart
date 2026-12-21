@@ -151,4 +151,74 @@ class BookingPanenMobileApiTest extends TestCase
             $this->assertEquals('KG', $row['satuan']);
         }
     }
+
+    public function test_farmer_can_confirm_transfer_payment_and_progress_order_status(): void
+    {
+        $pekebun = User::factory()->create(['role' => 'pekebun']);
+        $konsumen = User::factory()->create(['role' => 'user']);
+
+        $kategori = KategoriProduk::create([
+            'nama_kategori' => 'Durian Segar',
+            'slug' => 'durian-segar',
+            'tipe_penjualan' => 'ready_stock',
+            'satuan_default' => 'kg',
+            'dp_amount' => 0,
+        ]);
+
+        $storeRes = $this->actingAs($pekebun, 'sanctum')->postJson('/api/petani/produk/store', [
+            'nama_produk' => 'Durian Kampung Ready',
+            'kategori_produk_id' => $kategori->id,
+            'harga' => 65000,
+            'stok' => 10,
+            'satuan' => 'kg',
+            'tipe_produk' => 'ready_stock',
+        ]);
+        $storeRes->assertStatus(201);
+        $productId = (int) $storeRes->json('data.id');
+
+        $checkoutRes = $this->actingAs($konsumen, 'sanctum')->postJson('/api/checkout', [
+            'alamat_pengiriman' => 'Jl. Sudirman, Kec. Bengkalis, Pulau Bengkalis',
+            'payment_method' => 'transfer',
+            'type' => 'ready_stock',
+            'shipping_type' => 'delivery',
+            'items' => [
+                ['product_id' => $productId, 'quantity' => 2],
+            ],
+        ]);
+        $checkoutRes->assertOk();
+        $orderId = (int) $checkoutRes->json('data.0.id');
+
+        // Petani konfirmasi pembayaran transfer -> paid -> dikemas -> shipping -> done
+        $this->actingAs($pekebun, 'sanctum')
+            ->postJson("/api/petani/pesanan/{$orderId}/update-status", ['status' => 'paid'])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'paid');
+
+        $this->actingAs($pekebun, 'sanctum')
+            ->postJson("/api/petani/pesanan/{$orderId}/update-status", ['status' => 'dikemas'])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'dikemas');
+
+        $this->actingAs($pekebun, 'sanctum')
+            ->postJson("/api/petani/pesanan/{$orderId}/update-status", ['status' => 'shipping'])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'shipping');
+
+        $this->actingAs($konsumen, 'sanctum')
+            ->postJson("/api/orders/{$orderId}/selesai")
+            ->assertOk()
+            ->assertJsonPath('data.status', 'done');
+    }
+
+    public function test_contact_api_accepts_mobile_payload_with_phone_number(): void
+    {
+        $res = $this->postJson('/api/kontak', [
+            'nama' => 'Budi Santoso',
+            'email' => 'budi@example.com',
+            'no_hp' => '081234567890',
+            'pesan' => 'Mohon bantuan verifikasi akun kebun.',
+        ]);
+
+        $res->assertStatus(201)->assertJsonPath('success', true);
+    }
 }

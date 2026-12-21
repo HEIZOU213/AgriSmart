@@ -2,12 +2,14 @@
 
 @php
     $isPetani = ($context === 'petani') || (Auth::check() && in_array(Auth::user()->role, ['pekebun', 'petani']));
-    $configuredUrl = trim((string) env('MOBILE_APP_DOWNLOAD_URL', ''));
+    $configuredUrl = trim((string) config('app.mobile_app_download_url', ''));
     $localApkRelative = 'downloads/agrismart-mobile.apk';
-    $hasLocalApk = file_exists(public_path($localApkRelative));
+    $localApkFullPath = public_path($localApkRelative);
+    $hasLocalApk = is_file($localApkFullPath);
+    $apkSizeMb = $hasLocalApk ? number_format(filesize($localApkFullPath) / 1048576, 1, ',', '.') : null;
     $downloadHref = $configuredUrl !== ''
         ? $configuredUrl
-        : ($hasLocalApk ? asset($localApkRelative) : null);
+        : route('mobile.app.download');
 @endphp
 
 <div id="agriMobileDownloadModal"
@@ -79,32 +81,16 @@
                 </div>
             </div>
 
-            @if(!$downloadHref)
-                <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
-                    <strong>Info Server:</strong> File installer belum ditempatkan di <code class="font-semibold">public/downloads/agrismart-mobile.apk</code> (atau <code class="font-semibold">MOBILE_APP_DOWNLOAD_URL</code> belum diatur di <code class="font-semibold">.env</code>). Hubungi admin jika membutuhkan tautan unduhan langsung.
-                </div>
-            @endif
-
             {{-- Action Buttons --}}
             <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
-                @if($downloadHref)
-                    <a href="{{ $downloadHref }}"
-                       @if($hasLocalApk && $configuredUrl === '') download="AgriSmart-Mobile.apk" @endif
-                       class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-sm shadow-lg shadow-green-600/25 transition-all">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                        </svg>
-                        Unduh Aplikasi (.APK)
-                    </a>
-                @else
-                    <a href="{{ route('kontak.show') }}"
-                       class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-sm shadow-lg shadow-green-600/25 transition-all">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                        </svg>
-                        Hubungi Admin untuk APK
-                    </a>
-                @endif
+                <a href="{{ $downloadHref }}"
+                   @if($configuredUrl === '') download="AgriSmart-Mobile.apk" @endif
+                   class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold text-sm shadow-lg shadow-green-600/25 transition-all">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    <span>Unduh Aplikasi (.APK)@if($apkSizeMb) &bull; {{ $apkSizeMb }} MB @endif</span>
+                </a>
 
                 <button type="button"
                         id="agriModalLaterBtn"

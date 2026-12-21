@@ -123,4 +123,6 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    'mobile_app_download_url' => env('MOBILE_APP_DOWNLOAD_URL', ''),
+
 ];

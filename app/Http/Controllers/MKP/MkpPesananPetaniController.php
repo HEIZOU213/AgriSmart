@@ -253,7 +253,7 @@ class MkpPesananPetaniController extends Controller
     public function apiUpdateStatus(Request $request, $id)
     {
         $request->validate([
-            'status' => 'required|in:dikemas,shipping,dikirim,siap_diambil,done,selesai,cancelled'
+            'status' => 'required|in:paid,dikemas,shipping,dikirim,siap_diambil,done,selesai,cancelled'
         ]);
 
         return DB::transaction(function () use ($request, $id) {

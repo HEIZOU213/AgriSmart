@@ -77,6 +77,19 @@ Route::get('/tentang', [AboutController::class, 'index'])->name('tentang.index')
 Route::get('/edukasi', [EdukasiController::class, 'index'])->name('edukasi.index');
 Route::get('/edukasi/{slug}', [EdukasiController::class, 'show'])->name('edukasi.show');
 Route::view('/aplikasi-mobile', 'mobile-app')->name('mobile.app');
+Route::get('/unduh-apk', function () {
+    $configuredUrl = trim((string) config('app.mobile_app_download_url', ''));
+    if ($configuredUrl !== '') {
+        return redirect()->away($configuredUrl);
+    }
+
+    $apkPath = public_path('downloads/agrismart-mobile.apk');
+    abort_unless(is_file($apkPath), 404, 'File installer APK belum tersedia.');
+
+    return response()->download($apkPath, 'AgriSmart-Mobile.apk', [
+        'Content-Type' => 'application/vnd.android.package-archive',
+    ]);
+})->name('mobile.app.download');
 
 // Pembelian & Katalog Produk Web diarahkan ke Informasi Download Aplikasi Mobile
 Route::get('/produk', fn() => redirect()->route('mobile.app'))->name('produk.index');
