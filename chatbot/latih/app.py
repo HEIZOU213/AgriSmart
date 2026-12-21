@@ -11,6 +11,7 @@ tidak dipilih ulang. Dataset pengujian akhir v6/v7/v8 tidak dipakai.
 """
 import hashlib
 import hmac
+import importlib.util
 import io
 import json
 import os
@@ -39,6 +40,14 @@ ML_DIR = Path(os.environ.get("CHATBOT_ML_DIR", BASE.parent / "ml"))
 sys.path.insert(0, str(ML_DIR))
 from ood import OOD, ChatbotModel, build_pipeline, reference_matrix  # noqa: E402
 from sidik import sidik_dataset_v1  # noqa: E402
+
+# Validasi + pergantian paket kandidat memakai modul yang sama dengan
+# ExecStartPre Flask kandidat, agar checksum tidak pernah tertinggal
+# milik kandidat sebelumnya.
+_spec_paket = importlib.util.spec_from_file_location(
+    "kandidat_inisialisasi", BASE.parent / "kandidat" / "inisialisasi.py")
+paket_kandidat = importlib.util.module_from_spec(_spec_paket)
+_spec_paket.loader.exec_module(paket_kandidat)
 
 KONFIG_PATH = Path(os.environ.get("LATIH_KONFIG", ML_DIR / "konfig_dev2.json"))
 KANDIDAT_DIR = Path(os.environ.get("LATIH_KANDIDAT_DIR", BASE / "kandidat"))
@@ -412,24 +421,18 @@ def _siapkan_kandidat(run_id, hash_harapan):
     sumber = (KANDIDAT_DIR / run_id).resolve()
     if KANDIDAT_DIR.resolve() not in sumber.parents or not sumber.is_dir():
         raise LookupError("kandidat tidak ditemukan")
-    berkas = sumber / "chatbot_model.joblib"
-    if not berkas.exists():
-        raise LookupError("berkas model kandidat tidak ditemukan")
-    h = _hash_berkas(berkas)
+    # Integritas paket wajib lengkap (artefak, metadata hash_model,
+    # SHA256SUMS.txt, threshold) sebelum apa pun disalin/dimuat.
+    ok, h, alasan = paket_kandidat._valid(sumber)
+    if not ok:
+        raise ValueError(f"paket kandidat ditolak: {alasan}")
     if hash_harapan and not hmac.compare_digest(h, str(hash_harapan)):
         raise ValueError("hash berkas kandidat tidak sama dengan hash yang diminta panel")
-    meta_p = sumber / "metadata.json"
-    if meta_p.exists():
-        meta_hash = json.loads(meta_p.read_text()).get("hash_model")
-        if meta_hash and not hmac.compare_digest(h, str(meta_hash)):
-            raise ValueError("hash berkas kandidat tidak sama dengan metadata kandidat")
-    KANDIDAT_AKTIF_DIR.mkdir(parents=True, exist_ok=True)
-    if _hash_berkas(KANDIDAT_AKTIF_DIR / "chatbot_model.joblib") != h:
-        for nama in BERKAS_MODEL:
-            if (sumber / nama).exists():
-                tmp = KANDIDAT_AKTIF_DIR / ("." + nama + ".baru")
-                shutil.copy2(sumber / nama, tmp)
-                tmp.replace(KANDIDAT_AKTIF_DIR / nama)
+    ok_aktif, h_aktif, _ = paket_kandidat._valid(KANDIDAT_AKTIF_DIR)
+    if not (ok_aktif and h_aktif == h):
+        # Satu paket utuh ditukar atomik termasuk SHA256SUMS.txt;
+        # restart/inisialisasi sesudahnya tetap melihat kandidat ini.
+        paket_kandidat.pasang_paket(sumber, KANDIDAT_AKTIF_DIR)
     batas = time.time() + KANDIDAT_TUNGGU
     while True:
         try:

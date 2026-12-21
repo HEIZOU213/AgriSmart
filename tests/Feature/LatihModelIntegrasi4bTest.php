@@ -131,7 +131,16 @@ class LatihModelIntegrasi4bTest extends TestCase
         // Saat berjalan halaman memuat polling fetch + bilah progres.
         $this->actingAs($this->admin)->get(route('admin.latih-model.index'))
             ->assertOk()->assertSee('latih-bar', false)
+            // Timeout polling: AbortController per permintaan dan batas
+            // keseluruhan diperiksa sebelum guard anti-tumpuk, agar fetch
+            // menggantung tidak menahan mekanisme timeout (test perilaku
+            // HTTP menggantung ada di tests/js/polling-latih.test.mjs).
+            ->assertSee('new AbortController()', false)
+            ->assertSee('signal: kontrol.signal', false)
             ->assertDontSee('setTimeout(function () { location.reload(); }, 4000)', false);
+        $blade = file_get_contents(resource_path('views/admin/chatbot/latih-model.blade.php'));
+        $this->assertLessThan(strpos($blade, 'if (berjalan) return;'),
+            strpos($blade, 'var sisa = BATAS'));
         $this->actingAs($this->admin)->get(route('admin.latih-model.status', $run))
             ->assertOk()->assertJson(['latih_status' => 'berhasil', 'progres' => 100,
                 'selesai' => true, 'hash_model' => 'hash-poll']);

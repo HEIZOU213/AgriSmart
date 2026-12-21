@@ -21,3 +21,17 @@ Rollback perbaikan ini: kembalikan commit sebelumnya pada layanan latih
 dan Flask kandidat secara bersamaan (kontrak `hash_model` pada respons
 `/chat` dipakai verifikasi), restart hanya unit latih 5010 dan kandidat
 5002, verifikasi health keduanya. Produksi 5000/5001 tidak di-restart.
+
+## Konsistensi checksum kandidat (perbaikan v4)
+
+Pergantian kandidat A→B menukar satu paket utuh secara atomik termasuk
+`SHA256SUMS.txt` (staging + rename direktori, verifikasi sebelum dan
+sesudah), memakai modul yang sama dengan `ExecStartPre` Flask kandidat
+(`chatbot/kandidat/inisialisasi.py`). Paket tanpa checksum, tanpa
+`hash_model` metadata, atau artefak tidak lengkap ditolak sebelum dimuat.
+`LATIH_KANDIDAT_DIR` adalah `/var/www/agrismart/chatbot/latih/kandidat`,
+induk yang sama dengan `CHATBOT_KANDIDAT_AWAL_DIR` unit kandidat.
+
+Rollback: kembalikan commit sebelumnya pada layanan latih dan Flask
+kandidat bersamaan, restart hanya unit 5010/5002, verifikasi health dan
+checksum kandidat-aktif. Produksi 5000/5001 tidak di-restart.

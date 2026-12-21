@@ -18,12 +18,21 @@ pengujian dibatalkan. Model produksi 5001 tidak disentuh.
    tersedia lengkap (chatbot_model.joblib, threshold.json, metadata.json,
    SHA256SUMS.txt).
 2. Pada unit kandidat, atur `CHATBOT_KANDIDAT_AWAL_DIR` ke direktori run
-   kandidat tersebut (ganti `GANTI-RUN-ID-KANDIDAT`).
+   kandidat tersebut (ganti `GANTI-RUN-ID-KANDIDAT`). Induknya harus sama
+   dengan `LATIH_KANDIDAT_DIR` unit layanan latih, yaitu
+   `/var/www/agrismart/chatbot/latih/kandidat` (bukan `chatbot/kandidat`,
+   yang berisi kode unit ini).
 3. `ExecStartPre` menjalankan `inisialisasi.py`: kandidat-aktif yang sudah
-   valid tidak ditimpa; direktori kosong diisi atomik dari kandidat awal
-   setelah checksum terverifikasi; model rusak/tidak lengkap dan direktori
+   valid tidak ditimpa; direktori kosong diisi satu paket utuh secara
+   atomik (model, threshold, metadata, `SHA256SUMS.txt`) dari kandidat
+   awal. Integritas wajib lengkap — checksum wajib ada dan mencakup tepat
+   artefak paket, metadata wajib mencantumkan `hash_model` yang cocok,
+   threshold wajib V3 tau 0.30/0.15; paket gagal verifikasi dan direktori
    produksi ditolak sehingga unit gagal start dengan pesan jelas, bukan
-   gagal misterius di `joblib.load`.
+   gagal misterius di `joblib.load`. Pergantian kandidat oleh layanan
+   latih memakai mekanisme paket atomik yang sama, sehingga restart
+   tidak pernah mengembalikan kandidat sebelumnya gara-gara checksum
+   tertinggal.
 4. Start unit kandidat (5002 internal), verifikasi `/health` hash sama
    dengan kandidat awal, baru uji dari panel.
 

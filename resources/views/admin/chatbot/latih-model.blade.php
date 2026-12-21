@@ -193,22 +193,32 @@
         (function () {
             var url = @json(route('admin.latih-model.status', $berjalan));
             var INTERVAL = 3000, BATAS = 5 * 60 * 1000; // polling maks 5 menit
-            var mulai = Date.now(), berjalan = false, timer = null;
+            var mulai = Date.now(), berjalan = false, timer = null, kontrol = null;
             function set(id, v) { var e = document.getElementById(id); if (e) e.textContent = v; }
             function berhenti(pesan) {
                 if (timer) clearInterval(timer);
+                if (kontrol) kontrol.abort();
                 if (pesan) set('latih-judul', pesan);
             }
             function poll() {
-                if (berjalan) return; // cegah permintaan polling bertumpuk
-                if (Date.now() - mulai > BATAS) {
+                // Batas keseluruhan diperiksa SEBELUM guard anti-tumpuk:
+                // fetch yang menggantung tidak boleh menahan timeout.
+                var sisa = BATAS - (Date.now() - mulai);
+                if (sisa <= 0) {
                     // Status jujur: belum pasti; tombol rekonsiliasi manual
                     // di tabel riwayat tetap tersedia untuk admin.
                     berhenti('Status belum pasti setelah 5 menit — gunakan tombol Rekonsiliasi pada riwayat di bawah.');
                     return;
                 }
+                if (berjalan) return; // cegah permintaan polling bertumpuk
                 berjalan = true;
-                fetch(url, {headers: {'Accept': 'application/json'}})
+                kontrol = new AbortController();
+                // Setiap permintaan dibatasi AbortController: maks 15 detik
+                // dan tidak pernah melewati batas keseluruhan 5 menit.
+                var batasPermintaan = setTimeout(function () { kontrol.abort(); },
+                                                 Math.min(15000, sisa));
+                fetch(url, {headers: {'Accept': 'application/json'},
+                            signal: kontrol.signal})
                     .then(function (r) { return r.json(); })
                     .then(function (d) {
                         set('latih-status', d.latih_status);
@@ -220,7 +230,10 @@
                         if (d.selesai) { berhenti(); location.reload(); }
                     })
                     .catch(function () { /* coba lagi pada interval berikutnya */ })
-                    .finally(function () { berjalan = false; });
+                    .finally(function () {
+                        clearTimeout(batasPermintaan);
+                        berjalan = false;
+                    });
             }
             timer = setInterval(poll, INTERVAL);
             poll();

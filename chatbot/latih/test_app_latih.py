@@ -40,12 +40,24 @@ def _post(client, path, payload):
     return client.post(path, data=body, headers=_headers(body))
 
 
+def _tulis_sums(direktori):
+    nama_ada = [n for n in BERKAS + ("konfig_dev2.json",)
+                if (direktori / n).is_file()]
+    (direktori / "SHA256SUMS.txt").write_text("".join(
+        f"{hashlib.sha256((direktori / n).read_bytes()).hexdigest()}  {n}\n"
+        for n in nama_ada))
+
+
 def _isi_model(direktori, penanda):
+    """Paket model valid lengkap: artefak + metadata hash + SHA256SUMS."""
     direktori.mkdir(parents=True, exist_ok=True)
     for nama in BERKAS:
         (direktori / nama).write_bytes(f"{penanda}-{nama}".encode())
+    (direktori / "threshold.json").write_text(json.dumps(
+        {"varian": "V3", "tau_p": 0.30, "tau_s": 0.15}))
     h = hashlib.sha256((direktori / "chatbot_model.joblib").read_bytes()).hexdigest()
     (direktori / "metadata.json").write_text(json.dumps({"hash_model": h}))
+    _tulis_sums(direktori)
     return h
 
 
@@ -59,10 +71,11 @@ class Lingkungan:
     def __enter__(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="latih4b-"))
         self.asli = {k: getattr(latih, k) for k in
-                     ("AKTIF_DIR", "KANDIDAT_DIR", "ARSIP_DIR", "STATUS_DIR",
+                     ("AKTIF_DIR", "KANDIDAT_DIR", "KANDIDAT_AKTIF_DIR", "ARSIP_DIR", "STATUS_DIR",
                       "_health_hash", "KANDIDAT_URL")}
         latih.AKTIF_DIR = self.tmp / "aktif"
         latih.KANDIDAT_DIR = self.tmp / "kandidat"
+        latih.KANDIDAT_AKTIF_DIR = self.tmp / "kandidat-aktif"
         latih.ARSIP_DIR = self.tmp / "arsip"
         latih.STATUS_DIR = self.tmp / "status"
         self.hash_lama = _isi_model(latih.AKTIF_DIR, "lama")
@@ -164,6 +177,8 @@ def test_aktifkan_hash_mismatch_rollback_ke_model_lama():
         for nama, isi in _baca(latih.AKTIF_DIR).items():
             if nama == "metadata.json":
                 assert json.loads(isi)["hash_model"] == env.hash_lama
+            elif nama == "threshold.json":
+                assert json.loads(isi)["varian"] == "V3"
             else:
                 assert isi.startswith(b"lama-"), nama
 
@@ -338,6 +353,7 @@ def test_integrasi_flask_kandidat_nyata():
         h = hashlib.sha256((run_dir / "chatbot_model.joblib").read_bytes()).hexdigest()
         (run_dir / "metadata.json").write_text(json.dumps(
             {"run_id": "run-pilih", "hash_model": h}))
+        _tulis_sums(run_dir)
         # Direktori aktif awal berisi model nyata lain agar terbukti
         # pemilihan benar-benar mengganti yang dimuat Flask.
         pipe_lama = build_pipeline(stopwords_source="file").fit(
@@ -354,6 +370,7 @@ def test_integrasi_flask_kandidat_nyata():
         (aktif_kandidat / "metadata.json").write_text(json.dumps(
             {"hash_model": hashlib.sha256(
                 (aktif_kandidat / "chatbot_model.joblib").read_bytes()).hexdigest()}))
+        _tulis_sums(aktif_kandidat)
         os.environ["CHATBOT_MODEL_DIR"] = str(aktif_kandidat)
         import importlib
         import app as _latih_app  # noqa: F401  (pastikan modul latih tetap)
@@ -576,3 +593,129 @@ def test_inisialisasi_kandidat_direktori_kosong():
             raise AssertionError("direktori produksi harus ditolak")
         except SystemExit as e:
             assert "produksi" in str(e)
+
+
+_server_health = None
+
+
+def _server_health_dari_berkas(aktif):
+    """Flask mini: /health melaporkan hash berkas aktif saat ini."""
+    global _server_health
+    import threading as _t
+    from flask import Flask as _F, jsonify as _j
+    from werkzeug.serving import make_server
+    app = _F("health-berkas")
+
+    @app.get("/health")
+    def _health():
+        h = hashlib.sha256(
+            (aktif / "chatbot_model.joblib").read_bytes()).hexdigest()
+        return _j(status="ok", hash_model=h, model=h[:16])
+
+    _server_health = make_server("127.0.0.1", 0, app, threaded=True)
+    _t.Thread(target=_server_health.serve_forever, daemon=True).start()
+    return f"http://127.0.0.1:{_server_health.server_address[1]}"
+
+
+def _tutup_server_health():
+    global _server_health
+    if _server_health is not None:
+        _server_health.shutdown()
+        _server_health = None
+
+
+def _modul_inisialisasi():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "kandidat_inisialisasi_v4",
+        Path(__file__).resolve().parent.parent / "kandidat" / "inisialisasi.py")
+    ini = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ini)
+    return ini
+
+
+def test_ganti_kandidat_a_ke_b_checksum_konsisten_setelah_inisialisasi_ulang():
+    """Regression v3: SHA256SUMS tertinggal milik A membuat restart
+    mengembalikan A. Paket harus berpindah utuh dan B tetap aktif."""
+    ini = _modul_inisialisasi()
+    with Lingkungan() as env:
+        run_a = latih.KANDIDAT_DIR / "run-a"
+        run_b = latih.KANDIDAT_DIR / "run-b"
+        hash_a = _isi_model(run_a, "kandidat-a")
+        hash_b = _isi_model(run_b, "kandidat-b")
+        aktif = latih.KANDIDAT_AKTIF_DIR
+        # Inisialisasi kandidat A dari direktori kosong.
+        aktif.mkdir(parents=True)
+        assert ini.inisialisasi(aktif, run_a) == hash_a
+        # Pilih kandidat B lewat jalur layanan latih (health di-fake
+        # melaporkan hash berkas aktif, seperti Flask sesudah reload).
+        latih.KANDIDAT_URL = _server_health_dari_berkas(aktif)
+        try:
+            assert latih._siapkan_kandidat("run-b", hash_b) == hash_b
+        finally:
+            _tutup_server_health()
+        ok, h, alasan = ini._valid(aktif)
+        assert ok and h == hash_b, alasan
+        # Jalankan ulang inisialisasi (simulasi restart): B tetap aktif,
+        # tidak dikembalikan ke A, seluruh checksum valid.
+        assert ini.inisialisasi(aktif, run_a) == hash_b
+        ok, h, alasan = ini._valid(aktif)
+        assert ok and h == hash_b, alasan
+        for baris in (aktif / "SHA256SUMS.txt").read_text().splitlines():
+            checksum, nama = baris.split()
+            assert hashlib.sha256(
+                (aktif / nama).read_bytes()).hexdigest() == checksum
+
+
+def test_validasi_integritas_paket_wajib_lengkap():
+    ini = _modul_inisialisasi()
+    with Lingkungan() as env:
+        kasus = []
+
+        def buat(nama, ubah):
+            d = env.tmp / nama
+            _isi_model(d, nama)
+            ubah(d)
+            kasus.append((nama, d))
+
+        buat("tanpa-sums", lambda d: (d / "SHA256SUMS.txt").unlink())
+        buat("metadata-tanpa-hash", lambda d: (
+            (d / "metadata.json").write_text(json.dumps({})),
+            _tulis_sums(d)))
+        buat("checksum-model-salah", lambda d:
+             (d / "chatbot_model.joblib").write_bytes(b"berubah"))
+        buat("threshold-salah", lambda d: (
+            (d / "threshold.json").write_text(json.dumps(
+                {"varian": "V3", "tau_p": 0.5, "tau_s": 0.15})),
+            _tulis_sums(d)))
+        buat("artefak-hilang", lambda d: (d / "metadata.json").unlink())
+        buat("sums-kurang-entri", lambda d:
+             (d / "SHA256SUMS.txt").write_text(
+                 (d / "SHA256SUMS.txt").read_text().splitlines()[0] + "\n"))
+        buat("metadata-hash-salah", lambda d: (
+            (d / "metadata.json").write_text(
+                json.dumps({"hash_model": "0" * 64})),
+            _tulis_sums(d)))
+        for nama, d in kasus:
+            ok, _, alasan = ini._valid(d)
+            assert not ok, f"{nama} harus ditolak"
+            # Inisialisasi dari paket gagal verifikasi juga ditolak dan
+            # tidak meninggalkan paket setengah terpasang.
+            tujuan = env.tmp / f"tujuan-{nama}"
+            try:
+                ini.inisialisasi(tujuan, d)
+                raise AssertionError(f"{nama} harus ditolak inisialisasi")
+            except SystemExit as e:
+                assert "ditolak" in str(e)
+            assert not (tujuan / "chatbot_model.joblib").exists()
+        # Layanan latih menolak kandidat tanpa checksum sebelum menyalin.
+        run = latih.KANDIDAT_DIR / "run-tanpa-sums"
+        _isi_model(run, "tanpa-sums")
+        (run / "SHA256SUMS.txt").unlink()
+        try:
+            latih._siapkan_kandidat("run-tanpa-sums", None)
+            raise AssertionError("kandidat tanpa SHA256SUMS harus ditolak")
+        except ValueError as e:
+            assert "ditolak" in str(e)
+        assert not (latih.KANDIDAT_AKTIF_DIR
+                    / "chatbot_model.joblib").exists()

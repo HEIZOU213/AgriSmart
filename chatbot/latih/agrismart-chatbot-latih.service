@@ -9,7 +9,9 @@ WorkingDirectory=/var/www/agrismart/chatbot/latih
 EnvironmentFile=/etc/agrismart-latih.env
 Environment=CHATBOT_ML_DIR=/var/www/agrismart/chatbot/ml
 Environment=LATIH_KONFIG=/var/www/agrismart/chatbot/ml/konfig_dev2.json
-Environment=LATIH_KANDIDAT_DIR=/var/www/agrismart/chatbot/kandidat
+# Direktori run kandidat: sama dengan induk CHATBOT_KANDIDAT_AWAL_DIR
+# unit kandidat (chatbot/latih/kandidat/<run_id>).
+Environment=LATIH_KANDIDAT_DIR=/var/www/agrismart/chatbot/latih/kandidat
 Environment=LATIH_KANDIDAT_AKTIF_DIR=/var/www/agrismart/chatbot/latih/kandidat-aktif
 Environment=LATIH_KANDIDAT_URL=http://127.0.0.1:5002
 Environment=LATIH_STATUS_DIR=/var/www/agrismart/chatbot/latih/status
