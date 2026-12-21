@@ -11,3 +11,23 @@ kandidat berdasarkan `run_id` dari riwayat pelatihan; layanan latih
 baru meneruskan pertanyaan dengan kontrak Flask `{"pesan": ...}` +
 `Authorization: Bearer <token pengguna sementara>`. Hash tidak cocok =
 pengujian dibatalkan. Model produksi 5001 tidak disentuh.
+
+## Inisialisasi & urutan deployment
+
+1. Pasang layanan latih (5010) dan pastikan direktori run kandidat awal
+   tersedia lengkap (chatbot_model.joblib, threshold.json, metadata.json,
+   SHA256SUMS.txt).
+2. Pada unit kandidat, atur `CHATBOT_KANDIDAT_AWAL_DIR` ke direktori run
+   kandidat tersebut (ganti `GANTI-RUN-ID-KANDIDAT`).
+3. `ExecStartPre` menjalankan `inisialisasi.py`: kandidat-aktif yang sudah
+   valid tidak ditimpa; direktori kosong diisi atomik dari kandidat awal
+   setelah checksum terverifikasi; model rusak/tidak lengkap dan direktori
+   produksi ditolak sehingga unit gagal start dengan pesan jelas, bukan
+   gagal misterius di `joblib.load`.
+4. Start unit kandidat (5002 internal), verifikasi `/health` hash sama
+   dengan kandidat awal, baru uji dari panel.
+
+Rollback: hentikan unit kandidat, kembalikan unit/README versi sebelumnya,
+dan bila perlu hapus isi `kandidat-aktif` (bukan direktori produksi/arsip)
+lalu ulangi inisialisasi dari run kandidat yang benar. Model produksi
+5001 dan arsip Dev2 tidak disentuh proses ini.

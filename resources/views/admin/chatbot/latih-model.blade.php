@@ -7,7 +7,7 @@
 
         @if ($berjalan)
             <div class="p-4 bg-blue-50 border border-blue-200 text-blue-800 rounded-xl">
-                <p class="font-semibold" id="latih-judul">{{ $berjalan->latih_status === 'antre' ? 'Menunggu giliran di antrean…' : 'Model sedang dilatih…' }}</p>
+                <p class="font-semibold" id="latih-judul">{{ in_array($berjalan->aktivasi_status, ['menunggu-verifikasi', 'proses-aktivasi'], true) ? 'Aktivasi menunggu verifikasi…' : ($berjalan->latih_status === 'antre' ? 'Menunggu giliran di antrean…' : 'Model sedang dilatih…') }}</p>
                 <p class="text-sm mt-1">Status: <span id="latih-status">{{ $berjalan->latih_status }}</span>
                    · <span id="latih-progres">{{ $berjalan->progres ?? 0 }}%</span>
                    · <span id="latih-tahap">{{ $berjalan->tahap ?? 'antre' }}</span>
@@ -192,9 +192,22 @@
         <script nonce="{{ $cspNonce ?? '' }}">
         (function () {
             var url = @json(route('admin.latih-model.status', $berjalan));
-            var timer = setInterval(poll, 3000);
+            var INTERVAL = 3000, BATAS = 5 * 60 * 1000; // polling maks 5 menit
+            var mulai = Date.now(), berjalan = false, timer = null;
             function set(id, v) { var e = document.getElementById(id); if (e) e.textContent = v; }
+            function berhenti(pesan) {
+                if (timer) clearInterval(timer);
+                if (pesan) set('latih-judul', pesan);
+            }
             function poll() {
+                if (berjalan) return; // cegah permintaan polling bertumpuk
+                if (Date.now() - mulai > BATAS) {
+                    // Status jujur: belum pasti; tombol rekonsiliasi manual
+                    // di tabel riwayat tetap tersedia untuk admin.
+                    berhenti('Status belum pasti setelah 5 menit — gunakan tombol Rekonsiliasi pada riwayat di bawah.');
+                    return;
+                }
+                berjalan = true;
                 fetch(url, {headers: {'Accept': 'application/json'}})
                     .then(function (r) { return r.json(); })
                     .then(function (d) {
@@ -204,10 +217,12 @@
                         set('latih-aktivasi', d.aktivasi_status || 'belum');
                         var bar = document.getElementById('latih-bar');
                         if (bar) bar.style.width = (d.progres || 0) + '%';
-                        if (d.selesai) { clearInterval(timer); location.reload(); }
+                        if (d.selesai) { berhenti(); location.reload(); }
                     })
-                    .catch(function () { /* coba lagi pada interval berikutnya */ });
+                    .catch(function () { /* coba lagi pada interval berikutnya */ })
+                    .finally(function () { berjalan = false; });
             }
+            timer = setInterval(poll, INTERVAL);
             poll();
         })();
         </script>

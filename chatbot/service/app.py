@@ -16,6 +16,7 @@ import logging
 import os
 import re
 import sys
+import threading
 import time
 from collections import defaultdict, deque
 from pathlib import Path
@@ -81,6 +82,9 @@ def create_app(client=None, model=None, config=None):
     loaded = {"mtime": model_path.stat().st_mtime_ns if not inject else 0, "id": _model_id(model_path) if not inject else "uji",
               "hash": (hashlib.sha256(model_path.read_bytes()).hexdigest() if not inject else "uji"),
               "checked": 0.0}
+    # Kunci model: pemuatan ulang dan prediksi tidak boleh bersilangan,
+    # agar identitas hash yang dilaporkan selalu model yang memprediksi.
+    model_lock = threading.Lock()
     client = client or LaravelClient(cfg["LARAVEL_URL"], timeout=cfg["TIMEOUT"])
     knowledge = json.loads((HERE / "knowledge_id.json").read_text(encoding="utf-8"))
     stopwords = frozenset(model.pipe.named_steps["prep"].stopwords_)
@@ -198,6 +202,8 @@ def create_app(client=None, model=None, config=None):
         if now - loaded["checked"] < 5:
             return
         loaded["checked"] = now
+        if not model_lock.acquire(blocking=False):
+            return  # prediksi sedang berjalan; periksa lagi permintaan berikutnya
         try:
             mt = model_path.stat().st_mtime_ns
             if mt == loaded["mtime"]:
@@ -211,6 +217,8 @@ def create_app(client=None, model=None, config=None):
         except Exception:                                      # berkas setengah jalan/rusak: coba lagi nanti, jangan ganggu pengguna
             loaded["mtime"] = locals().get("mt", loaded["mtime"])     # jangan ulangi (dan ramaikan log) sampai berkas berubah lagi
             log.exception("gagal memuat ulang model; model lama tetap dipakai")
+        finally:
+            model_lock.release()
 
     @app.after_request
     def headers(resp):
@@ -260,7 +268,9 @@ def create_app(client=None, model=None, config=None):
         if rate_limited(hashlib.sha256(token.encode()).hexdigest()):
             return reply({"jawaban": PESAN_ERROR["rate"], "sumber": "error", "fallback": False}, 429)
 
-        r = model.predict_one(pesan)
+        with model_lock:
+            model_aktual, hash_aktual = model, loaded.get("hash")
+            r = model_aktual.predict_one(pesan)
         kind = "ok"
         if slots.perintah_tulis(pesan):                      # chatbot hanya-baca: tolak perintah ubah/hapus, apa pun intent hasil klasifikasi
             r = dict(r, fallback=True)
@@ -275,8 +285,11 @@ def create_app(client=None, model=None, config=None):
                 jawab, sumber, kind = PESAN_ERROR[e.kind], "error", e.kind
         log.info("intent=%s fallback=%s conf=%.3f sim=%.3f hasil=%s ms=%d%s", intent, r["fallback"], r["confidence"],
                  r["similarity"], kind, (time.perf_counter() - t0) * 1000, f" teks={pesan!r}" if cfg["LOG_TEXT"] else "")
+        # Identitas model yang benar-benar dipakai prediksi (bukan harapan
+        # pemanggil): layanan latih memverifikasinya terhadap kandidat diminta.
         out = {"jawaban": jawab, "intent": intent, "fallback": r["fallback"], "sumber": sumber,
-               "confidence": r["confidence"]}
+               "confidence": r["confidence"], "hash_model": hash_aktual,
+               "model": loaded["id"]}
         if cfg["DEBUG_INFO"]:
             out["debug"] = {"prapemrosesan": r["prapemrosesan"], "top": r["top"], "alasan": r["alasan"]}
         return reply(out)

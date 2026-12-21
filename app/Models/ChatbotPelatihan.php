@@ -26,6 +26,20 @@ class ChatbotPelatihan extends Model
     }
 
     /**
+     * Run yang statusnya masih harus dipolling halaman: pelatihan
+     * antre/berjalan, ATAU pelatihan sudah berhasil tetapi aktivasi
+     * menunggu-verifikasi/proses-aktivasi (rekonsiliasi belum pasti).
+     */
+    public static function perluPolling(): ?self
+    {
+        return static::where(function ($q) {
+            $q->whereIn('status', self::STATUS_AKTIF)
+                ->orWhereIn('aktivasi_status',
+                    ['menunggu-verifikasi', 'proses-aktivasi']);
+        })->latest('id')->first();
+    }
+
+    /**
      * Himpunan kelas kandidat (label intent + out_of_domain), terurut.
      * Sumber: kelas_json, lalu metrik layanan latih (kelas/distribusi),
      * terakhir label confusion matrix validasi (run lama). Null bila tidak

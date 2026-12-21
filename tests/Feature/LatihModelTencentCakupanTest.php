@@ -121,6 +121,34 @@ class LatihModelTencentCakupanTest extends TestCase
     }
 
     // ── Kandidat belum aktif ─────────────────────────────────────────────
+    public function test_polling_berjalan_saat_aktivasi_menunggu_verifikasi(): void
+    {
+        // Regression v3: latih berhasil + aktivasi belum pasti harus tetap
+        // memunculkan banner/script polling (bukan berhenti diam-diam).
+        foreach (['menunggu-verifikasi', 'proses-aktivasi'] as $aktivasi) {
+            $run = $this->runKandidat(['run_id' => 'run-'.$aktivasi,
+                'aktivasi_status' => $aktivasi]);
+            $this->assertSame($run->id, ChatbotPelatihan::perluPolling()?->id);
+            Http::fake(['*' => Http::response(['hash_model_aktif' => 'hash-lain',
+                'health_hash' => 'hash-lain', 'health_cocok' => true], 200)]);
+            $halaman = $this->actingAs($this->admin)
+                ->get(route('admin.latih-model.index'))->assertOk();
+            $halaman->assertSee('latih-judul', false)
+                ->assertSee('Aktivasi menunggu verifikasi', false)
+                ->assertSee('BATAS = 5 * 60 * 1000', false)
+                ->assertSee('if (berjalan) return', false)
+                ->assertSee('Rekonsiliasi', false);
+            $status = $this->actingAs($this->admin)
+                ->get(route('admin.latih-model.status', $run))->assertOk()
+                ->assertJson(['latih_status' => 'berhasil', 'selesai' => false]);
+            // Rekonsiliasi boleh mengubah proses-aktivasi menjadi
+            // menunggu-verifikasi; keduanya tetap belum selesai dipolling.
+            $this->assertContains($status->json('aktivasi_status'),
+                ['menunggu-verifikasi', 'proses-aktivasi']);
+            $run->delete();
+        }
+    }
+
     public function test_kandidat_belum_aktif_setelah_latih_dan_polling_berhasil(): void
     {
         ChatbotModelStatus::ambil()->update(['hash_model_aktif' => 'hash-lama', 'f1_aktif' => 0.95]);

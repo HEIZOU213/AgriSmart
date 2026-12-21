@@ -61,6 +61,11 @@ BERKAS_MODEL = ("threshold.json", "metadata.json", "chatbot_model.joblib")
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = MAX_BODY
 _lock = threading.Lock()
+# Kunci khusus uji kandidat: keseluruhan pemilihan -> pemuatan ->
+# verifikasi -> pengujian sampai respons Flask diterima harus atomik.
+# Tanpa ini, permintaan bersamaan dapat mengganti kandidat-aktif di
+# tengah jalan sehingga kandidat B menjawab tetapi hasil berlabel hash A.
+_kandidat_lock = threading.Lock()
 _runs = {}
 
 
@@ -441,6 +446,16 @@ def _siapkan_kandidat(run_id, hash_harapan):
         time.sleep(1)
 
 
+def _identitas_cocok(aktual, hash_diminta):
+    """Identitas model aktual dari Flask harus sama dengan kandidat diminta.
+
+    Flask mengembalikan hash penuh model yang benar-benar dipakai prediksi
+    (hash_model). Nilai kosong/terlalu pendek tidak diterima sebagai bukti.
+    """
+    aktual = str(aktual or "")
+    return len(aktual) >= 16 and hash_diminta.startswith(aktual)
+
+
 @app.post("/kandidat/uji")
 def kandidat_uji():
     if not _auth_ok():
@@ -455,34 +470,56 @@ def kandidat_uji():
         return jsonify(error="pertanyaan wajib"), 422
     if not token:
         return jsonify(error="token pengguna wajib diteruskan panel"), 422
-    try:
-        h = _siapkan_kandidat(run_id, data.get("hash_harapan"))
-    except LookupError as e:
-        return jsonify(error=str(e)), 404
-    except ValueError as e:
-        return jsonify(error=str(e)), 409
-    except Exception as e:
-        return jsonify(error=f"kandidat belum siap diuji: {e}"), 502
-    # Kontrak Flask service/app.py: body {"pesan": ...} + Authorization Bearer.
-    body = json.dumps({"pesan": pertanyaan}).encode()
-    req = urllib.request.Request(
-        KANDIDAT_URL + "/chat", data=body,
-        headers={"Content-Type": "application/json",
-                 "Authorization": f"Bearer {token}"})
-    try:
-        with urllib.request.urlopen(req, timeout=15) as r:
-            hasil = json.loads(r.read())
-    except urllib.error.HTTPError as e:
+    # Seluruh rangkaian dikunci: permintaan bersamaan menunggu giliran,
+    # bukan mengganti kandidat-aktif di tengah pengujian permintaan lain.
+    with _kandidat_lock:
         try:
-            hasil = json.loads(e.read())
-        except Exception:
-            hasil = {"jawaban": "Flask kandidat menolak permintaan.", "sumber": "error"}
-        hasil.update(run_id=run_id, hash_model=h)
-        return jsonify(hasil), e.code
-    except Exception as e:
-        return jsonify(error=f"Flask kandidat tidak terjangkau: {type(e).__name__}"), 502
-    hasil.update(run_id=run_id, hash_model=h)
-    return jsonify(hasil)
+            h = _siapkan_kandidat(run_id, data.get("hash_harapan"))
+        except LookupError as e:
+            return jsonify(error=str(e)), 404
+        except ValueError as e:
+            return jsonify(error=str(e)), 409
+        except Exception as e:
+            return jsonify(error=f"kandidat belum siap diuji: {e}"), 502
+        # Kontrak Flask service/app.py: body {"pesan": ...} + Authorization Bearer.
+        body = json.dumps({"pesan": pertanyaan}).encode()
+        req = urllib.request.Request(
+            KANDIDAT_URL + "/chat", data=body,
+            headers={"Content-Type": "application/json",
+                     "Authorization": f"Bearer {token}"})
+        try:
+            with urllib.request.urlopen(req, timeout=15) as r:
+                hasil = json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            try:
+                hasil = json.loads(e.read())
+            except Exception:
+                hasil = {"jawaban": "Flask kandidat menolak permintaan.",
+                         "sumber": "error"}
+            # Identitas aktual tidak ditimpa hash harapan. Bila Flask
+            # melaporkan model lain, hasil dibatalkan apa pun statusnya.
+            aktual = hasil.get("hash_model")
+            if aktual and not _identitas_cocok(aktual, h):
+                return jsonify(
+                    error="model yang menjawab bukan kandidat yang diminta; "
+                          "hasil uji dibatalkan",
+                    run_id=run_id, hash_diminta=h,
+                    hash_aktual=str(aktual)), 502
+            hasil.update(run_id=run_id, hash_diminta=h)
+            hasil.setdefault("hash_model", None)
+            return jsonify(hasil), e.code
+        except Exception as e:
+            return jsonify(error=f"Flask kandidat tidak terjangkau: {type(e).__name__}"), 502
+        aktual = hasil.get("hash_model")
+        if not _identitas_cocok(aktual, h):
+            return jsonify(
+                error="model yang menjawab bukan kandidat yang diminta; "
+                      "hasil uji dibatalkan",
+                run_id=run_id, hash_diminta=h,
+                hash_aktual=str(aktual or "")), 502
+        hasil.update(run_id=run_id, hash_diminta=h)
+        return jsonify(hasil)
+
 
 def _pasang_idempoten(sumber_dir, kunci, identitas, status_sukses):
     """Pasang model sekali per kunci idempotensi.

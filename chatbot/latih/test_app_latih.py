@@ -395,3 +395,184 @@ def test_integrasi_flask_kandidat_nyata():
             assert r2.status_code == 401
         finally:
             server.shutdown()
+
+
+def _server_kandidat_palsu(aktif_dir, jeda=0.3, hash_paksa=None):
+    """Flask kandidat palsu: health/chat melaporkan hash berkas aktif saat itu."""
+    import threading as _t
+    from flask import Flask as _F, jsonify as _j
+    from werkzeug.serving import make_server
+    palsu = _F("kandidat-palsu")
+
+    def _h():
+        return hash_paksa or hashlib.sha256(
+            (aktif_dir / "chatbot_model.joblib").read_bytes()).hexdigest()
+
+    @palsu.get("/health")
+    def _health():
+        return _j(status="ok", hash_model=_h(), model=_h()[:16])
+
+    @palsu.post("/chat")
+    def _chat():
+        time.sleep(jeda)  # beri kesempatan permintaan lain menyela
+        h = _h()
+        return _j(jawaban=f"dijawab-{h[:8]}", intent="jadwal",
+                  confidence=0.99, sumber="pengetahuan", hash_model=h)
+
+    server = make_server("127.0.0.1", 0, palsu, threaded=True)
+    _t.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+def test_uji_kandidat_bersamaan_tidak_salah_label():
+    """Regression v3: dua kandidat berbeda diuji bersamaan; hasil tiap
+    permintaan harus berlabel hash kandidat yang benar-benar menjawab."""
+    import threading as _t
+    import urllib.request as _u
+    with Lingkungan() as env:
+        aktif = env.tmp / "kandidat-aktif"
+        aktif.mkdir(parents=True)
+        latih.KANDIDAT_AKTIF_DIR = aktif
+        latih.KANDIDAT_TUNGGU = 20
+        hash_b = _isi_model(latih.KANDIDAT_DIR / "run-lain", "lain")
+        for d in (latih.KANDIDAT_DIR / "run-uji",
+                  latih.KANDIDAT_DIR / "run-lain"):
+            (d / "threshold.json").write_text(json.dumps(
+                {"varian": "V3", "tau_p": 0.30, "tau_s": 0.15}))
+        server = _server_kandidat_palsu(aktif)
+        latih_server = None
+        try:
+            latih.KANDIDAT_URL = f"http://127.0.0.1:{server.server_address[1]}"
+            from werkzeug.serving import make_server
+            latih_server = make_server("127.0.0.1", 0, latih.app,
+                                       threaded=True)
+            _t.Thread(target=latih_server.serve_forever,
+                      daemon=True).start()
+            url = f"http://127.0.0.1:{latih_server.server_address[1]}"
+            hasil = {}
+
+            def minta(run_id, hash_harapan):
+                body = json.dumps(
+                    {"run_id": run_id, "hash_harapan": hash_harapan,
+                     "pertanyaan": "jadwal pemupukan",
+                     "token_pengguna": "x" * 20}).encode()
+                req = _u.Request(url + "/kandidat/uji", data=body,
+                                 headers=_headers(body))
+                try:
+                    with _u.urlopen(req, timeout=30) as r:
+                        hasil[run_id] = (r.status, json.loads(r.read()))
+                except Exception as e:  # noqa: BLE001
+                    hasil[run_id] = (getattr(e, "code", 0),
+                                     json.loads(e.read()))
+
+            utas = [_t.Thread(target=minta, args=("run-uji", env.hash_baru)),
+                    _t.Thread(target=minta, args=("run-lain", hash_b))]
+            for t in utas:
+                t.start()
+            for t in utas:
+                t.join(60)
+            for run_id, h in (("run-uji", env.hash_baru),
+                              ("run-lain", hash_b)):
+                status, j = hasil[run_id]
+                assert status == 200, (run_id, j)
+                assert j["hash_model"] == h, (run_id, j)
+                assert j["hash_diminta"] == h
+                assert j["jawaban"] == f"dijawab-{h[:8]}", (run_id, j)
+        finally:
+            server.shutdown()
+            if latih_server:
+                latih_server.shutdown()
+
+
+def test_uji_kandidat_identitas_aktual_tidak_cocok_dibatalkan():
+    with Lingkungan() as env:
+        aktif = env.tmp / "kandidat-aktif"
+        aktif.mkdir(parents=True)
+        latih.KANDIDAT_AKTIF_DIR = aktif
+        latih.KANDIDAT_TUNGGU = 20
+        # Health cocok (berkas disiapkan), tetapi /chat mengaku model lain.
+        server = _server_kandidat_palsu(aktif, jeda=0, hash_paksa=None)
+        try:
+            latih.KANDIDAT_URL = f"http://127.0.0.1:{server.server_address[1]}"
+            # Paksa identitas chat berbeda lewat health yang tetap cocok:
+            # ganti berkas aktif sesudah persiapan tidak mungkin karena
+            # kunci; simulasikan dengan hash_paksa pada server kedua.
+            server.shutdown()
+            palsu_hash = "f" * 64
+            # Health harus melaporkan hash kandidat agar persiapan lolos,
+            # jadi pakai server yang health-nya benar tetapi chat berbohong.
+            import threading as _t
+            from flask import Flask as _F, jsonify as _j
+            from werkzeug.serving import make_server
+            palsu = _F("kandidat-bohong")
+
+            @palsu.get("/health")
+            def _health():
+                h = hashlib.sha256((aktif / "chatbot_model.joblib")
+                                   .read_bytes()).hexdigest()
+                return _j(status="ok", hash_model=h, model=h[:16])
+
+            @palsu.post("/chat")
+            def _chat():
+                return _j(jawaban="dari model lain", intent="jadwal",
+                          confidence=0.99, sumber="pengetahuan",
+                          hash_model=palsu_hash)
+
+            server = make_server("127.0.0.1", 0, palsu, threaded=True)
+            _t.Thread(target=server.serve_forever, daemon=True).start()
+            latih.KANDIDAT_URL = f"http://127.0.0.1:{server.server_address[1]}"
+            client = latih.app.test_client()
+            r = _post(client, "/kandidat/uji",
+                      {"run_id": "run-uji", "hash_harapan": env.hash_baru,
+                       "pertanyaan": "halo", "token_pengguna": "x" * 20})
+            assert r.status_code == 502, r.get_json()
+            assert r.get_json()["hash_aktual"] == palsu_hash
+            assert r.get_json()["hash_diminta"] == env.hash_baru
+        finally:
+            server.shutdown()
+
+
+def test_inisialisasi_kandidat_direktori_kosong():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "kandidat_inisialisasi",
+        Path(__file__).resolve().parent.parent / "kandidat" / "inisialisasi.py")
+    ini = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ini)
+    with Lingkungan() as env:
+        sumber = latih.KANDIDAT_DIR / "run-uji"
+        (sumber / "threshold.json").write_text(json.dumps(
+            {"varian": "V3", "tau_p": 0.30, "tau_s": 0.15}))
+        (sumber / "SHA256SUMS.txt").write_text(
+            "".join(f"{hashlib.sha256((sumber / n).read_bytes()).hexdigest()}"
+                    f"  {n}\n" for n in BERKAS))
+        tujuan = env.tmp / "kandidat-aktif-kosong"
+        tujuan.mkdir(parents=True)  # kosong seperti deployment pertama
+        h = ini.inisialisasi(tujuan, sumber)
+        assert h == env.hash_baru
+        assert ini._valid(tujuan)[0]
+        # Kandidat aktif valid tidak ditimpa sumber lain.
+        sumber_lain = latih.KANDIDAT_DIR / "run-lain"
+        _isi_model(sumber_lain, "lain")
+        (sumber_lain / "threshold.json").write_text(json.dumps(
+            {"varian": "V3", "tau_p": 0.30, "tau_s": 0.15}))
+        assert ini.inisialisasi(tujuan, sumber_lain) == env.hash_baru
+        # Sumber rusak ditolak untuk tujuan kosong baru.
+        (sumber_lain / "chatbot_model.joblib").write_bytes(b"rusak")
+        try:
+            ini.inisialisasi(env.tmp / "tujuan-baru", sumber_lain)
+            raise AssertionError("sumber rusak harus ditolak")
+        except SystemExit as e:
+            assert "ditolak" in str(e)
+        # Kosong tanpa sumber: gagal jelas, bukan joblib.load misterius.
+        try:
+            ini.inisialisasi(env.tmp / "tujuan-tanpa-sumber", "")
+            raise AssertionError("tanpa sumber harus gagal")
+        except SystemExit as e:
+            assert "CHATBOT_KANDIDAT_AWAL_DIR" in str(e)
+        # Direktori produksi ditolak sebagai tujuan.
+        try:
+            ini.inisialisasi(env.tmp / "models_aktif_5001", sumber)
+            raise AssertionError("direktori produksi harus ditolak")
+        except SystemExit as e:
+            assert "produksi" in str(e)

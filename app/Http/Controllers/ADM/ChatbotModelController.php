@@ -46,7 +46,7 @@ class ChatbotModelController extends Controller
         $this->hanyaAdmin($request);
         // Sinkronkan run yang masih berjalan/menunggu verifikasi dari Tencent
         // sebelum halaman dirender (polling JS melanjutkan sesudahnya).
-        $berjalanAwal = ChatbotPelatihan::berjalan();
+        $berjalanAwal = ChatbotPelatihan::perluPolling();
         if ($berjalanAwal) {
             try { $this->sinkronRun($berjalanAwal, $client); } catch (\Throwable) { /* tampilkan status terakhir */ }
         }
@@ -65,7 +65,7 @@ class ChatbotModelController extends Controller
         }
         return view('admin.chatbot.latih-model', [
             'status' => $status, 'ringkasan' => $ringkasan,
-            'berjalan' => ChatbotPelatihan::berjalan(),
+            'berjalan' => ChatbotPelatihan::perluPolling(),
             'aktif' => ChatbotPelatihan::where('aktif', true)->latest('id')->first(),
             'versiAktif' => Schema::hasTable('chatbot_model_versi') ? ChatbotModelVersi::aktif() : null,
             'riwayat' => $riwayat, 'penilaian' => $penilaian,
