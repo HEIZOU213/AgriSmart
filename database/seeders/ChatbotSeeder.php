@@ -133,6 +133,7 @@ class ChatbotSeeder extends Seeder
                 'id_intent' => $intents[$r['intent']]->id_intent, 'teks_pertanyaan' => $teks, 'teks_hash' => $hash,
                 'sumber_modul' => $sumber,
                 'status_validasi' => ($r['status_validasi'] ?? 'belum') === 'tervalidasi' ? 'tervalidasi' : 'belum',
+                'kelompok' => ($r['kelompok'] ?? '') !== '' ? $r['kelompok'] : null,
             ]);
             $baru++;
         }

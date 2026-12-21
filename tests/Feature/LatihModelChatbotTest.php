@@ -127,11 +127,15 @@ class LatihModelChatbotTest extends TestCase
 
     public function test_tombol_latih_hanya_mengantrekan_job_dan_menolak_ganda(): void
     {
-        Queue::fake();
+        // Tahap 4: tombol memanggil layanan latih Tencent (HTTP di-fake), bukan cron antrean.
+        $this->isiData();
+        config(['chatbot.latih_url' => 'https://latih.example.test/internal/latih',
+            'chatbot.latih_token' => 'token-uji', 'chatbot.latih_hmac_secret' => 'rahasia-uji']);
+        Http::fake(['*' => Http::response(['run_id' => 'run-uji', 'status' => 'antre'], 202)]);
         $admin = $this->admin();
         $this->actingAs($admin)->post('/admin/latih-model')->assertRedirect('/admin/latih-model');
-        Queue::assertPushed(LatihModelChatbot::class, fn ($j) => $j->connection === 'database' && $j->queue === 'chatbot');
         $this->assertSame('antre', ChatbotPelatihan::first()->status);
+        $this->assertSame('run-uji', ChatbotPelatihan::first()->run_id);
 
         $this->actingAs($admin)->from('/admin/latih-model')->post('/admin/latih-model')->assertSessionHasErrors('latih');
         $this->assertSame(1, ChatbotPelatihan::count());
@@ -150,10 +154,15 @@ class LatihModelChatbotTest extends TestCase
     {
         $r = ChatbotPelatihan::create(['status' => 'antre']);
         $r->forceFill(['created_at' => now()->subMinutes(45)])->save();
-        Queue::fake();
+        $this->isiData();
+        config(['chatbot.latih_url' => 'https://latih.example.test/internal/latih',
+            'chatbot.latih_token' => 'token-uji', 'chatbot.latih_hmac_secret' => 'rahasia-uji']);
+        Http::fake(['*' => Http::response(['run_id' => 'run-baru', 'status' => 'antre'], 202)]);
+        // tandaiKedaluwarsa dipanggil halaman panel; run macet tidak memblokir latih baru.
+        ChatbotPelatihanService::tandaiKedaluwarsa();
         $this->actingAs($this->admin())->post('/admin/latih-model')->assertRedirect();
         $this->assertSame('gagal', $r->fresh()->status);
-        Queue::assertPushed(LatihModelChatbot::class);
+        $this->assertSame(2, ChatbotPelatihan::count());
     }
 
     // ------------------------------------------------------------ job & gerbang mutu
