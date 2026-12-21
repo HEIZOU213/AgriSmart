@@ -134,10 +134,10 @@ class LatihModelTencentCakupanTest extends TestCase
             $halaman = $this->actingAs($this->admin)
                 ->get(route('admin.latih-model.index'))->assertOk();
             $halaman->assertSee('latih-judul', false)
-                ->assertSee('Aktivasi menunggu verifikasi', false)
+                ->assertSee('menunggu verifikasi', false)
                 ->assertSee('BATAS = 5 * 60 * 1000', false)
                 ->assertSee('if (berjalan) return', false)
-                ->assertSee('Rekonsiliasi', false);
+                ->assertSee('Periksa Status', false);
             $status = $this->actingAs($this->admin)
                 ->get(route('admin.latih-model.status', $run))->assertOk()
                 ->assertJson(['latih_status' => 'berhasil', 'selesai' => false]);

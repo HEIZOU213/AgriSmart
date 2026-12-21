@@ -120,7 +120,11 @@ class LatihModelChatbotTest extends TestCase
     public function test_halaman_menyatakan_model_terbaru_bila_tidak_ada_perubahan(): void
     {
         $this->withoutVite();
-        $this->actingAs($this->admin())->get('/admin/latih-model')->assertOk()->assertSee('Model sudah sesuai dengan data terbaru');
+        $this->actingAs($this->admin())->get('/admin/latih-model')->assertOk()
+            ->assertSee('Chatbot sudah menggunakan data terbaru.')
+            ->assertSee('Total Pertanyaan')->assertSee('Kategori Pertanyaan')
+            ->assertSee('Perubahan Data')->assertSee('Model yang Digunakan')
+            ->assertSee('Kelola Pertanyaan')->assertSee('Pengaturan Lanjutan');
     }
 
     // ------------------------------------------------------------ tombol latih
