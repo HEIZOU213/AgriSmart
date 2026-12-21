@@ -7,7 +7,9 @@ User=www-data
 Group=www-data
 WorkingDirectory=/var/www/agrismart/chatbot/service
 Environment=LARAVEL_URL=https://agrismartid.web.id
-Environment=CHATBOT_MODEL_DIR=/var/www/agrismart/chatbot/kandidat/20261221-203028-2cbf0d32
+# Direktori aktif kandidat: layanan latih menyalin kandidat terpilih (by run_id)
+# ke sini secara atomik dan memverifikasi hash health sebelum uji diproses.
+Environment=CHATBOT_MODEL_DIR=/var/www/agrismart/chatbot/latih/kandidat-aktif
 ExecStart=/var/www/agrismart/chatbot/venv_dev2/bin/gunicorn -w 1 -b 127.0.0.1:5002 --timeout 60 "app:create_app()"
 Restart=on-failure
 RestartSec=5

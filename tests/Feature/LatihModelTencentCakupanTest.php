@@ -199,12 +199,15 @@ class LatihModelTencentCakupanTest extends TestCase
 
     public function test_uji_kandidat_sukses_dan_komunikasi_gagal(): void
     {
+        $this->runKandidat();
         Http::fake(['*' => Http::response(['intent' => 'jadwal', 'hash_model' => 'hash-kandidat'], 200)]);
-        $this->actingAs($this->admin)->post(route('admin.latih-model.uji'), ['pertanyaan' => 'jadwal panen?'])
+        $this->actingAs($this->admin)->post(route('admin.latih-model.uji'),
+            ['run_id' => 'run-kandidat', 'pertanyaan' => 'jadwal panen?'])
             ->assertRedirect()->assertSessionHas('hasil_uji');
-        $this->assertDatabaseHas('chatbot_audit_model', ['peristiwa' => 'uji']);
+        $this->assertDatabaseHas('chatbot_audit_model', ['peristiwa' => 'uji', 'run_id' => 'run-kandidat']);
         Http::fake(fn () => throw new ConnectionException('koneksi putus'));
-        $this->actingAs($this->admin)->post(route('admin.latih-model.uji'), ['pertanyaan' => 'jadwal panen?'])
+        $this->actingAs($this->admin)->post(route('admin.latih-model.uji'),
+            ['run_id' => 'run-kandidat', 'pertanyaan' => 'jadwal panen?'])
             ->assertSessionHasErrors('uji');
         $this->assertSame(1, DB::table('chatbot_audit_model')->where('peristiwa', 'uji')->count());
     }

@@ -73,13 +73,15 @@ class ChatbotPelatihanService
                 $tetap[ChatbotDataset::hashTeks($r['teks_pertanyaan'] ?? '')] = $nama;
             }
         }
+        $kelompokAsli = $this->kelompokPenelitian();
         $q = ChatbotDataset::with('intent:id_intent,nama_intent')->orderBy('id_dataset')
             ->when($this->latihHanyaValid(), fn ($q) => $q->where('status_validasi', 'tervalidasi'));
         $baris = []; $total = 0; $tersisih = 0;
         foreach ($q->cursor() as $r) {
             $total++;
             if (isset($tetap[$r->teks_hash])) { $tersisih++; $perBerkas[$tetap[$r->teks_hash]]++; continue; }
-            $baris[] = [$r->intent->nama_intent, $r->teks_pertanyaan, $r->sumber_modul, $r->status_validasi];
+            $baris[] = [$r->intent->nama_intent, $r->teks_pertanyaan, $r->sumber_modul, $r->status_validasi,
+                $this->kelompokBaris($r, $kelompokAsli)];
         }
         $distribusi = array_count_values(array_column($baris, 0)); ksort($distribusi);
         $inDomain = array_diff_key($distribusi, [self::OOD => 0]);
@@ -90,7 +92,44 @@ class ChatbotPelatihanService
         elseif ($kurang) $masalah = "Intent berikut punya kurang dari {$min} pertanyaan: ".implode(', ', $kurang).'. Tambahkan pertanyaan lalu latih lagi.';
         elseif (empty($distribusi[self::OOD])) $masalah = 'Contoh pertanyaan di luar domain (intent out_of_domain) belum ada.';
         return ['baris' => $baris, 'total' => $total, 'tersisih' => $tersisih,
+            'jumlah_kelompok' => count(array_unique(array_column(
+                array_filter($baris, fn ($b) => $b[0] !== self::OOD), 4))),
             'tersisih_per_berkas' => $perBerkas, 'distribusi' => $distribusi, 'masalah' => $masalah];
+    }
+
+    /**
+     * Peta kelompok asli penelitian: kunci "intent|teks_hash" -> kelompok
+     * dari dataset_latih.csv (2.407 in-domain, 722 kelompok unik). Dataset
+     * penelitian tidak diubah; peta ini hanya dibaca.
+     */
+    public function kelompokPenelitian(): array
+    {
+        $f = rtrim(config('chatbot.dataset_dir'), '/\\').'/dataset_latih.csv';
+        $peta = [];
+        if (! is_file($f)) return $peta;
+        foreach ($this->bacaCsv($f) as $r) {
+            $kel = trim((string) ($r['kelompok'] ?? ''));
+            if ($kel !== '' && isset($r['teks_pertanyaan'], $r['intent'])) {
+                $peta[$r['intent'].'|'.ChatbotDataset::hashTeks($r['teks_pertanyaan'])] = $kel;
+            }
+        }
+        return $peta;
+    }
+
+    /**
+     * Kelompok CV satu baris, dapat dijelaskan:
+     * 1) kolom kelompok admin (variasi lama memakai kelompok yang sama);
+     * 2) kelompok asli CSV penelitian untuk baris Dev2 yang cocok;
+     * 3) pertanyaan baru berdiri sendiri: "baru-<16 hex hash teks ternormalisasi>"
+     *    (teks yang sama sesudah normalisasi berbagi kelompok; bukan per-baris acak).
+     */
+    public function kelompokBaris(ChatbotDataset $r, ?array $kelompokAsli = null): string
+    {
+        if (! empty($r->kelompok)) return (string) $r->kelompok;
+        $kelompokAsli ??= $this->kelompokPenelitian();
+        $kunci = $r->intent->nama_intent.'|'.$r->teks_hash;
+        if (isset($kelompokAsli[$kunci])) return $kelompokAsli[$kunci];
+        return 'baru-'.substr($r->teks_hash, 0, 16);
     }
 
     /** Ringkasan pra-latih untuk panel: total, efektif, distribusi, sidik v1. */
@@ -102,6 +141,7 @@ class ChatbotPelatihanService
             'in_domain' => count($e['baris']) - $ood, 'ood' => $ood,
             'tersisih' => $e['tersisih'], 'tersisih_per_berkas' => $e['tersisih_per_berkas'],
             'distribusi' => $e['distribusi'], 'masalah' => $e['masalah'],
+            'jumlah_kelompok' => $e['jumlah_kelompok'] ?? 0,
             'sidik' => SidikDataset::hitung(array_map(fn ($b) => [$b[0], $b[1]], $e['baris']))];
     }
 
@@ -112,10 +152,10 @@ class ChatbotPelatihanService
         $latih = array_values(array_filter($e['baris'], fn ($b) => $b[0] !== self::OOD));
         $ood = array_values(array_filter($e['baris'], fn ($b) => $b[0] === self::OOD));
         $csv = function (array $rows): string {
-            $out = "teks_pertanyaan,intent,sumber_modul,status_validasi\n";
+            $out = "teks_pertanyaan,intent,sumber_modul,status_validasi,kelompok\n";
             foreach ($rows as $b) {
                 $out .= implode(',', array_map(fn ($v) => '"'.str_replace('"', '""', (string) $v).'"',
-                    [$b[1], $b[0], $b[2] ?? '', $b[3] ?? 'belum']))."\n";
+                    [$b[1], $b[0], $b[2] ?? '', $b[3] ?? 'belum', $b[4] ?? '']))."\n";
             }
             return $out;
         };
@@ -200,7 +240,7 @@ class ChatbotPelatihanService
         $e = $this->barisEfektif();
         $latih = $ood = [];
         foreach ($e['baris'] as $b) {
-            $row = [$b[1], $b[0], $b[2], $b[3]];
+            $row = [$b[1], $b[0], $b[2], $b[3], $b[4] ?? ''];
             if ($b[0] === self::OOD) $ood[] = $row; else $latih[] = $row;
         }
         $this->tulisCsv($dir.'/dataset_latih.csv', $latih);
@@ -306,6 +346,7 @@ class ChatbotPelatihanService
     {
         $f = fopen($path, 'r');
         $kepala = fgetcsv($f);
+        if ($kepala) $kepala[0] = ltrim((string) $kepala[0], "\xEF\xBB\xBF");
         while ($kepala && ($r = fgetcsv($f)) !== false) {
             if (count($r) === count($kepala)) {
                 yield array_combine($kepala, $r);
@@ -317,7 +358,7 @@ class ChatbotPelatihanService
     private function tulisCsv(string $path, array $baris): void
     {
         $f = fopen($path, 'w');
-        fputcsv($f, ['teks_pertanyaan', 'intent', 'sumber_modul', 'status_validasi']);
+        fputcsv($f, ['teks_pertanyaan', 'intent', 'sumber_modul', 'status_validasi', 'kelompok']);
         foreach ($baris as $b) {
             fputcsv($f, $b);
         }

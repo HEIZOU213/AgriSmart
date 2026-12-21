@@ -57,12 +57,11 @@ return [
     'dev2_hash' => '7b48d622ad5869e8ed90e7cb9a353424ed6557194137346742daa01f9e9d468b',
     'dev2_sidik_dataset' => 'v1:6b6c523b4493ae7710592ce409435f6f53242c2a72bfaea6694addc225fe5488',
     'dev2_jumlah_dataset' => 3663,
-    // Baseline awal gerbang F1: validasi pengembangan 309 baris, 11 kelas
-    // (laporan tahap 2/3). Hanya tersedia 4 desimal (0,9083); nilai presisi
-    // penuh tidak ditemukan di laporan/metadata kandidat, jadi dipakai apa
-    // adanya. Dipakai hanya bila model aktif adalah Dev2/belum tercatat dan
-    // f1_aktif belum terisi; pembanding lain yang tidak tersedia = tolak.
-    'dev2_f1_macro' => 0.9083,
+    // Baseline awal gerbang F1: validasi pengembangan 309 baris, 11 kelas.
+    // Presisi penuh terverifikasi dari confusion matrix laporan Tahap 2
+    // (accuracy 282/309, F1 macro di bawah). Hanya untuk evaluasi sebanding;
+    // pembanding tidak tersedia = aktivasi ditolak. Bukan hasil uji akhir v8.
+    'dev2_f1_macro' => 0.9082704061420369,
     'dev2_kelas' => ['cara_memilih_bibit', 'harga_produk', 'identifikasi_gejala',
         'jadwal', 'operasional', 'panduan_perawatan', 'panduan_umum_penyakit',
         'status_pertumbuhan', 'stok_bibit', 'stok_produk', 'out_of_domain'],

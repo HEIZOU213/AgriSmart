@@ -49,6 +49,12 @@ MAX_BODY = 8 * 1024 * 1024
 AKTIF_DIR = Path(os.environ.get("LATIH_AKTIF_DIR", BASE.parent / "ml" / "models_aktif_5001"))
 ARSIP_DIR = Path(os.environ.get("LATIH_ARSIP_DIR", BASE.parent / "arsip_permanen" / "dev2"))
 KANDIDAT_URL = os.environ.get("LATIH_KANDIDAT_URL", "http://127.0.0.1:5002")
+# Direktori yang benar-benar dibaca Flask kandidat 5002 (CHATBOT_MODEL_DIR
+# unit agrismart-chatbot-kandidat). Kandidat terpilih disalin atomik ke sini;
+# unit tidak lagi menunjuk direktori run pertama secara hardcoded.
+KANDIDAT_AKTIF_DIR = Path(os.environ.get(
+    "LATIH_KANDIDAT_AKTIF_DIR", BASE / "kandidat-aktif"))
+KANDIDAT_TUNGGU = float(os.environ.get("LATIH_KANDIDAT_TUNGGU", "30"))
 PRODUKSI_HEALTH = os.environ.get("LATIH_PRODUKSI_HEALTH", "http://127.0.0.1:5001/health")
 BERKAS_MODEL = ("threshold.json", "metadata.json", "chatbot_model.joblib")
 
@@ -150,15 +156,24 @@ def _latih(run, latih_csv, ood_csv, validasi_csv):
         run.update(tahap="validasi silang berkelompok 5-fold", progres=15)
         _simpan_status(run)
         X, y = train["teks_pertanyaan"].to_numpy(), train["intent"].to_numpy()
-        if "kelompok" in train.columns and train["kelompok"].fillna("").ne("").any():
-            groups = train["kelompok"].fillna("").to_numpy()
-            groups = np.where(groups == "", np.arange(len(groups)).astype(str), groups)
-        else:
-            groups = np.arange(len(train)).astype(str)
+        # Kelompok CV wajib ada untuk seluruh baris in-domain. Dev2 asli:
+        # 2.407 baris, 722 kelompok unik. Tidak ada fallback diam-diam ke
+        # kelompok per baris: metadata hilang = pelatihan ditolak eksplisit.
+        if "kelompok" not in train.columns:
+            raise ValueError("kolom kelompok tidak ada pada dataset latih; "
+                             "ekspor panel harus menyertakan kelompok CV")
+        groups = train["kelompok"].fillna("").astype(str).str.strip().to_numpy()
+        kosong = int((groups == "").sum())
+        if kosong:
+            raise ValueError(f"{kosong} baris in-domain tanpa kelompok CV; "
+                             "lengkapi kelompok sebelum pelatihan")
+        run["jumlah_kelompok"] = int(len(set(groups.tolist())))
         base = build_pipeline(stopwords_source="file")
         skf = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)
         folds, cv_true, cv_pred = [], [], []
         for k, (tr, va) in enumerate(skf.split(X, y, groups), 1):
+            assert not (set(groups[tr]) & set(groups[va])), \
+                f"kelompok tumpang tindih antar fold {k}"
             ft0 = time.time()
             pipe = clone(base).fit(X[tr], y[tr])
             pred = pipe.predict(X[va])
@@ -380,23 +395,94 @@ def _pasang_model(sumber_dir):
             str(e),
             "gagal-rollback" if terverifikasi else "rollback-tidak-terverifikasi") from e
 
+def _siapkan_kandidat(run_id, hash_harapan):
+    """Pastikan Flask 5002 memuat kandidat run_id terpilih.
+
+    Verifikasi checksum berkas kandidat, salin atomik ke direktori aktif
+    kandidat (joblib terakhir; Flask memuat ulang saat mtime berubah),
+    lalu tunggu /health melaporkan hash yang sama. Hash tidak cocok atau
+    health tidak cocok = pengujian dibatalkan, pertanyaan tidak diproses.
+    Produksi 5001 tidak disentuh.
+    """
+    sumber = (KANDIDAT_DIR / run_id).resolve()
+    if KANDIDAT_DIR.resolve() not in sumber.parents or not sumber.is_dir():
+        raise LookupError("kandidat tidak ditemukan")
+    berkas = sumber / "chatbot_model.joblib"
+    if not berkas.exists():
+        raise LookupError("berkas model kandidat tidak ditemukan")
+    h = _hash_berkas(berkas)
+    if hash_harapan and not hmac.compare_digest(h, str(hash_harapan)):
+        raise ValueError("hash berkas kandidat tidak sama dengan hash yang diminta panel")
+    meta_p = sumber / "metadata.json"
+    if meta_p.exists():
+        meta_hash = json.loads(meta_p.read_text()).get("hash_model")
+        if meta_hash and not hmac.compare_digest(h, str(meta_hash)):
+            raise ValueError("hash berkas kandidat tidak sama dengan metadata kandidat")
+    KANDIDAT_AKTIF_DIR.mkdir(parents=True, exist_ok=True)
+    if _hash_berkas(KANDIDAT_AKTIF_DIR / "chatbot_model.joblib") != h:
+        for nama in BERKAS_MODEL:
+            if (sumber / nama).exists():
+                tmp = KANDIDAT_AKTIF_DIR / ("." + nama + ".baru")
+                shutil.copy2(sumber / nama, tmp)
+                tmp.replace(KANDIDAT_AKTIF_DIR / nama)
+    batas = time.time() + KANDIDAT_TUNGGU
+    while True:
+        try:
+            with urllib.request.urlopen(KANDIDAT_URL + "/health", timeout=5) as r:
+                health = json.loads(r.read())
+            termuat = health.get("hash_model") or health.get("model") or ""
+            if h.startswith(str(termuat)) and len(str(termuat)) >= 16:
+                return h
+        except Exception:
+            pass
+        if time.time() >= batas:
+            raise RuntimeError("Flask kandidat belum memuat hash kandidat terpilih; "
+                               "pengujian dibatalkan")
+        time.sleep(1)
+
+
 @app.post("/kandidat/uji")
 def kandidat_uji():
     if not _auth_ok():
         return jsonify(error="tidak berwenang"), 401
     data = request.get_json(force=True, silent=True) or {}
+    run_id = str(data.get("run_id", "")).strip()
     pertanyaan = str(data.get("pertanyaan", ""))[:300]
+    token = str(data.get("token_pengguna", "")).strip()
+    if not run_id:
+        return jsonify(error="run_id kandidat wajib dipilih dari riwayat pelatihan"), 422
     if not pertanyaan:
         return jsonify(error="pertanyaan wajib"), 422
-    body = json.dumps({"pertanyaan": pertanyaan,
-                       "token": data.get("token_pengguna", "")}).encode()
-    req = urllib.request.Request(KANDIDAT_URL + "/chat", data=body,
-                                 headers={"Content-Type": "application/json"})
+    if not token:
+        return jsonify(error="token pengguna wajib diteruskan panel"), 422
+    try:
+        h = _siapkan_kandidat(run_id, data.get("hash_harapan"))
+    except LookupError as e:
+        return jsonify(error=str(e)), 404
+    except ValueError as e:
+        return jsonify(error=str(e)), 409
+    except Exception as e:
+        return jsonify(error=f"kandidat belum siap diuji: {e}"), 502
+    # Kontrak Flask service/app.py: body {"pesan": ...} + Authorization Bearer.
+    body = json.dumps({"pesan": pertanyaan}).encode()
+    req = urllib.request.Request(
+        KANDIDAT_URL + "/chat", data=body,
+        headers={"Content-Type": "application/json",
+                 "Authorization": f"Bearer {token}"})
     try:
         with urllib.request.urlopen(req, timeout=15) as r:
-            return jsonify(json.loads(r.read()))
+            hasil = json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        try:
+            hasil = json.loads(e.read())
+        except Exception:
+            hasil = {"jawaban": "Flask kandidat menolak permintaan.", "sumber": "error"}
+        hasil.update(run_id=run_id, hash_model=h)
+        return jsonify(hasil), e.code
     except Exception as e:
         return jsonify(error=f"Flask kandidat tidak terjangkau: {type(e).__name__}"), 502
+    hasil.update(run_id=run_id, hash_model=h)
+    return jsonify(hasil)
 
 def _pasang_idempoten(sumber_dir, kunci, identitas, status_sukses):
     """Pasang model sekali per kunci idempotensi.

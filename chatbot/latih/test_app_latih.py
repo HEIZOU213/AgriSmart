@@ -44,7 +44,9 @@ def _isi_model(direktori, penanda):
     direktori.mkdir(parents=True, exist_ok=True)
     for nama in BERKAS:
         (direktori / nama).write_bytes(f"{penanda}-{nama}".encode())
-    return hashlib.sha256((direktori / "chatbot_model.joblib").read_bytes()).hexdigest()
+    h = hashlib.sha256((direktori / "chatbot_model.joblib").read_bytes()).hexdigest()
+    (direktori / "metadata.json").write_text(json.dumps({"hash_model": h}))
+    return h
 
 
 def _baca(direktori):
@@ -160,7 +162,10 @@ def test_aktifkan_hash_mismatch_rollback_ke_model_lama():
         assert r.get_json()["aktivasi_status"] == "gagal-rollback"
         assert "hash" in r.get_json()["error"]
         for nama, isi in _baca(latih.AKTIF_DIR).items():
-            assert isi.startswith(b"lama-"), nama
+            if nama == "metadata.json":
+                assert json.loads(isi)["hash_model"] == env.hash_lama
+            else:
+                assert isi.startswith(b"lama-"), nama
 
 
 def test_pulihkan_dev2_arsip_sukses_arsip_tidak_berubah():
@@ -191,7 +196,9 @@ def test_uji_kandidat_tidak_terjangkau_502():
     with Lingkungan():
         latih.KANDIDAT_URL = "http://127.0.0.1:9"  # port tertutup
         client = latih.app.test_client()
-        r = _post(client, "/kandidat/uji", {"pertanyaan": "halo"})
+        r = _post(client, "/kandidat/uji",
+                  {"run_id": "run-uji", "pertanyaan": "halo",
+                   "token_pengguna": "x" * 20})
         assert r.status_code == 502
         assert _post(client, "/kandidat/uji", {}).status_code == 422
 
@@ -251,3 +258,140 @@ if __name__ == "__main__":
                 print(f"FAIL {nama}: {type(e).__name__}: {e}")
     print("semua lulus" if not gagal else f"{gagal} gagal")
     raise SystemExit(1 if gagal else 0)
+
+
+def test_uji_kandidat_wajib_run_id_dan_token():
+    with Lingkungan():
+        client = latih.app.test_client()
+        assert _post(client, "/kandidat/uji",
+                     {"pertanyaan": "halo", "token_pengguna": "x" * 20}).status_code == 422
+        assert _post(client, "/kandidat/uji",
+                     {"run_id": "run-uji", "pertanyaan": "halo"}).status_code == 422
+        assert _post(client, "/kandidat/uji",
+                     {"run_id": "tidak-ada", "pertanyaan": "halo",
+                      "token_pengguna": "x" * 20}).status_code == 404
+
+
+def test_uji_kandidat_hash_tidak_cocok_dibatalkan():
+    with Lingkungan() as env:
+        latih.KANDIDAT_AKTIF_DIR = env.tmp / "kandidat-aktif"
+        client = latih.app.test_client()
+        r = _post(client, "/kandidat/uji",
+                  {"run_id": "run-uji", "hash_harapan": "0" * 64,
+                   "pertanyaan": "halo", "token_pengguna": "x" * 20})
+        assert r.status_code == 409
+        # Pertanyaan tidak diproses: direktori aktif kandidat tidak terisi.
+        assert not (latih.KANDIDAT_AKTIF_DIR / "chatbot_model.joblib").exists()
+
+
+def test_kelompok_wajib_tanpa_fallback_per_baris():
+    # _latih menolak dataset in-domain tanpa kolom kelompok / kelompok kosong.
+    import threading as _t
+    for csv_latih in (
+            "teks_pertanyaan,intent\na satu,a\na dua,a\nb satu,b\nb dua,b\n",
+            "teks_pertanyaan,intent,kelompok\na satu,a,\na dua,a,K1\nb satu,b,K2\nb dua,b,K2\n"):
+        run = {"run_id": "run-kelompok", "status": "antre", "progres": 0}
+        latih._lock.acquire()
+        latih._latih(run, csv_latih,
+                     "teks_pertanyaan,intent,kelompok\nacak,out_of_domain,O1\n",
+                     None)
+        assert run["status"] == "gagal", run
+        assert "kelompok" in run["pesan"]
+
+
+def test_integrasi_flask_kandidat_nyata():
+    """Integration test implementasi Flask service sebenarnya (bukan fake HTTP).
+
+    Server Flask kandidat sungguhan dijalankan di port lokal acak dengan
+    model ChatbotModel kecil hasil fit pipeline Dev2; layanan latih memilih
+    kandidat by run_id, memverifikasi hash health, lalu meneruskan kontrak
+    {"pesan": ...} + Authorization Bearer. Token uji lokal, bukan produksi.
+    """
+    import sys
+    import threading
+    from werkzeug.serving import make_server
+    import joblib as _joblib
+    from ood import ChatbotModel, build_pipeline, reference_matrix
+
+    service_dir = Path(__file__).resolve().parent.parent / "service"
+    sys.path.insert(0, str(service_dir))
+    with Lingkungan() as env:
+        aktif_kandidat = env.tmp / "kandidat-aktif"
+        aktif_kandidat.mkdir(parents=True)
+        latih.KANDIDAT_AKTIF_DIR = aktif_kandidat
+        latih.KANDIDAT_TUNGGU = 20
+        # Model kandidat nyata (kecil) di direktori run terpilih.
+        X = ["jadwal pemupukan durian", "kapan jadwal panen",
+             "harga durian musang king", "berapa harga bibit",
+             "pertanyaan acak luar topik", "siapa presiden"]
+        y = ["jadwal", "jadwal", "harga_produk", "harga_produk",
+             "out_of_domain", "out_of_domain"]
+        pipe = build_pipeline(stopwords_source="file").fit(X, y)
+        model = ChatbotModel(pipe, "V3", 0.30, 0.15,
+                             reference_matrix(pipe, X[:4]),
+                             ["harga_produk", "jadwal"])
+        run_dir = latih.KANDIDAT_DIR / "run-pilih"
+        run_dir.mkdir(parents=True)
+        _joblib.dump(model, run_dir / "chatbot_model.joblib", compress=3)
+        (run_dir / "threshold.json").write_text(json.dumps(
+            {"varian": "V3", "tau_p": 0.30, "tau_s": 0.15}))
+        h = hashlib.sha256((run_dir / "chatbot_model.joblib").read_bytes()).hexdigest()
+        (run_dir / "metadata.json").write_text(json.dumps(
+            {"run_id": "run-pilih", "hash_model": h}))
+        # Direktori aktif awal berisi model nyata lain agar terbukti
+        # pemilihan benar-benar mengganti yang dimuat Flask.
+        pipe_lama = build_pipeline(stopwords_source="file").fit(
+            ["harga bibit durian", "jadwal siram kebun",
+             "topik acak lain", "berita hari ini"],
+            ["harga_produk", "jadwal", "out_of_domain", "out_of_domain"])
+        model_lama = ChatbotModel(pipe_lama, "V3", 0.30, 0.15,
+                                  reference_matrix(pipe_lama, X[:2]),
+                                  ["harga_produk", "jadwal"])
+        _joblib.dump(model_lama, aktif_kandidat / "chatbot_model.joblib",
+                     compress=3)
+        (aktif_kandidat / "threshold.json").write_text(json.dumps(
+            {"varian": "V3", "tau_p": 0.30, "tau_s": 0.15}))
+        (aktif_kandidat / "metadata.json").write_text(json.dumps(
+            {"hash_model": hashlib.sha256(
+                (aktif_kandidat / "chatbot_model.joblib").read_bytes()).hexdigest()}))
+        os.environ["CHATBOT_MODEL_DIR"] = str(aktif_kandidat)
+        import importlib
+        import app as _latih_app  # noqa: F401  (pastikan modul latih tetap)
+        service = importlib.import_module("service_app_uji") \
+            if False else None
+        # Muat service/app.py sebagai modul terpisah dari latih/app.py.
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "chatbot_service_app", service_dir / "app.py")
+        service = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(service)
+
+        class KlienStub:
+            def get(self, ep, token, params=None):
+                assert token == "token-pengguna-uji"
+                return {"mapping": [], "jawaban": None}
+        flask_app = service.create_app(client=KlienStub())
+        server = make_server("127.0.0.1", 0, flask_app, threaded=True)
+        port = server.server_address[1]
+        t = threading.Thread(target=server.serve_forever, daemon=True)
+        t.start()
+        try:
+            latih.KANDIDAT_URL = f"http://127.0.0.1:{port}"
+            client = latih.app.test_client()
+            r = _post(client, "/kandidat/uji",
+                      {"run_id": "run-pilih", "hash_harapan": h,
+                       "pertanyaan": "jadwal pemupukan durian",
+                       "token_pengguna": "token-pengguna-uji"})
+            assert r.status_code == 200, r.get_json()
+            hasil = r.get_json()
+            assert hasil["run_id"] == "run-pilih"
+            assert hasil["hash_model"] == h
+            assert "jawaban" in hasil and "confidence" in hasil
+            # Tanpa token pengguna yang sah Flask menolak (401 diteruskan).
+            r2 = _post(client, "/kandidat/uji",
+                       {"run_id": "run-pilih", "hash_harapan": h,
+                        "pertanyaan": "jadwal pemupukan durian",
+                        "token_pengguna": "x"})
+            assert r2.status_code == 401
+        finally:
+            server.shutdown()

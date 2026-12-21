@@ -7,8 +7,13 @@
 
         @if ($berjalan)
             <div class="p-4 bg-blue-50 border border-blue-200 text-blue-800 rounded-xl">
-                <p class="font-semibold">{{ $berjalan->status === 'antre' ? 'Menunggu giliran di antrean…' : 'Model sedang dilatih…' }}</p>
-                <p class="text-sm mt-1">Biasanya selesai dalam hitungan detik sampai beberapa menit, tergantung jumlah data. Halaman ini diperbarui otomatis.</p>
+                <p class="font-semibold" id="latih-judul">{{ $berjalan->latih_status === 'antre' ? 'Menunggu giliran di antrean…' : 'Model sedang dilatih…' }}</p>
+                <p class="text-sm mt-1">Status: <span id="latih-status">{{ $berjalan->latih_status }}</span>
+                   · <span id="latih-progres">{{ $berjalan->progres ?? 0 }}%</span>
+                   · <span id="latih-tahap">{{ $berjalan->tahap ?? 'antre' }}</span>
+                   · aktivasi: <span id="latih-aktivasi">{{ $berjalan->aktivasi_status ?? 'belum' }}</span></p>
+                <div class="h-2 bg-blue-100 rounded-full mt-2"><div id="latih-bar" class="h-2 bg-blue-600 rounded-full" style="width: {{ $berjalan->progres ?? 0 }}%"></div></div>
+                <p class="text-sm mt-1">Progres diperbarui otomatis dari layanan pelatihan Tencent tanpa memuat ulang halaman.</p>
                 @if ($berjalan->status === 'antre' && $berjalan->created_at->diffInSeconds(now()) > 60)
                     <p class="text-sm mt-1 text-amber-800">Belum diproses lebih dari 1 menit. Pastikan worker antrean berjalan: <code>php artisan queue:work database --queue=chatbot --timeout=1000</code></p>
                 @endif
@@ -28,12 +33,14 @@
         <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-4">
             <div class="text-sm text-slate-600 space-y-1">
                 <p class="font-semibold text-slate-900">Model yang sedang dipakai</p>
+                <p>Sumber: {{ $status->sumber_model ?? ($aktif ? 'kandidat' : 'impor model penelitian Dev2') }}
+                   · hash <span class="break-all">{{ $status->hash_model_aktif ?? $dev2['hash'] }}</span></p>
                 @if ($aktif)
                     <p>Dilatih {{ $aktif->selesai_at?->timezone(config('app.timezone'))->translatedFormat('d M Y H:i') }}
                         · {{ $aktif->jumlah_latih }} pertanyaan latih + {{ $aktif->jumlah_ood }} contoh di luar domain
-                        · F1 uji {{ number_format((float) $aktif->f1_baru, 4) }}</p>
+                        · F1 validasi pengembangan {{ number_format((float) $aktif->f1_baru, 4) }}</p>
                 @else
-                    <p>Model bawaan dari repositori (belum pernah dilatih dari panel ini).</p>
+                    <p>Model penelitian Dev2 beku yang terpasang di layanan produksi (bukan hasil pelatihan panel).</p>
                 @endif
                 <p class="text-xs text-slate-500">Pelatihan memakai seluruh pertanyaan di dataset{{ $status->latihHanyaValid() ? ' berstatus tervalidasi' : '' }}. Data validasi dan uji tetap, supaya hasil antar pelatihan dapat dibandingkan.</p>
             </div>
@@ -54,7 +61,7 @@
                 <p class="font-semibold text-slate-900">Dataset panel</p>
                 <p>Total {{ $ringkasan['total'] }} · efektif {{ $ringkasan['efektif'] }}
                    ({{ $ringkasan['in_domain'] }} in-domain + {{ $ringkasan['ood'] }} OOD)</p>
-                <p>Tersisih cocok evaluasi resmi: {{ $ringkasan['tersisih'] }}</p>
+                <p>Tersisih cocok evaluasi resmi: {{ $ringkasan['tersisih'] }} · kelompok CV in-domain: {{ $ringkasan['jumlah_kelompok'] ?? '–' }}</p>
                 <p class="text-xs text-slate-500 break-all">Sidik {{ $ringkasan['sidik'] }}</p>
                 @foreach ($ringkasan['distribusi'] as $intent => $n)
                     <p class="flex justify-between"><span>{{ $intent }}</span><span>{{ $n }}</span></p>
@@ -84,11 +91,28 @@
                 <p class="font-semibold text-slate-900">Uji Model Kandidat (5002 internal)</p>
                 <form method="POST" action="{{ route('admin.latih-model.uji') }}" class="space-y-2">
                     @csrf
+                    <select name="run_id" required class="w-full border border-slate-300 rounded-xl px-3 py-2">
+                        <option value="">— pilih kandidat dari riwayat —</option>
+                        @foreach ($riwayat->where('latih_status', 'berhasil') as $k)
+                            <option value="{{ $k->run_id }}" @selected(($hasilUji['run_id'] ?? '') === $k->run_id)>
+                                {{ $k->run_id }} · F1 {{ $k->f1_baru !== null ? number_format((float) $k->f1_baru, 4) : '–' }} · {{ substr((string) $k->hash_model, 0, 16) }}…
+                            </option>
+                        @endforeach
+                    </select>
                     <input name="pertanyaan" maxlength="300" required placeholder="Pertanyaan uji…"
                            class="w-full border border-slate-300 rounded-xl px-3 py-2">
                     <button class="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold">Uji Model Kandidat</button>
                 </form>
-                @if ($hasilUji)<pre class="text-xs bg-slate-50 rounded-xl p-3 overflow-x-auto">{{ json_encode($hasilUji, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE) }}</pre>@endif
+                @if ($hasilUji)
+                    <div class="text-sm bg-slate-50 rounded-xl p-3 space-y-1">
+                        <p>{{ $hasilUji['jawaban'] ?? '–' }}</p>
+                        <p class="text-xs text-slate-500">run {{ $hasilUji['run_id'] ?? '–' }} · hash {{ substr((string) ($hasilUji['hash_model'] ?? ''), 0, 16) }}…
+                           · intent {{ $hasilUji['intent'] ?? 'fallback' }} · confidence {{ isset($hasilUji['confidence']) ? number_format((float) $hasilUji['confidence'], 4) : '–' }}
+                           · sumber {{ $hasilUji['sumber'] ?? '–' }}</p>
+                        <details><summary class="text-xs text-blue-700 cursor-pointer">JSON mentah</summary>
+                        <pre class="text-xs overflow-x-auto">{{ json_encode($hasilUji, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE) }}</pre></details>
+                    </div>
+                @endif
                 <p class="font-semibold text-slate-900 pt-2">Snapshot pra-demo</p>
                 <form method="POST" action="{{ route('admin.latih-model.snapshot') }}" class="flex gap-2">
                     @csrf <input name="nama" required maxlength="100" placeholder="Nama snapshot"
@@ -126,7 +150,20 @@
                             @if (! $penilaian[$r->id]['boleh'] && ! $r->aktif)
                                 <span class="block text-amber-800">{{ $penilaian[$r->id]['alasan'] }}</span>
                             @endif
-                        @endisset</td>
+                        @endisset
+                        @php $ev = $r->metrik_json['validasi_pengembangan'] ?? null; @endphp
+                        @if ($ev)
+                            <span class="block text-xs text-slate-500">Validasi pengembangan {{ $ev['n'] ?? '' }} baris:
+                                accuracy {{ number_format($ev['accuracy'] ?? 0, 4) }} ·
+                                precision {{ number_format($ev['precision_macro'] ?? 0, 4) }} ·
+                                recall {{ number_format($ev['recall_macro'] ?? 0, 4) }} ·
+                                F1 macro {{ number_format($ev['f1_macro'] ?? 0, 4) }}</span>
+                            @if (! empty($ev['confusion_matrix']['matrix']))
+                                <details><summary class="text-xs text-blue-700 cursor-pointer">Confusion matrix</summary>
+                                <pre class="text-[10px] overflow-x-auto">{{ collect($ev['confusion_matrix']['matrix'])->map(fn ($row) => implode(',', $row))->implode("\n") }}</pre>
+                                <p class="text-[10px] text-slate-400">label: {{ implode(', ', $ev['confusion_matrix']['labels'] ?? []) }}</p></details>
+                            @endif
+                        @endif</td>
                     <td class="px-4 py-3 space-y-2">
                         @if (in_array($r->aktivasi_status, ['menunggu-verifikasi', 'proses-aktivasi'], true))
                             <form method="POST" action="{{ route('admin.latih-model.rekonsiliasi', $r) }}">
@@ -152,6 +189,27 @@
     </div>
 
     @if ($berjalan)
-        <script nonce="{{ $cspNonce ?? '' }}">setTimeout(function () { location.reload(); }, 4000); // progres disinkronkan server saat halaman dimuat; endpoint status tersedia untuk polling</script>
+        <script nonce="{{ $cspNonce ?? '' }}">
+        (function () {
+            var url = @json(route('admin.latih-model.status', $berjalan));
+            var timer = setInterval(poll, 3000);
+            function set(id, v) { var e = document.getElementById(id); if (e) e.textContent = v; }
+            function poll() {
+                fetch(url, {headers: {'Accept': 'application/json'}})
+                    .then(function (r) { return r.json(); })
+                    .then(function (d) {
+                        set('latih-status', d.latih_status);
+                        set('latih-progres', (d.progres || 0) + '%');
+                        set('latih-tahap', d.tahap || d.latih_status);
+                        set('latih-aktivasi', d.aktivasi_status || 'belum');
+                        var bar = document.getElementById('latih-bar');
+                        if (bar) bar.style.width = (d.progres || 0) + '%';
+                        if (d.selesai) { clearInterval(timer); location.reload(); }
+                    })
+                    .catch(function () { /* coba lagi pada interval berikutnya */ });
+            }
+            poll();
+        })();
+        </script>
     @endif
 </x-admin-layout>

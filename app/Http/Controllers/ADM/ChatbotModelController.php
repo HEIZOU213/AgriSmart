@@ -40,9 +40,16 @@ class ChatbotModelController extends Controller
         }
     }
 
-    public function index(Request $request, ChatbotPelatihanService $service, ChatbotGerbangAktivasi $gerbang)
+    public function index(Request $request, ChatbotPelatihanService $service, ChatbotGerbangAktivasi $gerbang,
+        ChatbotLatihClient $client)
     {
         $this->hanyaAdmin($request);
+        // Sinkronkan run yang masih berjalan/menunggu verifikasi dari Tencent
+        // sebelum halaman dirender (polling JS melanjutkan sesudahnya).
+        $berjalanAwal = ChatbotPelatihan::berjalan();
+        if ($berjalanAwal) {
+            try { $this->sinkronRun($berjalanAwal, $client); } catch (\Throwable) { /* tampilkan status terakhir */ }
+        }
         $status = ChatbotModelStatus::ambil();
         $ringkasan = $service->ringkasan();
         if ($status->perubahan > 0 && $status->sidik_terlatih
@@ -124,48 +131,76 @@ class ChatbotModelController extends Controller
         return $redirect;
     }
 
+    /** Sinkronkan satu run dari layanan latih Tencent ke database panel. */
+    private function sinkronRun(ChatbotPelatihan $run, ChatbotLatihClient $client): void
+    {
+        if (! $run->run_id || ! in_array($run->latih_status, ['antre', 'berjalan'], true)) return;
+        $s = $client->status($run->run_id);
+        $f1 = $s['validasi_pengembangan']['f1_macro'] ?? null;
+        $kelas = $s['kelas'] ?? (isset($s['distribusi']) && is_array($s['distribusi'])
+            ? array_keys($s['distribusi']) : $run->kelas_json);
+        if (is_array($kelas)) sort($kelas);
+        $run->update(['latih_status' => $s['status'] ?? $run->latih_status,
+            'status' => ($s['status'] ?? '') === 'berhasil' ? 'selesai' : ($s['status'] ?? $run->status),
+            'progres' => $s['progres'] ?? $run->progres, 'tahap' => $s['tahap'] ?? null,
+            'hash_model' => $s['hash_model'] ?? $run->hash_model,
+            'f1_baru' => $f1, 'metrik_json' => $s, 'kelas_json' => $kelas,
+            'pesan' => $s['pesan'] ?? $run->pesan,
+            'selesai_at' => in_array($s['status'] ?? '', ['berhasil', 'gagal'], true) ? now() : null]);
+        $run->refresh();
+    }
+
     /** Polling progres nyata; juga merekonsiliasi aktivasi yang belum pasti. */
     public function status(Request $request, ChatbotPelatihan $run, ChatbotLatihClient $client)
     {
         $this->hanyaAdmin($request);
-        if ($run->run_id && in_array($run->latih_status, ['antre', 'berjalan'], true)) {
-            try {
-                $s = $client->status($run->run_id);
-                $f1 = $s['validasi_pengembangan']['f1_macro'] ?? null;
-                $kelas = $s['kelas'] ?? (isset($s['distribusi']) && is_array($s['distribusi'])
-                    ? array_keys($s['distribusi']) : $run->kelas_json);
-                if (is_array($kelas)) sort($kelas);
-                $run->update(['latih_status' => $s['status'] ?? $run->latih_status,
-                    'status' => ($s['status'] ?? '') === 'berhasil' ? 'selesai' : ($s['status'] ?? $run->status),
-                    'progres' => $s['progres'] ?? $run->progres, 'tahap' => $s['tahap'] ?? null,
-                    'hash_model' => $s['hash_model'] ?? $run->hash_model,
-                    'f1_baru' => $f1, 'metrik_json' => $s, 'kelas_json' => $kelas,
-                    'pesan' => $s['pesan'] ?? $run->pesan,
-                    'selesai_at' => in_array($s['status'] ?? '', ['berhasil', 'gagal'], true) ? now() : null]);
-            } catch (\Throwable $e) {
-                return response()->json(['error' => $e->getMessage()], 502);
-            }
+        try {
+            $this->sinkronRun($run, $client);
+        } catch (\Throwable $e) {
+            return response()->json(['error' => $e->getMessage()], 502);
         }
         if (in_array($run->aktivasi_status, ['menunggu-verifikasi', 'proses-aktivasi'], true)) {
             $this->rekonsiliasiRun($request, $run, $client);
             $run->refresh();
         }
+        $selesai = in_array($run->latih_status, ['berhasil', 'gagal'], true)
+            && ! in_array($run->aktivasi_status, ['menunggu-verifikasi', 'proses-aktivasi'], true);
         return response()->json(['latih_status' => $run->latih_status,
             'aktivasi_status' => $run->aktivasi_status, 'progres' => $run->progres,
             'tahap' => $run->tahap, 'hash_model' => $run->hash_model,
-            'kelas' => $run->kelasKandidat(), 'pesan' => $run->pesan]);
+            'kelas' => $run->kelasKandidat(), 'pesan' => $run->pesan,
+            'selesai' => $selesai]);
     }
 
     public function uji(Request $request, ChatbotLatihClient $client)
     {
         $this->hanyaAdmin($request);
-        $data = $request->validate(['pertanyaan' => 'required|string|max:300']);
+        $data = $request->validate(['pertanyaan' => 'required|string|max:300',
+            'run_id' => 'required|string|max:100']);
+        $run = ChatbotPelatihan::where('run_id', $data['run_id'])
+            ->where('latih_status', 'berhasil')->latest('id')->first();
+        if (! $run) {
+            return back()->withErrors(['uji' => 'Kandidat terpilih tidak ditemukan atau belum berhasil dilatih.']);
+        }
+        // Token pengguna sementara kemampuan chatbot (sama seperti widget
+        // Asisten): diteruskan ke Flask kandidat sebagai Bearer, dihapus
+        // sesudah uji. Flask menolak tanpa token yang sah.
+        $token = $request->user()->createToken('chatbot-uji-kandidat', ['chatbot'], now()->addMinutes(5));
         try {
-            $hasil = $client->ujiKandidat($data['pertanyaan']);
+            $hasil = $client->ujiKandidat($run->run_id, $run->hash_model,
+                $data['pertanyaan'], $token->plainTextToken);
         } catch (\Throwable $e) {
             return back()->withErrors(['uji' => $e->getMessage()]);
+        } finally {
+            $token->accessToken->delete();
         }
-        $this->audit($request, 'uji', null, $hasil['hash_model'] ?? null);
+        if ($run->hash_model && ($hasil['hash_model'] ?? null)
+            && ! hash_equals($run->hash_model, (string) $hasil['hash_model'])) {
+            return back()->withErrors(['uji' => 'Hash model yang dimuat Flask kandidat tidak sama '
+                .'dengan kandidat terpilih; hasil uji dibatalkan.']);
+        }
+        $hasil['run_id'] = $run->run_id;
+        $this->audit($request, 'uji', $run->run_id, $hasil['hash_model'] ?? $run->hash_model);
         return back()->with('hasil_uji', $hasil);
     }
 

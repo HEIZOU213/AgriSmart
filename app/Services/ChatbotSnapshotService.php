@@ -46,6 +46,7 @@ class ChatbotSnapshotService
                 ->map(fn ($r) => ['id_dataset' => $r->id_dataset, 'id_intent' => $r->id_intent,
                     'intent' => $r->intent?->nama_intent, 'teks' => $r->teks_pertanyaan,
                     'sumber_modul' => $r->sumber_modul, 'status_validasi' => $r->status_validasi,
+                    'kelompok' => $r->kelompok ?? null,
                     'teks_hash' => $r->teks_hash])->all(),
             'intent' => ChatbotIntent::orderBy('id_intent')
                 ->get(['id_intent', 'nama_intent', 'deskripsi'])->toArray(),
@@ -196,7 +197,8 @@ class ChatbotSnapshotService
                         $baru = new ChatbotDataset(['id_intent' => $idIntent,
                             'teks_pertanyaan' => $d['teks'], 'teks_hash' => $d['teks_hash'],
                             'sumber_modul' => $d['sumber_modul'] ?? null,
-                            'status_validasi' => $d['status_validasi'] ?? 'belum']);
+                            'status_validasi' => $d['status_validasi'] ?? 'belum',
+                            'kelompok' => $d['kelompok'] ?? null]);
                         if (isset($d['id_dataset'])) {
                             $baru->forceFill(['id_dataset' => $d['id_dataset']]);
                         }
@@ -206,7 +208,8 @@ class ChatbotSnapshotService
                         || $ada->teks_pertanyaan !== $d['teks']
                         || $ada->teks_hash !== $d['teks_hash']
                         || ($ada->sumber_modul ?? null) !== ($d['sumber_modul'] ?? null)
-                        || $ada->status_validasi !== ($d['status_validasi'] ?? 'belum')) {
+                        || $ada->status_validasi !== ($d['status_validasi'] ?? 'belum')
+                        || ($ada->kelompok ?? null) !== ($d['kelompok'] ?? null)) {
                         if ($this->disentuhLain($jurnal, 'dataset', $ada->id_dataset)) {
                             $konflik[] = "Pertanyaan \"{$d['teks']}\" diubah pelaku lain; perubahan sah dipertahankan, tidak ditimpa.";
                             $dipertahankan++;
@@ -220,7 +223,8 @@ class ChatbotSnapshotService
                         $ada->update(['id_intent' => $idIntent,
                             'teks_pertanyaan' => $d['teks'], 'teks_hash' => $d['teks_hash'],
                             'sumber_modul' => $d['sumber_modul'] ?? null,
-                            'status_validasi' => $d['status_validasi'] ?? 'belum']);
+                            'status_validasi' => $d['status_validasi'] ?? 'belum',
+                            'kelompok' => $d['kelompok'] ?? null]);
                         $dikembalikan++;
                     }
                 }

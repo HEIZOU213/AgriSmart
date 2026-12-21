@@ -79,6 +79,7 @@ def create_app(client=None, model=None, config=None):
     inject = model is not None                        # model disuntik (pengujian): tanpa muat ulang otomatis
     model = model or joblib.load(model_path)
     loaded = {"mtime": model_path.stat().st_mtime_ns if not inject else 0, "id": _model_id(model_path) if not inject else "uji",
+              "hash": (hashlib.sha256(model_path.read_bytes()).hexdigest() if not inject else "uji"),
               "checked": 0.0}
     client = client or LaravelClient(cfg["LARAVEL_URL"], timeout=cfg["TIMEOUT"])
     knowledge = json.loads((HERE / "knowledge_id.json").read_text(encoding="utf-8"))
@@ -204,7 +205,8 @@ def create_app(client=None, model=None, config=None):
             baru = joblib.load(model_path)
             sw = frozenset(baru.pipe.named_steps["prep"].stopwords_)
             model, stopwords = baru, sw
-            loaded.update(mtime=mt, id=_model_id(model_path))
+            loaded.update(mtime=mt, id=_model_id(model_path),
+                          hash=hashlib.sha256(model_path.read_bytes()).hexdigest())
             log.info("model dimuat ulang (%s)", loaded["id"])
         except Exception:                                      # berkas setengah jalan/rusak: coba lagi nanti, jangan ganggu pengguna
             loaded["mtime"] = locals().get("mt", loaded["mtime"])     # jangan ulangi (dan ramaikan log) sampai berkas berubah lagi
@@ -228,7 +230,8 @@ def create_app(client=None, model=None, config=None):
 
     @app.get("/health")
     def health():
-        return reply({"status": "ok", "varian_ood": model.method, "model": loaded["id"]})
+        return reply({"status": "ok", "varian_ood": model.method, "model": loaded["id"],
+                      "hash_model": loaded.get("hash")})
 
     @app.get("/demo")
     def demo():

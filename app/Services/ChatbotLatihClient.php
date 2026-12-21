@@ -13,9 +13,11 @@ class ChatbotLatihClient
 {
     public function latih(array $payload): array { return $this->kirim('POST', '/latih', $payload); }
     public function status(string $runId): array { return $this->kirim('GET', '/status/'.rawurlencode($runId)); }
-    public function ujiKandidat(string $pertanyaan, ?string $tokenPengguna = null): array
+    /** Uji kandidat terpilih by run_id; hash diverifikasi layanan latih vs Flask 5002 sebelum pertanyaan diproses. */
+    public function ujiKandidat(string $runId, ?string $hashHarapan, string $pertanyaan, ?string $tokenPengguna = null): array
     {
         return $this->kirim('POST', '/kandidat/uji', array_filter([
+            'run_id' => $runId, 'hash_harapan' => $hashHarapan,
             'pertanyaan' => $pertanyaan, 'token_pengguna' => $tokenPengguna,
         ], fn ($v) => $v !== null && $v !== ''));
     }

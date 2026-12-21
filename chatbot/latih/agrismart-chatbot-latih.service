@@ -10,6 +10,8 @@ EnvironmentFile=/etc/agrismart-latih.env
 Environment=CHATBOT_ML_DIR=/var/www/agrismart/chatbot/ml
 Environment=LATIH_KONFIG=/var/www/agrismart/chatbot/ml/konfig_dev2.json
 Environment=LATIH_KANDIDAT_DIR=/var/www/agrismart/chatbot/kandidat
+Environment=LATIH_KANDIDAT_AKTIF_DIR=/var/www/agrismart/chatbot/latih/kandidat-aktif
+Environment=LATIH_KANDIDAT_URL=http://127.0.0.1:5002
 Environment=LATIH_STATUS_DIR=/var/www/agrismart/chatbot/latih/status
 ExecStart=/var/www/agrismart/chatbot/venv_dev2/bin/gunicorn -w 1 --threads 2 -b 127.0.0.1:5010 --timeout 900 "app:app"
 Restart=on-failure
