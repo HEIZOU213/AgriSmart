@@ -1,4 +1,4 @@
-teks_pertanyaan,intent,sumber_modul,status_validasi,kelompok,sumber_data
+﻿teks_pertanyaan,intent,sumber_modul,status_validasi,kelompok,sumber_data
 Varietas durian nusantara apa saja yang sudah terdaftar?,cara_memilih_bibit,pembibitan,belum,K023,referensi_B
 Durian lokal yang sudah terdaftar resmi itu ada apa saja?,cara_memilih_bibit,pembibitan,belum,K023,referensi_B
 Duren daerah yang udah punya nama resmi apa aja ya?,cara_memilih_bibit,pembibitan,belum,K023,referensi_B
@@ -434,16 +434,16 @@ Daun bibit duren kena penyakit gara-gara jamur apa?,panduan_umum_penyakit,hama_p
 Apa saja organisme pengganggu pada bibit durian?,panduan_umum_penyakit,hama_penyakit,belum,TL02,referensi_E
 Organisme pengganggu bibit durian itu maksudnya apa saja?,panduan_umum_penyakit,hama_penyakit,belum,TL02,referensi_E
 Hama apa yang biasanya menyerang bibit durian selama masa pembibitan?,panduan_umum_penyakit,hama_penyakit,belum,TL01,referensi_E
-Bibit durian dimakan hama apa saja?,panduan_umum_penyakit,hama_penyakit,belum,TL01,referensi_E
+Apa saja jenis hama pemakan bibit durian di penangkaran?,panduan_umum_penyakit,hama_penyakit,belum,TL01,pengembangan_revisi
 Hama bibit duren yang paling merugikan itu apa?,panduan_umum_penyakit,hama_penyakit,belum,TL01,referensi_E
 Bagian bibit durian yang mana saja yang diserang hama?,panduan_umum_penyakit,hama_penyakit,belum,TL01,referensi_E
-Mengapa bibit durian bisa mati di pembibitan?,panduan_umum_penyakit,hama_penyakit,belum,TL06,referensi_E
-Penyebab bibit durian mati mendadak itu apa saja?,panduan_umum_penyakit,hama_penyakit,belum,TL06,referensi_E
-"Bibit duren banyak yang mati, penyebabnya apa?",panduan_umum_penyakit,hama_penyakit,belum,TL06,referensi_E
+Gangguan apa saja yang secara umum menyebabkan kematian benih durian di pembibitan?,panduan_umum_penyakit,hama_penyakit,belum,TL06,pengembangan_revisi
+Apa saja penyakit penyebab kematian mendadak pada bibit durian menurut panduan pembibitan?,panduan_umum_penyakit,hama_penyakit,belum,TL06,pengembangan_revisi
+Apa saja faktor penyebab kematian massal bibit duren dalam panduan penyakit persemaian?,panduan_umum_penyakit,hama_penyakit,belum,TL06,pengembangan_revisi
 Penyakit apa yang menyerang batang dan akar bibit durian?,panduan_umum_penyakit,hama_penyakit,belum,TL05,referensi_E
-Bibit durian busuk pangkal batangnya itu penyakit apa?,panduan_umum_penyakit,hama_penyakit,belum,TL05,referensi_E
+Apa saja penyakit penyebab busuk pangkal batang pada bibit durian?,panduan_umum_penyakit,hama_penyakit,belum,TL05,pengembangan_revisi
 Bagaimana cara mencegah penyakit pada bibit durian?,panduan_umum_penyakit,hama_penyakit,belum,TL03,referensi_H
-Bibit durian kena penyakit sebaiknya diapakan?,panduan_umum_penyakit,hama_penyakit,belum,TL03,referensi_H
+Apa tindakan umum pengendalian penyakit bibit durian di persemaian?,panduan_umum_penyakit,hama_penyakit,belum,TL03,pengembangan_revisi
 Bagaimana mengendalikan hama pada bibit durian di pembibitan?,panduan_umum_penyakit,hama_penyakit,belum,TL03,referensi_H
 Cara mengatasi penyakit di bibit duren gimana?,panduan_umum_penyakit,hama_penyakit,belum,TL03,referensi_H
 "Daun bibit durian saya muncul bercak, penyakit apa itu?",identifikasi_gejala,hama_penyakit,belum,TL00,referensi_E
@@ -551,7 +551,7 @@ jumlah cabang pohon saya sekarang berapa,status_pertumbuhan,pertumbuhan,belum,AP
 estimasi panen produk booking,stok_produk,marketplace,belum,API-stok_produk-007,fitur_modul
 stok pupuk kandang di gudang,operasional,manajemen_kebun,belum,API-operasional-000,fitur_modul
 supplier bibit black thorn dari mana,stok_bibit,pembibitan,belum,API-stok_bibit-031,fitur_modul
-hrg d 24,harga_produk,marketplace,belum,API-harga_produk-028,fitur_modul
+Hrg jual D24 di toko AgriSmart,harga_produk,marketplace,belum,API-harga_produk-028,pengembangan_revisi
 jadwal penyemprotan bulan ini,jadwal,manajemen_kebun,belum,API-jadwal-011,fitur_modul
 pestisida menipis tidak,operasional,manajemen_kebun,belum,API-operasional-016,fitur_modul
 produk apa yang sedang ada stok,stok_produk,marketplace,belum,API-stok_produk-005,fitur_modul
@@ -792,7 +792,7 @@ berapa stok bibit duri hitam,stok_bibit,pembibitan,belum,API-stok_bibit-056,fitu
 berapa kg stok durian,stok_produk,marketplace,belum,API-stok_produk-016,fitur_modul
 biaya pestisida tahun ini,operasional,manajemen_kebun,belum,API-operasional-028,fitur_modul
 apakah kop tersedia,stok_produk,marketplace,belum,API-stok_produk-054,fitur_modul
-tugas hari ini,jadwal,manajemen_kebun,belum,API-jadwal-000,fitur_modul
+Tugas perawatan kebun hari ini apa?,jadwal,manajemen_kebun,belum,API-jadwal-000,pengembangan_revisi
 bibit sukun yang siap tanam berapa,stok_bibit,pembibitan,belum,API-stok_bibit-001,fitur_modul
 kegiatan yang sudah lewat tapi belum selesai,jadwal,manajemen_kebun,belum,API-jadwal-036,fitur_modul
 diameter batang pohon pohon 5,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-021,fitur_modul
@@ -998,7 +998,7 @@ harga d24 per kg,harga_produk,marketplace,belum,API-harga_produk-029,fitur_modul
 jadwal sudah selesai apa saja,jadwal,manajemen_kebun,belum,API-jadwal-033,fitur_modul
 produk apa saja yang stoknya habis,stok_produk,marketplace,belum,API-stok_produk-006,fitur_modul
 cek pertumbuhan pohon,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-006,fitur_modul
-cek pohon C-P7,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-012,fitur_modul
+Cek kondisi terakhir pohon C-P7 di laporan,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-012,pengembangan_revisi
 perlu beli bibit lagi ga stok tinggal berapa,stok_bibit,pembibitan,belum,API-stok_bibit-064,fitur_modul
 bibit sukun yang sehat ada berapa,stok_bibit,pembibitan,belum,API-stok_bibit-027,fitur_modul
 jadwal panen pagi ini,jadwal,manajemen_kebun,belum,API-jadwal-100,fitur_modul
@@ -1104,13 +1104,13 @@ harga olahan durian di marketplace,harga_produk,marketplace,belum,API-harga_prod
 pohon yang kondisinya bermasalah ada berapa,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-000,fitur_modul
 data pertumbuhan phon D24-01,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-044,fitur_modul
 berapa jumlah pohon otong,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-001,fitur_modul
-cek stok otong,stok_produk,marketplace,belum,API-stok_produk-035,fitur_modul
+Cek stok Otong yang tersedia untuk pembeli,stok_produk,marketplace,belum,API-stok_produk-035,pengembangan_revisi
 kapan jadwal penanaman,jadwal,manajemen_kebun,belum,API-jadwal-013,fitur_modul
 musang king booking panen,stok_produk,marketplace,belum,API-stok_produk-017,fitur_modul
 produk saya apa saja,stok_produk,marketplace,belum,API-stok_produk-073,fitur_modul
 jadwal penyiraman terakhir kapan,jadwal,manajemen_kebun,belum,API-jadwal-088,fitur_modul
 apakah bibit siap tanam masih cukup untuk lahan baru,stok_bibit,pembibitan,belum,API-stok_bibit-042,fitur_modul
-riwayat panen,operasional,manajemen_kebun,belum,API-operasional-072,fitur_modul
+Lihat riwayat panen kebun yang tercatat,operasional,manajemen_kebun,belum,API-operasional-072,pengembangan_revisi
 harga jual black thorn,harga_produk,marketplace,belum,API-harga_produk-039,fitur_modul
 umur phon B-P3,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-066,fitur_modul
 jdwl pupuk kapan ya,jadwal,manajemen_kebun,belum,API-jadwal-092,fitur_modul
@@ -1204,7 +1204,7 @@ produk yang paling laku,stok_produk,marketplace,belum,API-stok_produk-028,fitur_
 kapan harus memupuk lagi,jadwal,manajemen_kebun,belum,API-jadwal-054,fitur_modul
 monitoring pertumbuhan terbaru,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-090,fitur_modul
 brp bibit chanee,stok_bibit,pembibitan,belum,API-stok_bibit-034,fitur_modul
-total produk,stok_produk,marketplace,belum,API-stok_produk-074,fitur_modul
+Total produk yang ditawarkan di marketplace berapa?,stok_produk,marketplace,belum,API-stok_produk-074,pengembangan_revisi
 prduk termahal di marketplace apa,harga_produk,marketplace,belum,API-harga_produk-013,fitur_modul
 jadwal bsk apa aja,jadwal,manajemen_kebun,belum,API-jadwal-049,fitur_modul
 jadwal penyiraman besok,jadwal,manajemen_kebun,belum,API-jadwal-041,fitur_modul
@@ -1316,7 +1316,7 @@ kegiatan hari ini di kebun,jadwal,manajemen_kebun,belum,API-jadwal-034,fitur_mod
 cek ketersediaan bibit durian,stok_bibit,pembibitan,belum,API-stok_bibit-053,fitur_modul
 berapa jumlah pohon pada setiap fase,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-001,fitur_modul
 harganya berapa durian yg ready,harga_produk,marketplace,belum,API-harga_produk-062,fitur_modul
-jadwal skrg apa,jadwal,manajemen_kebun,belum,API-jadwal-097,fitur_modul
+Lihat jadwal kerja kebun skrg dong,jadwal,manajemen_kebun,belum,API-jadwal-097,pengembangan_revisi
 kapan pemupukan terakhir dilakukan,jadwal,manajemen_kebun,belum,API-jadwal-081,fitur_modul
 bisakah saya pesan durian untuk akhir pekan apakah stoknya ada,stok_produk,marketplace,belum,API-stok_produk-019,fitur_modul
 rekap pendaptan panen,operasional,manajemen_kebun,belum,API-operasional-061,fitur_modul
@@ -1342,7 +1342,7 @@ pendapatan bulan ini,operasional,manajemen_kebun,belum,API-operasional-096,fitur
 ada berapa pohon yang mati di kebun,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-027,fitur_modul
 jadwal penyiangan mnggu ini,jadwal,manajemen_kebun,belum,API-jadwal-078,fitur_modul
 ada berapa bibit chanee,stok_bibit,pembibitan,belum,API-stok_bibit-027,fitur_modul
-cek bibit kani,stok_bibit,pembibitan,belum,API-stok_bibit-007,fitur_modul
+Cek jumlah bibit Kani di persemaian saya,stok_bibit,pembibitan,belum,API-stok_bibit-007,pengembangan_revisi
 monitoring terakhir pohon A-P1,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-054,fitur_modul
 harga daging durian,harga_produk,marketplace,belum,API-harga_produk-082,fitur_modul
 berapa polybag bibit yang tersedia,stok_bibit,pembibitan,belum,API-stok_bibit-000,fitur_modul
@@ -1456,7 +1456,7 @@ bibit yang layak tanam berapa,stok_bibit,pembibitan,belum,API-stok_bibit-068,fit
 berapa biaya alat,operasional,manajemen_kebun,belum,API-operasional-034,fitur_modul
 jadwal kebun tanggal 15 ada apa,jadwal,manajemen_kebun,belum,API-jadwal-030,fitur_modul
 cek bibit perwira,stok_bibit,pembibitan,belum,API-stok_bibit-007,fitur_modul
-brp bibit kani,stok_bibit,pembibitan,belum,API-stok_bibit-034,fitur_modul
+Brp bibit Kani yang tercatat di pembibitan?,stok_bibit,pembibitan,belum,API-stok_bibit-034,pengembangan_revisi
 berapa harga satu kilo durian di toko,harga_produk,marketplace,belum,API-harga_produk-018,fitur_modul
 harga mon thong termurah,harga_produk,marketplace,belum,API-harga_produk-030,fitur_modul
 pesanan masuk untuk produk saya,stok_produk,marketplace,belum,API-stok_produk-070,fitur_modul
@@ -1637,7 +1637,7 @@ bibit perwira masih ada,stok_bibit,pembibitan,belum,API-stok_bibit-008,fitur_mod
 durian yang akan panen bulan depan,stok_produk,marketplace,belum,API-stok_produk-022,fitur_modul
 bagaimana perkembangan pohon musang king saya,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-045,fitur_modul
 daftar produk durian,stok_produk,marketplace,belum,API-stok_produk-029,fitur_modul
-gudang kebun,operasional,manajemen_kebun,belum,API-operasional-088,fitur_modul
+Apa saja persediaan di gudang kebun saya?,operasional,manajemen_kebun,belum,API-operasional-088,pengembangan_revisi
 jadwal kegiatan di lahan a,jadwal,manajemen_kebun,belum,API-jadwal-043,fitur_modul
 harga durian per kg,harga_produk,marketplace,belum,API-harga_produk-009,fitur_modul
 biaya transportasi bulan lalu,operasional,manajemen_kebun,belum,API-operasional-006,fitur_modul
@@ -2115,3 +2115,294 @@ Cara meremajakan tanaman durian tua dengan memanfaatkan batang yang masih kuat b
 Apa teknik budidaya untuk mengubah jenis buah tanpa mencabut tanaman durian yang lama?,panduan_perawatan,pertumbuhan,belum,K140,referensi_A
 Apa alternatif pengolahan bagi durian yang tidak memenuhi kelas penjualan segar?,panduan_perawatan,pertumbuhan,belum,K205,referensi_B
 Buah duren yang kalah di sortasi bentuk masih bisa dimanfaatkan untuk apa?,panduan_perawatan,pertumbuhan,belum,K205,referensi_B
+"Lahan belum siap, bagaimana merawat bibit di polibag selama menunggu?",panduan_perawatan,pertumbuhan,belum,K122,referensi_A
+"Bibit durian masih di teras, bagaimana mengatur air selama menunggu waktu tanam?",panduan_perawatan,pertumbuhan,belum,K122,referensi_A
+Bagaimana menjaga kelembapan media bibit yang belum sempat ditanam?,panduan_perawatan,pertumbuhan,belum,K122,referensi_A
+"Selama menunggu lahan siap, rumput dalam polybag perlu dibersihkan nggak?",panduan_perawatan,pertumbuhan,belum,K122,referensi_A
+"Selama menunggu lahan siap, kapan susunan bibit perlu direnggangkan?",panduan_perawatan,pertumbuhan,belum,K122,referensi_A
+Bagaimana perawatan benih sebelum tanam kalau tempatnya sempit?,panduan_perawatan,pertumbuhan,belum,K122,referensi_A
+Berapa kali sebaiknya saya menyiram bibit di naungan sebelum pindah ke kebun?,panduan_perawatan,pertumbuhan,belum,K122,referensi_A
+Apa yang perlu diperiksa pada media sebelum penyiraman bibit dalam pot sementara?,panduan_perawatan,pertumbuhan,belum,K122,referensi_A
+Bagaimana mengatur pengairan supaya batang bibit yang sudah dipindah ke kebun cepat besar?,panduan_perawatan,pertumbuhan,belum,K154,referensi_C
+"Untuk mempercepat pertumbuhan pohon muda, bagaimana mengatur air dan nutrisi?",panduan_perawatan,pertumbuhan,belum,K154,referensi_C
+"Bibit durian sudah tumbuh di kebun, bagaimana cara menyiram agar pertumbuhan batangnya bagus?",panduan_perawatan,pertumbuhan,belum,K154,referensi_C
+Bagaimana mengatur air supaya bibit cepat besar setelah dipindahkan ke kebun?,panduan_perawatan,pertumbuhan,belum,K154,referensi_C
+Bagaimana membuat irigasi tetes sederhana dari drum untuk pohon muda?,panduan_perawatan,pertumbuhan,belum,K184,referensi_B
+Bagaimana menampung air hujan untuk kebun durian dengan drum?,panduan_perawatan,pertumbuhan,belum,K184,referensi_B
+"Pohon masih kecil, kapan perlu dipasangi naungan?",panduan_perawatan,pertumbuhan,belum,K192,referensi_B
+Apa yang bisa saya pakai sebagai naungan untuk bibit di kebun terbuka?,panduan_perawatan,pertumbuhan,belum,K192,referensi_B
+Bagaimana cara menanam durian muda agar terlindung dari terik dengan naungan sementara?,panduan_perawatan,pertumbuhan,belum,K192,referensi_B
+Apakah bibit yang sudah ditanam perlu pelindung dari panas matahari?,panduan_perawatan,pertumbuhan,belum,K192,referensi_B
+"Setelah menanam bibit yang masih lemah, bagaimana memasang ajir dan naungan?",panduan_perawatan,pertumbuhan,belum,K084,referensi_A
+Apa fungsi mulsa untuk bibit durian yang baru pindah tanam?,panduan_perawatan,pertumbuhan,belum,K084,referensi_A
+"Bibit baru saya tanam kemarin, bagaimana melindunginya supaya tidak roboh?",panduan_perawatan,pertumbuhan,belum,K084,referensi_A
+"Saat penanaman, bibit seperti apa yang perlu peneduh sementara?",panduan_perawatan,pertumbuhan,belum,K084,referensi_A
+"Kalau kebun terdiri dari beberapa baris pohon, jarak tanam yang dianjurkan berapa?",panduan_perawatan,pertumbuhan,belum,K185,referensi_B
+Berapa meter sebaiknya dari satu batang ke batang berikutnya saat menanam?,panduan_perawatan,pertumbuhan,belum,K185,referensi_B
+"Saya mau buka kebun durian, bagaimana menentukan jarak tanam antarbaris?",panduan_perawatan,pertumbuhan,belum,K185,referensi_B
+Bagaimana pola tanam memengaruhi jarak antar pohon?,panduan_perawatan,pertumbuhan,belum,K185,referensi_B
+"Untuk lahan kering, berapa jarak tanam yang disarankan?",panduan_perawatan,pertumbuhan,belum,K185,referensi_B
+Bagaimana menentukan populasi pohon per hektar dari jarak tanam?,panduan_perawatan,pertumbuhan,belum,K185,referensi_B
+"Sebelum bibit masuk kebun, kapan sebaiknya mulai membuat lubang tanam?",panduan_perawatan,pertumbuhan,belum,K188,referensi_B
+"Untuk kebun durian baru, bagaimana menyiapkan lubang tanam?",panduan_perawatan,pertumbuhan,belum,K188,referensi_B
+Apa urutan pekerjaan saat membuat lubang untuk penanaman pertama?,panduan_perawatan,pertumbuhan,belum,K188,referensi_B
+"Saat membuat lubang tanam, tanah lapisan atas saya taruh di sisi mana?",panduan_perawatan,pertumbuhan,belum,K144,referensi_A
+Lubang tanam buat bibit sebaiknya sedalam dan selebar apa?,panduan_perawatan,pertumbuhan,belum,K144,referensi_A
+"Saat membuat lubang tanam durian, tanah galian ditaruh di mana?",panduan_perawatan,pertumbuhan,belum,K144,referensi_A
+"Untuk pohon muda, apa gunanya pemangkasan bentuk?",panduan_perawatan,pertumbuhan,belum,K143,referensi_A
+Untuk apa tajuk durian dibentuk dengan memangkas cabang?,panduan_perawatan,pertumbuhan,belum,K143,referensi_A
+"Kalau cabang tumbuh tidak beraturan, jenis pemangkasan apa yang sesuai?",panduan_perawatan,pertumbuhan,belum,K143,referensi_A
+"Pohon belum berproduksi, apa tujuan memangkas cabangnya?",panduan_perawatan,pertumbuhan,belum,K143,referensi_A
+Apa bedanya pangkas untuk membentuk pohon dengan pangkas untuk merawatnya?,panduan_perawatan,pertumbuhan,belum,K143,referensi_A
+Mengapa cabang pohon durian perlu dipangkas sejak muda?,panduan_perawatan,pertumbuhan,belum,K143,referensi_A
+Bagaimana cara memilih bibit yang bagus?,cara_memilih_bibit,pembibitan,belum,K025,referensi_F
+"Saya mau beli bibit, aspek mutu apa saja yang perlu dinilai?",cara_memilih_bibit,pembibitan,belum,K025,referensi_F
+"Selain penampilan fisik, apa tanda bibit bermutu?",cara_memilih_bibit,pembibitan,belum,K025,referensi_F
+"Dua penjual menawarkan bibit, bagaimana saya membandingkan kualitasnya?",cara_memilih_bibit,pembibitan,belum,K025,referensi_F
+Apa kriteria mutu benih durian untuk calon pekebun?,cara_memilih_bibit,pembibitan,belum,K025,referensi_F
+Bagaimana menilai mutu bibit kalau saya baru pertama berkebun?,cara_memilih_bibit,pembibitan,belum,K025,referensi_F
+"Saat memilih bibit okulasi, bagian daun dan batangnya harus seperti apa?",cara_memilih_bibit,pembibitan,belum,K011,referensi_H
+Berapa tinggi bibit okulasi yang sudah layak saya beli untuk ditanam?,cara_memilih_bibit,pembibitan,belum,K011,referensi_H
+Bibit okulasi yang bagus dilihat dari kondisi fisik apa saja?,cara_memilih_bibit,pembibitan,belum,K011,referensi_H
+Apa tanda bibit okulasi durian yang sehat saat saya pilih di penangkaran?,cara_memilih_bibit,pembibitan,belum,K011,referensi_H
+Umur bibit okulasi yang siap dibawa ke lahan kira-kira berapa?,cara_memilih_bibit,pembibitan,belum,K011,referensi_H
+"Ada bibit okulasi tinggi tapi batangnya kecil, bagaimana menilai kelayakannya?",cara_memilih_bibit,pembibitan,belum,K011,referensi_H
+Bagaimana memilih bibit siap tanam dari tinggi dan jumlah tunasnya?,cara_memilih_bibit,pembibitan,belum,K007,referensi_A
+"Kalau mau beli, berapa tinggi minimal bibit yang siap dipindah?",cara_memilih_bibit,pembibitan,belum,K007,referensi_A
+Apa ciri pertumbuhan tunas yang menandakan benih layak tanam?,cara_memilih_bibit,pembibitan,belum,K007,referensi_A
+"Untuk memilih bibit durian, kondisi percabangan yang baik itu bagaimana?",cara_memilih_bibit,pembibitan,belum,K007,referensi_A
+Batang bibit yang bagus untuk ditanam seharusnya seperti apa?,cara_memilih_bibit,pembibitan,belum,K007,referensi_A
+Bagaimana mengecek bidang sambung saat seleksi bibit siap tanam?,cara_memilih_bibit,pembibitan,belum,K007,referensi_A
+"Saat seleksi bibit, apakah cukup melihat tinggi atau ada ciri lain yang penting?",cara_memilih_bibit,pembibitan,belum,K007,referensi_A
+Bagaimana menilai apakah benih sudah siap tanam dari arah cabangnya?,cara_memilih_bibit,pembibitan,belum,K007,referensi_A
+"Bibit yang kemarin segar tiba-tiba layu, kira-kira apa penyebabnya?",identifikasi_gejala,hama_penyakit,belum,K083,referensi_E
+"Daun bibit saya jatuh satu per satu dan pucuk lunak, ini tanda apa?",identifikasi_gejala,hama_penyakit,belum,K083,referensi_E
+Apa yang mungkin terjadi kalau akar hitam dan pangkal batang bibit kecokelatan?,identifikasi_gejala,hama_penyakit,belum,K083,referensi_E
+"Bibit durian di kebun tiba-tiba layu dan akarnya menghitam, ini kenapa?",identifikasi_gejala,hama_penyakit,belum,K083,referensi_E
+"Airnya cukup tapi pucuk bibit mulai cokelat dan lembek, kenapa ya?",identifikasi_gejala,hama_penyakit,belum,K083,referensi_E
+"Akar menghitam disertai pucuk cokelat di persemaian, gangguan apa yang perlu dicurigai?",identifikasi_gejala,hama_penyakit,belum,K083,referensi_E
+"Pucuk cokelat disertai daun berguguran pada semaian, mengarah ke masalah apa?",identifikasi_gejala,hama_penyakit,belum,K083,referensi_E
+"Bibit di persemaian saya tiba-tiba layu walau medianya lembap, apa dugaan awalnya?",identifikasi_gejala,hama_penyakit,belum,K083,referensi_E
+Kenapa bibit durian saya punya akar hitam dan pucuk lunak sekaligus?,identifikasi_gejala,hama_penyakit,belum,K083,referensi_E
+"Kalau pucuk lunak dan pangkal batang berubah cokelat, gejala apa itu?",identifikasi_gejala,hama_penyakit,belum,K083,referensi_E
+"Awalnya ada bintik kuning di daun bibit, lalu daunnya mengering. Kenapa ya?",identifikasi_gejala,hama_penyakit,belum,K078,referensi_E
+"Di persemaian ada bintik kuning kecil pada daun muda, kemungkinan gangguan apa?",identifikasi_gejala,hama_penyakit,belum,K078,referensi_E
+"Bintik kuning muncul di daun bibit durian sampai daunnya kering dan rontok, apa penyebabnya?",identifikasi_gejala,hama_penyakit,belum,K078,referensi_E
+Kenapa bercak basah melebar sampai daun bibit jadi cokelat?,identifikasi_gejala,hama_penyakit,belum,K076,referensi_E
+"Daun semaian seperti kena air lalu berubah hijau kecokelatan, tanda apa ini?",identifikasi_gejala,hama_penyakit,belum,K076,referensi_E
+"Ada bagian daun bibit durian yang basah melebar lalu kecokelatan, apa dugaan penyebabnya?",identifikasi_gejala,hama_penyakit,belum,K076,referensi_E
+"Di kalender kebun, tanggal berapa pohon saya dijadwalkan untuk dipangkas?",jadwal,manajemen_kebun,belum,API-jadwal-007,fitur_modul
+Boleh lihat agenda pangkas cabang durian bulan ini?,jadwal,manajemen_kebun,belum,API-jadwal-007,fitur_modul
+Kapan giliran tim memangkas pohon sesuai jadwal saya?,jadwal,manajemen_kebun,belum,API-jadwal-007,fitur_modul
+Bulan ini tim kebun punya tugas pemangkasan yang masuk kalender kerja nggak?,jadwal,manajemen_kebun,belum,API-jadwal-007,fitur_modul
+Minggu ini hari apa saja ada tugas pangkas di kebun?,jadwal,manajemen_kebun,belum,API-jadwal-004,fitur_modul
+Tolong tampilkan agenda perawatan pohon durian untuk hari ini.,jadwal,manajemen_kebun,belum,API-jadwal-004,fitur_modul
+Ada kegiatan memangkas cabang yang terjadwal minggu ini?,jadwal,manajemen_kebun,belum,API-jadwal-004,fitur_modul
+Mana saja tugas pemangkasan yang masih pending di agenda kebun?,jadwal,manajemen_kebun,belum,API-jadwal-026,fitur_modul
+Apakah masih ada jadwal pangkas pohon yang belum selesai?,jadwal,manajemen_kebun,belum,API-jadwal-026,fitur_modul
+Bulan depan ada agenda pemangkasan pohon saya pada tanggal berapa?,jadwal,manajemen_kebun,belum,API-jadwal-077,fitur_modul
+Bisa cek fase terakhir yang dilaporkan petugas untuk tanaman di lahan saya?,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-068,fitur_modul
+Saya ingin melihat tahap pertumbuhan terbaru pohon di lahan saya.,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-068,fitur_modul
+Fase pohon durian yang tercatat di kebun saya saat ini apa?,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-068,fitur_modul
+Bagaimana sebaran pohon di kebun saya menurut fase pertumbuhannya?,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-001,fitur_modul
+Tampilkan jumlah tanaman di lahan saya untuk tiap tahap pertumbuhan.,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-001,fitur_modul
+Ada berapa pohon durian di masing-masing fase berdasarkan data terakhir?,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-001,fitur_modul
+Tolong tampilkan daftar tanaman di kebun yang tercatat dalam fase vegetatif.,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-003,fitur_modul
+Berapa batang di kebun saya yang tercatat belum melewati fase vegetatif?,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-003,fitur_modul
+"Di catatan kebun, sudah ada pohon yang masuk fase generatif?",status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-024,fitur_modul
+"Di laporan terakhir, pohon PH032 sudah mencapai tahap pertumbuhan apa?",status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-034,fitur_modul
+Mengapa benih kiriman perlu dibiasakan dengan lingkungan baru?,cara_memilih_bibit,pembibitan,belum,K012,pengembangan_tambah_in
+"Sesampainya paket bibit dari luar kota, bagaimana tahap penyesuaiannya?",cara_memilih_bibit,pembibitan,belum,K012,pengembangan_tambah_in
+Habis perjalanan panjang bolehkah bibit langsung saya tanam tanpa aklimatisasi?,cara_memilih_bibit,pembibitan,belum,K012,pengembangan_tambah_in
+"Baru terima bibit dari penjual, bagaimana proses adaptasi sebelum turun ke lahan?",cara_memilih_bibit,pembibitan,belum,K012,pengembangan_tambah_in
+Apa gunanya masa penyesuaian bibit usai pengangkutan?,cara_memilih_bibit,pembibitan,belum,K012,pengembangan_tambah_in
+Untuk angkutan pesawat bagaimana cara membungkus benih beserta medianya?,cara_memilih_bibit,pembibitan,belum,K012,pengembangan_tambah_in
+Waktu membawa bibit antarkota sebaiknya memakai kemasan apa?,cara_memilih_bibit,pembibitan,belum,K012,pengembangan_tambah_in
+"Saat memilih di penangkar, bagaimana mengenali bibit yang kelamaan di wadah?",cara_memilih_bibit,pembibitan,belum,K011,pengembangan_tambah_in
+Tinggi bibit berapa yang bisa dijadikan patokan kesiapan tanam?,cara_memilih_bibit,pembibitan,belum,K019,pengembangan_tambah_in
+"Saya akan membeli tanaman hasil okulasi, umur berapa sudah layak ke kebun?",cara_memilih_bibit,pembibitan,belum,K011,pengembangan_tambah_in
+Bagian sambungan seperti apa yang perlu dicek sebelum membawa pulang bibit?,cara_memilih_bibit,pembibitan,belum,K007,pengembangan_tambah_in
+Dari tunasnya bagaimana tahu bibit sudah siap dipindahkan ke kebun?,cara_memilih_bibit,pembibitan,belum,K007,pengembangan_tambah_in
+Sebelum transaksi bagaimana memastikan bibit sesuai varietas yang saya pesan?,cara_memilih_bibit,pembibitan,belum,K015,pengembangan_tambah_in
+Saat membeli benih bagaimana membaca warna label sertifikasinya?,cara_memilih_bibit,pembibitan,belum,K013,pengembangan_tambah_in
+Musim apa yang dianjurkan untuk mulai pindah tanam ke kebun?,panduan_perawatan,pertumbuhan,belum,K219,pengembangan_tambah_in
+Sebaiknya jam berapa menanam durian agar tidak terlalu terik?,panduan_perawatan,pertumbuhan,belum,K219,pengembangan_tambah_in
+"Setelah bibit siap, bagaimana memindahkannya dari kantong ke lubang di lahan?",panduan_perawatan,pertumbuhan,belum,K187,pengembangan_tambah_in
+Waktu menanam di lahan ke arah mana sambungan bibit harus menghadap?,panduan_perawatan,pertumbuhan,belum,K187,pengembangan_tambah_in
+"Bibit sudah tertanam di kebun, pemeliharaan awalnya bagaimana?",panduan_perawatan,pertumbuhan,belum,K187,pengembangan_tambah_in
+Kapan sebaiknya tanaman muda di lahan diberi pelindung matahari?,panduan_perawatan,pertumbuhan,belum,K192,pengembangan_tambah_in
+Apa bahan penaung yang cocok setelah pindah tanam?,panduan_perawatan,pertumbuhan,belum,K192,pengembangan_tambah_in
+Bagaimana merawat luka pohon sesudah cabang dipangkas?,panduan_perawatan,pertumbuhan,belum,K206,pengembangan_tambah_in
+"Jika pohon terlalu tinggi, bagaimana cara memangkas puncak tajuknya?",panduan_perawatan,pertumbuhan,belum,K216,pengembangan_tambah_in
+Bagaimana membersihkan rumput yang tumbuh di bawah tajuk pohon?,panduan_perawatan,pertumbuhan,belum,K204,pengembangan_tambah_in
+Kapan sebaiknya buah saya petik agar sesuai tingkat kematangannya?,panduan_perawatan,pertumbuhan,belum,K194,pengembangan_tambah_in
+"Seminggu sejak sampai dari penjual banyak daun jatuh, apa yang terjadi pada bibit saya?",identifikasi_gejala,hama_penyakit,belum,K066,pengembangan_tambah_in
+"Ada serbuk kotoran di sekitar lubang kulit buah saya, hama apa ini?",identifikasi_gejala,hama_penyakit,belum,K070,pengembangan_tambah_in
+"Permukaan daun muda rusak dan menghitam seperti arang, kenapa ya?",identifikasi_gejala,hama_penyakit,belum,K067,pengembangan_tambah_in
+"Bergerombol bintik putih berbentuk bulat di bunga dan daun, itu serangga apa?",identifikasi_gejala,hama_penyakit,belum,K069,pengembangan_tambah_in
+"Semua bagian daun berubah kuning, apa kemungkinan penyebabnya pada durian saya?",identifikasi_gejala,hama_penyakit,belum,K056,pengembangan_tambah_in
+"Pohon saya masih berdaun muda tapi banyak yang jatuh, ada masalah apa?",identifikasi_gejala,hama_penyakit,belum,K056,pengembangan_tambah_in
+"Bunga berjatuhan terus di kebun saya, gangguan apa yang mungkin terjadi?",identifikasi_gejala,hama_penyakit,belum,K059,pengembangan_tambah_in
+"Muncul bercak di helaian daun semaian saya, kira-kira sakit apa?",identifikasi_gejala,hama_penyakit,belum,TL00,pengembangan_tambah_in
+"Bibit saya punya akar kehitaman dan batang bawah cokelat, kenapa begitu?",identifikasi_gejala,hama_penyakit,belum,K083,pengembangan_tambah_in
+"Bercak berair di daun makin lebar dan berubah warna cokelat, gejala apa?",identifikasi_gejala,hama_penyakit,belum,K076,pengembangan_tambah_in
+Apa yang dimaksud dengan hama kutu loncat di tanaman durian?,panduan_umum_penyakit,hama_penyakit,belum,K244,pengembangan_tambah_in
+Tolong jelaskan penyakit canker yang menyerang akar dan batang durian,panduan_umum_penyakit,hama_penyakit,belum,K248,pengembangan_tambah_in
+Bagaimana mengatasi pohon yang sudah didiagnosis kanker batang?,panduan_umum_penyakit,hama_penyakit,belum,K248,pengembangan_tambah_in
+Saya ingin mengenal penyakit akar busuk akibat Pythium pada durian,panduan_umum_penyakit,hama_penyakit,belum,K224,pengembangan_tambah_in
+Tindakan pengendalian apa yang disarankan untuk penyakit akar akibat Pythium?,panduan_umum_penyakit,hama_penyakit,belum,K224,pengembangan_tambah_in
+Pada musim apa risiko serangan kanker batang biasanya meningkat?,panduan_umum_penyakit,hama_penyakit,belum,K246,pengembangan_tambah_in
+Bagaimana prosedur pengerokan kalau penyakitnya sudah diketahui kanker batang?,panduan_umum_penyakit,hama_penyakit,belum,K246,pengembangan_tambah_in
+Apa langkah pencegahan penyakit secara umum di persemaian durian?,panduan_umum_penyakit,hama_penyakit,belum,TL03,pengembangan_tambah_in
+Bagaimana strategi pengendalian hama selama tahap pembibitan?,panduan_umum_penyakit,hama_penyakit,belum,TL03,pengembangan_tambah_in
+Di catatan kebun kapan giliran pemberian pupuk berikutnya?,jadwal,manajemen_kebun,belum,API-jadwal-062,pengembangan_tambah_in
+Tanggal berapa penyemprotan yang sudah masuk daftar tugas saya?,jadwal,manajemen_kebun,belum,API-jadwal-056,pengembangan_tambah_in
+Kapan petugas dijadwalkan menyiram tanaman di kebun?,jadwal,manajemen_kebun,belum,API-jadwal-071,pengembangan_tambah_in
+Menurut kalender kerja kapan giliran pemangkasan pohon saya?,jadwal,manajemen_kebun,belum,API-jadwal-007,pengembangan_tambah_in
+Dalam agenda minggu ini ada tugas potong cabang hari apa?,jadwal,manajemen_kebun,belum,API-jadwal-004,pengembangan_tambah_in
+Tampilkan pekerjaan pangkas yang belum dituntaskan oleh tim kebun,jadwal,manajemen_kebun,belum,API-jadwal-026,pengembangan_tambah_in
+Di data persemaian bibit mana yang statusnya sudah siap pindah tanam?,stok_bibit,pembibitan,belum,API-stok_bibit-019,pengembangan_tambah_in
+Berapa harga jual sprayer di etalase AgriSmart?,harga_produk,marketplace,belum,API-harga_produk-064,pengembangan_ringkas
+Hrg alat semprot lapak,harga_produk,marketplace,belum,API-harga_produk-064,pengembangan_ringkas
+Duri hitam dijual berapa sekilonya?,harga_produk,marketplace,belum,API-harga_produk-034,pengembangan_ringkas
+Hrg jual varian Matahari,harga_produk,marketplace,belum,API-harga_produk-017,pengembangan_ringkas
+Kompos di etalase berapaan?,harga_produk,marketplace,belum,API-harga_produk-060,pengembangan_ringkas
+Sebutkan tarif sekilo Monthong di toko,harga_produk,marketplace,belum,API-harga_produk-029,pengembangan_ringkas
+Petruk dijual brp sekilonya,harga_produk,marketplace,belum,API-harga_produk-029,pengembangan_ringkas
+Berapa banderol Otong sekilo di lapak?,harga_produk,marketplace,belum,API-harga_produk-029,pengembangan_ringkas
+Harga jual lapak pekebun lain,harga_produk,marketplace,belum,API-harga_produk-052,pengembangan_ringkas
+D24 dijual brp,harga_produk,marketplace,belum,API-harga_produk-040,pengembangan_ringkas
+Banderol paket kecil duren kupas,harga_produk,marketplace,belum,API-harga_produk-045,pengembangan_ringkas
+Berapa uang yang diperlukan untuk beli sekilo durian di lapak ini?,harga_produk,marketplace,belum,API-harga_produk-009,pengembangan_ringkas
+Harga jual sekilo buah siap antar,harga_produk,marketplace,belum,API-harga_produk-043,pengembangan_ringkas
+Biaya satu paket durian dari toko ini berapa?,harga_produk,marketplace,belum,API-harga_produk-016,pengembangan_ringkas
+Kisaran hrg duren sekilo,harga_produk,marketplace,belum,API-harga_produk-072,pengembangan_ringkas
+Raja kunyit sekarang berapaan?,harga_produk,marketplace,belum,API-harga_produk-048,pengembangan_ringkas
+Produk mana yang dibanderol paling tinggi di lapak?,harga_produk,marketplace,belum,API-harga_produk-013,pengembangan_ringkas
+Beli duren berapaan?,harga_produk,marketplace,belum,API-harga_produk-046,pengembangan_ringkas
+Pupuk di toko ini dijual brp?,harga_produk,marketplace,belum,API-harga_produk-060,pengembangan_ringkas
+Bibit MK di lapak harganya berapa?,harga_produk,marketplace,belum,API-harga_produk-076,pengembangan_ringkas
+Harga jual saya di etalase,harga_produk,marketplace,belum,API-harga_produk-068,pengembangan_ringkas
+Chanee berapaan di toko?,harga_produk,marketplace,belum,API-harga_produk-039,pengembangan_ringkas
+Pancake duren dijual berapa satuannya?,harga_produk,marketplace,belum,API-harga_produk-050,pengembangan_ringkas
+NPK di lapak hrg brp,harga_produk,marketplace,belum,API-harga_produk-069,pengembangan_ringkas
+Ada agenda tanam dua hari lagi?,jadwal,manajemen_kebun,belum,API-jadwal-040,pengembangan_ringkas
+Kapan jadwal pupuk MK di kebun?,jadwal,manajemen_kebun,belum,API-jadwal-074,pengembangan_ringkas
+Cek pekerjaan kebun lewat tenggat,jadwal,manajemen_kebun,belum,API-jadwal-057,pengembangan_ringkas
+Agenda pemberian pupuk,jadwal,manajemen_kebun,belum,API-jadwal-062,pengembangan_ringkas
+Jdwl pemupukan terdekat,jadwal,manajemen_kebun,belum,API-jadwal-092,pengembangan_ringkas
+Daftar tugas kebun tertunda,jadwal,manajemen_kebun,belum,API-jadwal-096,pengembangan_ringkas
+Lihat agenda kebun berikutnya,jadwal,manajemen_kebun,belum,API-jadwal-080,pengembangan_ringkas
+Lusa tim kebun ada tugas tanam?,jadwal,manajemen_kebun,belum,API-jadwal-101,pengembangan_ringkas
+Kapan agenda pupuk blok utara?,jadwal,manajemen_kebun,belum,API-jadwal-032,pengembangan_ringkas
+Kapan giliran pangkas sesuai kalender?,jadwal,manajemen_kebun,belum,API-jadwal-051,pengembangan_ringkas
+Panen terjadwal kapan lagi,jadwal,manajemen_kebun,belum,API-jadwal-098,pengembangan_ringkas
+Tugas kemarin yg belum beres,jadwal,manajemen_kebun,belum,API-jadwal-015,pengembangan_ringkas
+Riwayat pekerjaan kebun selesai,jadwal,manajemen_kebun,belum,API-jadwal-096,pengembangan_ringkas
+Cek tanggal pangkas di kalender,jadwal,manajemen_kebun,belum,API-jadwal-007,pengembangan_ringkas
+Pekerjaan yg lewat jadwal,jadwal,manajemen_kebun,belum,API-jadwal-057,pengembangan_ringkas
+Brp tugas kebun pending,jadwal,manajemen_kebun,belum,API-jadwal-105,pengembangan_ringkas
+Giliran siram kapan lagi?,jadwal,manajemen_kebun,belum,API-jadwal-069,pengembangan_ringkas
+Perawatan terakhir terlaksana kapan?,jadwal,manajemen_kebun,belum,API-jadwal-075,pengembangan_ringkas
+Jdwl perawatan selanjutnya,jadwal,manajemen_kebun,belum,API-jadwal-050,pengembangan_ringkas
+Daftar kerja kebun hari ini,jadwal,manajemen_kebun,belum,API-jadwal-034,pengembangan_ringkas
+Minggu ini kapan giliran membersihkan gulma?,jadwal,manajemen_kebun,belum,API-jadwal-010,pengembangan_ringkas
+Lusa ada jadwal siram?,jadwal,manajemen_kebun,belum,API-jadwal-061,pengembangan_ringkas
+Lihat agenda rutin kebun,jadwal,manajemen_kebun,belum,API-jadwal-028,pengembangan_ringkas
+Besok kebun ada kegiatan apa?,jadwal,manajemen_kebun,belum,API-jadwal-052,pengembangan_ringkas
+Besok bibit dijadwalkan panen jam berapa?,jadwal,manajemen_kebun,belum,API-jadwal-089,pengembangan_ringkas
+Agenda petik buah pekan ini,jadwal,manajemen_kebun,belum,API-jadwal-004,pengembangan_ringkas
+Lihat tugas mingguan kebun,jadwal,manajemen_kebun,belum,API-jadwal-053,pengembangan_ringkas
+Rincian bidang kebun utara,operasional,manajemen_kebun,belum,API-operasional-004,pengembangan_ringkas
+Cek lahan sisi barat,operasional,manajemen_kebun,belum,API-operasional-004,pengembangan_ringkas
+Info petak kebun tepi sungai,operasional,manajemen_kebun,belum,API-operasional-064,pengembangan_ringkas
+Lahan selatan rinciannya apa?,operasional,manajemen_kebun,belum,API-operasional-004,pengembangan_ringkas
+Detail ongkos operasional kebun,operasional,manajemen_kebun,belum,API-operasional-110,pengembangan_ringkas
+Cek dana anggaran perkebunan,operasional,manajemen_kebun,belum,API-operasional-069,pengembangan_ringkas
+Berapa anggaran untuk kebun saya?,operasional,manajemen_kebun,belum,API-operasional-069,pengembangan_ringkas
+Pengeluaran beli pupuk brp,operasional,manajemen_kebun,belum,API-operasional-007,pengembangan_ringkas
+Rekap berat panen Otong,operasional,manajemen_kebun,belum,API-operasional-017,pengembangan_ringkas
+Biaya operasional kebun terkini,operasional,manajemen_kebun,belum,API-operasional-044,pengembangan_ringkas
+Hasil petik Black Thorn hari ini berapa kilo?,operasional,manajemen_kebun,belum,API-operasional-009,pengembangan_ringkas
+Sarana kebun menipis apa aja?,operasional,manajemen_kebun,belum,API-operasional-020,pengembangan_ringkas
+Panen terakhir tanggal dan varietasnya apa?,operasional,manajemen_kebun,belum,API-operasional-095,pengembangan_ringkas
+Jumlah tanaman per petak kebun,operasional,manajemen_kebun,belum,API-operasional-094,pengembangan_ringkas
+Cek tanggal input panen terbaru,operasional,manajemen_kebun,belum,API-operasional-095,pengembangan_ringkas
+Akumulasi produksi buah di lahan kami berapa kilo?,operasional,manajemen_kebun,belum,API-operasional-087,pengembangan_ringkas
+Ongkos beli pestisida kebun,operasional,manajemen_kebun,belum,API-operasional-094,pengembangan_ringkas
+Biaya bulan ini utk operasional,operasional,manajemen_kebun,belum,API-operasional-002,pengembangan_ringkas
+Ringkasan dana kebun,operasional,manajemen_kebun,belum,API-operasional-076,pengembangan_ringkas
+Rekap kegiatan operasional lahan,operasional,manajemen_kebun,belum,API-operasional-003,pengembangan_ringkas
+Data hasil petik durian,operasional,manajemen_kebun,belum,API-operasional-057,pengembangan_ringkas
+Sisa NPK gudang brp,operasional,manajemen_kebun,belum,API-operasional-022,pengembangan_ringkas
+Tampilkan bidang tanah terdaftar,operasional,manajemen_kebun,belum,API-operasional-059,pengembangan_ringkas
+Luas petak belakang rumah,operasional,manajemen_kebun,belum,API-operasional-055,pengembangan_ringkas
+Total panen brp kilo,operasional,manajemen_kebun,belum,API-operasional-106,pengembangan_ringkas
+Persediaan sarana kebun,operasional,manajemen_kebun,belum,API-operasional-047,pengembangan_ringkas
+Total biaya yg sudah keluar untuk kebun,operasional,manajemen_kebun,belum,API-operasional-113,pengembangan_ringkas
+Rekap biaya kebun bln lalu,operasional,manajemen_kebun,belum,API-operasional-092,pengembangan_ringkas
+Lihat rekap pemantauan tanaman saya,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-053,pengembangan_ringkas
+Pertambahan tinggi tercatat brp,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-019,pengembangan_ringkas
+Kapan data lingkar batang P009 diperbarui di laporan?,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-013,pengembangan_ringkas
+Tanggal ukur tinggi MK07 terakhir,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-077,pengembangan_ringkas
+Diameter terbaru di catatan pohon,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-021,pengembangan_ringkas
+Tampilkan tanaman fase berbuah,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-028,pengembangan_ringkas
+Cek fase bunga PH023,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-063,pengembangan_ringkas
+Laporan perkembangan tanaman,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-019,pengembangan_ringkas
+Bulan ini pohon tambah tinggi brp?,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-011,pengembangan_ringkas
+Kondisi terkini PHN001,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-042,pengembangan_ringkas
+Buka riwayat monitoring pohon,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-083,pengembangan_ringkas
+Rekap perkembangan kebun per pohon,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-078,pengembangan_ringkas
+Jumlah daun sesuai laporan,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-032,pengembangan_ringkas
+Total pohon fase vegetatif,status_pertumbuhan,pertumbuhan,belum,API-status_pertumbuhan-003,pengembangan_ringkas
+Daftar bibit kiriman terbaru di persemaian,stok_bibit,pembibitan,belum,API-stok_bibit-088,pengembangan_ringkas
+Rekap isi persemaian saya,stok_bibit,pembibitan,belum,API-stok_bibit-013,pengembangan_ringkas
+Cek data persediaan benih,stok_bibit,pembibitan,belum,API-stok_bibit-041,pengembangan_ringkas
+Pengadaan bibit terakhir brp batang,stok_bibit,pembibitan,belum,API-stok_bibit-038,pengembangan_ringkas
+Sisa benih hidup menurut varietas,stok_bibit,pembibitan,belum,API-stok_bibit-028,pengembangan_ringkas
+Total bibit aktif skrg,stok_bibit,pembibitan,belum,API-stok_bibit-015,pengembangan_ringkas
+Jumlah bibit dalam perawatan,stok_bibit,pembibitan,belum,API-stok_bibit-049,pengembangan_ringkas
+Penangkar asal bibit terbaru,stok_bibit,pembibitan,belum,API-stok_bibit-016,pengembangan_ringkas
+Bibit datang sehat brp,stok_bibit,pembibitan,belum,API-stok_bibit-088,pengembangan_ringkas
+Sisa bibit per jenis,stok_bibit,pembibitan,belum,API-stok_bibit-028,pengembangan_ringkas
+Berapa benih tersisa setelah dikurangi yang mati?,stok_bibit,pembibitan,belum,API-stok_bibit-059,pengembangan_ringkas
+Data pembelian benih di pembibitan,stok_bibit,pembibitan,belum,API-stok_bibit-051,pengembangan_ringkas
+Rekap jumlah bibit saya,stok_bibit,pembibitan,belum,API-stok_bibit-079,pengembangan_ringkas
+D24 di toko masih ready?,stok_produk,marketplace,belum,API-stok_produk-053,pengembangan_ringkas
+Kanyao habis blm di lapak,stok_produk,marketplace,belum,API-stok_produk-053,pengembangan_ringkas
+Lihat barang yg bisa dipesan dulu,stok_produk,marketplace,belum,API-stok_produk-067,pengembangan_ringkas
+Daftar produk PO,stok_produk,marketplace,belum,API-stok_produk-067,pengembangan_ringkas
+Otong ready dijual?,stok_produk,marketplace,belum,API-stok_produk-035,pengembangan_ringkas
+Petruk tersedia di etalase?,stok_produk,marketplace,belum,API-stok_produk-053,pengembangan_ringkas
+Lihat katalog jualan saya,stok_produk,marketplace,belum,API-stok_produk-041,pengembangan_ringkas
+Produk apa aja di lapak,stok_produk,marketplace,belum,API-stok_produk-041,pengembangan_ringkas
+Duren kupas masih tersisa di toko?,stok_produk,marketplace,belum,API-stok_produk-062,pengembangan_ringkas
+Toko mana masih punya tiga dus durian?,stok_produk,marketplace,belum,API-stok_produk-071,pengembangan_ringkas
+List duren siap jual,stok_produk,marketplace,belum,API-stok_produk-061,pengembangan_ringkas
+Stok duri hitam di lapak brp,stok_produk,marketplace,belum,API-stok_produk-042,pengembangan_ringkas
+Perwira di etalase masih ada?,stok_produk,marketplace,belum,API-stok_produk-008,pengembangan_ringkas
+D24 tersisa di toko?,stok_produk,marketplace,belum,API-stok_produk-056,pengembangan_ringkas
+Jumlah barang di etalase,stok_produk,marketplace,belum,API-stok_produk-086,pengembangan_ringkas
+Cek produk tersedia di lapak,stok_produk,marketplace,belum,API-stok_produk-059,pengembangan_ringkas
+Jualan yang stoknya menipis,stok_produk,marketplace,belum,API-stok_produk-072,pengembangan_ringkas
+Booking panen tersedia kapan?,stok_produk,marketplace,belum,API-stok_produk-040,pengembangan_ringkas
+Duren siap ambil apa aja,stok_produk,marketplace,belum,API-stok_produk-021,pengembangan_ringkas
+Lihat produk kosong di toko,stok_produk,marketplace,belum,API-stok_produk-039,pengembangan_ringkas
+Karakter buah varietas Menoreh Kuning bagaimana?,cara_memilih_bibit,pembibitan,belum,K022,pengembangan_ringkas
+Bagaimana menentukan takaran pupuk dari besar kecilnya batang durian?,panduan_perawatan,pertumbuhan,belum,K182,pengembangan_ringkas
+Apa dampak kutu loncat dan cara pengendaliannya pada durian?,panduan_umum_penyakit,hama_penyakit,belum,K244,pengembangan_ringkas
+Bagaimana cara memilih bibit yang baik sebelum membeli?,cara_memilih_bibit,pembibitan,belum,K025,variasi_induk
+Saat menyeleksi bibit okulasi mana yang perlu diperiksa pada daunnya?,cara_memilih_bibit,pembibitan,belum,K011,variasi_induk
+Waktu pilih bibit yang bagus apa saja tanda mutunya selain tampilan?,cara_memilih_bibit,pembibitan,belum,K025,variasi_induk
+Cek sisa barang di gudang yang perlu diisi ulang,operasional,manajemen_kebun,belum,API-operasional-029,variasi_induk
+Barang apa yang perlu dibeli untuk kebun?,operasional,manajemen_kebun,belum,API-operasional-054,variasi_induk
+Stok barang gudang yang tinggal sedikit apa saja?,operasional,manajemen_kebun,belum,API-operasional-089,variasi_induk
+Cek persediaan yang habis di gudang kebun,operasional,manajemen_kebun,belum,API-operasional-101,variasi_induk
+Persediaan barang untuk kegiatan kebun apa saja?,operasional,manajemen_kebun,belum,API-operasional-047,variasi_induk
+Produk jualan yang stoknya tinggal sedikit apa saja?,stok_produk,marketplace,belum,API-stok_produk-052,variasi_induk
+Di marketplace barang apa yang sudah terjual habis?,stok_produk,marketplace,belum,API-stok_produk-064,variasi_induk
+Cek produk di toko yang masih tersedia untuk pembeli,stok_produk,marketplace,belum,API-stok_produk-059,variasi_induk
+Ada agenda panen hari ini di kebun?,jadwal,manajemen_kebun,belum,API-jadwal-091,variasi_induk
+Pekan depan ada rencana panen di kalender?,jadwal,manajemen_kebun,belum,API-jadwal-006,variasi_induk
+Kapan giliran semprot menurut jadwal kebun?,jadwal,manajemen_kebun,belum,API-jadwal-102,variasi_induk
+Daftar tugas perawatan besok apa aja?,jadwal,manajemen_kebun,belum,API-jadwal-037,variasi_induk

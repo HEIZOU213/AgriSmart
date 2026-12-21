@@ -1,4 +1,4 @@
-teks_pertanyaan,intent,sumber_modul,status_validasi
+﻿teks_pertanyaan,intent,sumber_modul,status_validasi
 cara mmbuat paspor,out_of_domain,luar_domain,belum
 reset akun saya,out_of_domain,luar_domain,belum
 gaji pegawai kebun tetangga berapa,out_of_domain,luar_domain,belum
@@ -146,7 +146,7 @@ tolong ubah data lahan,out_of_domain,luar_domain,belum
 siapa penemu lampu,out_of_domain,luar_domain,belum
 ressep sambal durian,out_of_domain,luar_domain,belum
 durian dan alkohol berbahaya,out_of_domain,luar_domain,belum
-cara memilih bibit kedelai yang bagus,out_of_domain,luar_domain,belum
+Saat membeli benih kedelai apa saja yang diperiksa?,out_of_domain,luar_domain,belum
 berapa hasil 100 dibagi 4,out_of_domain,luar_domain,belum
 jarak tanam salak,out_of_domain,luar_domain,belum
 cuaca di bengkulu,out_of_domain,luar_domain,belum
@@ -290,7 +290,7 @@ siapa penemu telepon,out_of_domain,luar_domain,belum
 hi,out_of_domain,luar_domain,belum
 negara terbesar di dunia,out_of_domain,luar_domain,belum
 tampilkan data pengguna lain,out_of_domain,luar_domain,belum
-cara memilih bibit apel yang bagus,out_of_domain,luar_domain,belum
+Apa patokan untuk menyeleksi bibit apel?,out_of_domain,luar_domain,belum
 tips tidur nyenyak,out_of_domain,luar_domain,belum
 cara membersihkan kamar mandi,out_of_domain,luar_domain,belum
 cek stok buku di gudang bulog,out_of_domain,luar_domain,belum
@@ -313,7 +313,7 @@ berapa luas danau toba,out_of_domain,luar_domain,belum
 hapus pengeluaran,out_of_domain,luar_domain,belum
 berapa jumlah pemain dalam satu tim bola,out_of_domain,luar_domain,belum
 olahan makanan dari durian apa saja,out_of_domain,luar_domain,belum
-cara memilih bibit monstera yang bagus,out_of_domain,luar_domain,belum
+"Saya ingin beli monstera, anakan yang sehat seperti apa?",out_of_domain,luar_domain,belum
 penyakit pada babi dan pengobatnnya,out_of_domain,luar_domain,belum
 berapa luas provinsi riau,out_of_domain,luar_domain,belum
 bagaimana membuat website sederhana,out_of_domain,luar_domain,belum
@@ -342,7 +342,7 @@ cara merawat jeruk,out_of_domain,luar_domain,belum
 anime tebraik,out_of_domain,luar_domain,belum
 bagaimana cara membuat sim,out_of_domain,luar_domain,belum
 berapa biaya sewa lahan pertanian di jawa,out_of_domain,luar_domain,belum
-cara memilih bibit singkong yang bagus,out_of_domain,luar_domain,belum
+Bagaimana menentukan stek singkong yang layak tanam?,out_of_domain,luar_domain,belum
 haha,out_of_domain,luar_domain,belum
 baagaimana cara membuat qr code,out_of_domain,luar_domain,belum
 simpan semua data,out_of_domain,luar_domain,belum
@@ -381,7 +381,7 @@ cara memangkas kakoa,out_of_domain,luar_domain,belum
 stok beras masih ada,out_of_domain,luar_domain,belum
 update jadwal pemupukan,out_of_domain,luar_domain,belum
 saya bingung,out_of_domain,luar_domain,belum
-cara memilih bibit kentang yang bagus,out_of_domain,luar_domain,belum
+Jenis umbi kentang seperti apa yang cocok untuk benih?,out_of_domain,luar_domain,belum
 berita tentang kecerdasan buatan,out_of_domain,luar_domain,belum
 harga kedelai terbaru,out_of_domain,luar_domain,belum
 kenapa daun karet saya rontok,out_of_domain,luar_domain,belum
@@ -611,7 +611,7 @@ cara budidaya jamur tiram,out_of_domain,luar_domain,belum
 cara membeli mobil,out_of_domain,luar_domain,belum
 harga pasir per kg,out_of_domain,luar_domain,belum
 harga tiket kereta,out_of_domain,luar_domain,belum
-cara memilih bibit salak yang bagus,out_of_domain,luar_domain,belum
+Bagaimana menilai anakan salak sebelum dibeli?,out_of_domain,luar_domain,belum
 harga bibit karet,out_of_domain,luar_domain,belum
 cek stok minyak goreng di supermarket,out_of_domain,luar_domain,belum
 tambahkan data pohon sebanyak 1,out_of_domain,luar_domain,belum
@@ -1059,7 +1059,7 @@ cara memupuk melon,out_of_domain,luar_domain,belum
 saya bosan,out_of_domain,luar_domain,belum
 tambah pengeluaran 20,out_of_domain,luar_domain,belum
 kapan monstera berbuah,out_of_domain,luar_domain,belum
-cara memilih bibit bawang merah yang bagus,out_of_domain,luar_domain,belum
+Waktu memilah bibit bawang merah umbi mana yang sebaiknya dipakai?,out_of_domain,luar_domain,belum
 edit kegiatan kebun,out_of_domain,luar_domain,belum
 tambahkan dataset sebanyak 100,out_of_domain,luar_domain,belum
 ok bantu,out_of_domain,luar_domain,belum
@@ -1123,3 +1123,135 @@ Naikkan harga jual semua durian di lapak saya hari ini.,out_of_domain,luar_domai
 Bisa tolong sunting status bibit yang tercatat sakit menjadi sehat?,out_of_domain,luar_domain,belum
 Ubah persediaan barang di gudang jadi kosong semua.,out_of_domain,luar_domain,belum
 Daftarkan lahan baru dengan nama blok utara di akun saya.,out_of_domain,luar_domain,belum
+Bagaimana menyeleksi benih sawi sebelum disemai?,out_of_domain,luar_domain,belum
+Ciri bibit cabai rawit yang bagus apa ya?,out_of_domain,luar_domain,belum
+"Saya mau beli benih terong, pilih yang seperti apa?",out_of_domain,luar_domain,belum
+Bagusnya benih kangkung yang bagaimana?,out_of_domain,luar_domain,belum
+Apa tanda bibit tomat sehat waktu dibeli?,out_of_domain,luar_domain,belum
+Kriteria bibit unggul untuk tanaman bayam apa saja?,out_of_domain,luar_domain,belum
+Cara memilih bibit jambu kristal untuk pekarangan,out_of_domain,luar_domain,belum
+Bagaimana tahu bibit mangga sambung itu bermutu?,out_of_domain,luar_domain,belum
+Pilih bibit alpukat yang bagus gimana?,out_of_domain,luar_domain,belum
+Tunas pisang yang layak jadi bibit seperti apa?,out_of_domain,luar_domain,belum
+Benih pepaya siap tanam cirinya apa?,out_of_domain,luar_domain,belum
+Bibit kelengkeng bagus dilihat dari mana?,out_of_domain,luar_domain,belum
+Gimana pilih benih jagung manis?,out_of_domain,luar_domain,belum
+Apa patokan mutu benih padi varietas lokal?,out_of_domain,luar_domain,belum
+Bibit singkong siap dipindah umur berapa?,out_of_domain,luar_domain,belum
+Cara menilai kualitas bibit kacang tanah,out_of_domain,luar_domain,belum
+Bibit ubi jalar yang sehat seperti apa?,out_of_domain,luar_domain,belum
+Bagaimana memilih benih sorgum bersertifikat?,out_of_domain,luar_domain,belum
+"Mau beli anggrek, ciri bibit yang bagus apa?",out_of_domain,luar_domain,belum
+Apa tanda bibit mawar siap tanam?,out_of_domain,luar_domain,belum
+Cara pilih anakan aglonema sehat,out_of_domain,luar_domain,belum
+Bagaimana cek kualitas bibit kaktus?,out_of_domain,luar_domain,belum
+Calon bibit melati yang baik seperti apa?,out_of_domain,luar_domain,belum
+Benih bunga matahari yang layak semai cirinya apa?,out_of_domain,luar_domain,belum
+Cara memilih bibit sawit yang asli dan bagus,out_of_domain,luar_domain,belum
+"Penangkar kopi menawarkan bibit, bagaimana menilai mutunya?",out_of_domain,luar_domain,belum
+Ciri benih kakao yang layak dibeli,out_of_domain,luar_domain,belum
+Bagaimana menyeleksi bibit karet hasil okulasi?,out_of_domain,luar_domain,belum
+Bagusnya beli bibit lada umur berapa?,out_of_domain,luar_domain,belum
+Apa syarat mutu bibit cengkeh?,out_of_domain,luar_domain,belum
+Kapan sebaiknya menyiram tanaman cabai?,out_of_domain,luar_domain,belum
+Berapa kali anggrek perlu disiram?,out_of_domain,luar_domain,belum
+Jam berapa yang bagus untuk menyiram selada?,out_of_domain,luar_domain,belum
+Bagaimana irigasi tetes untuk tanaman tomat?,out_of_domain,luar_domain,belum
+Cara menyiram kaktus di pot saat kemarau,out_of_domain,luar_domain,belum
+Berapa kebutuhan air tanaman semangka?,out_of_domain,luar_domain,belum
+Dosis pupuk untuk pohon mangga muda berapa?,out_of_domain,luar_domain,belum
+Kapan pemupukan pertama jagung?,out_of_domain,luar_domain,belum
+Jadwal pupuk padi setelah tanam,out_of_domain,luar_domain,belum
+Pemupukan sawit sebaiknya bulan apa?,out_of_domain,luar_domain,belum
+Apa pupuk yang bagus untuk anggur berbuah?,out_of_domain,luar_domain,belum
+Cara memberi pupuk pada mawar dalam pot,out_of_domain,luar_domain,belum
+Cara memangkas cabang jambu air supaya berbuah,out_of_domain,luar_domain,belum
+Kapan waktu pemangkasan tanaman kopi?,out_of_domain,luar_domain,belum
+Pangkas pucuk mangga itu bagaimana?,out_of_domain,luar_domain,belum
+Apa perlu memotong tunas pada tomat?,out_of_domain,luar_domain,belum
+Bagaimana membentuk tajuk pohon jeruk?,out_of_domain,luar_domain,belum
+Cara merawat tanaman anggur setelah pangkas,out_of_domain,luar_domain,belum
+Kenapa daun cabai saya menguning lalu rontok?,out_of_domain,luar_domain,belum
+Ada bercak hitam di daun mawar ini penyakit apa?,out_of_domain,luar_domain,belum
+Pucuk bibit pepaya layu mendadak kenapa?,out_of_domain,luar_domain,belum
+Bunga mangga jatuh semua apa penyebabnya?,out_of_domain,luar_domain,belum
+Daun padi jadi cokelat di tepinya kurang apa?,out_of_domain,luar_domain,belum
+Akar anggrek saya busuk dan lembek itu kenapa?,out_of_domain,luar_domain,belum
+Cara mengendalikan penyakit blas pada padi,out_of_domain,luar_domain,belum
+Bagaimana mencegah busuk akar pada lada?,out_of_domain,luar_domain,belum
+Apa obat untuk penyakit layu fusarium pisang?,out_of_domain,luar_domain,belum
+Kenapa tomat kena penyakit busuk buah?,out_of_domain,luar_domain,belum
+Hama penggerek batang tebu diatasi bagaimana?,out_of_domain,luar_domain,belum
+Cara mengatasi kutu putih pada jeruk,out_of_domain,luar_domain,belum
+Jadwal bus ke Pekanbaru hari ini,out_of_domain,luar_domain,belum
+Jam berapa kereta terakhir malam ini?,out_of_domain,luar_domain,belum
+Ada penerbangan ke Batam minggu depan kapan saja?,out_of_domain,luar_domain,belum
+Lihat jadwal travel besok pagi,out_of_domain,luar_domain,belum
+Keberangkatan feri hari Minggu jam berapa?,out_of_domain,luar_domain,belum
+Tampilkan jadwal penyeberangan Bengkalis sore ini,out_of_domain,luar_domain,belum
+Tampilkan jadwal kuliah saya pekan ini,out_of_domain,luar_domain,belum
+Hari apa jadwal praktikum besok?,out_of_domain,luar_domain,belum
+Kapan giliran bimbingan skripsi saya?,out_of_domain,luar_domain,belum
+Ada tugas kampus yang belum selesai?,out_of_domain,luar_domain,belum
+Kapan jadwal sidang semester ini?,out_of_domain,luar_domain,belum
+Cek tanggal masuk sekolah bulan depan,out_of_domain,luar_domain,belum
+Agenda rapat kantor hari ini apa saja?,out_of_domain,luar_domain,belum
+Besok ada jadwal piket kelas nggak?,out_of_domain,luar_domain,belum
+Tolong cek jadwal kerja saya di pabrik,out_of_domain,luar_domain,belum
+Daftar tugas proyek kantor yang masih pending,out_of_domain,luar_domain,belum
+Kapan giliran shift malam di rumah sakit?,out_of_domain,luar_domain,belum
+Tanggal berapa agenda pelatihan pegawai berikutnya?,out_of_domain,luar_domain,belum
+Lihat kalender pribadi minggu ini,out_of_domain,luar_domain,belum
+Jadwal kontrol dokter saya kapan?,out_of_domain,luar_domain,belum
+Apa agenda keluarga akhir pekan ini?,out_of_domain,luar_domain,belum
+Ada pengingat ulang tahun hari ini?,out_of_domain,luar_domain,belum
+Jam berapa jadwal olahraga besok?,out_of_domain,luar_domain,belum
+Cek jadwal servis motor bulan depan,out_of_domain,luar_domain,belum
+Kapan jadwal pertandingan bola malam ini?,out_of_domain,luar_domain,belum
+Jadwal tayang bioskop hari ini apa?,out_of_domain,luar_domain,belum
+Lihat agenda konser minggu depan,out_of_domain,luar_domain,belum
+Jadwal salat di Bengkalis hari ini,out_of_domain,luar_domain,belum
+Kapan jadwal lomba lari berikutnya?,out_of_domain,luar_domain,belum
+Ada pameran tanaman di kota saya tanggal berapa?,out_of_domain,luar_domain,belum
+Jadwal pemadaman listrik minggu ini,out_of_domain,luar_domain,belum
+Cek agenda pengangkutan sampah besok,out_of_domain,luar_domain,belum
+Jam berapa jadwal buka puskesmas?,out_of_domain,luar_domain,belum
+Kapan jadwal pembagian bantuan desa?,out_of_domain,luar_domain,belum
+Jadwal vaksinasi di kelurahan bulan ini,out_of_domain,luar_domain,belum
+Hari apa jadwal pelayanan kantor pajak?,out_of_domain,luar_domain,belum
+Geser agenda pemangkasan pohon ke hari Jumat,out_of_domain,luar_domain,belum
+Batalkan tugas penyiraman di kebun besok,out_of_domain,luar_domain,belum
+Masukkan jadwal pemupukan baru ke kalender kebun,out_of_domain,luar_domain,belum
+Tandai tugas pangkas saya sudah selesai,out_of_domain,luar_domain,belum
+Hapus jadwal semprot bulan ini dari sistem,out_of_domain,luar_domain,belum
+Buatkan pengingat siram setiap sore di aplikasi,out_of_domain,luar_domain,belum
+Kurangi stok bibit siap tanam sebanyak lima batang,out_of_domain,luar_domain,belum
+Ubah harga jual Musang King jadi seratus ribu,out_of_domain,luar_domain,belum
+Catat panen kebun hari ini ke sistem,out_of_domain,luar_domain,belum
+Tambahkan biaya pupuk ke laporan saya,out_of_domain,luar_domain,belum
+Tolong hapus data pohon mati,out_of_domain,luar_domain,belum
+Simpan pengukuran tinggi pohon terbaru,out_of_domain,luar_domain,belum
+Berapa harga durian di pasar induk Jakarta hari ini?,out_of_domain,luar_domain,belum
+Harga jual durian di negara tetangga berapa?,out_of_domain,luar_domain,belum
+Bisa cek harga Musang King di pasar Singapura?,out_of_domain,luar_domain,belum
+Berapa harga lelang buah durian di Thailand?,out_of_domain,luar_domain,belum
+Prediksi harga durian nasional tahun depan,out_of_domain,luar_domain,belum
+Harga bibit durian di toko online lain berapa?,out_of_domain,luar_domain,belum
+Cek stok bibit ikan lele siap tebar,out_of_domain,luar_domain,belum
+Masih ada stok benih jagung di koperasi?,out_of_domain,luar_domain,belum
+Berapa sisa stok sepatu di toko?,out_of_domain,luar_domain,belum
+Apakah ada persediaan bibit udang?,out_of_domain,luar_domain,belum
+Berapa jumlah bibit kelapa sawit di gudang?,out_of_domain,luar_domain,belum
+Lihat stok produk elektronik yang tersedia,out_of_domain,luar_domain,belum
+Berapa biaya operasional warung makan bulan ini?,out_of_domain,luar_domain,belum
+Cek anggaran belanja rumah tangga,out_of_domain,luar_domain,belum
+Total pengeluaran bensin mobil pribadi berapa?,out_of_domain,luar_domain,belum
+Berapa pemasukan toko baju kemarin?,out_of_domain,luar_domain,belum
+Berapa biaya kuliah per semester?,out_of_domain,luar_domain,belum
+Laporan keuangan koperasi sekolah tahun ini,out_of_domain,luar_domain,belum
+Cara memilih durian untuk dibuat es krim,out_of_domain,luar_domain,belum
+Bagaimana mengolah daging durian jadi selai?,out_of_domain,luar_domain,belum
+Berapa lama memanggang kue durian?,out_of_domain,luar_domain,belum
+Bahan untuk membuat dodol durian apa saja?,out_of_domain,luar_domain,belum
+Bagaimana resep pancake durian lembut?,out_of_domain,luar_domain,belum
+Cara memasak tempoyak ikan patin,out_of_domain,luar_domain,belum
