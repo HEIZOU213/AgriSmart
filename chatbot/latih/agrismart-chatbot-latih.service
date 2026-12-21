@@ -1,0 +1,22 @@
+[Unit]
+Description=AgriSmart layanan pelatihan kandidat chatbot (terpisah dari 5000/5001)
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/agrismart/chatbot/latih
+EnvironmentFile=/etc/agrismart-latih.env
+Environment=CHATBOT_ML_DIR=/var/www/agrismart/chatbot/ml
+Environment=LATIH_KONFIG=/var/www/agrismart/chatbot/ml/konfig_dev2.json
+Environment=LATIH_KANDIDAT_DIR=/var/www/agrismart/chatbot/kandidat
+Environment=LATIH_STATUS_DIR=/var/www/agrismart/chatbot/latih/status
+ExecStart=/var/www/agrismart/chatbot/venv_dev2/bin/gunicorn -w 1 --threads 2 -b 127.0.0.1:5010 --timeout 900 "app:app"
+Restart=on-failure
+RestartSec=5
+CPUQuota=120%
+MemoryMax=1536M
+Nice=10
+
+[Install]
+WantedBy=multi-user.target
