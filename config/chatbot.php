@@ -50,6 +50,14 @@ return [
     'latih_token' => env('CHATBOT_LATIH_TOKEN', ''),
     'latih_hmac_secret' => env('CHATBOT_LATIH_HMAC_SECRET', ''),
     'latih_http_timeout' => (int) env('CHATBOT_LATIH_HTTP_TIMEOUT', 30),
+    // Ketersediaan aktivasi/pemulihan model dari panel. Default FALSE:
+    // hanya nilai boolean true yang sah (true/1/yes/on) yang membuka
+    // fitur; konfigurasi kosong atau tidak valid tetap false. Nilai true
+    // hanya berarti aplikasi mengizinkan — endpoint Tencent tetap harus
+    // tersedia dan seluruh gerbang kualitas/hash tetap berlaku.
+    'latih_aktivasi_tersedia' => filter_var(
+        env('CHATBOT_LATIH_AKTIVASI_TERSEDIA', false),
+        FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE) === true,
     // Dataset evaluasi resmi (satu-satunya yang menyisihkan data latih).
     'berkas_evaluasi' => ['validasi_threshold.csv', 'uji_akhir.csv', 'uji_akhir_v2.csv',
         'uji_akhir_v3.csv', 'uji_akhir_v4.csv'],

@@ -117,10 +117,17 @@ class LatihModelChatbotTest extends TestCase
         $this->assertStringContainsString('belum dilatih ke model', $html);            // tooltip badge
     }
 
-    public function test_halaman_menyatakan_model_terbaru_bila_tidak_ada_perubahan(): void
+    public function test_halaman_jujur_bila_metadata_model_aktif_tidak_tersedia(): void
     {
         $this->withoutVite();
-        $this->actingAs($this->admin())->get('/admin/latih-model')->assertOk()->assertSee('Model sudah sesuai dengan data terbaru');
+        // Tanpa metadata model aktif tercatat, kesesuaian dataset tidak
+        // boleh diklaim terbaru hanya dari penanda perubahan nol.
+        $this->actingAs($this->admin())->get('/admin/latih-model')->assertOk()
+            ->assertSee('Kesesuaian data dengan model aktif belum dapat diverifikasi.')
+            ->assertDontSee('Chatbot sudah menggunakan data terbaru.')
+            ->assertSee('Total Pertanyaan')->assertSee('Kategori Pertanyaan')
+            ->assertSee('Perubahan Data')->assertSee('Model yang Digunakan')
+            ->assertSee('Kelola Pertanyaan')->assertSee('Pengaturan Lanjutan');
     }
 
     // ------------------------------------------------------------ tombol latih
