@@ -99,8 +99,12 @@
         // tercatat (dipulihkan_at), atau dilatih pada dataset yang sudah
         // berbeda dari panel saat ini. Kegagalan BARU sesudah pemulihan
         // tetap diinformasikan jujur. Riwayat kegagalan tidak dihapus.
-        $pulihTerakhirAt = collect($snapshot ?? [])
-            ->pluck('dipulihkan_at')->filter()->max();
+        // Dari controller: max(dipulihkan_at) SELURUH riwayat snapshot.
+        // Fallback daftar tampil hanya bila variabel tidak diteruskan.
+        $pulihTerakhirAt = isset($pulihTerakhirAt) && $pulihTerakhirAt
+            ? ($pulihTerakhirAt instanceof \Carbon\CarbonInterface
+                ? $pulihTerakhirAt : \Carbon\Carbon::parse($pulihTerakhirAt))
+            : collect($snapshot ?? [])->pluck('dipulihkan_at')->filter()->max();
         $gagalTerakhir = $terakhir
             && ($terakhir->latih_status === 'gagal' || $terakhir->status === 'gagal');
         $waktuGagal = $gagalTerakhir

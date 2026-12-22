@@ -84,6 +84,14 @@ class ChatbotModelController extends Controller
             'kelasAktif' => $gerbang->kelasAktif($status),
             'snapshot' => Schema::hasTable('chatbot_snapshot_demo')
                 ? ChatbotSnapshotDemo::latest('id')->limit(5)->get() : collect(),
+            // Waktu pemulihan terakhir dari SELURUH riwayat snapshot,
+            // bukan hanya 5 yang ditampilkan: snapshot terpulihkan yang
+            // keluar dari daftar tidak boleh menghidupkan kegagalan lama
+            // sebagai notifikasi utama. Tipe Carbon zona aplikasi.
+            'pulihTerakhirAt' => Schema::hasTable('chatbot_snapshot_demo')
+                && ($maks = ChatbotSnapshotDemo::whereNotNull('dipulihkan_at')
+                    ->max('dipulihkan_at'))
+                ? \Carbon\Carbon::parse($maks) : null,
             'dev2' => ['hash' => config('chatbot.dev2_hash'),
                 'sidik' => config('chatbot.dev2_sidik_dataset'),
                 'jumlah' => config('chatbot.dev2_jumlah_dataset'),
@@ -392,7 +400,11 @@ class ChatbotModelController extends Controller
 
     private function catatDiaktifkan(Request $request, ChatbotPelatihan $run, string $hash): void
     {
+        ChatbotModelStatus::ambil();
         DB::transaction(function () use ($request, $run, $hash) {
+            // Kunci status model pertama: urutan yang sama dengan
+            // pemulihan snapshot agar keduanya tidak saling menimpa.
+            $statusTerkunci = ChatbotModelStatus::whereKey(1)->lockForUpdate()->first();
             ChatbotPelatihan::where('aktif', true)->update(['aktif' => false]);
             $run->update(['aktif' => true, 'aktivasi_status' => 'diaktifkan', 'pesan' => null,
                 'diaktifkan_oleh' => $request->user()?->id, 'diaktifkan_at' => now()]);
@@ -405,7 +417,7 @@ class ChatbotModelController extends Controller
                     'kelas_json' => $run->kelasKandidat(), 'metrik_json' => $run->metrik_json,
                     'aktif' => true, 'pelaku' => $request->user()?->id, 'diaktifkan_at' => now()]);
             }
-            $status = ChatbotModelStatus::ambil();
+            $status = $statusTerkunci ?? ChatbotModelStatus::ambil();
             $ubah = ['perubahan' => max(0, $status->perubahan - $run->perubahan_saat_mulai),
                 'sidik_terlatih' => $run->sidik_data, 'f1_aktif' => $run->f1_baru,
                 'hash_model_aktif' => $hash, 'sumber_model' => 'kandidat'];
@@ -502,7 +514,10 @@ class ChatbotModelController extends Controller
     private function catatPulihan(Request $request, string $sumber, string $hash,
         ?array $kelas, ?float $f1, ?string $sidik): void
     {
+        ChatbotModelStatus::ambil();
         DB::transaction(function () use ($request, $sumber, $hash, $kelas, $f1, $sidik) {
+            // Kunci status model pertama, urutan sama dengan snapshot.
+            $statusTerkunci = ChatbotModelStatus::whereKey(1)->lockForUpdate()->first();
             if (Schema::hasTable('chatbot_model_versi')) {
                 ChatbotModelVersi::where('aktif', true)->update(['aktif' => false]);
                 ChatbotModelVersi::create(['hash_model' => $hash,
@@ -521,7 +536,7 @@ class ChatbotModelController extends Controller
             if (Schema::hasColumn('chatbot_model_status', 'kelas_aktif_json')) {
                 $ubah['kelas_aktif_json'] = $kelas;
             }
-            ChatbotModelStatus::ambil()->update($ubah);
+            ($statusTerkunci ?? ChatbotModelStatus::ambil())->update($ubah);
         });
     }
 
@@ -541,9 +556,11 @@ class ChatbotModelController extends Controller
         $this->hanyaAdmin($request);
         $status = ChatbotModelStatus::ambil();
         $isi = is_array($snapshot->isi_json) ? $snapshot->isi_json : [];
-        $hashSnap = $isi['status']['hash_model_aktif'] ?? $snapshot->hash_model_aktif;
+        // Hash snapshot wajib konsisten antara metadata dan isi_json.
+        $hashSnap = ChatbotSnapshotService::hashSnapshotTerverifikasi($snapshot);
         $hashAktif = $status->hash_model_aktif ?? null;
-        $modelTerpulihkan = false;
+        $hashAktifAwal = $hashAktif;
+        $hashTerpulihkanTerverifikasi = null;
         // Fail-closed: identitas model snapshot dan model aktif wajib
         // hash SHA-256 valid. Kosong/null/tidak valid tidak pernah
         // dianggap model yang sama, dan fallback konfigurasi Dev2 tidak
@@ -593,19 +610,24 @@ class ChatbotModelController extends Controller
             }
             try {
                 $resp = $client->pulihkan($sumber, (string) Str::uuid());
-                $modelTerpulihkan = isset($resp['hash_model'])
-                    && ChatbotSnapshotService::identitasModelSama($hashSnap, (string) $resp['hash_model']);
+                // Bukti identitas hasil pemulihan: hash respons Tencent,
+                // bukan boolean kepercayaan.
+                $hashTerpulihkanTerverifikasi = isset($resp['hash_model'])
+                    && ChatbotSnapshotService::identitasModelSama($hashSnap, (string) $resp['hash_model'])
+                    ? strtolower((string) $resp['hash_model']) : null;
             } catch (\Throwable $e) {
                 $hashTencent = $this->hashAktifTencent($client);
-                $modelTerpulihkan = ChatbotSnapshotService::identitasModelSama($hashSnap, $hashTencent);
-                if (! $modelTerpulihkan) {
+                $hashTerpulihkanTerverifikasi =
+                    ChatbotSnapshotService::identitasModelSama($hashSnap, $hashTencent)
+                        ? strtolower((string) $hashTencent) : null;
+                if (! $hashTerpulihkanTerverifikasi) {
                     $this->audit($request, 'pemulihan-tidak-diketahui', $sumber, $hashSnap, $e->getMessage());
                     return back()->withErrors(['snapshot' => 'Model aktif berubah sejak snapshot dan '
                         .'pemulihannya di Tencent belum terverifikasi; snapshot BELUM dipulihkan. '
                         .'Periksa layanan latih lalu coba lagi.']);
                 }
             }
-            if (! $modelTerpulihkan) {
+            if (! $hashTerpulihkanTerverifikasi) {
                 $this->audit($request, 'pemulihan-ditolak', $sumber, $hashSnap,
                     'hash hasil pemulihan tidak sama dengan hash snapshot');
                 return back()->withErrors(['snapshot' => 'Hash model hasil pemulihan tidak sama dengan '
@@ -613,9 +635,20 @@ class ChatbotModelController extends Controller
             }
         }
         try {
-            $hasil = $svc->pulihkan($snapshot, $modelTerpulihkan);
+            $hasil = $svc->pulihkan($snapshot, $hashTerpulihkanTerverifikasi, $hashAktifAwal);
         } catch (\Throwable $e) {
-            $this->audit($request, 'pemulihan-gagal', null, $snapshot->hash_model_aktif, $e->getMessage());
+            // Service sudah mencatat audit penolakan sesudah transaksi batal.
+            if ($hashTerpulihkanTerverifikasi) {
+                // Model Tencent sudah berubah tetapi transaksi lokal gagal:
+                // jangan nyatakan berhasil; perlu rekonsiliasi.
+                $this->audit($request, 'pemulihan-tidak-diketahui', null, $hashSnap,
+                    'model Tencent terpulihkan terverifikasi tetapi pemulihan lokal gagal: '
+                    .$e->getMessage());
+                return back()->withErrors(['snapshot' => 'Model di Tencent sudah dipulihkan '
+                    .'dan terverifikasi, tetapi pemulihan dataset di panel gagal dan belum '
+                    .'dinyatakan berhasil: '.$e->getMessage().' Periksa status model aktif '
+                    .'dan dataset sebelum mencoba lagi (rekonsiliasi diperlukan).']);
+            }
             return back()->withErrors(['snapshot' => 'Pemulihan snapshot gagal: '.$e->getMessage()]);
         }
         $ket = "dataset dikembalikan {$hasil['dikembalikan']}, tambahan demo dihapus {$hasil['dihapus_demo']}, "
