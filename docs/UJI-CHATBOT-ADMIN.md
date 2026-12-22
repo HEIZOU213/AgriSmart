@@ -107,46 +107,62 @@ Seeder tidak didaftarkan di `DatabaseSeeder` dan kata sandi akun uji
 acak panjang dirotasi setiap penyiapan (bukan untuk login manusia).
 Jangan pernah menjalankan `db:seed` umum di produksi untuk keperluan ini.
 
-## Rollback (prosedur teruji MariaDB staging)
+## Rollback ke kode sebelum PR #12
 
-Urutan ini yang diuji di staging; **jangan** mengembalikan kode lama
-sebelum data contoh bersih (kode lama tanpa global scope akan
-menampilkan data contoh sebagai data biasa):
+**Arsipkan audit contoh sebelum mengaktifkan kode lama.** Kode lama
+mengabaikan kolom `is_data_uji`. Di staging, delapan baris audit contoh
+muncul kembali dalam CSV dan memicu peringatan penghapusan massal palsu.
+Jumlah baris dapat berbeda di produksi.
 
-1. **Maintenance + backup**: aktifkan maintenance mode, buat backup
-   database + konfigurasi bertanggal, verifikasi checksum.
-2. **Nonaktifkan fitur**: kosongkan `CHATBOT_UJI_USER_ID` di .env,
-   `config:clear`/`config:cache` ulang, dan **cabut seluruh token**
-   akun uji (`personal_access_tokens` milik akun uji). Uji Chatbot
-   kembali menolak berjalan dengan pesan jelas; widget pekebun asli
-   tidak terdampak.
-3. **Bersihkan hanya data contoh terverifikasi**: dalam satu transaksi,
-   hapus baris `is_data_uji=true` yang **milik akun uji terkonfigurasi**
-   pada 12 tabel berpenanda, lalu akun uji itu sendiri. Baris yang
-   identitas/kepemilikan/penandanya tidak terverifikasi tidak disentuh
-   dan dilaporkan, bukan dihapus membabi buta. **Catatan audit contoh
-   (`audit_trail.is_data_uji=true`) TIDAK dihapus**: penanda itu melekat
-   pada baris audit sendiri sehingga sesudah akun uji terhapus dan FK
-   `user_id` menjadi NULL (ON DELETE SET NULL), baris contoh tetap
-   terbedakan, tidak muncul kembali di daftar/statistik/pencarian/
-   ekspor Audit Trail operasional, dan riwayat audit tetap utuh serta
-   tertelusur terpisah (`?sumber=pengujian`). Aktivitas autentikasi/
-   keamanan tidak pernah ditandai data uji dan tetap operasional.
-4. **Verifikasi**: data pengguna asli identik sebelum/sesudah (jumlah
-   dan nilai baris), dan data contoh tidak muncul di marketplace,
-   dashboard, laporan, maupun statistik selama proses rollback.
-5. **Baru kembalikan kode lama** (Laravel DomaiNesia + berkas Flask
-   kandidat Tencent dari backup, restart hanya unit kandidat 5002).
-6. **Migration penanda** di-rollback (`migrate:rollback` untuk
-   `2026_12_23_000001` dan `2026_12_23_000002`) **hanya bila diperlukan
-   dan terverifikasi aman** sesudah data contoh bersih; membiarkan
-   kolom penanda tetap ada juga aman (aditif, diabaikan kode lama) dan
-   **lebih diutamakan untuk `audit_trail.is_data_uji`**: menghapus
-   kolom itu membuat catatan audit contoh lama tampil lagi sebagai
-   aktivitas operasional di kode lama, jadi rollback migration audit
-   hanya boleh sesudah baris audit contoh dibersihkan terverifikasi
-   secara eksplisit (bukan penghapusan riwayat audit membabi buta).
-7. Matikan maintenance, verifikasi website/widget/panel.
+1. **Amankan kondisi awal.** Jeda deployment otomatis, aktifkan mode
+   pemeliharaan dan hentikan sementara proses yang menulis data terkait.
+   Cadangkan database, aplikasi, konfigurasi dan berkas Flask kandidat.
+   Verifikasi checksum dan pastikan salinan dapat dipulihkan. Catat ID
+   akun uji dari `CHATBOT_UJI_USER_ID`, periksa peran dan penandanya,
+   lalu rekam jumlah dan isi data operasional sebagai pembanding.
+2. **Nonaktifkan pengujian.** Kosongkan `CHATBOT_UJI_USER_ID`, perbarui
+   cache konfigurasi dan cabut token milik akun uji terverifikasi.
+3. **Bersihkan data contoh.** Dalam transaksi, hapus hanya data
+   berpenanda uji milik akun tersebut pada 12 tabel terkait, kemudian
+   akun uji. Periksa relasi yang terhapus otomatis. Batalkan transaksi
+   jika kepemilikan meragukan atau data asli terdampak. Biarkan trigger
+   audit aktif. Setelah transaksi selesai, hitung ulang audit contoh
+   karena pembersihan dapat menghasilkan catatan DELETE baru.
+4. **Siapkan arsip privat di luar transaksi pemindahan.** Buat
+   `audit_trail_arsip_uji` dengan `CREATE TABLE ... LIKE audit_trail`
+   jika belum ada. Jika sudah ada, pertahankan isinya dan periksa
+   kompatibilitas kolom serta kunci. Pastikan kedua tabel mendukung
+   transaksi. MariaDB melakukan commit implisit pada `CREATE TABLE`.
+   Selesaikan seluruh perubahan skema sebelum memulai transaksi berikut.
+5. **Pindahkan riwayat tanpa kehilangan catatan.** Dalam satu transaksi
+   baru pada koneksi yang sama, kunci dan catat ID baris
+   `audit_trail.is_data_uji = 1`, termasuk yang `user_id`-nya sudah
+   NULL. Pastikan semuanya mutasi contoh yang terverifikasi. Jangan
+   pindahkan aktivitas autentikasi, keamanan atau isi `audit_logs` MNJ.
+   Salin seluruh kolom beserta ID asli ke arsip. Cocokkan jumlah, ID dan
+   isi setiap baris. Hanya setelah cocok, keluarkan dari tabel aktif
+   baris dengan ID yang sama dan penanda uji yang masih aktif. Periksa
+   jumlah yang dipindahkan, sisa audit contoh nol dan data operasional
+   tetap utuh sebelum commit. Jika ada benturan ID, selisih atau galat,
+   lakukan rollback transaksi dan tetap dalam mode pemeliharaan.
+6. **Pulihkan aplikasi.** Pastikan data contoh tidak tersisa di tabel
+   operasional. Kembalikan Laravel beserta patch hosting dan berkas Flask
+   kandidat dari backup yang sesuai. Perbarui cache dan restart hanya
+   unit kandidat 5002. Pertahankan kedua migrasi aditif secara default.
+   Jangan membatalkan migrasi audit selama trigger masih bergantung
+   pada kolom terkait. Jika pemulihan skema diperlukan, uji terpisah
+   dengan urutan 000002 lalu 000001 dan pertahankan arsip.
+7. **Verifikasi sebelum membuka akses.** Dengan kode lama, periksa
+   daftar, detail, pencarian, statistik, CSV, dashboard, peringatan,
+   marketplace dan widget. Pastikan audit keamanan tetap tersedia dan
+   baris contoh tidak terlihat. Jika verifikasi gagal, pertahankan
+   mode pemeliharaan dan gunakan backup terverifikasi. Setelah lulus,
+   buka akses dan periksa kembali situs. Biarkan GitHub-watch dijeda.
+
+Untuk mengembalikan riwayat contoh, tunggu hingga skema dan kode yang
+menyaring audit uji aktif kembali. Gunakan transaksi, periksa konflik ID,
+pertahankan penanda dan cocokkan isi dengan arsip sebelum commit.
+Jangan menimpa riwayat yang sudah ada.
 
 ## Batasan
 
