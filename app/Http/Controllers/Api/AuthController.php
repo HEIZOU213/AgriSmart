@@ -49,6 +49,15 @@ class AuthController extends Controller
         try {
             $user = User::where('email', $request->email)->firstOrFail();
 
+            if ($user->adalahAkunUjiChatbot()) {
+                Auth::logout();
+                AuditTrailService::logFailedLogin((string) $request->email, $user, 'Akun khusus pengujian chatbot ditolak login manusia', $request);
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Email atau Password salah'
+                ], 401);
+            }
+
             if ($user->role === 'admin') {
                 AuditTrailService::logFailedLogin((string) $request->email, $user, 'Admin ditolak mengakses API publik', $request);
                 return response()->json([
@@ -615,6 +624,13 @@ class AuthController extends Controller
         $name = trim($klaim['name']);
         $avatar = $klaim['picture'];
 
+        if (User::where('email', $email)->first()?->adalahAkunUjiChatbot()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak',
+            ], 403);
+        }
+
         if (User::where('email', $email)->first()?->role === 'admin') {
             return response()->json([
                 'success' => false,
@@ -681,7 +697,7 @@ class AuthController extends Controller
         }
 
         $user = User::find($userId);
-        if (!$user || $user->role === 'admin') {
+        if (!$user || $user->role === 'admin' || $user->adalahAkunUjiChatbot()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Akses ditolak.',

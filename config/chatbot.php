@@ -70,6 +70,14 @@ return [
     // (accuracy 282/309, F1 macro di bawah). Hanya untuk evaluasi sebanding;
     // pembanding tidak tersedia = aktivasi ditolak. Bukan hasil uji akhir v8.
     'dev2_f1_macro' => 0.9082704061420369,
+    // Akun pekebun khusus pengujian Uji Chatbot admin (id users).
+    // Hanya dari .env server, tidak pernah dipilih browser; wajib
+    // role pekebun + berpenanda is_akun_uji_chatbot, selain itu uji
+    // ditolak sebelum token dibuat. Kosong = fitur uji belum siap.
+    'uji_user_id' => env('CHATBOT_UJI_USER_ID'),
+    // Umur token sementara akun uji (menit); dihapus sesudah uji
+    // termasuk saat exception, kedaluwarsa adalah pengaman kedua.
+    'uji_token_menit' => max(1, (int) env('CHATBOT_UJI_TOKEN_MENIT', 5)),
     'dev2_kelas' => ['cara_memilih_bibit', 'harga_produk', 'identifikasi_gejala',
         'jadwal', 'operasional', 'panduan_perawatan', 'panduan_umum_penyakit',
         'status_pertumbuhan', 'stok_bibit', 'stok_produk', 'out_of_domain'],

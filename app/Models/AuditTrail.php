@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class AuditTrail extends Model
@@ -22,11 +23,49 @@ class AuditTrail extends Model
         'ip_address',
     ];
 
+    /** Penanda hanya diisi trigger DB/AuditTrailService (forceFill), bukan input pengguna. */
+    protected $guarded = ['is_data_uji'];
+
     protected $casts = [
+        'is_data_uji' => 'boolean',
         'waktu_aktivitas' => 'datetime',
         'data_lama' => 'array',
         'data_baru' => 'array',
     ];
+
+    /**
+     * Query operasional standar (daftar, statistik, pencarian, ekspor,
+     * dashboard, deteksi mencurigakan) tidak memuat aktivitas data
+     * contoh akun uji. Baris contoh tetap tersimpan dan tertelusur
+     * terpisah lewat scopeHanyaDataUji()/scopeTermasukDataUji().
+     * Aktivitas autentikasi/keamanan tidak pernah ditandai data uji,
+     * sehingga tetap terlihat di operasional.
+     */
+    protected static function booted(): void
+    {
+        static::addGlobalScope('operasional', function (Builder $query) {
+            $query->where($query->getModel()->getTable().'.is_data_uji', false);
+        });
+    }
+
+    /** Operasional standar (eksplisit; sama dengan perilaku bawaan). */
+    public function scopeOperasional(Builder $query): Builder
+    {
+        return $query;
+    }
+
+    /** Buka penyaringan: ikut membaca aktivitas data contoh. Audit terpisah saja. */
+    public function scopeTermasukDataUji(Builder $query): Builder
+    {
+        return $query->withoutGlobalScope('operasional');
+    }
+
+    /** Hanya aktivitas data contoh akun uji (penelusuran pengujian terpisah). */
+    public function scopeHanyaDataUji(Builder $query): Builder
+    {
+        return $query->withoutGlobalScope('operasional')
+            ->where($this->getTable().'.is_data_uji', true);
+    }
 
     public function user()
     {

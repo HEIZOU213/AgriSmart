@@ -178,6 +178,14 @@ Route::get('/auth/callback', function (Request $request) use ($resolveGoogleCall
 
     $user = User::where('email', $email)->first();
 
+    if ($user && $user->adalahAkunUjiChatbot()) {
+        // Akun khusus pengujian chatbot bukan untuk login manusia.
+        if ($isMobile) {
+            return redirect(url('/auth/google/mobile-failed?error=' . urlencode('Otentikasi Google gagal. Silakan coba lagi.')));
+        }
+        return redirect('/login')->withErrors(['socialite' => 'Otentikasi Google gagal. Silakan coba lagi.']);
+    }
+
     if ($user) {
         if ($isMobile && $user->role === 'admin') {
             return redirect(url('/auth/google/mobile-failed?error=' . urlencode('Akun Admin dilarang masuk melalui aplikasi mobile.')));

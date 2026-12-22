@@ -53,6 +53,9 @@ class LatihModelAktivasiTersediaTest extends TestCase
             }
         }
         $this->admin = User::factory()->create(['role' => 'admin']);
+        // Konteks Uji Chatbot: akun pekebun khusus uji dari konfigurasi.
+        $akunUji = User::factory()->create(['role' => 'pekebun', 'is_akun_uji_chatbot' => true]);
+        config(['chatbot.uji_user_id' => $akunUji->id]);
     }
 
     protected function tearDown(): void

@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\SembunyikanDataUji;
 use Illuminate\Database\Eloquent\Model;
 
 class BiayaOperasional extends Model
 {
+    use SembunyikanDataUji;
+
     protected $table = 'biaya_operasional';
 
     protected $fillable = [
@@ -18,7 +21,7 @@ class BiayaOperasional extends Model
         'catatan',
     ];
 
-    protected $casts = [
+    protected $casts = ['is_data_uji' => 'boolean', 
         'tanggal' => 'date',
     ];
 

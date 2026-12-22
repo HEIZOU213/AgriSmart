@@ -53,6 +53,9 @@ class LatihModelTencentCakupanTest extends TestCase
             }
         }
         $this->admin = User::factory()->create(['role' => 'admin']);
+        // Konteks Uji Chatbot: akun pekebun khusus uji dari konfigurasi.
+        $akunUji = User::factory()->create(['role' => 'pekebun', 'is_akun_uji_chatbot' => true]);
+        config(['chatbot.uji_user_id' => $akunUji->id]);
         ChatbotModelStatus::ambil()->update(['kelas_aktif_json' =>
             ['harga_produk', 'jadwal', 'out_of_domain'],
             'hash_model_aktif' => config('chatbot.dev2_hash'),
