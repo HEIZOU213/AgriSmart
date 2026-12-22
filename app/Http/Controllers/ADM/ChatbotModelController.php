@@ -10,6 +10,7 @@ use App\Services\ChatbotLatihClient;
 use App\Services\ChatbotLatihException;
 use App\Services\ChatbotPelatihanService;
 use App\Services\ChatbotSnapshotService;
+use App\Services\ChatbotUjiKonteks;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -99,6 +100,7 @@ class ChatbotModelController extends Controller
                 'f1' => config('chatbot.dev2_f1_macro'),
                 'kelas' => config('chatbot.dev2_kelas')],
             'hasilUji' => session('hasil_uji'),
+            'ujiSiap' => $this->konteksUjiSiap(),
             'aktivasiTersedia' => $this->aktivasiTersedia(),
         ]);
     }
@@ -193,7 +195,19 @@ class ChatbotModelController extends Controller
             'selesai' => $selesai]);
     }
 
-    public function uji(Request $request, ChatbotLatihClient $client)
+    /** Apakah konteks akun uji terkonfigurasi valid (untuk keterangan modal). */
+    private function konteksUjiSiap(): bool
+    {
+        try {
+            app(ChatbotUjiKonteks::class)->akunUji();
+
+            return true;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
+    public function uji(Request $request, ChatbotLatihClient $client, ChatbotUjiKonteks $konteks)
     {
         $this->hanyaAdmin($request);
         $data = $request->validate(['pertanyaan' => 'required|string|max:300',
@@ -201,28 +215,51 @@ class ChatbotModelController extends Controller
         $run = ChatbotPelatihan::where('run_id', $data['run_id'])
             ->where('latih_status', 'berhasil')->latest('id')->first();
         if (! $run) {
-            return back()->withErrors(['uji' => 'Kandidat terpilih tidak ditemukan atau belum berhasil dilatih.']);
+            return back()->withInput()->withErrors(['uji' => 'Model hasil pelatihan terpilih tidak ditemukan atau belum berhasil dilatih.']);
         }
-        // Token pengguna sementara kemampuan chatbot (sama seperti widget
-        // Asisten): diteruskan ke Flask kandidat sebagai Bearer, dihapus
-        // sesudah uji. Flask menolak tanpa token yang sah.
-        $token = $request->user()->createToken('chatbot-uji-kandidat', ['chatbot'], now()->addMinutes(5));
+        // Konteks data pengujian: akun pekebun khusus uji dari konfigurasi
+        // server (bukan pilihan browser, bukan pekebun asli). Tidak
+        // tersedia/tidak valid = berhenti SEBELUM token dibuat dan
+        // sebelum permintaan HTTP apa pun; tidak ada fallback token admin.
+        try {
+            $akunUji = $konteks->akunUji();
+        } catch (\Throwable $e) {
+            return back()->withInput()->withErrors(['uji' => $e->getMessage()]);
+        }
+        // Token sementara atas nama akun uji, kemampuan chatbot baca-saja,
+        // kedaluwarsa singkat, dan selalu dihapus sesudah uji termasuk
+        // saat exception. Audit tetap mencatat admin pelaku pengujian.
+        $token = $akunUji->createToken('chatbot-uji-kandidat', ['chatbot'],
+            now()->addMinutes((int) config('chatbot.uji_token_menit', 5)));
         try {
             $hasil = $client->ujiKandidat($run->run_id, $run->hash_model,
                 $data['pertanyaan'], $token->plainTextToken);
         } catch (\Throwable $e) {
-            return back()->withErrors(['uji' => $e->getMessage()]);
+            // Pesan ramah tanpa rincian internal (URL/token/HTTP mentah);
+            // rincian teknis cukup di log server.
+            report($e);
+            return back()->withInput()->withErrors(['uji' =>
+                'Pengujian belum dapat dilakukan karena layanan model kandidat sedang tidak dapat dihubungi. '
+                .'Pertanyaan Anda belum terjawab; silakan coba lagi sebentar lagi.']);
         } finally {
-            $token->accessToken->delete();
+            try {
+                $token->accessToken->delete();
+            } catch (\Throwable) {
+                // Kedaluwarsa token adalah pengaman kedua.
+            }
         }
         if ($run->hash_model && ($hasil['hash_model'] ?? null)
             && ! hash_equals($run->hash_model, (string) $hasil['hash_model'])) {
-            return back()->withErrors(['uji' => 'Hash model yang dimuat Flask kandidat tidak sama '
-                .'dengan kandidat terpilih; hasil uji dibatalkan.']);
+            return back()->withInput()->withErrors(['uji' =>
+                'Model yang menjawab tidak sama dengan model hasil pelatihan terpilih; hasil pengujian dibatalkan. Silakan coba lagi.']);
         }
+        // Pertanyaan selalu tampil bersama jawaban di modal.
         $hasil['run_id'] = $run->run_id;
-        $this->audit($request, 'uji', $run->run_id, $hasil['hash_model'] ?? $run->hash_model);
-        return back()->with('hasil_uji', $hasil);
+        $hasil['pertanyaan'] = $data['pertanyaan'];
+        $hasil['konteks_data'] = 'data contoh akun uji';
+        $this->audit($request, 'uji', $run->run_id, $hasil['hash_model'] ?? $run->hash_model,
+            'konteks akun uji #'.$akunUji->id.' (data contoh terisolasi)');
+        return back()->withInput()->with('hasil_uji', $hasil);
     }
 
     public function aktifkan(Request $request, ChatbotPelatihan $run,

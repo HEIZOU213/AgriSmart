@@ -25,9 +25,9 @@ class AdmManajemenController extends Controller
     public function dashboard()
     {
         $stats = [
-            'total_pengguna' => User::whereIn('role', self::ALLOWED_MNJ_ROLES)->count(),
-            'total_pekebun'  => User::where('role', 'pekebun')->count(),
-            'total_admin'    => User::where('role', 'admin_mnj')->count(),
+            'total_pengguna' => User::bukanAkunUjiChatbot()->whereIn('role', self::ALLOWED_MNJ_ROLES)->count(),
+            'total_pekebun'  => User::bukanAkunUjiChatbot()->where('role', 'pekebun')->count(),
+            'total_admin'    => User::bukanAkunUjiChatbot()->where('role', 'admin_mnj')->count(),
             'total_lahan'    => Lahan::count(),
             'total_audit'    => AuditLog::count(),
             'audit_hari_ini' => AuditLog::whereDate('waktu', today())->count(),
@@ -47,7 +47,7 @@ class AdmManajemenController extends Controller
 
     public function indexPengguna(Request $request)
     {
-        $query = User::whereIn('role', self::ALLOWED_MNJ_ROLES)
+        $query = User::bukanAkunUjiChatbot()->whereIn('role', self::ALLOWED_MNJ_ROLES)
             ->withCount('lahan');
 
         if ($request->filled('role') && in_array($request->input('role'), self::ALLOWED_MNJ_ROLES, true)) {

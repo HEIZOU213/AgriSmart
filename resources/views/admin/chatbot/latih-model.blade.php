@@ -679,6 +679,10 @@
                 <div>
                     <h3 id="judul-uji-chatbot" class="font-semibold text-lg text-slate-900">Uji Chatbot</h3>
                     <p id="identitas-uji" class="text-sm text-slate-500 mt-0.5">Pilih model hasil pelatihan yang ingin diuji.</p>
+                    <p class="text-xs text-slate-500 mt-1">Jawaban memakai <strong>data contoh</strong> akun pekebun khusus pengujian yang terisolasi — bukan data pekebun asli dan tidak tampil di marketplace.</p>
+                    @if (! ($ujiSiap ?? false))
+                        <p class="text-sm text-red-700 bg-red-50 border border-red-100 rounded-xl px-3.5 py-2.5 mt-2" role="alert">Akun khusus pengujian belum disiapkan di server, sehingga pengujian belum dapat dijalankan. Hubungi pengelola sistem.</p>
+                    @endif
                 </div>
                 <button type="button" data-tutup-modal class="text-slate-400 hover:text-slate-700 text-2xl leading-none" aria-label="Tutup">&times;</button>
             </div>
@@ -723,8 +727,19 @@
             @if ($hasilUji)
                 <div id="hasil-uji" data-run-id="{{ $hasilUji['run_id'] ?? '' }}"
                      class="mt-5 rounded-2xl bg-agritech-primary-50 border border-agritech-primary-100 p-4">
-                    <p class="text-xs font-semibold uppercase tracking-wide text-agritech-primary-700">Jawaban chatbot</p>
+                    @if (! empty($hasilUji['pertanyaan']))
+                        <p class="text-xs font-semibold uppercase tracking-wide text-agritech-primary-700">Pertanyaan Anda</p>
+                        <p class="text-sm text-slate-800 mt-1.5 whitespace-pre-line">{{ $hasilUji['pertanyaan'] }}</p>
+                    @endif
+                    @if (($hasilUji['sumber'] ?? '') === 'error')
+                        <p class="text-sm text-red-700 bg-red-50 border border-red-100 rounded-xl px-3.5 py-2.5 mt-3" role="alert">
+                            Klasifikasi pertanyaan berhasil{{ isset($hasilUji['intent']) ? ' (kategori '.$labelKategori($hasilUji['intent']).')' : '' }},
+                            tetapi data contoh gagal diambil sehingga jawaban belum dapat ditampilkan. Ini kegagalan pengambilan data, bukan kegagalan pengenalan pertanyaan oleh model.
+                        </p>
+                    @endif
+                    <p class="text-xs font-semibold uppercase tracking-wide text-agritech-primary-700 mt-4">Jawaban chatbot</p>
                     <p class="text-sm text-slate-800 mt-1.5 whitespace-pre-line">{{ $hasilUji['jawaban'] ?? '–' }}</p>
+                    <p class="text-xs text-slate-500 mt-2">Berdasarkan data contoh akun pengujian{{ ! empty($hasilUji['run_id']) ? ' · model '.$hasilUji['run_id'] : '' }}.</p>
                     <details class="mt-3">
                         <summary class="text-xs font-semibold text-agritech-primary-700 cursor-pointer">Detail Hasil Pengujian</summary>
                         <dl class="text-xs text-slate-600 mt-2 space-y-1">

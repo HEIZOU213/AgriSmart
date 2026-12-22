@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\SembunyikanDataUji;
 use Illuminate\Database\Eloquent\Model;
 
 class HasilPanen extends Model
 {
+    use SembunyikanDataUji;
+
     protected $table = 'hasil_panen';
 
     protected $fillable = [
@@ -19,9 +22,10 @@ class HasilPanen extends Model
         'harga_per_kg',
         'tanggal_panen',
         'catatan',
+        'is_data_uji',
     ];
 
-    protected $casts = [
+    protected $casts = ['is_data_uji' => 'boolean', 
         'tanggal_panen' => 'date',
     ];
 

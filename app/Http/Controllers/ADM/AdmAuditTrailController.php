@@ -29,7 +29,7 @@ class AdmAuditTrailController extends Controller
 
         $suspiciousAlerts = $this->detectSuspiciousActivities();
 
-        $users = User::orderBy('name')->get(['id', 'name', 'username', 'email', 'role']);
+        $users = User::bukanAkunUjiChatbot()->orderBy('name')->get(['id', 'name', 'username', 'email', 'role']);
 
         $modulList = [
             'autentikasi'          => 'Autentikasi',

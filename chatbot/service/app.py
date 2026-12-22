@@ -106,11 +106,30 @@ def create_app(client=None, model=None, config=None):
         """Teks cadangan (knowledge_id.json): dipakai bila knowledge base di basis data belum diisi atau tidak terjangkau."""
         return "\n".join(knowledge[key])
 
-    # --- knowledge base & pemetaan dari basis data AgriSmart (cache singkat; bukan data milik pengguna) ---
-    kb_cache, map_cache = {}, {"exp": 0.0, "data": None}
+    # --- knowledge base & pemetaan dari basis data AgriSmart (cache singkat) ---
+    # Cache diikat pada sidik token pemanggil + hash model yang termuat:
+    # konteks pekebun asli, akun uji admin, dan kandidat yang berganti
+    # tidak pernah saling mewarisi cache. Token tanpa hak (mis. admin)
+    # tidak dapat menumpang cache hangat milik pekebun untuk melewati
+    # pemeriksaan role endpoint mapping/knowledge. Cache murni per
+    # proses: Flask produksi (5001) dan kandidat (5002) terpisah total.
+    kb_cache, map_cache = {}, {}
+    cache_lock = threading.Lock()
+
+    def _kunci_cache(token):
+        sidik_token = hashlib.sha256(str(token).encode()).hexdigest()[:16]
+        return (sidik_token, str(loaded.get("hash")))
+
+    def _bersihkan_cache():
+        with cache_lock:
+            kb_cache.clear()
+            map_cache.clear()
 
     def kb_text(intent, token):
-        now, c = time.monotonic(), kb_cache.get(intent)
+        kunci = (_kunci_cache(token), intent)
+        now = time.monotonic()
+        with cache_lock:
+            c = kb_cache.get(kunci)
         if c and c[0] > now:
             return c[1]
         try:
@@ -123,25 +142,36 @@ def create_app(client=None, model=None, config=None):
             else:
                 raise
         text = text if isinstance(text, str) and text.strip() else None
-        kb_cache[intent] = (now + cfg["CACHE_TTL"], text)
+        with cache_lock:
+            if len(kb_cache) > 500:      # cegah memori membengkak token sementara
+                for k in [k for k, v in kb_cache.items() if v[0] <= now]:
+                    kb_cache.pop(k, None)
+            kb_cache[kunci] = (now + cfg["CACHE_TTL"], text)
         return text
 
     def mapping(token):
+        kunci = _kunci_cache(token)
         now = time.monotonic()
-        if map_cache["data"] is not None and map_cache["exp"] > now:
-            return map_cache["data"]
+        with cache_lock:
+            c = map_cache.get(kunci)
+        if c and c[0] > now:
+            return c[1]
         try:
             rows = client.get("mapping", token).get("mapping", [])
         except DataError as e:
             if e.kind in ("unavailable", "notfound"):
-                return map_cache["data"] or {}
+                return c[1] if c else {}   # cache lama hanya milik konteks token yang sama
             raise
         data = {}
         for r in rows if isinstance(rows, list) else []:
             ep = str(r.get("endpoint", "")).rsplit("/api/chatbot/", 1)[-1]
             if isinstance(r.get("intent"), str) and ENDPOINT_RE.match(ep) and ep in KNOWN_ENDPOINTS:
                 data[r["intent"]] = ep
-        map_cache.update(exp=now + cfg["CACHE_TTL"], data=data)
+        with cache_lock:
+            if len(map_cache) > 500:
+                for k in [k for k, v in map_cache.items() if v[0] <= now]:
+                    map_cache.pop(k, None)
+            map_cache[kunci] = (now + cfg["CACHE_TTL"], data)
         return data
 
     # intent -> (endpoint bawaan, fungsi slot, pemformat); endpoint dapat dipetakan ulang lewat tabel intent_api_mapping
@@ -213,6 +243,7 @@ def create_app(client=None, model=None, config=None):
             model, stopwords = baru, sw
             loaded.update(mtime=mt, id=_model_id(model_path),
                           hash=hashlib.sha256(model_path.read_bytes()).hexdigest())
+            _bersihkan_cache()   # kandidat/model berganti: cache konteks lama dibuang
             log.info("model dimuat ulang (%s)", loaded["id"])
         except Exception:                                      # berkas setengah jalan/rusak: coba lagi nanti, jangan ganggu pengguna
             loaded["mtime"] = locals().get("mt", loaded["mtime"])     # jangan ulangi (dan ramaikan log) sampai berkas berubah lagi

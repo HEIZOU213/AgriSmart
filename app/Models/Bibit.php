@@ -1,13 +1,16 @@
 <?php
 namespace App\Models;
 
+use App\Models\Concerns\SembunyikanDataUji;
 use Illuminate\Database\Eloquent\Model;
 
 class Bibit extends Model
 {
+    use SembunyikanDataUji;
+
     protected $table = 'bibit';
     protected $guarded = [];
-    protected $casts = ['tanggal_semai' => 'date'];
+    protected $casts = ['is_data_uji' => 'boolean', 'tanggal_semai' => 'date'];
 
     public function user() { return $this->belongsTo(User::class); }
     public function okulasi() { return $this->hasMany(HasilOkulasi::class); }

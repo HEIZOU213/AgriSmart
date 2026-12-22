@@ -2,10 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\SembunyikanDataUji;
 use Illuminate\Database\Eloquent\Model;
 
 class Lahan extends Model
 {
+    use SembunyikanDataUji;
+    protected $casts = ['is_data_uji' => 'boolean'];
+
     protected $table = 'lahan';
     protected $guarded = [];
 
