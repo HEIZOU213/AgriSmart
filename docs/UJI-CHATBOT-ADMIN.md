@@ -124,16 +124,28 @@ menampilkan data contoh sebagai data biasa):
    hapus baris `is_data_uji=true` yang **milik akun uji terkonfigurasi**
    pada 12 tabel berpenanda, lalu akun uji itu sendiri. Baris yang
    identitas/kepemilikan/penandanya tidak terverifikasi tidak disentuh
-   dan dilaporkan, bukan dihapus membabi buta.
+   dan dilaporkan, bukan dihapus membabi buta. **Catatan audit contoh
+   (`audit_trail.is_data_uji=true`) TIDAK dihapus**: penanda itu melekat
+   pada baris audit sendiri sehingga sesudah akun uji terhapus dan FK
+   `user_id` menjadi NULL (ON DELETE SET NULL), baris contoh tetap
+   terbedakan, tidak muncul kembali di daftar/statistik/pencarian/
+   ekspor Audit Trail operasional, dan riwayat audit tetap utuh serta
+   tertelusur terpisah (`?sumber=pengujian`). Aktivitas autentikasi/
+   keamanan tidak pernah ditandai data uji dan tetap operasional.
 4. **Verifikasi**: data pengguna asli identik sebelum/sesudah (jumlah
    dan nilai baris), dan data contoh tidak muncul di marketplace,
    dashboard, laporan, maupun statistik selama proses rollback.
 5. **Baru kembalikan kode lama** (Laravel DomaiNesia + berkas Flask
    kandidat Tencent dari backup, restart hanya unit kandidat 5002).
 6. **Migration penanda** di-rollback (`migrate:rollback` untuk
-   `2026_12_23_000001`) **hanya bila diperlukan dan terverifikasi aman**
-   sesudah data contoh bersih; membiarkan kolom penanda tetap ada juga
-   aman (aditif, diabaikan kode lama).
+   `2026_12_23_000001` dan `2026_12_23_000002`) **hanya bila diperlukan
+   dan terverifikasi aman** sesudah data contoh bersih; membiarkan
+   kolom penanda tetap ada juga aman (aditif, diabaikan kode lama) dan
+   **lebih diutamakan untuk `audit_trail.is_data_uji`**: menghapus
+   kolom itu membuat catatan audit contoh lama tampil lagi sebagai
+   aktivitas operasional di kode lama, jadi rollback migration audit
+   hanya boleh sesudah baris audit contoh dibersihkan terverifikasi
+   secara eksplisit (bukan penghapusan riwayat audit membabi buta).
 7. Matikan maintenance, verifikasi website/widget/panel.
 
 ## Batasan
@@ -177,3 +189,24 @@ menampilkan data contoh sebagai data biasa):
   vegetatif) diteruskan ke endpoint `pertumbuhan?fase=` sehingga
   jawaban memimpin dengan jumlah fase/status yang ditanyakan, bukan
   sekadar total.
+
+
+## Isolasi Audit Trail (v4)
+
+Trigger audit pembibitan menulis baris `audit_trail` untuk data contoh
+tanpa identitas uji; filter `user_id` saja tidak cukup karena aktor sesi
+bisa admin penyiap seeder dan FK `user_id` ON DELETE SET NULL
+menghilangkan pemilik saat akun uji dihapus. Migration aditif
+`2026_12_23_000002` menambah `audit_trail.is_data_uji` (default false,
+berindeks), backfill baris mutasi terbukti contoh, dan trigger
+`BEFORE INSERT` yang menandai mutasi INSERT/UPDATE/DELETE dari bibit
+berpenanda uji atau aktor akun uji. Trigger audit lama tidak
+dinonaktifkan, riwayat tidak dihapus, dan `audit_trail` tidak memiliki
+rantai hash (rantai hash ada di `audit_logs` modul MNJ, tidak disentuh).
+Model `AuditTrail` memakai global scope operasional sehingga daftar,
+statistik, pencarian, ekspor standar, dashboard, dan deteksi
+mencurigakan tidak memuat aktivitas contoh; penelusuran pengujian
+terpisah lewat `?sumber=pengujian`/`?sumber=semua` (admin-only) atau
+scope `hanyaDataUji()`. Aktivitas LOGIN/LOGIN_GAGAL/RESET_PASSWORD/
+AKSES/LOGOUT tidak ditandai, termasuk percobaan akses tidak sah pada
+akun uji, agar tetap tercatat dan tertinjau.
