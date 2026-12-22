@@ -18,7 +18,7 @@ class ChatbotDataObserver
 {
     public function created(Model $m): void
     {
-        if (! $m instanceof ChatbotKnowledgeBase) {
+        if (! $m instanceof ChatbotKnowledgeBase && ! ChatbotSnapshotService::$sedangPulihkan) {
             ChatbotModelStatus::catatPerubahan();
         }
         $this->catat($m, 'tambah', null, $this->ringkas($m));
@@ -27,7 +27,7 @@ class ChatbotDataObserver
     public function updated(Model $m): void
     {
         if ($m->wasChanged()) {
-            if (! $m instanceof ChatbotKnowledgeBase) {
+            if (! $m instanceof ChatbotKnowledgeBase && ! ChatbotSnapshotService::$sedangPulihkan) {
                 ChatbotModelStatus::catatPerubahan();
             }
             $this->catat($m, 'ubah', $this->ringkas($m, $m->getOriginal()),
@@ -37,7 +37,7 @@ class ChatbotDataObserver
 
     public function deleted(Model $m): void
     {
-        if (! $m instanceof ChatbotKnowledgeBase) {
+        if (! $m instanceof ChatbotKnowledgeBase && ! ChatbotSnapshotService::$sedangPulihkan) {
             ChatbotModelStatus::catatPerubahan();
         }
         $this->catat($m, 'hapus', $this->ringkas($m, $m->getOriginal()), null);

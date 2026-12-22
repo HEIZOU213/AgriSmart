@@ -5,6 +5,7 @@ use App\Models\ChatbotIntent;
 use App\Models\ChatbotKnowledgeBase;
 use App\Models\ChatbotModelStatus;
 use App\Models\ChatbotModelVersi;
+use App\Models\ChatbotPelatihan;
 use App\Models\ChatbotSnapshotDemo;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -35,6 +36,74 @@ class ChatbotSnapshotService
 {
     /** Selama pemulihan, observer tidak mencatat/menghitung perubahan. */
     public static bool $sedangPulihkan = false;
+
+    public const PESAN_IDENTITAS_TIDAK_LENGKAP =
+        'Cadangan belum dapat dipulihkan karena informasi model tidak lengkap. '
+        .'Silakan hubungi pengelola sistem.';
+
+    /** Hash model hanya dipercaya bila SHA-256 valid (64 heksadesimal). */
+    public static function hashModelValid(mixed $hash): bool
+    {
+        return is_string($hash) && preg_match('/\A[0-9a-fA-F]{64}\z/', $hash) === 1;
+    }
+
+    /**
+     * Identitas model sama hanya bila kedua hash aktual valid dan sama.
+     * Dua nilai kosong/null TIDAK pernah dianggap model yang sama
+     * (fail-closed), dan fallback konfigurasi Dev2 tidak dipakai sebagai
+     * pengganti metadata yang hilang.
+     */
+    public static function identitasModelSama(mixed $hashSnapshot, mixed $hashAktif): bool
+    {
+        return self::hashModelValid($hashSnapshot) && self::hashModelValid($hashAktif)
+            && hash_equals(strtolower($hashSnapshot), strtolower($hashAktif));
+    }
+
+    /**
+     * Hash model snapshot yang dapat dipercaya: metadata kolom
+     * hash_model_aktif wajib SHA-256 valid, dan hash di dalam isi_json
+     * (status + model_versi) tidak boleh bertentangan dengannya.
+     * Mengembalikan null bila kosong/tidak valid/bertentangan
+     * (fail-closed; fallback konfigurasi Dev2 tidak dipakai).
+     */
+    public static function hashSnapshotTerverifikasi(ChatbotSnapshotDemo $snap): ?string
+    {
+        $isi = is_array($snap->isi_json) ? $snap->isi_json : [];
+        $hashMeta = $snap->hash_model_aktif ?? null;
+        if (! self::hashModelValid($hashMeta)) {
+            return null;
+        }
+        // Hash status di isi_json wajib ada dan sama dengan metadata pada
+        // snapshot format sekarang; kosong/null/beda berarti isi tidak
+        // lengkap atau bertentangan, bukan bukti identitas.
+        if (! self::identitasModelSama($hashMeta,
+            $isi['status']['hash_model_aktif'] ?? null)) {
+            return null;
+        }
+        $hashVersi = $isi['model_versi']['hash_model'] ?? null;
+        if ($hashVersi !== null && ! self::identitasModelSama($hashMeta, $hashVersi)) {
+            return null;
+        }
+
+        return strtolower($hashMeta);
+    }
+
+    /** Catat penolakan/kegagalan pemulihan di luar transaksi yang batal. */
+    private function auditPenolakan(?string $hash, string $keterangan): void
+    {
+        try {
+            if (Schema::hasTable('chatbot_audit_model')) {
+                DB::table('chatbot_audit_model')->insert([
+                    'pelaku' => auth()->id(), 'peristiwa' => 'pemulihan-ditolak',
+                    'run_id' => null,
+                    'hash_model' => self::hashModelValid($hash) ? $hash : null,
+                    'keterangan' => mb_substr($keterangan, 0, 500),
+                    'created_at' => now(), 'updated_at' => now()]);
+            }
+        } catch (\Throwable) {
+            // Audit tidak boleh menutupi penolakan itu sendiri.
+        }
+    }
 
     public function buat(string $nama, ?int $pelaku): ChatbotSnapshotDemo
     {
@@ -104,18 +173,86 @@ class ChatbotSnapshotService
     }
 
     /**
-     * @param bool $modelTerpulihkan true bila controller sudah memulihkan
-     *        berkas model aktif di Tencent dan terverifikasi hash-nya.
+     * Pulihkan snapshot secara selektif. Identitas model diperiksa ulang
+     * DI DALAM transaksi dengan lockForUpdate pada baris status model
+     * (urutan kunci pertama, sama dengan aktivasi/pemulihan model) lalu
+     * baris snapshot, membaca ulang metadata + isi_json dari database —
+     * objek lama sebelum transaksi tidak dipercaya.
+     *
+     * @param ?string $hashTerpulihkanTerverifikasi hash model hasil
+     *        pemulihan di Tencent yang sudah terverifikasi dari respons
+     *        layanan/rekonsiliasi sah. Bukan boolean kepercayaan: nilai
+     *        ini wajib SHA-256 valid dan sama dengan hash snapshot bila
+     *        hash aktif berbeda. Klaim tanpa bukti hash ditolak utuh,
+     *        termasuk pada pemanggilan service langsung dan ketika
+     *        konfigurasi aktivasi false.
+     * @param ?string $hashAktifDiharapkan hash aktif yang diperiksa
+     *        pemanggil sebelum komunikasi HTTP; bila identitas berubah
+     *        sebelum transaksi (race aktivasi/pemulihan lain), pemulihan
+     *        dihentikan aman tanpa mengubah dataset.
      * @return array{dikembalikan:int,dipertahankan:int,dihapus_demo:int,
      *               konflik:string[],sidik_snapshot:?string,sidik_akhir:string,
      *               sidik_cocok:bool}
      */
-    public function pulihkan(ChatbotSnapshotDemo $snap, bool $modelTerpulihkan = false): array
+    public function pulihkan(ChatbotSnapshotDemo $snap,
+        ?string $hashTerpulihkanTerverifikasi = null,
+        ?string $hashAktifDiharapkan = null): array
     {
-        $isi = is_array($snap->isi_json) ? $snap->isi_json : [];
+        ChatbotModelStatus::ambil(); // pastikan baris status ada sebelum dikunci
         self::$sedangPulihkan = true;
         try {
-            return DB::transaction(function () use ($snap, $isi, $modelTerpulihkan) {
+            return DB::transaction(function () use ($snap, $hashTerpulihkanTerverifikasi,
+                $hashAktifDiharapkan) {
+                // Urutan kunci konsisten: status model dulu, lalu snapshot.
+                $status = ChatbotModelStatus::whereKey(1)->lockForUpdate()->first()
+                    ?? ChatbotModelStatus::ambil();
+                $snap = ChatbotSnapshotDemo::whereKey($snap->id)->lockForUpdate()->first();
+                if (! $snap) {
+                    throw new RuntimeException(self::PESAN_IDENTITAS_TIDAK_LENGKAP);
+                }
+                if ($snap->dipulihkan_at !== null) {
+                    // Idempoten: snapshot yang sama tidak dipulihkan ulang,
+                    // waktu pemulihan pertama tidak ditimpa, dan pemanggil
+                    // tidak mencatat audit keberhasilan kedua.
+                    return ['dikembalikan' => 0, 'dipertahankan' => 0,
+                        'dihapus_demo' => 0, 'konflik' => [],
+                        'sidik_snapshot' => $snap->sidik_dataset,
+                        'sidik_akhir' => app(ChatbotPelatihanService::class)->sidikData(),
+                        'sidik_cocok' => $snap->sidik_dataset !== null
+                            && hash_equals($snap->sidik_dataset,
+                                app(ChatbotPelatihanService::class)->sidikData()),
+                        'sudah_dipulihkan' => true,
+                        'dipulihkan_at' => $snap->dipulihkan_at->toDateTimeString()];
+                }
+                $this->kunciBarisTerkait($snap);
+                $isi = is_array($snap->isi_json) ? $snap->isi_json : [];
+                $hashSnap = self::hashSnapshotTerverifikasi($snap);
+                $hashAktif = $status->hash_model_aktif ?? null;
+                if ($hashSnap === null || ! self::hashModelValid($hashAktif)) {
+                    throw new RuntimeException(self::PESAN_IDENTITAS_TIDAK_LENGKAP);
+                }
+                if ($hashAktifDiharapkan !== null
+                    && ! self::identitasModelSama($hashAktifDiharapkan, $hashAktif)) {
+                    throw new RuntimeException('Identitas model aktif berubah sebelum pemulihan '
+                        .'cadangan diselesaikan; cadangan belum dipulihkan agar dataset dan '
+                        .'model tetap konsisten. Periksa status model aktif lalu coba lagi.');
+                }
+                $modelSama = self::identitasModelSama($hashSnap, $hashAktif);
+                $modelTerpulihkan = false;
+                if (! $modelSama) {
+                    if (config('chatbot.latih_aktivasi_tersedia') !== true) {
+                        throw new RuntimeException('Cadangan ini memerlukan pergantian model, '
+                            .'sedangkan fitur penggunaan dan pemulihan model sementara belum '
+                            .'tersedia. Cadangan belum dipulihkan agar dataset dan model '
+                            .'tetap konsisten.');
+                    }
+                    if (! self::identitasModelSama($hashSnap, $hashTerpulihkanTerverifikasi)) {
+                        throw new RuntimeException('Model aktif berbeda dari model cadangan dan '
+                            .'pemulihan model belum terverifikasi; cadangan belum dipulihkan '
+                            .'agar dataset dan model tetap konsisten.');
+                    }
+                    $modelTerpulihkan = true;
+                }
                 $jurnal = $this->analisisJurnal($snap);
                 $konflik = [];
                 $dikembalikan = 0;
@@ -293,35 +430,15 @@ class ChatbotSnapshotService
                         .'kolom override belum termigrasi.';
                 }
 
-                // 6) Status perubahan + model aktif.
-                $statusSnap = $isi['status'] ?? [];
-                $status = ChatbotModelStatus::ambil();
-                $hashSnap = $statusSnap['hash_model_aktif'] ?? $snap->hash_model_aktif;
-                $modelSama = ($status->hash_model_aktif ?? null) === $hashSnap;
-                $ubahStatus = ['perubahan' => (int) ($statusSnap['perubahan'] ?? 0)
-                    + $jurnal['sah_dataset_intent']] + $ubahKonfig;
-                if ($modelSama || $modelTerpulihkan) {
-                    $ubahStatus += ['sidik_terlatih' => $statusSnap['sidik_terlatih'] ?? null,
-                        'f1_aktif' => $statusSnap['f1_aktif'] ?? null,
-                        'hash_model_aktif' => $hashSnap,
-                        'sumber_model' => $statusSnap['sumber_model'] ?? null];
-                    if (Schema::hasColumn('chatbot_model_status', 'kelas_aktif_json')) {
-                        $ubahStatus['kelas_aktif_json'] = $statusSnap['kelas_aktif'] ?? null;
-                    }
-                    if (Schema::hasTable('chatbot_model_versi')) {
-                        ChatbotModelVersi::where('aktif', true)->update(['aktif' => false]);
-                        $versiId = $isi['model_versi']['id'] ?? null;
-                        if ($versiId) {
-                            ChatbotModelVersi::where('id', $versiId)->update(['aktif' => true]);
-                        }
-                    }
-                } else {
-                    $konflik[] = 'Model aktif berubah sejak snapshot dan belum dipulihkan di Tencent; '
-                        .'status model aktif di panel tidak dikembalikan agar tidak berbeda dari server.';
+                // Override konfig snapshot diterapkan dulu (dalam
+                // transaksi; batal utuh bila verifikasi gagal) karena
+                // sidik efektif bergantung latih_hanya_valid.
+                if ($ubahKonfig !== []) {
+                    DB::table('chatbot_model_status')->where('id', 1)->update($ubahKonfig);
                 }
-                $status->update($ubahStatus);
-
-                // 7) Verifikasi sidik v1 sesudah pulih.
+                // 6) Sidik akhir dihitung di dalam transaksi terkunci,
+                // sebelum status ditulis, agar penanda sesuai kondisi
+                // database terkini (bukan koreksi halaman sesudahnya).
                 $sidikAkhir = app(ChatbotPelatihanService::class)->sidikData();
                 $sidikCocok = $snap->sidik_dataset !== null
                     && hash_equals($snap->sidik_dataset, $sidikAkhir);
@@ -330,6 +447,37 @@ class ChatbotSnapshotService
                         .'dengan sidik snapshot ('.$sidikAkhir.' vs '.$snap->sidik_dataset
                         .'); pemulihan dibatalkan.');
                 }
+
+                // 7) Status perubahan + model aktif. Penulisan dipaksa
+                // lewat query builder: dirty-check Eloquent tidak boleh
+                // melewatkan nilai yang sama dengan objek lama padahal
+                // baris database sudah berubah (versi aktif hilang /
+                // penanda tertinggal pada temuan MariaDB v5).
+                $statusSnap = $isi['status'] ?? [];
+                $sidikTerlatih = $statusSnap['sidik_terlatih'] ?? null;
+                $penanda = (int) ($statusSnap['perubahan'] ?? 0)
+                    + $jurnal['sah_dataset_intent'];
+                if ($sidikTerlatih !== null && hash_equals($sidikTerlatih, $sidikAkhir)) {
+                    $penanda = 0;
+                } elseif ($penanda === 0) {
+                    $penanda = 1; // sidik akhir berbeda dari dataset model aktif
+                }
+                $ubahStatus = ['perubahan' => $penanda] + $ubahKonfig;
+                if ($modelSama || $modelTerpulihkan) {
+                    $ubahStatus += ['sidik_terlatih' => $sidikTerlatih,
+                        'f1_aktif' => $statusSnap['f1_aktif'] ?? null,
+                        'hash_model_aktif' => $hashSnap,
+                        'sumber_model' => $statusSnap['sumber_model'] ?? null];
+                    if (Schema::hasColumn('chatbot_model_status', 'kelas_aktif_json')) {
+                        $ubahStatus['kelas_aktif_json'] = isset($statusSnap['kelas_aktif'])
+                            ? json_encode($statusSnap['kelas_aktif']) : null;
+                    }
+                    $versiAktifId = $this->sinkronVersiDanPelatihanAktif($isi, $statusSnap, $hashSnap, $snap);
+                    if (Schema::hasColumn('chatbot_model_status', 'versi_aktif_id')) {
+                        $ubahStatus['versi_aktif_id'] = $versiAktifId;
+                    }
+                }
+                DB::table('chatbot_model_status')->where('id', 1)->update($ubahStatus);
 
                 $data = ['dipulihkan_at' => now()];
                 if (Schema::hasColumn('chatbot_snapshot_demo', 'sesi_status')) {
@@ -340,10 +488,92 @@ class ChatbotSnapshotService
                 return ['dikembalikan' => $dikembalikan, 'dipertahankan' => $dipertahankan,
                     'dihapus_demo' => $dihapusDemo, 'konflik' => $konflik,
                     'sidik_snapshot' => $snap->sidik_dataset, 'sidik_akhir' => $sidikAkhir,
-                    'sidik_cocok' => $sidikCocok];
+                    'sidik_cocok' => $sidikCocok, 'sudah_dipulihkan' => false];
             });
+        } catch (\Throwable $e) {
+            // Transaksi sudah batal utuh; audit dicatat sesudahnya agar
+            // penolakan tetap tercatat tanpa mengubah dataset/metadata/sesi.
+            $this->auditPenolakan($snap->hash_model_aktif ?? null, $e->getMessage());
+            throw $e;
         } finally {
             self::$sedangPulihkan = false;
+        }
+    }
+
+
+
+    /**
+     * Tepat satu versi aktif ber-hash snapshot dan penanda pelatihan
+     * konsisten: pulih Dev2/bawaan berarti semua riwayat panel
+     * nonaktif; pulih kandidat mengaktifkan riwayat run sumbernya.
+     * Semua penulisan dipaksa query builder dalam transaksi pemulihan.
+     */
+    private function sinkronVersiDanPelatihanAktif(array $isi, array $statusSnap,
+        string $hashSnap, ChatbotSnapshotDemo $snap): ?int
+    {
+        $runId = $isi['model_versi']['run_id'] ?? null;
+        if (Schema::hasTable('chatbot_pelatihan')) {
+            DB::table('chatbot_pelatihan')->update(['aktif' => false]);
+            if ($runId !== null && $runId !== 'dev2-arsip') {
+                DB::table('chatbot_pelatihan')->where('run_id', $runId)
+                    ->whereRaw('LOWER(hash_model) = ?', [$hashSnap])
+                    ->update(['aktif' => true]);
+            }
+        }
+        if (! Schema::hasTable('chatbot_model_versi')) {
+            return null;
+        }
+        $versiId = $isi['model_versi']['id'] ?? null;
+        $target = $versiId ? DB::table('chatbot_model_versi')->where('id', $versiId)
+            ->whereRaw('LOWER(hash_model) = ?', [$hashSnap])->first() : null;
+        $target ??= DB::table('chatbot_model_versi')
+            ->whereRaw('LOWER(hash_model) = ?', [$hashSnap])->orderByDesc('id')->first();
+        DB::table('chatbot_model_versi')->update(['aktif' => false]);
+        if ($target) {
+            DB::table('chatbot_model_versi')->where('id', $target->id)
+                ->update(['aktif' => true]);
+            return (int) $target->id;
+        }
+        // Snapshot lama tanpa baris versi: catat versi hasil pemulihan
+        // dari metadata snapshot (bukan riwayat/tanggal pelatihan fiktif).
+        return (int) DB::table('chatbot_model_versi')->insertGetId([
+            'hash_model' => $hashSnap,
+            'sumber' => $isi['model_versi']['sumber'] ?? ($statusSnap['sumber_model'] ?? 'pulihan'),
+            'run_id' => $runId,
+            'jumlah_dataset' => count($isi['dataset'] ?? []),
+            'sidik_dataset' => $snap->sidik_dataset,
+            'f1_macro' => $statusSnap['f1_aktif'] ?? null,
+            'kelas_json' => isset($statusSnap['kelas_aktif'])
+                ? json_encode($statusSnap['kelas_aktif']) : null,
+            'aktif' => true, 'pelaku' => auth()->id(),
+            'diaktifkan_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+    }
+
+    /**
+     * Kunci seluruh baris yang dapat diubah pemulihan (intent, dataset,
+     * KB, jurnal sesi, versi, pelatihan) di dalam transaksi ini, sesudah
+     * status+snapshot. Pemindaian penuh FOR UPDATE pada InnoDB
+     * REPEATABLE-READ juga mengunci celah indeks, sehingga tambah/ubah/
+     * hapus sah bersamaan menunggu commit/rollback pemulihan lalu
+     * diterapkan di atas hasil akhir — tidak tertimpa diam-diam dan
+     * tidak hilang dari jurnal. Urutan kunci tetap untuk semua pemulihan.
+     */
+    private function kunciBarisTerkait(ChatbotSnapshotDemo $snap): void
+    {
+        foreach ([['chatbot_intent', 'id_intent'], ['chatbot_dataset_pertanyaan', 'id_dataset'],
+            ['chatbot_knowledge_base', 'id_kb']] as [$tabel, $pk]) {
+            if (Schema::hasTable($tabel)) {
+                DB::table($tabel)->orderBy($pk)->lockForUpdate()->pluck($pk);
+            }
+        }
+        if (Schema::hasTable('chatbot_perubahan_demo')) {
+            DB::table('chatbot_perubahan_demo')->where('snapshot_id', $snap->id)
+                ->orderBy('id')->lockForUpdate()->pluck('id');
+        }
+        foreach (['chatbot_model_versi', 'chatbot_pelatihan'] as $tabel) {
+            if (Schema::hasTable($tabel)) {
+                DB::table($tabel)->orderBy('id')->lockForUpdate()->pluck('id');
+            }
         }
     }
 

@@ -26,7 +26,8 @@ class LatihModelTencentTest extends TestCase
             "teks_pertanyaan,intent\n\"pertanyaan validasi saja\",harga_produk\n");
         config(['chatbot.dataset_dir' => $this->tmp, 'chatbot.latih_min_per_intent' => 2,
             'chatbot.latih_url' => 'https://latih.example.test/internal/latih',
-            'chatbot.latih_token' => 'token-uji', 'chatbot.latih_hmac_secret' => 'rahasia-uji']);
+            'chatbot.latih_token' => 'token-uji', 'chatbot.latih_hmac_secret' => 'rahasia-uji',
+            'chatbot.latih_aktivasi_tersedia' => true]);
         foreach (['harga_produk', 'jadwal', 'out_of_domain'] as $nama) {
             $i = ChatbotIntent::create(['nama_intent' => $nama]);
             for ($n = 1; $n <= 3; $n++) {
@@ -84,6 +85,8 @@ class LatihModelTencentTest extends TestCase
     public function test_snapshot_dan_pulih_mempertahankan_perubahan_lain(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
+        \App\Models\ChatbotModelStatus::ambil()->update([
+            'hash_model_aktif' => config('chatbot.dev2_hash'), 'sumber_model' => 'dev2-arsip']);
         $this->actingAs($admin)->post(route('admin.latih-model.snapshot'), ['nama' => 'pra-demo'])
             ->assertRedirect();
         $i = ChatbotIntent::where('nama_intent', 'jadwal')->first();
