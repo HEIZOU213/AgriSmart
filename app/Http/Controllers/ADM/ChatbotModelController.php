@@ -11,6 +11,7 @@ use App\Services\ChatbotLatihException;
 use App\Services\ChatbotPelatihanService;
 use App\Services\ChatbotSnapshotService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -535,6 +536,17 @@ class ChatbotModelController extends Controller
         DB::transaction(function () use ($request, $sumber, $hash, $kelas, $f1, $sidik) {
             // Kunci status model pertama, urutan sama dengan snapshot.
             $statusTerkunci = ChatbotModelStatus::whereKey(1)->lockForUpdate()->first();
+            // Dataset/intent ikut dikunci lalu sidik dihitung ulang di
+            // dalam transaksi (sama seperti catatDiaktifkan): penanda
+            // perubahan jalur pemulihan langsung wajib sesuai sidik
+            // aktual vs sidik dataset model hasil pemulihan, bukan
+            // tertinggal dari sebelum pemulihan (temuan v7).
+            foreach ([['chatbot_intent', 'id_intent'], ['chatbot_dataset_pertanyaan', 'id_dataset']] as [$t, $pk]) {
+                if (Schema::hasTable($t)) {
+                    DB::table($t)->orderBy($pk)->lockForUpdate()->pluck($pk);
+                }
+            }
+            $sidikKini = app(ChatbotPelatihanService::class)->sidikData();
             if (Schema::hasTable('chatbot_model_versi')) {
                 ChatbotModelVersi::where('aktif', true)->update(['aktif' => false]);
                 $versiBaru = ChatbotModelVersi::create(['hash_model' => $hash,
@@ -547,7 +559,9 @@ class ChatbotModelController extends Controller
                 ChatbotPelatihan::where('run_id', $sumber)
                     ->update(['aktif' => true, 'aktivasi_status' => 'diaktifkan']);
             }
-            $ubah = ['hash_model_aktif' => $hash ?: null,
+            $penanda = $sidik !== null && hash_equals($sidik, $sidikKini)
+                ? 0 : max(1, (int) ($statusTerkunci?->perubahan ?? 0));
+            $ubah = ['hash_model_aktif' => $hash ?: null, 'perubahan' => $penanda,
                 'sumber_model' => 'pulihan:'.$sumber, 'f1_aktif' => $f1,
                 'sidik_terlatih' => $sidik];
             if (Schema::hasColumn('chatbot_model_status', 'kelas_aktif_json')) {
@@ -577,6 +591,30 @@ class ChatbotModelController extends Controller
         ChatbotSnapshotService $svc, ChatbotLatihClient $client, ChatbotGerbangAktivasi $gerbang)
     {
         $this->hanyaAdmin($request);
+        // Reservasi per snapshot SEBELUM permintaan mutasi eksternal:
+        // dua pemulihan bersamaan snapshot yang sama tidak boleh sama-
+        // sama mengirim client->pulihkan() sebelum service mengunci
+        // baris snapshot (temuan v7). Cache lock atomik antarproses
+        // (store database di produksi); transaksi database TIDAK
+        // ditahan selama HTTP — reservasi dilepas sesudah selesai,
+        // dan kedaluwarsa sendiri bila proses mati di tengah jalan.
+        $reservasi = Cache::lock('chatbot-snapshot-pulihkan-'.$snapshot->id, 300);
+        if (! $reservasi->acquire()) {
+            return back()->withErrors(['snapshot' =>
+                'Pemulihan cadangan ini sedang diproses oleh permintaan lain; '
+                .'tunggu sampai selesai lalu periksa statusnya sebelum mencoba lagi.']);
+        }
+        try {
+            return $this->snapshotPulihkanTerkunci($request, $snapshot->fresh() ?? $snapshot,
+                $svc, $client, $gerbang);
+        } finally {
+            $reservasi->release();
+        }
+    }
+
+    private function snapshotPulihkanTerkunci(Request $request, ChatbotSnapshotDemo $snapshot,
+        ChatbotSnapshotService $svc, ChatbotLatihClient $client, ChatbotGerbangAktivasi $gerbang)
+    {
         if ($snapshot->dipulihkan_at !== null) {
             // Idempoten: tidak mengulang permintaan eksternal, tidak
             // menimpa waktu pemulihan pertama, tanpa audit sukses kedua.
@@ -639,7 +677,15 @@ class ChatbotModelController extends Controller
                     ChatbotSnapshotService::PESAN_IDENTITAS_TIDAK_LENGKAP]);
             }
             try {
-                $resp = $client->pulihkan($sumber, (string) Str::uuid());
+                // Kunci idempotensi deterministik per operasi snapshot
+                // (snapshot + hash tujuan + hash aktif awal): percobaan
+                // bersamaan/ulang sesudah timeout memakai kunci yang
+                // sama, sehingga ledger layanan latih tidak memasang
+                // model dua kali untuk operasi yang sama.
+                $kunciIdempotensi = 'snapshot-'.$snapshot->id.'-'
+                    .substr(strtolower((string) $hashSnap), 0, 16).'-'
+                    .substr(strtolower((string) $hashAktifAwal), 0, 16);
+                $resp = $client->pulihkan($sumber, $kunciIdempotensi);
                 // Bukti identitas hasil pemulihan: hash respons Tencent,
                 // bukan boolean kepercayaan.
                 $hashTerpulihkanTerverifikasi = isset($resp['hash_model'])

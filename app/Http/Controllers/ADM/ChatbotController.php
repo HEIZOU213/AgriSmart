@@ -160,7 +160,12 @@ class ChatbotController extends Controller
 
     public function kbDestroy(int $idIntent)
     {
-        ChatbotKnowledgeBase::where('id_intent', $idIntent)->delete();
+        // Hapus per instance model (bukan query massal) agar observer
+        // deleted mencatat jurnal sesi demo snapshot beserta pelaku;
+        // penghapusan sah admin lain tidak boleh hilang dari jurnal lalu
+        // dibuat ulang diam-diam saat snapshot dipulihkan (temuan v7).
+        ChatbotKnowledgeBase::where('id_intent', $idIntent)->get()
+            ->each(fn (ChatbotKnowledgeBase $kb) => $kb->delete());
 
         return back()->with('success', 'Knowledge base dihapus; chatbot memakai teks cadangan.');
     }
