@@ -91,3 +91,37 @@ Jangan pernah menjalankan `db:seed` umum di produksi untuk keperluan ini.
 - Perbaikan ini tidak mengubah model kandidat/Dev2, SVM, preprocessing,
   threshold, dataset, atau knowledge base, dan tidak mengaktifkan
   kandidat apa pun.
+
+## Perlindungan data asli (v2)
+
+- Seeder **fail-closed dalam satu transaksi**: username/email akun uji
+  yang sudah dipakai akun tanpa penanda uji membatalkan seluruh proses
+  (akun asli tidak pernah diubah identitas/password/role-nya); akun uji
+  lama hanya dipakai kembali bila username, email, role `pekebun`, dan
+  penandanya persis terverifikasi. Setiap baris contoh yang sudah ada
+  wajib milik akun uji dan berpenanda `is_data_uji` — benturan kode
+  bibit/pohon atau identitas unik lain dengan data asli membatalkan
+  proses tanpa menimpa baris mana pun, dan kegagalan di tengah jalan
+  me-rollback utuh (tidak ada data sebagian). Kategori marketplace yang
+  sudah ada dipakai apa adanya. Idempoten termasuk pada tanggal berbeda
+  (identitas baris contoh tidak memuat tanggal).
+- Penanda `is_data_uji`/`is_akun_uji_chatbot` **bukan fillable** dan
+  ter-`guarded` pada model `$guarded=[]`; input pengguna biasa/mass
+  assignment formulir umum tidak dapat memasangnya. Hanya seeder yang
+  memasang lewat `forceFill` eksplisit.
+- Akun uji **tidak dapat login manusia** melalui jalur mana pun: login
+  web biasa, login OTP, API mobile, Google (web/mobile/tukar kode), dan
+  pemulihan password (OTP tidak dibuat, kata sandi tidak diubah).
+- Token uji dibatasi **efektif di backend** (`BatasiTokenChatbot`):
+  token ber-ability `chatbot` dan token milik akun uji (abilities apa
+  pun) hanya boleh `GET /api/chatbot/*`; operasi tulis dan endpoint
+  lain ditolak 403. Token login pengguna asli dan widget pekebun tidak
+  terpengaruh.
+- Modal: pertanyaan tampil sekali bersama jawaban (textarea dikosongkan
+  sesudah berhasil), Markdown jawaban (`**`, `##`) dirapikan menjadi
+  teks biasa yang tetap di-escape — HTML mentah tidak dirender.
+- Relevansi jawaban: slot mengenali "siap dipindah tanam" sebagai
+  status `siap_tanam` dan fase pohon eksplisit (produktif/generatif/
+  vegetatif) diteruskan ke endpoint `pertumbuhan?fase=` sehingga
+  jawaban memimpin dengan jumlah fase/status yang ditanyakan, bukan
+  sekadar total.

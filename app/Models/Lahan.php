@@ -11,7 +11,7 @@ class Lahan extends Model
     protected $casts = ['is_data_uji' => 'boolean'];
 
     protected $table = 'lahan';
-    protected $guarded = [];
+    protected $guarded = ['is_data_uji']; // penanda hanya seeder akun uji (forceFill)
 
     public function user()
     {

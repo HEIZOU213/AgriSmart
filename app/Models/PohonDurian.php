@@ -9,7 +9,7 @@ class PohonDurian extends Model
     use SembunyikanDataUji;
 
     protected $table = 'pohon_durian';
-    protected $guarded = [];
+    protected $guarded = ['is_data_uji']; // penanda hanya seeder akun uji (forceFill)
     protected $casts = ['is_data_uji' => 'boolean', 'tanggal_tanam' => 'date'];
 
     public function user() { return $this->belongsTo(User::class); }

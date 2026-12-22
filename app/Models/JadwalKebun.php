@@ -21,7 +21,6 @@ class JadwalKebun extends Model
         'tanggal',
         'status',
         'catatan',
-        'is_data_uji',
     ];
 
     protected $casts = ['is_data_uji' => 'boolean', 

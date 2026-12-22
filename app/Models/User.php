@@ -48,7 +48,6 @@ class User extends Authenticatable
         'midtrans_client_key',
         'midtrans_merchant_id',
         'midtrans_is_production',
-        'is_akun_uji_chatbot',
     ];
 
     /**
@@ -189,6 +188,12 @@ class User extends Authenticatable
         // Migration penanda berjalan sebelum kode ini (lihat trait
         // SembunyikanDataUji); tanpa cek skema per query.
         return $query->where('is_akun_uji_chatbot', false);
+    }
+
+    /** Akun khusus pengujian chatbot tidak untuk login manusia jalur apa pun. */
+    public function adalahAkunUjiChatbot(): bool
+    {
+        return (bool) ($this->is_akun_uji_chatbot ?? false);
     }
 
     public function hasCustomMidtrans(): bool

@@ -82,7 +82,8 @@ def bibit_slots(text):
         if f" {v} " in f" {low} ":
             out["varietas"] = v
             break
-    if _has(text, "siap tanam"):
+    if _has(text, "siap tanam", "siap dipindah tanam", "siap pindah tanam",
+            "siap dipindahkan", "siap ditanam", "layak tanam", "siap tanamkan"):
         out["status"] = "siap_tanam"
     elif _has(text, "sudah ditanam", "telah ditanam", "yang ditanam", "sudah tanam", "sudah dipindah", "sudah dipindahkan"):
         out["status"] = "ditanam"
@@ -98,6 +99,13 @@ def bibit_slots(text):
 # ---- pertumbuhan ----
 def pertumbuhan_slots(text):
     out = {}
+    # Fase yang ditanyakan eksplisit (mis. "pohon yang sudah produktif
+    # ada berapa") diteruskan agar jawaban memimpin dengan jumlah fase
+    # itu, bukan sekadar total seluruh pohon.
+    for fase in ("produktif", "generatif", "vegetatif"):
+        if _has(text, fase):
+            out["fase"] = fase
+            break
     for m in _KODE.finditer(str(text)):
         kode = m.group(1)
         if re.search(r"\d", kode) and len(kode) >= 3 and kode.lower() not in {"d24"}:

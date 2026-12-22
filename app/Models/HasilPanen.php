@@ -22,7 +22,6 @@ class HasilPanen extends Model
         'harga_per_kg',
         'tanggal_panen',
         'catatan',
-        'is_data_uji',
     ];
 
     protected $casts = ['is_data_uji' => 'boolean', 

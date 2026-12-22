@@ -43,7 +43,6 @@ class Produk extends Model
         'foto_produk',
         'tipe_produk',        // 'ready_stock' atau 'booking_panen'
         'estimasi_panen',     // Tanggal / waktu panen yang ditentukan petani
-        'is_data_uji',        // data contoh akun uji chatbot (tersembunyi dari marketplace)
     ];
 
     /**

@@ -21,7 +21,6 @@ class StokBarang extends Model
         'satuan',
         'harga_satuan',
         'catatan',
-        'is_data_uji',
     ];
 
     public function user()

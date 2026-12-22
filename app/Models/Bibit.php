@@ -9,7 +9,7 @@ class Bibit extends Model
     use SembunyikanDataUji;
 
     protected $table = 'bibit';
-    protected $guarded = [];
+    protected $guarded = ['is_data_uji']; // penanda hanya seeder akun uji (forceFill)
     protected $casts = ['is_data_uji' => 'boolean', 'tanggal_semai' => 'date'];
 
     public function user() { return $this->belongsTo(User::class); }

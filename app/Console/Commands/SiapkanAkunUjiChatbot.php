@@ -24,7 +24,15 @@ class SiapkanAkunUjiChatbot extends Command
 
             return self::FAILURE;
         }
-        $akun = $seeder->run();
+        try {
+            $akun = $seeder->run();
+        } catch (\RuntimeException $e) {
+            // Benturan identitas dengan data asli: seeder sudah rollback
+            // utuh, tidak ada akun/data yang diubah.
+            $this->error($e->getMessage());
+
+            return self::FAILURE;
+        }
         $this->info("Akun uji chatbot siap: id={$akun->id} username={$akun->username} role={$akun->role}");
         $this->line("Isi di .env server: CHATBOT_UJI_USER_ID={$akun->id}");
         $this->line('Data contoh berpenanda is_data_uji: tersembunyi dari marketplace/dashboard/laporan/statistik/transaksi.');

@@ -7,6 +7,19 @@
         // diubah; yang disederhanakan hanya bahasa antarmuka untuk admin.
         $fmt = fn ($n) => $n === null ? '–' : number_format((float) $n, 0, ',', '.');
         $fmt4 = fn ($n) => $n === null ? '–' : number_format((float) $n, 4, ',', '.');
+        // Jawaban chatbot dapat memuat Markdown (**tebal**, ## judul,
+        // - daftar). Modal menampilkannya sebagai teks biasa yang
+        // dirapikan dan tetap di-escape Blade — HTML mentah dari
+        // jawaban tidak pernah dirender.
+        $rapikanJawaban = function ($teks) {
+            $teks = (string) ($teks ?? '');
+            $teks = preg_replace('/^#{1,6}\s+/m', '', $teks);
+            $teks = preg_replace('/\*\*(.+?)\*\*/s', '$1', $teks);
+            $teks = preg_replace('/__(.+?)__/s', '$1', $teks);
+            $teks = preg_replace('/(?<!\*)\*([^\*\n]+)\*(?!\*)/', '$1', $teks);
+            $teks = str_replace('`', '', $teks);
+            return trim($teks);
+        };
         $labelKategori = fn ($k) => $k === 'out_of_domain'
             ? 'Pertanyaan di luar topik'
             : ucwords(str_replace('_', ' ', (string) $k));
@@ -708,7 +721,7 @@
                     <label for="uji-pertanyaan" class="block text-sm font-medium text-slate-700 mb-1.5">Pertanyaan</label>
                     <textarea id="uji-pertanyaan" name="pertanyaan" maxlength="300" required rows="3"
                               placeholder="Tulis pertanyaan seperti yang diajukan pengguna…"
-                              class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-agritech-primary-500 focus:border-agritech-primary-500">{{ old('pertanyaan') }}</textarea>
+                              class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-agritech-primary-500 focus:border-agritech-primary-500">{{ $hasilUji ? '' : old('pertanyaan') }}</textarea>
                 </div>
                 <p id="status-uji" class="hidden text-sm text-blue-800 bg-blue-50 border border-blue-100 rounded-xl px-3.5 py-2.5" role="status">
                     Mengirim pertanyaan ke model yang dipilih…
@@ -738,7 +751,7 @@
                         </p>
                     @endif
                     <p class="text-xs font-semibold uppercase tracking-wide text-agritech-primary-700 mt-4">Jawaban chatbot</p>
-                    <p class="text-sm text-slate-800 mt-1.5 whitespace-pre-line">{{ $hasilUji['jawaban'] ?? '–' }}</p>
+                    <p class="text-sm text-slate-800 mt-1.5 whitespace-pre-line">{{ $rapikanJawaban($hasilUji['jawaban'] ?? '–') }}</p>
                     <p class="text-xs text-slate-500 mt-2">Berdasarkan data contoh akun pengujian{{ ! empty($hasilUji['run_id']) ? ' · model '.$hasilUji['run_id'] : '' }}.</p>
                     <details class="mt-3">
                         <summary class="text-xs font-semibold text-agritech-primary-700 cursor-pointer">Detail Hasil Pengujian</summary>
@@ -754,7 +767,7 @@
                         </dl>
                         <details class="mt-2">
                             <summary class="text-xs text-slate-500 cursor-pointer">Data teknis lengkap</summary>
-                            <pre class="text-[11px] overflow-x-auto bg-white rounded-lg p-3 mt-1">{{ json_encode($hasilUji, JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE) }}</pre>
+                            <pre class="text-[11px] overflow-x-auto bg-white rounded-lg p-3 mt-1">{{ json_encode(array_diff_key($hasilUji, ['pertanyaan' => true, 'jawaban' => true]), JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE) }}</pre>
                         </details>
                     </details>
                 </div>

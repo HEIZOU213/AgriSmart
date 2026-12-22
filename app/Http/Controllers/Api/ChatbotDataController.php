@@ -130,6 +130,7 @@ class ChatbotDataController extends Controller
     {
         $v = Validator::make($request->query(), [
             'kode_pohon' => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z0-9._\-]+$/'],
+            'fase'       => ['nullable', 'in:vegetatif,generatif,produktif'],
             'limit'      => ['nullable', 'integer', 'min:1', 'max:' . self::MAX_LIMIT],
         ]);
         if ($v->fails()) {
@@ -185,6 +186,8 @@ class ChatbotDataController extends Controller
 
         return $this->ok([
             'total_pohon'  => (int) $perFase->sum(),
+            'fase_dipilih' => $in['fase'] ?? null,
+            'jumlah_fase_dipilih' => isset($in['fase']) ? (int) ($perFase[$in['fase']] ?? 0) : null,
             'per_fase'     => $perFase,
             'per_kondisi'  => $perKondisi,
             'pohon'        => $detail,
