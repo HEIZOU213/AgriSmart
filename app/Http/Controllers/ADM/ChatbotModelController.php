@@ -404,13 +404,24 @@ class ChatbotModelController extends Controller
         DB::transaction(function () use ($request, $run, $hash) {
             // Kunci status model pertama: urutan yang sama dengan
             // pemulihan snapshot agar keduanya tidak saling menimpa.
+            // Dataset/intent ikut dikunci lalu sidik dihitung ulang di
+            // dalam transaksi: perubahan sah selama HTTP aktivasi tidak
+            // boleh menghasilkan penanda 0 padahal sidik sudah berbeda.
             $statusTerkunci = ChatbotModelStatus::whereKey(1)->lockForUpdate()->first();
-            ChatbotPelatihan::where('aktif', true)->update(['aktif' => false]);
-            $run->update(['aktif' => true, 'aktivasi_status' => 'diaktifkan', 'pesan' => null,
-                'diaktifkan_oleh' => $request->user()?->id, 'diaktifkan_at' => now()]);
+            foreach ([['chatbot_intent', 'id_intent'], ['chatbot_dataset_pertanyaan', 'id_dataset']] as [$t, $pk]) {
+                if (Schema::hasTable($t)) {
+                    DB::table($t)->orderBy($pk)->lockForUpdate()->pluck($pk);
+                }
+            }
+            $sidikKini = app(\App\Services\ChatbotPelatihanService::class)->sidikData();
+            ChatbotPelatihan::query()->update(['aktif' => false]);
+            DB::table('chatbot_pelatihan')->where('id', $run->id)->update([
+                'aktif' => true, 'aktivasi_status' => 'diaktifkan', 'pesan' => null,
+                'diaktifkan_oleh' => $request->user()?->id, 'diaktifkan_at' => now(),
+                'updated_at' => now()]);
             if (Schema::hasTable('chatbot_model_versi')) {
-                ChatbotModelVersi::where('aktif', true)->update(['aktif' => false]);
-                ChatbotModelVersi::create(['hash_model' => $hash,
+                ChatbotModelVersi::query()->update(['aktif' => false]);
+                $versiBaru = ChatbotModelVersi::create(['hash_model' => $hash,
                     'sumber' => 'kandidat', 'run_id' => $run->run_id,
                     'jumlah_dataset' => $run->jumlah_efektif, 'sidik_dataset' => $run->sidik_data,
                     'varian' => 'V3', 'tau_p' => 0.30, 'tau_s' => 0.15, 'f1_macro' => $run->f1_baru,
@@ -418,13 +429,19 @@ class ChatbotModelController extends Controller
                     'aktif' => true, 'pelaku' => $request->user()?->id, 'diaktifkan_at' => now()]);
             }
             $status = $statusTerkunci ?? ChatbotModelStatus::ambil();
-            $ubah = ['perubahan' => max(0, $status->perubahan - $run->perubahan_saat_mulai),
+            $penanda = $run->sidik_data !== null && hash_equals($run->sidik_data, $sidikKini)
+                ? 0 : max(1, (int) $status->perubahan - (int) $run->perubahan_saat_mulai);
+            $ubah = ['perubahan' => $penanda,
                 'sidik_terlatih' => $run->sidik_data, 'f1_aktif' => $run->f1_baru,
                 'hash_model_aktif' => $hash, 'sumber_model' => 'kandidat'];
             if (Schema::hasColumn('chatbot_model_status', 'kelas_aktif_json')) {
-                $ubah['kelas_aktif_json'] = $run->kelasKandidat();
+                $ubah['kelas_aktif_json'] = $run->kelasKandidat() !== null
+                    ? json_encode($run->kelasKandidat()) : null;
             }
-            $status->update($ubah);
+            if (isset($versiBaru) && Schema::hasColumn('chatbot_model_status', 'versi_aktif_id')) {
+                $ubah['versi_aktif_id'] = $versiBaru->id;
+            }
+            DB::table('chatbot_model_status')->where('id', 1)->update($ubah);
         });
     }
 
@@ -520,7 +537,7 @@ class ChatbotModelController extends Controller
             $statusTerkunci = ChatbotModelStatus::whereKey(1)->lockForUpdate()->first();
             if (Schema::hasTable('chatbot_model_versi')) {
                 ChatbotModelVersi::where('aktif', true)->update(['aktif' => false]);
-                ChatbotModelVersi::create(['hash_model' => $hash,
+                $versiBaru = ChatbotModelVersi::create(['hash_model' => $hash,
                     'sumber' => 'pulihan', 'run_id' => $sumber, 'aktif' => true,
                     'kelas_json' => $kelas, 'f1_macro' => $f1, 'sidik_dataset' => $sidik,
                     'pelaku' => $request->user()?->id, 'diaktifkan_at' => now()]);
@@ -536,7 +553,13 @@ class ChatbotModelController extends Controller
             if (Schema::hasColumn('chatbot_model_status', 'kelas_aktif_json')) {
                 $ubah['kelas_aktif_json'] = $kelas;
             }
-            ($statusTerkunci ?? ChatbotModelStatus::ambil())->update($ubah);
+            if (isset($versiBaru) && Schema::hasColumn('chatbot_model_status', 'versi_aktif_id')) {
+                $ubah['versi_aktif_id'] = $versiBaru->id;
+            }
+            if (isset($ubah['kelas_aktif_json']) && is_array($ubah['kelas_aktif_json'])) {
+                $ubah['kelas_aktif_json'] = json_encode($ubah['kelas_aktif_json']);
+            }
+            DB::table('chatbot_model_status')->where('id', 1)->update($ubah);
         });
     }
 
@@ -554,6 +577,13 @@ class ChatbotModelController extends Controller
         ChatbotSnapshotService $svc, ChatbotLatihClient $client, ChatbotGerbangAktivasi $gerbang)
     {
         $this->hanyaAdmin($request);
+        if ($snapshot->dipulihkan_at !== null) {
+            // Idempoten: tidak mengulang permintaan eksternal, tidak
+            // menimpa waktu pemulihan pertama, tanpa audit sukses kedua.
+            return back()->with('success', 'Cadangan ini sudah dipulihkan pada '
+                .$snapshot->dipulihkan_at->format('d-m-Y H:i')
+                .'; pemulihan tidak diulang.');
+        }
         $status = ChatbotModelStatus::ambil();
         $isi = is_array($snapshot->isi_json) ? $snapshot->isi_json : [];
         // Hash snapshot wajib konsisten antara metadata dan isi_json.
@@ -650,6 +680,10 @@ class ChatbotModelController extends Controller
                     .'dan dataset sebelum mencoba lagi (rekonsiliasi diperlukan).']);
             }
             return back()->withErrors(['snapshot' => 'Pemulihan snapshot gagal: '.$e->getMessage()]);
+        }
+        if (! empty($hasil['sudah_dipulihkan'])) {
+            return back()->with('success', 'Cadangan ini sudah dipulihkan sebelumnya; '
+                .'pemulihan tidak diulang.');
         }
         $ket = "dataset dikembalikan {$hasil['dikembalikan']}, tambahan demo dihapus {$hasil['dihapus_demo']}, "
             ."dipertahankan {$hasil['dipertahankan']}, konflik ".count($hasil['konflik'])

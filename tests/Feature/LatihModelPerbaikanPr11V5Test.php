@@ -408,6 +408,9 @@ class LatihModelPerbaikanPr11V5Test extends TestCase
         $this->assertFalse($versiSalah->fresh()->aktif);
         $this->assertSame(config('chatbot.dev2_hash'),
             ChatbotModelStatus::ambil()->hash_model_aktif);
-        $this->assertSame(0, DB::table('chatbot_model_versi')->where('aktif', true)->count());
+        // v6: tepat satu versi aktif ber-hash snapshot (bukan nol).
+        $aktif = DB::table('chatbot_model_versi')->where('aktif', true)->get();
+        $this->assertCount(1, $aktif);
+        $this->assertSame(config('chatbot.dev2_hash'), $aktif[0]->hash_model);
     }
 }
