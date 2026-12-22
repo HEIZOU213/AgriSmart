@@ -14,11 +14,19 @@ data pekebun asli kepada admin.
    contoh: lahan, bibit, pohon per fase, monitoring, jadwal, biaya,
    panen, stok barang, dan produk Musang King/Bawor berharga+berstok.
 2. Akun hanya berasal dari konfigurasi server `CHATBOT_UJI_USER_ID`
-   (.env); browser tidak pernah memilihnya. Verifikasi fail-closed
-   (terisi angka, akun ada, role tepat `pekebun`, berpenanda uji) —
-   tidak tersedia/tidak valid berarti uji berhenti **sebelum** token
-   dibuat dan sebelum HTTP dikirim, dengan pesan jelas. Tidak ada
-   fallback ke token admin atau pekebun asli.
+   (.env); browser tidak pernah memilihnya. Nilai wajib **bilangan
+   bulat positif yang valid** (digit desimal murni; `1.5`, `1e3`, `+5`,
+   spasi, kosong, nol/negatif ditolak). Identitas yang sama dipakai
+   konsisten controller panel, `ChatbotUjiKonteks`, middleware token,
+   dan endpoint data: ID persis konfigurasi + role tepat `pekebun` +
+   penanda `is_akun_uji_chatbot`. Akun berpenanda uji dengan ID
+   berbeda dari konfigurasi **ditolak di semua endpoint API**
+   (termasuk `/api/chatbot/*`), bukan diperlakukan sebagai pekebun
+   biasa. Tidak tersedia/tidak valid berarti uji berhenti **sebelum**
+   token dibuat dan sebelum HTTP dikirim, dengan pesan jelas. Tidak
+   ada fallback ke token admin, pekebun asli, atau akun berpenanda lain.
+   Produk contoh dalam konteks uji dibatasi `is_data_uji=true` **dan**
+   `user_id` persis akun uji terkonfigurasi.
 3. Token sementara dibuat atas nama akun uji, ability `chatbot`
    (baca-saja), kedaluwarsa `CHATBOT_UJI_TOKEN_MENIT` (bawaan 5 menit),
    dan selalu dihapus sesudah uji termasuk saat exception. Audit
@@ -58,31 +66,75 @@ saling mewarisi cache (token admin tidak dapat menumpang cache hangat
 pekebun). Cache murni per proses: Flask produksi (5001) dan kandidat
 (5002) terpisah total.
 
-## Penyiapan (staging/produksi, atas persetujuan)
+## Deployment (staging/produksi, atas persetujuan)
 
-Urutan wajib: **migration aditif lebih dulu** (kompatibel kode lama),
-baru kode baru aktif — global scope mengasumsikan kolom penanda ada.
+Perubahan ini menyentuh **dua sisi dari commit yang sama**; keduanya
+wajib dipasang dari commit hasil merge yang sama persis:
+
+**A. Laravel di DomaiNesia** — urutan wajib: **migration aditif lebih
+dulu** (kompatibel kode lama), baru kode baru aktif — global scope
+mengasumsikan kolom penanda ada.
 
 ```bash
 php artisan migrate            # kolom is_akun_uji_chatbot + is_data_uji
 php artisan chatbot:siapkan-akun-uji --izinkan-produksi   # idempoten
-# isi id hasil cetakan ke .env: CHATBOT_UJI_USER_ID=<id>
-php artisan config:clear
+# isi id hasil cetakan ke .env: CHATBOT_UJI_USER_ID=<id bilangan bulat positif>
+php artisan config:clear       # atau config:cache ulang sesudah .env final
 ```
+
+**B. Flask kandidat di Tencent** — kode `chatbot/service/`
+(`app.py`, `answers.py`, `slots.py`) berubah pada commit yang sama
+(cache konteks token+hash, slot relevansi). Restart service kandidat
+**saja tidak cukup**: pasang berkas terbaru dari commit yang sama ke
+direktori layanan kandidat yang **benar-benar dipakai unit aktif**.
+Verifikasi dulu direktori aktualnya, jangan mengasumsikan:
+
+```bash
+systemctl cat agrismart-chatbot-kandidat   # WorkingDirectory + ExecStart aktual
+# salin chatbot/service/{app.py,answers.py,slots.py} dari commit sama
+# ke WorkingDirectory tersebut (backup berkas lama dulu, checksum cocok)
+systemctl restart agrismart-chatbot-kandidat   # HANYA unit kandidat 5002
+curl -s http://127.0.0.1:5002/health           # hash kandidat tetap sama
+```
+
+Port 5000 (model lama) dan 5001 (Dev2 produksi) **tidak diubah dan
+tidak di-restart**; direktori model aktif/arsip Dev2 tidak disentuh.
+Sesudah kedua sisi terpasang, verifikasi panel Uji Chatbot (pertanyaan
+harga Musang King menjawab dari data contoh), marketplace publik tanpa
+produk contoh, dan widget pekebun asli tetap berfungsi.
 
 Seeder tidak didaftarkan di `DatabaseSeeder` dan kata sandi akun uji
 acak panjang dirotasi setiap penyiapan (bukan untuk login manusia).
 Jangan pernah menjalankan `db:seed` umum di produksi untuk keperluan ini.
 
-## Rollback
+## Rollback (prosedur teruji MariaDB staging)
 
-1. Kosongkan `CHATBOT_UJI_USER_ID` (Uji Chatbot kembali menolak berjalan
-   dengan pesan jelas; widget pekebun tidak terdampak).
-2. Kembalikan kode ke commit sebelumnya.
-3. Bila perlu, hapus baris data contoh + akun uji, baru jalankan
-   `migrate:rollback` untuk migration penanda (menghapus kolom penanda
-   sebelum data contoh dihapus akan membuat data contoh menjadi data
-   biasa yang tampil di marketplace — jangan urutan itu).
+Urutan ini yang diuji di staging; **jangan** mengembalikan kode lama
+sebelum data contoh bersih (kode lama tanpa global scope akan
+menampilkan data contoh sebagai data biasa):
+
+1. **Maintenance + backup**: aktifkan maintenance mode, buat backup
+   database + konfigurasi bertanggal, verifikasi checksum.
+2. **Nonaktifkan fitur**: kosongkan `CHATBOT_UJI_USER_ID` di .env,
+   `config:clear`/`config:cache` ulang, dan **cabut seluruh token**
+   akun uji (`personal_access_tokens` milik akun uji). Uji Chatbot
+   kembali menolak berjalan dengan pesan jelas; widget pekebun asli
+   tidak terdampak.
+3. **Bersihkan hanya data contoh terverifikasi**: dalam satu transaksi,
+   hapus baris `is_data_uji=true` yang **milik akun uji terkonfigurasi**
+   pada 12 tabel berpenanda, lalu akun uji itu sendiri. Baris yang
+   identitas/kepemilikan/penandanya tidak terverifikasi tidak disentuh
+   dan dilaporkan, bukan dihapus membabi buta.
+4. **Verifikasi**: data pengguna asli identik sebelum/sesudah (jumlah
+   dan nilai baris), dan data contoh tidak muncul di marketplace,
+   dashboard, laporan, maupun statistik selama proses rollback.
+5. **Baru kembalikan kode lama** (Laravel DomaiNesia + berkas Flask
+   kandidat Tencent dari backup, restart hanya unit kandidat 5002).
+6. **Migration penanda** di-rollback (`migrate:rollback` untuk
+   `2026_12_23_000001`) **hanya bila diperlukan dan terverifikasi aman**
+   sesudah data contoh bersih; membiarkan kolom penanda tetap ada juga
+   aman (aditif, diabaikan kode lama).
+7. Matikan maintenance, verifikasi website/widget/panel.
 
 ## Batasan
 

@@ -435,10 +435,14 @@ class ChatbotDataController extends Controller
             return $this->fail('Filter milik_saya hanya untuk pekebun.', 403);
         }
 
-        // Konteks uji: hanya produk contoh (tidak dicampur marketplace
+        // Konteks uji: hanya produk contoh MILIK akun uji terkonfigurasi
+        // (is_data_uji + user_id persis konfigurasi; produk contoh akun
+        // berpenanda lain tidak ikut terbaca, tidak dicampur marketplace
         // nyata); konteks biasa: global scope menyembunyikan produk uji.
         $uji   = $this->konteksUji($request);
-        $query = $this->queryData(Produk::class, $uji)->with('user:id,name');
+        $query = $this->queryData(Produk::class, $uji)->with('user:id,name')
+            ->when($uji, fn ($q) => $q->where('user_id',
+                ChatbotUjiKonteks::idTerkonfigurasi()));
         if ($mine) {
             $query->where('user_id', $user->id);
         }
