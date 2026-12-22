@@ -2,11 +2,11 @@
     <x-slot name="header">
         <div class="flex justify-between items-center">
             <h2 class="font-bold text-xl text-slate-900 leading-tight">
-                {{ __('Tambah Pengguna Baru') }}
+                {{ __('Tambah Akun Mitra Petani (Pekebun)') }}
             </h2>
-            <a href="{{ route('admin.users.index') }}" 
+            <a href="{{ route('admin.users.petani') }}" 
                class="text-sm font-bold text-slate-500 hover:text-green-600 transition-colors">
-                &larr; Kembali ke Daftar Pengguna
+                &larr; Kembali ke Daftar Pekebun
             </a>
         </div>
     </x-slot>
@@ -72,23 +72,14 @@
                         @enderror
                     </div>
 
-                    {{-- Role (Peran) --}}
+                    {{-- Role (Khusus Akun Pekebun / Mitra Petani) --}}
                     <div>
-                        <label for="role" class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Role (Peran)</label>
-                        <x-custom-dropdown 
-                            name="role" 
-                            id="role" 
-                            placeholder="-- Pilih Role --" 
-                            :options="[
-                                'pekebun' => 'Pekebun',
-                                'user' => 'User'
-                            ]" 
-                            :value="old('role')" 
-                            required 
-                        />
-                        @error('role')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Role (Peran)</label>
+                        <input type="hidden" name="role" value="pekebun">
+                        <div class="flex items-center justify-between rounded-xl border border-green-200 bg-green-50/70 px-4 py-2.5 text-sm font-semibold text-green-800">
+                            <span>Pekebun (Mitra Petani)</span>
+                            <span class="text-xs font-medium text-green-700">Akun Konsumen didaftarkan lewat Aplikasi Mobile</span>
+                        </div>
                     </div>
 
                     {{-- Kontak, Lokasi Kebun & Rekening Pembayaran (Khusus Pekebun / Opsional) --}}
@@ -142,7 +133,7 @@
                     <div class="flex justify-end pt-4 border-t border-slate-100 mt-6">
                         <button type="submit" 
                                 class="px-6 py-2.5 bg-green-600 text-white rounded-xl text-sm font-bold hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors shadow-sm">
-                            Simpan Pengguna
+                            Simpan Akun Pekebun
                         </button>
                     </div>
 
