@@ -17,8 +17,9 @@ koreksi typo lebih ketat, kelas `out_of_domain` + gerbang kemiripan, dan Stratif
 | Pertanyaan dalam domain yang diterima | 88,5% | 97,0% |
 | Akurasi keseluruhan | 78,5% | 88,3% |
 
-Data uji v1 sampai v4 sudah pernah dilihat, jadi pengujian akhir perlu data baru: minimal 50 pertanyaan dalam domain
-dan 50 di luar domain (proposal 3.1.1).
+Data uji v1 sampai v4 sudah pernah dilihat. **Uji akhir memakai `uji_akhir_v5.csv`** (100 pertanyaan dalam domain, 100 di
+luar domain), dijalankan satu kali dengan `uji_akhir_v5.py`: akurasi 70,0%, dalam domain diterima 86,0%, luar domain ditolak
+55,0%. Rincian ada di `results_uji_v5/`. Jangan menyetel model berdasarkan data ini.
 
 ## PENTING: status data
 
