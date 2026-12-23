@@ -6,6 +6,8 @@ use App\Models\BiayaOperasional;
 use App\Models\HasilPanen;
 use App\Models\JadwalKebun;
 use App\Models\Lahan;
+use App\Models\MonitoringPertumbuhan;
+use App\Models\PohonDurian;
 use App\Models\StokBarang;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -52,6 +54,23 @@ class KinerjaChatbotDataTest extends TestCase
         foreach ($harus as $tabel => $indeks) {
             $this->assertTrue(Schema::hasIndex($tabel, $indeks), "Indeks $indeks pada $tabel belum ada");
         }
+    }
+
+    public function test_pertumbuhan_dengan_kode_pohon_hanya_memuat_pemantauan_pohon_itu(): void
+    {
+        $u = $this->pekebun();
+        foreach (['P-01' => 120, 'P-02' => 90] as $kode => $tinggi) {
+            $pohon = PohonDurian::create(['user_id' => $u->id, 'kode_pohon' => $kode, 'nama_varietas' => 'Bawor',
+                'lokasi' => 'Blok A', 'fase' => 'vegetatif', 'kondisi' => 'sehat']);
+            MonitoringPertumbuhan::create(['user_id' => $u->id, 'pohon_id' => $pohon->id,
+                'tanggal' => '2026-12-01', 'tinggi_cm' => $tinggi, 'kondisi' => 'sehat']);
+        }
+        Sanctum::actingAs($u, ['chatbot:read']);
+
+        $this->getJson('/api/chatbot/pertumbuhan?kode_pohon=P-01')->assertOk()
+            ->assertJsonPath('data.pohon.kode_pohon', 'P-01')
+            ->assertJsonCount(1, 'data.monitoring_terbaru')
+            ->assertJsonPath('data.monitoring_terbaru.0.kode_pohon', 'P-01');
     }
 
     public function test_operasional_menghitung_total_dengan_benar_dan_tanpa_banyak_query(): void
