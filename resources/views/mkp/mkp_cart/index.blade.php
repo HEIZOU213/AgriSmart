@@ -810,6 +810,7 @@
             calculateTotal();
         });
     </script>
+@include('partials.asisten-widget', ['naik' => true])
 </body>
 
 </html>

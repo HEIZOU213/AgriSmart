@@ -523,6 +523,7 @@
             if (btn) removeFilter(btn.dataset.removeFilter);
         });
     </script>
+@include('partials.asisten-widget')
 </body>
 
 </html>

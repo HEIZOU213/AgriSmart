@@ -443,7 +443,7 @@ Route::middleware(['auth'])->group(function () {
         // ── Latih Model: latih ulang model chatbot dari data terbaru (diproses antrean) ──
         Route::get('/latih-model', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'index'])->name('latih-model.index');
         Route::post('/latih-model', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'store'])
-            ->middleware('throttle:4,1')->name('latih-model.store');
+            ->middleware([\App\Http\Middleware\PanelLatihAktif::class, 'throttle:4,1'])->name('latih-model.store');
         Route::get('/latih-model/status/{run}', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'status'])
             ->whereNumber('run')->name('latih-model.status');
         Route::post('/latih-model/uji', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'uji'])
