@@ -37,13 +37,12 @@ class ChatbotModelController extends Controller
      * Ketersediaan aktivasi/pemulihan model (CHATBOT_LATIH_AKTIVASI_TERSEDIA).
      * Hanya boolean true yang membuka fitur; kosong/tidak valid = false.
      * True tidak melewati gerbang kualitas/kelas/hash dan bukan jaminan
-     * endpoint Tencent tersedia. Bila pelatihan dari panel dimatikan
-     * (chatbot.panel_latih = false), model juga hanya diganti secara offline.
+     * endpoint Tencent tersedia. Seluruh menu ini tertutup bila
+     * chatbot.panel_latih = false (middleware PanelLatihAktif).
      */
     private function aktivasiTersedia(): bool
     {
-        return config('chatbot.panel_latih') === true
-            && config('chatbot.latih_aktivasi_tersedia') === true;
+        return config('chatbot.latih_aktivasi_tersedia') === true;
     }
 
     private function audit(Request $r, string $peristiwa, ?string $runId = null, ?string $hash = null, ?string $ket = null): void

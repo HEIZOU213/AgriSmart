@@ -1,5 +1,5 @@
 <x-admin-layout>
-    <x-slot name="header">{{ config('chatbot.panel_latih') ? 'Latih Model Chatbot' : 'Uji Chatbot dan Cadangan Dataset' }}</x-slot>
+    <x-slot name="header">Latih Model Chatbot</x-slot>
 
     @php
         // ── Pemetaan label tampilan saja ────────────────────────────────
@@ -320,19 +320,13 @@
                     @endunless
                     @unless ($aktivasiTersedia)
                         <p class="text-sm text-slate-600 bg-slate-50 border border-slate-100 rounded-xl px-3.5 py-2.5 mt-3">
-                            @if (config('chatbot.panel_latih'))
-                                Fitur penggunaan dan pemulihan model sementara belum tersedia.
-                                Pelatihan dan pengujian model baru tetap dapat dilakukan.
-                            @else
-                                Pelatihan dan penggantian model dilakukan secara offline, tidak dari panel ini.
-                                Uji Chatbot dan cadangan dataset tetap dapat digunakan.
-                            @endif
+                            Fitur penggunaan dan pemulihan model sementara belum tersedia.
+                            Pelatihan dan pengujian model baru tetap dapat dilakukan.
                         </p>
                     @endunless
                 </div>
 
                 <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 w-full sm:w-auto">
-                    @if (config('chatbot.panel_latih'))
                     <form id="form-latih-model" method="POST" action="{{ route('admin.latih-model.store') }}"
                           data-confirm="Apakah Anda ingin melatih model menggunakan data pertanyaan terbaru? Chatbot tetap menggunakan model yang sedang aktif selama proses pelatihan.">
                         @csrf
@@ -341,7 +335,6 @@
                             {{ $berjalan ? 'Pelatihan Sedang Berlangsung' : 'Latih Model Sekarang' }}
                         </button>
                     </form>
-                    @endif
                     <a href="{{ route('admin.chatbot.dataset.index') }}"
                        class="inline-flex justify-center px-5 py-2.5 rounded-xl font-semibold text-sm bg-white border border-slate-300 text-slate-700 hover:bg-slate-50">
                         Kelola Pertanyaan
