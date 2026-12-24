@@ -17,6 +17,10 @@ return [
     // (dijadwalkan harian; butuh cron `php artisan schedule:run` tiap menit di server). 0 = tidak pernah hapus otomatis.
     'riwayat_hari' => (int) env('CHATBOT_RIWAYAT_HARI', 90),
 
+    // Pelatihan dan penggantian model dari panel admin. Bawaan false: pelatihan dilakukan offline (proposal 3.3.5);
+    // Uji Chatbot, riwayat, dan cadangan dataset tetap tersedia. Nyalakan lagi dengan CHATBOT_PANEL_LATIH=true.
+    'panel_latih' => filter_var(env('CHATBOT_PANEL_LATIH', false), FILTER_VALIDATE_BOOL),
+
     // ── Latih model dari panel admin (menu "Latih Model") ──
     // Folder model aktif. Layanan Flask membacanya dari CHATBOT_MODEL_DIR yang sama (bawaan: chatbot/ml/models).
     'model_dir' => env('CHATBOT_MODEL_DIR', base_path('chatbot/ml/models')),

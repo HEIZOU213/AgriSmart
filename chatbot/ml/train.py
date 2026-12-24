@@ -48,6 +48,9 @@ from ood import (METHODS, OOD, SEED, USES_OOD_CLASS, USES_SIM, ChatbotModel, bui
 # dan versinya dikunci di requirements.txt (scikit-learn < 1.11).
 warnings.filterwarnings("ignore", message=".*`probability` parameter.*", category=FutureWarning)
 
+# Proposal 2.1.5 butir 3: setiap token dibandingkan dengan kosakata data latih, jarak edit Levenshtein maksimal dua.
+PRAPROSES_PROPOSAL = {"typo_strict": False, "typo_guard_dict": False, "typo_context": False, "extra_vocab_file": None,
+                      "max_dist_short": 2, "max_dist_long": 2}
 THRESHOLD_GRID = [round(x, 2) for x in np.arange(0.30, 0.96, 0.05)]
 INITIAL_THRESHOLD = 0.60  # nilai awal rancangan (Bab 3.3.2)
 NAMA_VARIAN = {"V0": "V0 prob. saja (rancangan Bab 3)", "V1": "V1 prob. + kemiripan",
@@ -112,8 +115,15 @@ def main():
     ap.add_argument("--no-slang", action="store_true", help="matikan normalisasi singkatan")
     ap.add_argument("--ood-method", default="auto", choices=["auto", *METHODS],
                     help="cara menolak pertanyaan di luar domain (auto = terbaik pada data VALIDASI)")
+    ap.add_argument("--profil", default="proposal", choices=["proposal", "pengembangan"],
+                    help="proposal = persis Bab 3 proposal: koreksi typo Levenshtein maks. 2 dengan kosakata data latih saja,\n"
+                         "StratifiedKFold, dan penolakan di luar domain hanya dengan threshold confidence (V0). "
+                         "pengembangan = metode pembanding (kelas out_of_domain + kemiripan)")
     ap.add_argument("--no-plots", action="store_true")
     args = ap.parse_args()
+    proposal = args.profil == "proposal"
+    if proposal and args.ood_method not in ("auto", "V0"):
+        sys.exit("--profil proposal hanya memakai V0 (threshold confidence).")
 
     data_dir, out_dir = Path(args.data_dir), Path(args.out_dir)
     res_dir, mod_dir = out_dir / "results", out_dir / "models"
@@ -132,8 +142,8 @@ def main():
     train, val = D["latih"], D["validasi"]
     tests = {k: D[k] for k in ("uji_v1", "uji_v2", "uji_v3", "uji_v4") if k in D}   # urutan: v1 sampai v4 (terakhir = angka utama)
     primary = [k for k in ("uji_v4", "uji_v3", "uji_v2", "uji_v1") if k in tests][0]
-    has_ood_train = "ood_latih" in D
-    methods = list(METHODS) if has_ood_train else [m for m in METHODS if not USES_OOD_CLASS[m]]
+    has_ood_train = "ood_latih" in D and not proposal      # proposal: 10 intent, tanpa kelas out_of_domain
+    methods = ["V0"] if proposal else list(METHODS) if has_ood_train else [m for m in METHODS if not USES_OOD_CLASS[m]]
 
     # ---- pemeriksaan data ----
     for name, d in D.items():
@@ -159,12 +169,13 @@ def main():
     print("Data: " + " | ".join(f"{k} {len(d)}" for k, d in D.items()) + f" | {len(intents)} intent")
 
     X, y = train["teks_pertanyaan"].to_numpy(), train["intent"].to_numpy()
-    base = build_pipeline(args.stopwords, not args.no_slang)
+    slang = not args.no_slang and not proposal
+    base = build_pipeline(args.stopwords, slang, **(PRAPROSES_PROPOSAL if proposal else {}))
 
     # ================== 1. Stratified 5-Fold CV (intent in-domain) ==================
     # Bila data latih punya kolom `kelompok` (variasi pertanyaan dari topik yang sama), lipatan dibuat per kelompok
     # supaya parafrasa satu topik tidak tersebar ke lipatan latih dan lipatan uji (Stratified Group K-Fold).
-    grouped = "kelompok" in train.columns and train["kelompok"].fillna("").ne("").any()
+    grouped = not proposal and "kelompok" in train.columns and train["kelompok"].fillna("").ne("").any()
     if grouped:
         groups = train["kelompok"].fillna("").to_numpy()
         groups = np.where(groups == "", np.arange(len(groups)).astype(str), groups)   # tanpa kelompok -> satu baris satu kelompok
@@ -306,8 +317,9 @@ def main():
                         "svm": {"kernel": "linear", "C": 1.0, "probability": True, "random_state": SEED},
                         "cv": {"n_splits": 5, "shuffle": True, "random_state": SEED,
                                "metode": "StratifiedGroupKFold" if grouped else "StratifiedKFold"},
-                        "stopwords": stop_label, "slang": not args.no_slang,
-                        "koreksi_typo": {"kamus_sastrawi": True, "aturan_ketat": True}},
+                        "stopwords": stop_label, "slang": slang, "profil": args.profil,
+                        "koreksi_typo": {"metode": "Levenshtein, jarak maks. 2", "kamus_sastrawi": False, "aturan_ketat": False} if proposal
+                        else {"kamus_sastrawi": True, "aturan_ketat": True}},
         "ood": {"varian": method, "tau_p": tau_p, "tau_s": tau_s}, "kelas_in_domain": intents,
         "data": {k: {"file": str(v), "baris": int(len(D[k])), "sha256_16": sha256(v)} for k, v in files.items()},
     }
@@ -352,7 +364,7 @@ Varian dipakai: **{NAMA_VARIAN[method]}** (tau_p = {tau_p:.2f}, tau_s = {tau_s:.
 
 In-domain vs out-of-domain pada {primary}: penerimaan in-domain {ip['terima_in']:.4f}, penolakan OOD {ip['tolak_ood']:.4f}, F1 {ip['f1_in_vs_ood']:.4f}; akurasi intent pada pertanyaan yang diterima {ip['akurasi_intent_diterima']:.4f}.
 
-Catatan: `uji_v1` dan `uji_v2` sudah pernah dilihat saat pengembangan; `uji_v3` ditulis tangan tetapi satu kegagalannya mendorong penambahan data latih; `uji_v4` ditulis dan dibekukan sebelum pelatihan ulang dan tidak dipakai melatih/memilih/menyetel. Data latih bertemplat membuat validasi silang cenderung optimis; rujuk `uji_v3`.
+Catatan: `uji_v1` dan `uji_v2` sudah pernah dilihat saat pengembangan; `uji_v3` ditulis tangan tetapi satu kegagalannya mendorong penambahan data latih; `uji_v4` ditulis dan dibekukan sebelum pelatihan ulang dan tidak dipakai melatih/memilih/menyetel. Data latih bertemplat membuat validasi silang cenderung optimis; rujuk data uji.
 
 Berkas pendukung di folder results/: confusion matrix (.csv/.png), daftar salah prediksi, laporan per intent.
 """

@@ -263,6 +263,8 @@ def create_app(client=None, model=None, config=None):
             resp.headers["Vary"] = "Origin"
             resp.headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type"
             resp.headers["Access-Control-Allow-Methods"] = "POST, OPTIONS"
+        # Respons JSON tidak pernah dirender sebagai dokumen: CSP paling ketat (proposal 1.3 butir 5, 2.1.12 butir 5).
+        resp.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
         if request.path.startswith("/static/") or request.path == "/demo":
             resp.headers["Content-Security-Policy"] = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' " + (cfg["ALLOWED_ORIGIN"] or "")
         return resp

@@ -167,7 +167,7 @@ class ChatbotDataController extends Controller
             ->with(['pohon' => fn ($q) => $q->when($uji, fn ($x) => $x->hanyaDataUji())
                 ->select('id', 'kode_pohon', 'nama_varietas', 'fase')])
             ->where('user_id', $uid)
-            ->when(!empty($in['kode_pohon']), function ($q) use ($in, $uid) {
+            ->when(!empty($in['kode_pohon']), function ($q) use ($in, $uid, $uji) {
                 $q->whereHas('pohon', fn ($p) => $p->when($uji, fn ($x) => $x->hanyaDataUji())
                     ->where('user_id', $uid)->where('kode_pohon', $in['kode_pohon']));
             })

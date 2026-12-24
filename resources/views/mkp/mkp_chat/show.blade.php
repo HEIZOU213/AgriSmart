@@ -487,6 +487,7 @@
         setStatusOnline();
     </script>
     <script src="{{ asset('js/csp-helpers.js') }}" defer></script>
+@include('partials.asisten-widget')
 </body>
 
 </html>
