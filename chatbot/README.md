@@ -29,8 +29,8 @@ Sesuai proposal 3.3.5, pelatihan ulang bukan fungsi sistem produksi:
 3. Unggah isi `chatbot/ml/models/` ke folder model di server, `chatbot_model.joblib` terakhir. Versi scikit-learn di server
    harus sama. Flask memuat model baru dalam beberapa detik.
 
-Menu **Uji Chatbot** tetap menyediakan pengujian model kandidat dan cadangan dataset. Halaman itu tidak mencatat model yang
-diunggah secara manual; cocokkan `GET /health` dengan SHA-256 berkas model.
+Menu Latih Model tertutup, termasuk Uji Chatbot dan cadangan dataset; catatan lamanya tetap ada di basis data. Untuk memastikan
+model yang aktif, cocokkan `GET /health` dengan SHA-256 berkas model.
 
 ## Latih ulang dari panel admin (nonaktif secara bawaan)
 
