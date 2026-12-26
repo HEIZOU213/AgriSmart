@@ -60,6 +60,7 @@ Route::post('/iot/receive', [IotController::class, 'receiveData'])->middleware('
 Route::post('/iot/receive-data', [IotController::class, 'receiveData'])->middleware('throttle:60,1');
 
 // Halaman Depan (Public Data)
+Route::get('/kategori', [ProdukController::class, 'apiCategories']); // List Kategori Produk
 Route::get('/produk', [ProdukController::class, 'apiIndex']);       // List Produk
 Route::get('/produk/{id}', [ProdukController::class, 'apiShow']);   // Detail Produk
 Route::get('/produk/{id}/reviews', [MarketplaceEnhancementController::class, 'getProductReviews']); // Ulasan Produk

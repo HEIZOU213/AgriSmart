@@ -300,9 +300,14 @@ class MkpProdukPetaniController extends Controller
             ], 401);
         }
 
+        $hasCategoryName = $request->filled('kategori_nama') || $request->filled('kategori_slug');
         $rules = [
             'nama_produk' => 'required|string|max:255',
-            'kategori_produk_id' => 'required|exists:kategori_produk,id',
+            'kategori_produk_id' => $hasCategoryName
+                ? 'nullable|integer'
+                : 'required|exists:kategori_produk,id',
+            'kategori_nama' => 'nullable|string|max:120',
+            'kategori_slug' => 'nullable|string|max:120',
             'harga' => 'required|numeric|min:0',
             'stok' => 'required|integer|min:0',
             'deskripsi' => 'nullable|string',
@@ -326,8 +331,13 @@ class MkpProdukPetaniController extends Controller
 
         try {
             $user = $request->user() ?: Auth::user();
-            $data = $request->except(['foto_produk']);
+            $data = $request->except(['foto_produk', 'kategori_nama', 'kategori_slug']);
             $data['user_id'] = $user->id; // Set Pemilik Produk
+
+            $resolvedKategori = $this->resolveKategoriForApi($request);
+            if ($resolvedKategori) {
+                $data['kategori_produk_id'] = $resolvedKategori->id;
+            }
 
             // 1. Self-healing schema: pastikan kolom baru ada di tabel produk
             if (!Schema::hasColumn('produk', 'tipe_produk')) {
@@ -435,11 +445,16 @@ class MkpProdukPetaniController extends Controller
             return response()->json(['success' => false, 'message' => 'Produk tidak ditemukan atau bukan milik Anda'], 404);
         }
 
+        $hasCategoryName = $request->filled('kategori_nama') || $request->filled('kategori_slug');
         $rules = [
             'nama_produk' => 'required|string|max:255',
             'harga'       => 'required|numeric|min:0',
             'stok'        => 'required|integer|min:0',
-            'kategori_produk_id' => 'required|exists:kategori_produk,id',
+            'kategori_produk_id' => $hasCategoryName
+                ? 'nullable|integer'
+                : 'required|exists:kategori_produk,id',
+            'kategori_nama' => 'nullable|string|max:120',
+            'kategori_slug' => 'nullable|string|max:120',
             'deskripsi'   => 'nullable|string',
             'tipe_produk' => 'nullable|string|in:ready_stock,booking_panen',
             'estimasi_panen' => 'nullable|string|max:255',
@@ -461,12 +476,13 @@ class MkpProdukPetaniController extends Controller
 
         try {
             $oldStok = (int) $produk->stok;
+            $resolvedKategori = $this->resolveKategoriForApi($request);
             // Update Data Teks
             $produk->nama_produk = $request->nama_produk;
             $produk->deskripsi   = $request->deskripsi;
             $produk->harga       = $request->harga;
             $produk->stok        = $request->stok;
-            $produk->kategori_produk_id = $request->kategori_produk_id;
+            $produk->kategori_produk_id = $resolvedKategori ? $resolvedKategori->id : $request->kategori_produk_id;
             if ($request->has('tipe_produk') && Schema::hasColumn('produk', 'tipe_produk')) {
                 $produk->tipe_produk = $request->tipe_produk;
             }
@@ -663,6 +679,111 @@ class MkpProdukPetaniController extends Controller
             'success' => true,
             'histories' => $histories,
         ]);
+    }
+
+    /**
+     * Resolve KategoriProduk dari nama/slug (prioritas) atau fallback ID legacy agar
+     * pilihan kategori dari mobile selalu sinkron dengan ID database aktif.
+     */
+    private function resolveKategoriForApi(Request $request): ?KategoriProduk
+    {
+        $requestedName = trim((string) $request->input('kategori_nama', ''));
+        $requestedSlug = trim((string) $request->input('kategori_slug', ''));
+        $needle = strtolower($requestedSlug !== '' ? $requestedSlug : $requestedName);
+
+        if ($needle !== '') {
+            $canonical = match (true) {
+                str_contains($needle, 'bibit') => [
+                    'slugs' => ['bibit-durian'],
+                    'likes' => ['bibit'],
+                    'create' => [
+                        'nama_kategori' => 'Bibit Durian',
+                        'slug' => 'bibit-durian',
+                        'tipe_penjualan' => 'langsung',
+                        'satuan_default' => 'bibit',
+                        'dp_amount' => 0,
+                    ],
+                ],
+                str_contains($needle, 'olahan') || str_contains($needle, 'turunan') => [
+                    'slugs' => ['produk-turunan-durian', 'olahan-durian'],
+                    'likes' => ['turunan', 'olahan'],
+                    'create' => [
+                        'nama_kategori' => 'Produk Turunan Durian',
+                        'slug' => 'produk-turunan-durian',
+                        'tipe_penjualan' => 'langsung',
+                        'satuan_default' => 'pcs',
+                        'dp_amount' => 0,
+                    ],
+                ],
+                str_contains($needle, 'perawatan') || str_contains($needle, 'pupuk') => [
+                    'slugs' => ['perawatan-pupuk-kebun', 'perawatan-pupuk'],
+                    'likes' => ['perawatan', 'pupuk'],
+                    'create' => [
+                        'nama_kategori' => 'Perawatan & Pupuk Kebun',
+                        'slug' => 'perawatan-pupuk-kebun',
+                        'tipe_penjualan' => 'langsung',
+                        'satuan_default' => 'pcs',
+                        'dp_amount' => 0,
+                    ],
+                ],
+                default => [
+                    'slugs' => ['buah-durian', 'durian-segar'],
+                    'likes' => ['buah durian', 'durian segar'],
+                    'create' => [
+                        'nama_kategori' => 'Buah Durian',
+                        'slug' => 'buah-durian',
+                        'tipe_penjualan' => 'booking_dp',
+                        'satuan_default' => 'kg',
+                        'dp_amount' => 50000,
+                    ],
+                ],
+            };
+
+            $found = KategoriProduk::whereIn('slug', $canonical['slugs'])->first();
+            if (!$found) {
+                $found = KategoriProduk::where(function ($q) use ($canonical) {
+                    foreach ($canonical['likes'] as $like) {
+                        $q->orWhere('nama_kategori', 'like', '%' . $like . '%');
+                    }
+                })->first();
+            }
+            if (!$found) {
+                $createData = $canonical['create'];
+                if (!Schema::hasColumn('kategori_produk', 'tipe_penjualan')) {
+                    unset($createData['tipe_penjualan'], $createData['satuan_default'], $createData['dp_amount']);
+                }
+                $found = KategoriProduk::create($createData);
+            }
+            return $found;
+        }
+
+        $id = $request->input('kategori_produk_id');
+        $kategori = $id ? KategoriProduk::find($id) : null;
+        if ($kategori) {
+            $slug = strtolower((string) $kategori->slug);
+            $namaProduk = strtolower((string) $request->input('nama_produk', ''));
+            $tipeProduk = (string) $request->input('tipe_produk', 'ready_stock');
+            $satuan = strtolower((string) $request->input('satuan', ''));
+
+            if (in_array($slug, ['sayuran', 'sayur'], true)
+                && ($tipeProduk === 'booking_panen' || $satuan === 'kg' || str_contains($namaProduk, 'durian'))) {
+                $durian = KategoriProduk::whereIn('slug', ['buah-durian', 'durian-segar'])->first();
+                if ($durian) {
+                    return $durian;
+                }
+            }
+            if (in_array($slug, ['buah-buahan', 'biji-bijian'], true)
+                && (str_contains($namaProduk, 'dodol') || str_contains($namaProduk, 'lempuk')
+                    || str_contains($namaProduk, 'tempoyak') || str_contains($namaProduk, 'pancake')
+                    || str_contains($namaProduk, 'olahan'))) {
+                $olahan = KategoriProduk::whereIn('slug', ['produk-turunan-durian', 'olahan-durian'])->first();
+                if ($olahan) {
+                    return $olahan;
+                }
+            }
+        }
+
+        return $kategori;
     }
 }
 

@@ -221,4 +221,89 @@ class BookingPanenMobileApiTest extends TestCase
 
         $res->assertStatus(201)->assertJsonPath('success', true);
     }
+
+    public function test_mobile_product_category_mapping_avoids_legacy_sayuran_and_syncs_by_name(): void
+    {
+        $pekebun = User::factory()->create(['role' => 'pekebun']);
+
+        KategoriProduk::query()->delete();
+
+        $sayuran = KategoriProduk::create([
+            'id' => 1,
+            'nama_kategori' => 'Sayuran',
+            'slug' => 'sayuran',
+            'tipe_penjualan' => 'langsung',
+            'satuan_default' => 'pcs',
+            'dp_amount' => 0,
+        ]);
+        $buahDurian = KategoriProduk::create([
+            'id' => 4,
+            'nama_kategori' => 'Buah Durian',
+            'slug' => 'buah-durian',
+            'tipe_penjualan' => 'booking_dp',
+            'satuan_default' => 'kg',
+            'dp_amount' => 50000,
+        ]);
+        $olahan = KategoriProduk::create([
+            'id' => 5,
+            'nama_kategori' => 'Produk Turunan Durian',
+            'slug' => 'produk-turunan-durian',
+            'tipe_penjualan' => 'langsung',
+            'satuan_default' => 'pcs',
+            'dp_amount' => 0,
+        ]);
+
+        // 1. Endpoint /api/kategori mengecualikan kategori legacy 'Sayuran'
+        $catRes = $this->getJson('/api/kategori')->assertOk();
+        $slugs = collect($catRes->json('data'))->pluck('slug')->all();
+        $this->assertNotContains('sayuran', $slugs);
+        $this->assertContains('buah-durian', $slugs);
+        $this->assertContains('produk-turunan-durian', $slugs);
+
+        // 2. Pengiriman kategori_nama='Durian Segar' selalu masuk ke Buah Durian meski ID legacy = 1
+        $res1 = $this->actingAs($pekebun, 'sanctum')->postJson('/api/petani/produk/store', [
+            'nama_produk' => 'Durian Musang King',
+            'kategori_produk_id' => $sayuran->id,
+            'kategori_nama' => 'Durian Segar',
+            'harga' => 85000,
+            'stok' => 20,
+            'satuan' => 'kg',
+            'tipe_produk' => 'ready_stock',
+        ])->assertStatus(201);
+        $this->assertSame($buahDurian->id, (int) $res1->json('data.kategori_produk_id'));
+
+        // 3. APK lama tanpa kategori_nama yg mengirim id=1 (Sayuran) untuk produk durian/kg tetap dipetakan ke Buah Durian
+        $res2 = $this->actingAs($pekebun, 'sanctum')->postJson('/api/petani/produk/store', [
+            'nama_produk' => 'Durian Montong Kebun',
+            'kategori_produk_id' => $sayuran->id,
+            'harga' => 75000,
+            'stok' => 10,
+            'satuan' => 'kg',
+            'tipe_produk' => 'ready_stock',
+        ])->assertStatus(201);
+        $this->assertSame($buahDurian->id, (int) $res2->json('data.kategori_produk_id'));
+
+        // 4. Olahan Durian masuk ke Produk Turunan Durian
+        $res3 = $this->actingAs($pekebun, 'sanctum')->postJson('/api/petani/produk/store', [
+            'nama_produk' => 'Dodol Durian Asli',
+            'kategori_produk_id' => 2,
+            'kategori_nama' => 'Olahan Durian',
+            'harga' => 35000,
+            'stok' => 15,
+            'satuan' => 'pcs',
+            'tipe_produk' => 'ready_stock',
+        ])->assertStatus(201);
+        $this->assertSame($olahan->id, (int) $res3->json('data.kategori_produk_id'));
+
+        // 5. Perawatan & Pupuk Kebun dibuatkan otomatis bila belum ada di database
+        $res4 = $this->actingAs($pekebun, 'sanctum')->postJson('/api/petani/produk/store', [
+            'nama_produk' => 'Pupuk Organik Durian',
+            'kategori_nama' => 'Perawatan & Pupuk Kebun',
+            'harga' => 45000,
+            'stok' => 30,
+            'satuan' => 'pcs',
+            'tipe_produk' => 'ready_stock',
+        ])->assertStatus(201);
+        $this->assertSame('perawatan-pupuk-kebun', $res4->json('data.kategori_produk.slug'));
+    }
 }

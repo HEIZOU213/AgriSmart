@@ -110,8 +110,7 @@ $resolveGoogleCallbackUrl = function (Request $request): string {
     if (!in_array($host, ['127.0.0.1', 'localhost'], true)) {
         $isHttps = $request->isSecure()
             || str_starts_with(strtolower((string) $request->header('X-Forwarded-Proto', '')), 'https')
-            || str_contains($host, 'agrismart.biz.id')
-            || str_contains($host, 'agrismartid.web.id');
+            || str_contains($host, 'agrismart.my.id');
         return ($isHttps ? 'https' : $request->getScheme()) . '://' . $request->getHttpHost() . '/auth/callback';
     }
     return $configured !== '' ? $configured : ($request->getSchemeAndHttpHost() . '/auth/callback');
@@ -697,7 +696,7 @@ Route::middleware(['auth'])->group(function () {
 | ASSET & STORAGE FALLBACK ROUTES (CPANEL HOSTING COMPATIBILITY)
 |--------------------------------------------------------------------------
 | Memastikan semua gambar static, asset build Vite, dan gambar storage
-| tetap muncul sempurna di cPanel hosting agrismart.biz.id
+| tetap muncul sempurna di cPanel hosting agrismart.my.id
 */
 
 // 1. Fallback untuk file storage jika symlink cPanel belum ada / terputus
