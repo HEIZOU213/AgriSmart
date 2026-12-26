@@ -177,6 +177,14 @@ Route::get('/auth/callback', function (Request $request) use ($resolveGoogleCall
 
     $user = User::where('email', $email)->first();
 
+    if ($user && $user->adalahAkunUjiChatbot()) {
+        // Akun khusus pengujian chatbot bukan untuk login manusia.
+        if ($isMobile) {
+            return redirect(url('/auth/google/mobile-failed?error=' . urlencode('Otentikasi Google gagal. Silakan coba lagi.')));
+        }
+        return redirect('/login')->withErrors(['socialite' => 'Otentikasi Google gagal. Silakan coba lagi.']);
+    }
+
     if ($user) {
         if ($isMobile && $user->role === 'admin') {
             return redirect(url('/auth/google/mobile-failed?error=' . urlencode('Akun Admin dilarang masuk melalui aplikasi mobile.')));
@@ -431,24 +439,26 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/export/{jenis}', [$c, 'export'])->where('jenis', 'latih|ood')->name('export');
         });
 
-        // ── Latih Model: latih ulang model chatbot dari data terbaru (diproses antrean) ──
-        Route::get('/latih-model', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'index'])->name('latih-model.index');
-        Route::post('/latih-model', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'store'])
-            ->middleware('throttle:4,1')->name('latih-model.store');
-        Route::get('/latih-model/status/{run}', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'status'])
-            ->whereNumber('run')->name('latih-model.status');
-        Route::post('/latih-model/uji', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'uji'])
-            ->middleware('throttle:20,1')->name('latih-model.uji');
-        Route::post('/latih-model/aktifkan/{run}', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'aktifkan'])
-            ->whereNumber('run')->name('latih-model.aktifkan');
-        Route::post('/latih-model/rekonsiliasi/{run}', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'rekonsiliasi'])
-            ->whereNumber('run')->name('latih-model.rekonsiliasi');
-        Route::post('/latih-model/pulihkan', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'pulihkan'])
-            ->name('latih-model.pulihkan');
-        Route::post('/latih-model/snapshot', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'snapshotBuat'])
-            ->name('latih-model.snapshot');
-        Route::post('/latih-model/snapshot/{snapshot}/pulihkan', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'snapshotPulihkan'])
-            ->whereNumber('snapshot')->name('latih-model.snapshot-pulihkan');
+        // ── Latih Model: latih ulang model chatbot dari data terbaru (diproses antrean). 404 bila chatbot.panel_latih = false ──
+        Route::middleware(\App\Http\Middleware\PanelLatihAktif::class)->group(function () {
+            Route::get('/latih-model', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'index'])->name('latih-model.index');
+            Route::post('/latih-model', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'store'])
+                ->middleware('throttle:4,1')->name('latih-model.store');
+            Route::get('/latih-model/status/{run}', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'status'])
+                ->whereNumber('run')->name('latih-model.status');
+            Route::post('/latih-model/uji', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'uji'])
+                ->middleware('throttle:20,1')->name('latih-model.uji');
+            Route::post('/latih-model/aktifkan/{run}', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'aktifkan'])
+                ->whereNumber('run')->name('latih-model.aktifkan');
+            Route::post('/latih-model/rekonsiliasi/{run}', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'rekonsiliasi'])
+                ->whereNumber('run')->name('latih-model.rekonsiliasi');
+            Route::post('/latih-model/pulihkan', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'pulihkan'])
+                ->name('latih-model.pulihkan');
+            Route::post('/latih-model/snapshot', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'snapshotBuat'])
+                ->name('latih-model.snapshot');
+            Route::post('/latih-model/snapshot/{snapshot}/pulihkan', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'snapshotPulihkan'])
+                ->whereNumber('snapshot')->name('latih-model.snapshot-pulihkan');
+        });
     });
 
     // 1B. ADMIN MANAJEMEN ROUTES (role: admin_mnj — sesuai skripsi: Dashboard Admin, Kelola Data Pengguna, Audit Log & Verifikasi Hash Chain)

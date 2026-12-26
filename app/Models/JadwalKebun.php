@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\SembunyikanDataUji;
 use Illuminate\Database\Eloquent\Model;
 
 class JadwalKebun extends Model
 {
+    use SembunyikanDataUji;
+
     protected $table = 'jadwal_kebun';
 
     protected $fillable = [
@@ -20,7 +23,7 @@ class JadwalKebun extends Model
         'catatan',
     ];
 
-    protected $casts = [
+    protected $casts = ['is_data_uji' => 'boolean', 
         'tanggal'       => 'date',
         'tanggal_tanam' => 'date',
         'tanggal_panen' => 'date',

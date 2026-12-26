@@ -487,6 +487,7 @@
             setInterval(updateData, 2000);
         });
     </script>
+@include('partials.asisten-widget')
 </body>
 
 </html>

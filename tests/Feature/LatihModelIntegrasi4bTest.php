@@ -43,6 +43,9 @@ class LatihModelIntegrasi4bTest extends TestCase
             ChatbotIntent::create(['nama_intent' => $nama]);
         }
         $this->admin = User::factory()->create(['role' => 'admin']);
+        // Konteks Uji Chatbot: akun pekebun khusus uji dari konfigurasi.
+        $akunUji = User::factory()->create(['role' => 'pekebun', 'is_akun_uji_chatbot' => true]);
+        config(['chatbot.uji_user_id' => $akunUji->id]);
         ChatbotModelStatus::ambil();
     }
     protected function tearDown(): void { File::deleteDirectory($this->tmp); parent::tearDown(); }

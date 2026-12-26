@@ -35,7 +35,8 @@ class PembibitanAuditObserver
             kodeBibit: $kodeBibit,
             dataLama: null,
             dataBaru: $newData,
-            keterangan: "Menambahkan data {$modul} ({$kodeBibit})"
+            keterangan: "Menambahkan data {$modul} ({$kodeBibit})",
+            isDataUji: (bool) ($model->is_data_uji ?? false)
         );
     }
 
@@ -60,7 +61,8 @@ class PembibitanAuditObserver
             kodeBibit: $kodeBibit,
             dataLama: $original,
             dataBaru: $newData,
-            keterangan: "Memperbarui data {$modul} ({$kodeBibit})"
+            keterangan: "Memperbarui data {$modul} ({$kodeBibit})",
+            isDataUji: (bool) ($model->is_data_uji ?? false)
         );
     }
 
@@ -82,7 +84,8 @@ class PembibitanAuditObserver
             kodeBibit: $kodeBibit,
             dataLama: $oldData,
             dataBaru: null,
-            keterangan: "Menghapus data {$modul} ({$kodeBibit})"
+            keterangan: "Menghapus data {$modul} ({$kodeBibit})",
+            isDataUji: (bool) ($model->is_data_uji ?? false)
         );
     }
 
@@ -93,7 +96,7 @@ class PembibitanAuditObserver
         }
 
         $bibitId = $model->bibit_id ?? null;
-        $kodeBibit = $bibitId ? Bibit::where('id', $bibitId)->value('kode_bibit') : null;
+        $kodeBibit = $bibitId ? Bibit::termasukDataUji()->where('id', $bibitId)->value('kode_bibit') : null;
 
         $modul = match (true) {
             $model instanceof HasilOkulasi => 'hasil_okulasi',

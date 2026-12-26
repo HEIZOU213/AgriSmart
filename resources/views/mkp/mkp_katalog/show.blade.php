@@ -515,6 +515,7 @@
     <!-- ========== BACK TO TOP BUTTON ========== -->
     <x-back-button />
 
+@include('partials.asisten-widget')
 </body>
 
 </html>

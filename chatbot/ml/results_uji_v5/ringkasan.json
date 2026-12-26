@@ -1,0 +1,126 @@
+{
+  "mulai": "2026-12-23T19:56:56+07:00",
+  "selesai": "2026-12-23T19:56:59+07:00",
+  "scikit_learn": "1.10.0",
+  "python": "3.13.18",
+  "varian": "V0",
+  "threshold": 0.8,
+  "pembekuan": {
+    "waktu": "2026-12-23T19:56:55+07:00",
+    "soal_sha256": "5284cada8e92f416f44ca7175ac93b7ebcfe9a74c6a13fd54d019ac8b01b0b75",
+    "model_sha256": "31d02fbd52cf6b716a59d53c4f65aaa5760b439aa4f066b87aea71fc47acbcf0"
+  },
+  "soal_sha256_sesudah": "5284cada8e92f416f44ca7175ac93b7ebcfe9a74c6a13fd54d019ac8b01b0b75",
+  "model_sha256_sesudah": "31d02fbd52cf6b716a59d53c4f65aaa5760b439aa4f066b87aea71fc47acbcf0",
+  "sebelum_threshold_10_intent": {
+    "akurasi": {
+      "benar": 95,
+      "total": 100,
+      "persen": 95.0,
+      "ik95": [
+        0.8882,
+        0.9785
+      ]
+    },
+    "presisi_makro": 0.9587,
+    "recall_makro": 0.95,
+    "f1_makro": 0.9505
+  },
+  "setelah_threshold_11_kelas": {
+    "akurasi": {
+      "benar": 140,
+      "total": 200,
+      "persen": 70.0,
+      "ik95": [
+        0.6332,
+        0.7593
+      ]
+    },
+    "presisi_makro": 0.6867,
+    "recall_makro": 0.8227,
+    "f1_makro": 0.7349
+  },
+  "dalam_domain_diterima": {
+    "benar": 86,
+    "total": 100,
+    "persen": 86.0,
+    "ik95": [
+      0.7786,
+      0.9147
+    ]
+  },
+  "dalam_domain_diterima_dan_benar": {
+    "benar": 85,
+    "total": 100,
+    "persen": 85.0,
+    "ik95": [
+      0.7672,
+      0.9069
+    ]
+  },
+  "luar_domain_ditolak": {
+    "benar": 55,
+    "total": 100,
+    "persen": 55.0,
+    "ik95": [
+      0.4524,
+      0.6439
+    ]
+  },
+  "luar_domain_ditolak_per_kelompok": {
+    "durian_di_luar_cakupan": {
+      "benar": 12,
+      "total": 15,
+      "persen": 80.0,
+      "ik95": [
+        0.5481,
+        0.9295
+      ]
+    },
+    "perintah_ubah_data": {
+      "benar": 4,
+      "total": 20,
+      "persen": 20.0,
+      "ik95": [
+        0.0807,
+        0.416
+      ]
+    },
+    "tanaman_dan_ternak_lain": {
+      "benar": 13,
+      "total": 25,
+      "persen": 52.0,
+      "ik95": [
+        0.335,
+        0.6997
+      ]
+    },
+    "umum": {
+      "benar": 26,
+      "total": 40,
+      "persen": 65.0,
+      "ik95": [
+        0.4951,
+        0.7787
+      ]
+    }
+  },
+  "intent_dari_referensi_benar": {
+    "benar": 36,
+    "total": 40,
+    "persen": 90.0,
+    "ik95": [
+      0.7695,
+      0.9604
+    ]
+  },
+  "intent_layanan_benar": {
+    "benar": 49,
+    "total": 60,
+    "persen": 81.7,
+    "ik95": [
+      0.7008,
+      0.8944
+    ]
+  }
+}

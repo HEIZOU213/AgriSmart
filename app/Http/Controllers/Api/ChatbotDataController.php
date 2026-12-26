@@ -17,6 +17,7 @@ use App\Models\Produk;
 use App\Models\StokBarang;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Services\ChatbotUjiKonteks;
 use Illuminate\Support\Facades\Validator;
 
 /**
@@ -31,6 +32,11 @@ use Illuminate\Support\Facades\Validator;
  *  - Hanya kolom yang dibutuhkan chatbot yang dikembalikan (kolom "catatan" bebas
  *    teks sengaja tidak ikut dikirim).
  *  - Respons diberi header Cache-Control: no-store.
+ *  - Data contoh akun uji (is_data_uji) tersembunyi global scope dari
+ *    semua query biasa; hanya token akun pekebun khusus uji terverifikasi
+ *    yang membacanya di sini, dan dalam konteks itu HANYA data uji yang
+ *    terbaca (termasuk produk: bukan campuran marketplace nyata).
+ *    Pekebun asli tidak pernah melihat data uji, admin tetap 403.
  *
  * Format respons mengikuti API yang sudah ada: {"success": bool, "data": ...}.
  */
@@ -38,6 +44,22 @@ class ChatbotDataController extends Controller
 {
     private const DEFAULT_LIMIT = 10;
     private const MAX_LIMIT = 20;
+
+    /** Konteks pengujian admin: pemilik token akun uji terverifikasi. */
+    private function konteksUji(Request $request): bool
+    {
+        return ChatbotUjiKonteks::adalahAkunUji($request->user());
+    }
+
+    /**
+     * Query model data milik pengguna sesuai konteks: akun uji hanya
+     * membaca baris data uji; pengguna biasa disaring global scope
+     * sehingga baris data uji tidak pernah ikut terbaca.
+     */
+    private function queryData(string $model, bool $uji)
+    {
+        return $uji ? $model::hanyaDataUji() : $model::query();
+    }
 
     // ------------------------------------------------------------------
     // Intent: stok_bibit, cara_memilih_bibit (data stok)  -> modul pembibitan
@@ -58,7 +80,8 @@ class ChatbotDataController extends Controller
         // Definisi sama dengan portal pembibitan: stok bibit = bukan 'mati' dan bukan 'ditanam' (sudah jadi pohon), jumlah > 0.
         // Bila pengguna menyebut status tertentu (mis. "yang mati"), status itu yang ditampilkan.
         $stokAktif = fn ($q) => $q->whereNotIn('status', ['mati', 'ditanam'])->where('jumlah', '>', 0);
-        $base = Bibit::query()
+        $uji  = $this->konteksUji($request);
+        $base = $this->queryData(Bibit::class, $uji)
             ->where('user_id', $uid)
             ->when($in['varietas'] ?? null, fn ($q, $x) => $q->where('nama_varietas', 'like', $this->like($x)))
             ->when($in['status'] ?? null, fn ($q, $x) => $q->where('status', $x), $stokAktif);
@@ -82,9 +105,9 @@ class ChatbotDataController extends Controller
                 'jumlah'   => (int) $r->total,
             ]);
 
-        $mati    = (int) Bibit::where('user_id', $uid)->where('status', 'mati')
+        $mati    = (int) $this->queryData(Bibit::class, $uji)->where('user_id', $uid)->where('status', 'mati')
             ->when($in['varietas'] ?? null, fn ($q, $x) => $q->where('nama_varietas', 'like', $this->like($x)))->sum('jumlah');
-        $ditanam = (int) Bibit::where('user_id', $uid)->where('status', 'ditanam')
+        $ditanam = (int) $this->queryData(Bibit::class, $uji)->where('user_id', $uid)->where('status', 'ditanam')
             ->when($in['varietas'] ?? null, fn ($q, $x) => $q->where('nama_varietas', 'like', $this->like($x)))->sum('jumlah');
 
         return $this->ok([
@@ -107,6 +130,7 @@ class ChatbotDataController extends Controller
     {
         $v = Validator::make($request->query(), [
             'kode_pohon' => ['nullable', 'string', 'max:50', 'regex:/^[A-Za-z0-9._\-]+$/'],
+            'fase'       => ['nullable', 'in:vegetatif,generatif,produktif'],
             'limit'      => ['nullable', 'integer', 'min:1', 'max:' . self::MAX_LIMIT],
         ]);
         if ($v->fails()) {
@@ -116,7 +140,8 @@ class ChatbotDataController extends Controller
         $uid   = $request->user()->id;
         $limit = (int) ($in['limit'] ?? 5);
 
-        $pohon = PohonDurian::query()->where('user_id', $uid);
+        $uji   = $this->konteksUji($request);
+        $pohon = $this->queryData(PohonDurian::class, $uji)->where('user_id', $uid);
 
         $perFase = (clone $pohon)->selectRaw('fase, COUNT(*) as total')
             ->groupBy('fase')->pluck('total', 'fase')->map(fn ($n) => (int) $n);
@@ -138,11 +163,13 @@ class ChatbotDataController extends Controller
             }
         }
 
-        $monitoring = MonitoringPertumbuhan::query()
-            ->with('pohon:id,kode_pohon,nama_varietas,fase')
+        $monitoring = $this->queryData(MonitoringPertumbuhan::class, $uji)
+            ->with(['pohon' => fn ($q) => $q->when($uji, fn ($x) => $x->hanyaDataUji())
+                ->select('id', 'kode_pohon', 'nama_varietas', 'fase')])
             ->where('user_id', $uid)
-            ->when(!empty($in['kode_pohon']), function ($q) use ($in, $uid) {
-                $q->whereHas('pohon', fn ($p) => $p->where('user_id', $uid)->where('kode_pohon', $in['kode_pohon']));
+            ->when(!empty($in['kode_pohon']), function ($q) use ($in, $uid, $uji) {
+                $q->whereHas('pohon', fn ($p) => $p->when($uji, fn ($x) => $x->hanyaDataUji())
+                    ->where('user_id', $uid)->where('kode_pohon', $in['kode_pohon']));
             })
             ->orderByDesc('tanggal')->orderByDesc('id')
             ->limit($limit)
@@ -159,6 +186,8 @@ class ChatbotDataController extends Controller
 
         return $this->ok([
             'total_pohon'  => (int) $perFase->sum(),
+            'fase_dipilih' => $in['fase'] ?? null,
+            'jumlah_fase_dipilih' => isset($in['fase']) ? (int) ($perFase[$in['fase']] ?? 0) : null,
             'per_fase'     => $perFase,
             'per_kondisi'  => $perKondisi,
             'pohon'        => $detail,
@@ -203,13 +232,17 @@ class ChatbotDataController extends Controller
         };
         $dir = $rentang === 'terlewat' ? 'desc' : 'asc';
 
+        $uji = $this->konteksUji($request);
+        // Relasi objek ikut konteks: jadwal uji menunjuk lahan/pohon/bibit uji.
+        $relasi = fn (string $nama, array $kolom) => [$nama => fn ($q) => $q
+            ->when($uji, fn ($x) => $x->hanyaDataUji())->select($kolom)];
         // [label sumber, query, kolom aktivitas, kolom tanggal, pengambil nama objek]
         $sources = [
-            ['kebun', JadwalKebun::query()->with('lahan:id,nama_lahan'),
+            ['kebun', $this->queryData(JadwalKebun::class, $uji)->with($relasi('lahan', ['id', 'nama_lahan'])),
                 'jenis_aktivitas', 'tanggal', fn ($r) => optional($r->lahan)->nama_lahan],
-            ['pohon', JadwalPerawatanPohon::query()->with('pohon:id,kode_pohon'),
+            ['pohon', $this->queryData(JadwalPerawatanPohon::class, $uji)->with($relasi('pohon', ['id', 'kode_pohon'])),
                 'jenis_perawatan', 'tanggal_jadwal', fn ($r) => optional($r->pohon)->kode_pohon],
-            ['bibit', JadwalPerawatanBibit::query()->with('bibit:id,kode_bibit'),
+            ['bibit', $this->queryData(JadwalPerawatanBibit::class, $uji)->with($relasi('bibit', ['id', 'kode_bibit'])),
                 'jenis_perawatan', 'tanggal_jadwal', fn ($r) => optional($r->bibit)->kode_bibit],
         ];
 
@@ -274,10 +307,11 @@ class ChatbotDataController extends Controller
         $bagian = $in['bagian'] ?? 'semua';
         $batas  = (float) ($in['batas'] ?? 5);        // portal: stok menipis = jumlah <= 5
         $want   = fn (string $b) => $bagian === 'semua' || $bagian === $b;
+        $uji    = $this->konteksUji($request);
         $out    = [];
 
         if ($want('lahan')) {
-            $lahan = Lahan::query()->where('user_id', $uid);
+            $lahan = $this->queryData(Lahan::class, $uji)->where('user_id', $uid);
             $ag = (clone $lahan)->selectRaw('COUNT(*) as n, COALESCE(SUM(luas_ha), 0) as luas, COALESCE(SUM(jumlah_pohon), 0) as pohon')->first();
             $out['lahan'] = [
                 'jumlah_lahan'  => (int) $ag->n,
@@ -297,7 +331,7 @@ class ChatbotDataController extends Controller
         }
 
         if ($want('panen')) {
-            $panen   = HasilPanen::query()->where('user_id', $uid);
+            $panen   = $this->queryData(HasilPanen::class, $uji)->where('user_id', $uid);
             $bulan   = [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()];
             $tahun   = [now()->startOfYear()->toDateString(), now()->endOfYear()->toDateString()];
             $terakhir = (clone $panen)->orderByDesc('tanggal_panen')->orderByDesc('id')
@@ -331,7 +365,7 @@ class ChatbotDataController extends Controller
         }
 
         if ($want('biaya')) {
-            $biaya = BiayaOperasional::query()->where('user_id', $uid);
+            $biaya = $this->queryData(BiayaOperasional::class, $uji)->where('user_id', $uid);
             $ini   = [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()];
             $lalu  = [now()->subMonthNoOverflow()->startOfMonth()->toDateString(),
                       now()->subMonthNoOverflow()->endOfMonth()->toDateString()];
@@ -353,7 +387,7 @@ class ChatbotDataController extends Controller
         }
 
         if ($want('stok')) {
-            $stok = StokBarang::query()->where('user_id', $uid);
+            $stok = $this->queryData(StokBarang::class, $uji)->where('user_id', $uid);
             $ag = (clone $stok)->selectRaw('COUNT(*) as n, COALESCE(SUM(jumlah * COALESCE(harga_satuan, 0)), 0) as nilai')->first();
             $out['stok_barang'] = [
                 'jumlah_jenis' => (int) $ag->n,
@@ -401,7 +435,14 @@ class ChatbotDataController extends Controller
             return $this->fail('Filter milik_saya hanya untuk pekebun.', 403);
         }
 
-        $query = Produk::query()->with('user:id,name');
+        // Konteks uji: hanya produk contoh MILIK akun uji terkonfigurasi
+        // (is_data_uji + user_id persis konfigurasi; produk contoh akun
+        // berpenanda lain tidak ikut terbaca, tidak dicampur marketplace
+        // nyata); konteks biasa: global scope menyembunyikan produk uji.
+        $uji   = $this->konteksUji($request);
+        $query = $this->queryData(Produk::class, $uji)->with('user:id,name')
+            ->when($uji, fn ($q) => $q->where('user_id',
+                ChatbotUjiKonteks::idTerkonfigurasi()));
         if ($mine) {
             $query->where('user_id', $user->id);
         }

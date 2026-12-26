@@ -58,6 +58,7 @@
     </script>
 
 <x-footer />
+@include('partials.asisten-widget')
 </body>
 </html>
 

@@ -78,6 +78,7 @@ class User extends Authenticatable
             // --- WAJIB ADA AGAR BISA DIHITUNG WAKTU ---
             'last_seen' => 'datetime',
             'midtrans_is_production' => 'boolean',
+            'is_akun_uji_chatbot' => 'boolean',
         ];
     }
 
@@ -174,6 +175,25 @@ class User extends Authenticatable
             return 'admin_mnj';
         }
         return $value;
+    }
+
+    /**
+     * Kecualikan akun pekebun khusus pengujian chatbot dari daftar,
+     * dashboard, dan statistik pengguna. Sengaja BUKAN global scope:
+     * autentikasi token Sanctum akun uji harus tetap dapat memuat
+     * pemilik tokennya untuk endpoint /api/chatbot/* baca-saja.
+     */
+    public function scopeBukanAkunUjiChatbot($query)
+    {
+        // Migration penanda berjalan sebelum kode ini (lihat trait
+        // SembunyikanDataUji); tanpa cek skema per query.
+        return $query->where('is_akun_uji_chatbot', false);
+    }
+
+    /** Akun khusus pengujian chatbot tidak untuk login manusia jalur apa pun. */
+    public function adalahAkunUjiChatbot(): bool
+    {
+        return (bool) ($this->is_akun_uji_chatbot ?? false);
     }
 
     public function hasCustomMidtrans(): bool
