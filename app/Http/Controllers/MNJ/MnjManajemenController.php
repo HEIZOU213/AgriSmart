@@ -403,6 +403,7 @@ class MnjManajemenController extends Controller
             'jumlah_pohon' => 'nullable|integer|min:0',
             'catatan'      => 'nullable|string',
         ]);
+        $data['jumlah_pohon'] = $data['jumlah_pohon'] ?? 0; // kolom tidak boleh null
         $data['user_id'] = Auth::id();
         Lahan::create($data);
         return redirect()->route('portal.manajemen.lahan.index')->with('success', 'Data lahan berhasil ditambahkan.');
@@ -425,6 +426,7 @@ class MnjManajemenController extends Controller
             'jumlah_pohon' => 'nullable|integer|min:0',
             'catatan'      => 'nullable|string',
         ]);
+        $data['jumlah_pohon'] = $data['jumlah_pohon'] ?? 0; // kolom tidak boleh null
         $lahan->update($data);
         return redirect()->route('portal.manajemen.lahan.index')->with('success', 'Data lahan diperbarui.');
     }

@@ -47,4 +47,18 @@ class IsianTidakSahManajemenTest extends TestCase
         $this->kirimBiaya($pekebun, '<b></b>')->assertSessionHasNoErrors();
         $this->assertNull(BiayaOperasional::sole()->lahan_id);
     }
+
+    public function test_jumlah_pohon_kosong_disimpan_sebagai_nol(): void
+    {
+        $pekebun = User::factory()->create(['role' => 'pekebun']);
+
+        $this->actingAs($pekebun)->post(route('portal.manajemen.lahan.store'), [
+            'nama_lahan'   => 'Blok B',
+            'luas_ha'      => 1,
+            'kondisi'      => 'baik',
+            'jumlah_pohon' => '',
+        ])->assertRedirect(route('portal.manajemen.lahan.index'));
+
+        $this->assertSame(0, (int) Lahan::sole()->jumlah_pohon);
+    }
 }
