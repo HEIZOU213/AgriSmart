@@ -52,6 +52,7 @@ class PmbOkulasiController extends PmbBaseController
         $data = $request->validate([
             'bibit_id' => [
                 'required',
+                'integer',
                 Rule::exists('bibit', 'id')->where(fn ($q) => $q->where('user_id', Auth::id())),
             ],
             'tanggal_okulasi' => 'required|date',
@@ -87,6 +88,7 @@ class PmbOkulasiController extends PmbBaseController
         $data = $request->validate([
             'bibit_id' => [
                 'required',
+                'integer',
                 Rule::exists('bibit', 'id')->where(fn ($q) => $q->where('user_id', Auth::id())),
             ],
             'tanggal_okulasi' => 'required|date',

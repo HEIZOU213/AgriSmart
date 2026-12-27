@@ -152,6 +152,7 @@ class MnjManajemenController extends Controller
     {
         return [
             'nullable',
+            'integer',
             Rule::exists('lahan', 'id')->where(fn ($q) => $q->where('user_id', Auth::id())),
         ];
     }
@@ -559,6 +560,7 @@ class MnjManajemenController extends Controller
             'lahan_id'      => $this->ownedLahanRule(),
             'pohon_id'      => [
                 'nullable',
+                'integer',
                 Rule::exists('pohon_durian', 'id')->where(fn ($q) => $q->where('user_id', Auth::id())),
             ],
             'varietas'      => 'required|string|max:100',
@@ -613,6 +615,7 @@ class MnjManajemenController extends Controller
             'lahan_id'      => $this->ownedLahanRule(),
             'pohon_id'      => [
                 'nullable',
+                'integer',
                 Rule::exists('pohon_durian', 'id')->where(fn ($q) => $q->where('user_id', Auth::id())),
             ],
             'varietas'      => 'required|string|max:100',

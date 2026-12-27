@@ -48,6 +48,7 @@ class PmbJadwalController extends PmbBaseController
         $data = $request->validate([
             'bibit_id' => [
                 'required',
+                'integer',
                 Rule::exists('bibit', 'id')->where(fn ($q) => $q->where('user_id', Auth::id())),
             ],
             'jenis_perawatan' => 'required|string|max:150',
@@ -79,6 +80,7 @@ class PmbJadwalController extends PmbBaseController
         $data = $request->validate([
             'bibit_id' => [
                 'required',
+                'integer',
                 Rule::exists('bibit', 'id')->where(fn ($q) => $q->where('user_id', Auth::id())),
             ],
             'jenis_perawatan' => 'required|string|max:150',

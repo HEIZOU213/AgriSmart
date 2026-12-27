@@ -24,7 +24,10 @@ class XssSanitization
 
         array_walk_recursive($input, function(&$value, $key) {
             if (is_string($value) && !in_array($key, $this->except, true)) {
-                $value = strip_tags($value);
+                $bersih = strip_tags($value);
+                // Isian yang hanya berisi tag diperlakukan sebagai kosong (null), sama seperti
+                // ConvertEmptyStringsToNull, supaya kolom angka/tanggal tidak menerima '' (HTTP 500).
+                $value = ($bersih === '' && $value !== '') ? null : $bersih;
             }
         });
 
