@@ -104,6 +104,7 @@ class PmbMonitoringController extends PmbBaseController
         $data = $request->validate([
             'bibit_id' => [
                 'required',
+                'integer',
                 Rule::exists('bibit', 'id')->where(fn ($q) => $q->where('user_id', $userId)),
             ],
             'tinggi_cm'   => 'nullable|numeric|min:0|max:500',
@@ -168,6 +169,7 @@ class PmbMonitoringController extends PmbBaseController
         $data = $request->validate([
             'bibit_id' => [
                 'required',
+                'integer',
                 Rule::exists('bibit', 'id')->where(fn ($q) => $q->where('user_id', Auth::id())),
                 Rule::unique('monitoring_bibit', 'bibit_id')->ignore($monitoring->id),
             ],

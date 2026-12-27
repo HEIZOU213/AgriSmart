@@ -161,10 +161,12 @@ class PtbPertumbuhanController extends Controller
             $request->validate([
                 'bibit_id'      => [
                     'required',
+                    'integer',
                     Rule::exists('bibit', 'id')->where(fn ($q) => $q->where('user_id', Auth::id())),
                 ],
                 'lahan_id'      => [
                     'required',
+                    'integer',
                     Rule::exists('lahan', 'id')->where(fn ($q) => $q->where('user_id', Auth::id())),
                 ],
                 'jumlah'        => 'required|integer|min:1',
@@ -221,6 +223,7 @@ class PtbPertumbuhanController extends Controller
             'lokasi'        => 'nullable|string|max:200',
             'lahan_id'      => [
                 'nullable',
+                'integer',
                 Rule::exists('lahan', 'id')->where(fn ($q) => $q->where('user_id', Auth::id())),
             ],
             'fase'          => 'required|in:bibit,vegetatif,generatif,produktif',
@@ -253,6 +256,7 @@ class PtbPertumbuhanController extends Controller
             'lokasi'        => 'nullable|string|max:200',
             'lahan_id'      => [
                 'nullable',
+                'integer',
                 Rule::exists('lahan', 'id')->where(fn ($q) => $q->where('user_id', Auth::id())),
             ],
             'fase'          => 'required|in:bibit,vegetatif,generatif,produktif',
@@ -311,6 +315,7 @@ class PtbPertumbuhanController extends Controller
         $data = $request->validate([
             'pohon_id'         => [
                 'required',
+                'integer',
                 Rule::exists('pohon_durian', 'id')->where(fn ($q) => $q->where('user_id', Auth::id())),
             ],
             'tinggi_cm'        => 'nullable|numeric|min:0',
@@ -344,6 +349,7 @@ class PtbPertumbuhanController extends Controller
         $data = $request->validate([
             'pohon_id'         => [
                 'required',
+                'integer',
                 Rule::exists('pohon_durian', 'id')->where(fn ($q) => $q->where('user_id', Auth::id())),
             ],
             'tinggi_cm'        => 'nullable|numeric|min:0',
@@ -384,6 +390,7 @@ class PtbPertumbuhanController extends Controller
         $data = $request->validate([
             'pohon_id'        => [
                 'required',
+                'integer',
                 Rule::exists('pohon_durian', 'id')->where(fn ($q) => $q->where('user_id', Auth::id())),
             ],
             'jenis_perawatan' => 'required|string|max:150',
@@ -414,6 +421,7 @@ class PtbPertumbuhanController extends Controller
         $data = $request->validate([
             'pohon_id'        => [
                 'required',
+                'integer',
                 Rule::exists('pohon_durian', 'id')->where(fn ($q) => $q->where('user_id', Auth::id())),
             ],
             'jenis_perawatan' => 'required|string|max:150',
