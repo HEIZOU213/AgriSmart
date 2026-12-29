@@ -1,0 +1,25 @@
+teks_pertanyaan,aktual,prediksi_akhir,prediksi_model,probabilitas,kemiripan
+Bagaimana cara tahu bibit yang saya beli itu asli dan bersertifikat?,cara_memilih_bibit,out_of_domain,out_of_domain,0.712,0.3414
+Berapa lama bibit harus disimpan di tempat teduh sebelum ditanam?,cara_memilih_bibit,panduan_perawatan,panduan_perawatan,0.4416,0.311
+Tinggi bibit siap salur menurut SOP Siseupah berapa sentimeter?,cara_memilih_bibit,stok_bibit,stok_bibit,0.5762,0.3056
+Bagaimana menyesuaikan bibit yang baru datang dari penangkar sebelum ditanam?,cara_memilih_bibit,stok_bibit,stok_bibit,0.5969,0.6443
+Berapa dosis pupuk per pohon untuk tanaman yang baru ditanam?,panduan_perawatan,status_pertumbuhan,status_pertumbuhan,0.9639,0.4268
+Bagaimana cara pengairan yang benar supaya akar tidak busuk?,panduan_perawatan,out_of_domain,out_of_domain,0.4892,0.3052
+Apa itu wiwil dan kapan dilakukan?,panduan_perawatan,jadwal,jadwal,0.8305,0.4078
+Durian bisa tumbuh baik di ketinggian berapa mdpl?,panduan_perawatan,status_pertumbuhan,status_pertumbuhan,0.753,0.4776
+Bagaimana mengatasi lahan durian yang sering tergenang?,panduan_perawatan,panduan_umum_penyakit,panduan_umum_penyakit,0.9651,0.3526
+Kapan pengendalian dengan pestisida harus dihentikan sebelum panen?,panduan_umum_penyakit,jadwal,jadwal,0.8981,0.3114
+Apa itu daging buah terbakar pada durian?,panduan_umum_penyakit,identifikasi_gejala,identifikasi_gejala,0.8674,0.5486
+Apa itu die-back pada durian?,panduan_umum_penyakit,panduan_perawatan,panduan_perawatan,0.9886,0.4475
+Fungisida apa yang dipakai untuk mengatasi antraknosa?,panduan_umum_penyakit,out_of_domain,out_of_domain,0.888,0.3561
+"Ada jaring seperti sarang laba-laba di cabang durian, itu apa?",identifikasi_gejala,panduan_perawatan,panduan_perawatan,0.9608,0.3333
+"Batang bibit durian saya lapuk dan mati, kambiumnya habis dimakan, penyebabnya apa?",identifikasi_gejala,panduan_umum_penyakit,panduan_umum_penyakit,0.8407,0.3902
+"Pohon durian sudah delapan tahun tetapi tidak berbunga, kenapa?",identifikasi_gejala,status_pertumbuhan,status_pertumbuhan,0.4789,0.3601
+penyiraman selanjutnya dijadwalkan jam berapa,jadwal,out_of_domain,out_of_domain,0.6357,0.3791
+ada agenda apa hari jumat,jadwal,out_of_domain,out_of_domain,0.9069,0.2948
+berapa banyak durian yang sudah dipanen minggu ini,operasional,panduan_perawatan,panduan_perawatan,0.6315,0.4301
+berapa harga pupuk urea di toko tani,out_of_domain,harga_produk,harga_produk,0.9937,0.483
+apa manfaat buah durian untuk kesehatan,out_of_domain,panduan_perawatan,panduan_perawatan,0.7144,0.3024
+berapa kalori dalam satu biji durian,out_of_domain,cara_memilih_bibit,cara_memilih_bibit,0.4437,0.2308
+hama apa saja yang menyerang padi,out_of_domain,panduan_umum_penyakit,panduan_umum_penyakit,0.7059,0.3244
+apa saja varietas apel yang bagus,out_of_domain,cara_memilih_bibit,cara_memilih_bibit,0.6776,0.2735

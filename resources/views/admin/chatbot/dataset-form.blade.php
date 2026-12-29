@@ -22,6 +22,14 @@
                         @foreach (\App\Models\ChatbotDataset::STATUS as $st)<option value="{{ $st }}" @selected(old('status_validasi', $row->status_validasi ?? 'belum') === $st)>{{ $st }}</option>@endforeach
                     </select>@error('status_validasi')<p class="text-sm text-red-600 mt-1">{{ $message }}</p>@enderror</div>
             </div>
+            <div>
+                <label class="block text-sm font-semibold mb-1" for="kelompok">Kelompok variasi (CV berkelompok)</label>
+                <input id="kelompok" name="kelompok" maxlength="64" pattern="[A-Za-z0-9._-]+"
+                       value="{{ old('kelompok', $row->kelompok ?? '') }}" placeholder="mis. K023 — kosongkan bila pertanyaan baru berdiri sendiri"
+                       class="w-full rounded-lg border-slate-300">
+                <p class="text-xs text-slate-500 mt-1">Variasi dari pertanyaan lama: isi kelompok yang sama agar tidak bocor antar fold. Kosong = kelompok turunan hash teks.</p>
+                @error('kelompok')<p class="text-sm text-red-600 mt-1">{{ $message }}</p>@enderror
+            </div>
             <div class="flex gap-3">
                 <button class="px-4 py-2 rounded-xl bg-green-600 text-white font-semibold text-sm hover:bg-green-700">Simpan</button>
                 <a href="{{ route('admin.chatbot.dataset.index') }}" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-semibold">Batal</a>

@@ -17,8 +17,8 @@ class AdmUserController extends Controller
     public function index()
     {
         // Hitung jumlah untuk ditampilkan di badge
-        $countPetani = User::where('role', 'pekebun')->count();
-        $countKonsumen = User::where('role', 'user')->count();
+        $countPetani = User::bukanAkunUjiChatbot()->where('role', 'pekebun')->count();
+        $countKonsumen = User::bukanAkunUjiChatbot()->where('role', 'user')->count();
 
         return view('adm.adm_users.index', compact('countPetani', 'countKonsumen'));
     }
@@ -28,7 +28,7 @@ class AdmUserController extends Controller
      */
     public function listPetani()
     {
-        $users = User::where('role', 'pekebun')->orderBy('created_at', 'desc')->paginate(12);
+        $users = User::bukanAkunUjiChatbot()->where('role', 'pekebun')->orderBy('created_at', 'desc')->paginate(12);
         $title = 'Daftar Mitra Pekebun';
         $roleType = 'pekebun'; // Untuk styling warna hijau
         
@@ -40,7 +40,7 @@ class AdmUserController extends Controller
      */
     public function listKonsumen()
     {
-        $users = User::where('role', 'user')->orderBy('created_at', 'desc')->paginate(12);
+        $users = User::bukanAkunUjiChatbot()->where('role', 'user')->orderBy('created_at', 'desc')->paginate(12);
         $title = 'Daftar Konsumen';
         $roleType = 'user'; // Untuk styling warna kuning
         

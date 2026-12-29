@@ -26,7 +26,8 @@ class AuditTrailService
         ?array $dataLama = null,
         ?array $dataBaru = null,
         ?string $keterangan = null,
-        ?string $ipAddress = null
+        ?string $ipAddress = null,
+        ?bool $isDataUji = null
     ): ?AuditTrail {
         if (!Schema::hasTable('audit_trail')) {
             return null;
@@ -35,7 +36,27 @@ class AuditTrailService
         $resolvedUserId = $userId ?? Auth::id();
         $resolvedIp = $ipAddress ?? (app()->runningInConsole() ? '127.0.0.1' : request()->ip());
 
-        $entry = AuditTrail::create([
+        // Penanda data uji: hanya mutasi data contoh. Aktivitas
+        // autentikasi/keamanan tidak pernah ditandai agar tetap
+        // terlihat/tertinjau di Audit Trail operasional. Di MySQL
+        // trigger BEFORE INSERT menegakkan aturan yang sama untuk
+        // baris dari trigger audit; di sini untuk jalur aplikasi/SQLite.
+        $jenis = strtoupper($jenisAktivitas);
+        $tandaiUji = $isDataUji ?? false;
+        if (! $tandaiUji && in_array($jenis, ['INSERT', 'UPDATE', 'DELETE'], true)) {
+            if ($bibitId && Schema::hasColumn('bibit', 'is_data_uji')) {
+                $tandaiUji = (bool) Bibit::termasukDataUji()->whereKey($bibitId)->value('is_data_uji');
+            }
+            if (! $tandaiUji && $resolvedUserId && Schema::hasColumn('users', 'is_akun_uji_chatbot')) {
+                $tandaiUji = (bool) User::whereKey($resolvedUserId)->value('is_akun_uji_chatbot');
+            }
+        }
+        if (! in_array($jenis, ['INSERT', 'UPDATE', 'DELETE'], true)) {
+            $tandaiUji = false;
+        }
+
+        $entry = new AuditTrail();
+        $entry->forceFill([
             'user_id'         => $resolvedUserId,
             'waktu_aktivitas' => now(),
             'modul'           => $modul,
@@ -47,7 +68,8 @@ class AuditTrailService
             'data_baru'       => $dataBaru,
             'keterangan'      => $keterangan,
             'ip_address'      => $resolvedIp,
-        ]);
+            'is_data_uji'     => $tandaiUji,
+        ])->save();
 
         if (in_array($entry->jenis_aktivitas, ['LOGIN_GAGAL', 'RESET_PASSWORD', 'DELETE'], true)) {
             NotificationService::evaluateSecurityAlertsForAudit($entry);

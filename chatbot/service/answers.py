@@ -75,7 +75,13 @@ def bibit(d):
 def pertumbuhan(d):
     if not d.get("total_pohon"):
         return "Belum ada data pohon di akun Anda."
-    lines = [f"Kebun Anda punya {_b(num(d['total_pohon']) + ' pohon')}."]
+    fase = d.get("fase_dipilih")
+    if fase:
+        jumlah_fase = (d.get("per_fase") or {}).get(fase, 0)
+        lines = [f"Pohon fase {_clean(fase)} ada {_b(num(jumlah_fase) + ' pohon')} "
+                 f"dari total {_b(num(d['total_pohon']) + ' pohon')} di kebun Anda."]
+    else:
+        lines = [f"Kebun Anda punya {_b(num(d['total_pohon']) + ' pohon')}."]
     if d.get("per_fase"):
         lines.append("Menurut fase pertumbuhan:")
         lines += [f"- {_clean(k)}: {_b(num(v))}" for k, v in d["per_fase"].items()]

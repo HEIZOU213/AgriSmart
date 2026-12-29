@@ -34,7 +34,7 @@ class AuthForgotPasswordController extends Controller
         $normalizedEmail = strtolower(trim((string) $request->email));
         $user = User::where('email', $normalizedEmail)->first();
 
-        if ($user) {
+        if ($user && !$user->adalahAkunUjiChatbot()) {
             // Generate OTP kriptografis
             $otp = str_pad((string) random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
 
@@ -87,7 +87,7 @@ class AuthForgotPasswordController extends Controller
         $user = User::where('email', $email)->first();
 
         // Cek validitas OTP dengan pesan seragam agar tidak membocorkan keberadaan email
-        if (!$user || empty($user->otp) || !hash_equals((string) $user->otp, (string) $request->otp)) {
+        if (!$user || $user->adalahAkunUjiChatbot() || empty($user->otp) || !hash_equals((string) $user->otp, (string) $request->otp)) {
             return back()->withErrors(['otp' => 'Kode OTP salah atau tidak berlaku.'])->withInput();
         }
 
@@ -135,7 +135,7 @@ class AuthForgotPasswordController extends Controller
         $email = session('reset_email');
         $user = User::where('email', $email)->first();
 
-        if (!$user) {
+        if (!$user || $user->adalahAkunUjiChatbot()) {
             return redirect()->route('password.request');
         }
 

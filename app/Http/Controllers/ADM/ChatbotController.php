@@ -50,7 +50,7 @@ class ChatbotController extends Controller
         ], ['nama_intent.regex' => 'Nama intent hanya huruf kecil dan garis bawah (2-50 karakter), diawali huruf.']);
         ChatbotIntent::create(['nama_intent' => $d['nama_intent'], 'deskripsi' => $d['deskripsi'] ?? null]);
 
-        return redirect()->route('admin.chatbot.index')->with('success', 'Intent ditambahkan. Intent baru dikenali model setelah dilatih lewat menu Latih Model.');
+        return redirect()->route('admin.chatbot.index')->with('success', 'Intent ditambahkan. Intent baru dikenali model setelah model dilatih ulang.');
     }
 
     public function intentEdit(int $id)
@@ -160,7 +160,12 @@ class ChatbotController extends Controller
 
     public function kbDestroy(int $idIntent)
     {
-        ChatbotKnowledgeBase::where('id_intent', $idIntent)->delete();
+        // Hapus per instance model (bukan query massal) agar observer
+        // deleted mencatat jurnal sesi demo snapshot beserta pelaku;
+        // penghapusan sah admin lain tidak boleh hilang dari jurnal lalu
+        // dibuat ulang diam-diam saat snapshot dipulihkan (temuan v7).
+        ChatbotKnowledgeBase::where('id_intent', $idIntent)->get()
+            ->each(fn (ChatbotKnowledgeBase $kb) => $kb->delete());
 
         return back()->with('success', 'Knowledge base dihapus; chatbot memakai teks cadangan.');
     }
@@ -178,9 +183,9 @@ class ChatbotController extends Controller
 
         return response()->streamDownload(function () use ($q) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['teks_pertanyaan', 'intent', 'sumber_modul', 'status_validasi']);
+            fputcsv($out, ['teks_pertanyaan', 'intent', 'sumber_modul', 'status_validasi', 'kelompok']);
             foreach ($q->cursor() as $r) {
-                fputcsv($out, [self::netralkan($r->teks_pertanyaan), $r->intent->nama_intent, $r->sumber_modul, $r->status_validasi]);
+                fputcsv($out, [self::netralkan($r->teks_pertanyaan), $r->intent->nama_intent, $r->sumber_modul, $r->status_validasi, $r->kelompok ?? '']);
             }
             fclose($out);
         }, $nama, ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'no-store']);
@@ -200,6 +205,9 @@ class ChatbotController extends Controller
             'teks_pertanyaan' => ['required', 'string', 'min:3', 'max:300', 'not_regex:/^[=+\-@\t\r\n]/', 'regex:/^[^\x00-\x08\x0B\x0C\x0E-\x1F]+$/u'],
             'sumber_modul' => ['required', Rule::in(ChatbotDataset::SUMBER_MODUL)],
             'status_validasi' => ['required', Rule::in(ChatbotDataset::STATUS)],
+            // Kelompok variasi untuk CV berkelompok; kosong = turunan hash teks saat ekspor.
+            // Variasi pertanyaan lama: isi kelompok yang sama (mis. K023) agar tidak bocor antar fold.
+            'kelompok' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9._-]+$/'],
         ], [
             'teks_pertanyaan.not_regex' => 'Teks tidak boleh diawali karakter = + - atau @.',
             'teks_pertanyaan.regex' => 'Teks mengandung karakter kontrol yang tidak diizinkan.',

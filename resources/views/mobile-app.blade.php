@@ -246,5 +246,6 @@
     <x-mobile-download-modal :auto-open="true" :context="$context" />
 
     <x-footer />
+@include('partials.asisten-widget')
 </body>
 </html>

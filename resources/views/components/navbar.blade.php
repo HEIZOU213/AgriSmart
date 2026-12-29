@@ -350,14 +350,10 @@ Menggunakan Alpine.js untuk state mobile menu dan scroll effect
                     {{-- ================================================
                     TOMBOL GUEST (Mobile - Belum login)
                     ================================================ --}}
-                    <div class="grid grid-cols-2 gap-3">
+                    <div class="flex flex-col">
                         <a href="{{ route('login') }}" @click="mobileOpen = false"
                             class="flex items-center justify-center gap-2 py-3 text-base font-bold text-white bg-gradient-to-r from-green-600 to-green-700 rounded-xl hover:shadow-lg hover:shadow-green-100 transition-all">
                             Masuk
-                        </a>
-                        <a href="{{ route('register') }}" @click="mobileOpen = false"
-                            class="flex items-center justify-center gap-2 py-3 text-base font-bold text-green-700 border border-green-200 bg-white rounded-xl hover:bg-green-50 hover:border-green-300 transition-all shadow-sm">
-                            Daftar
                         </a>
                     </div>
                 @endauth

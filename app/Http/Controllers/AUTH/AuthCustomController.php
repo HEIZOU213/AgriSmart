@@ -108,6 +108,12 @@ class AuthCustomController extends Controller
 
         if (Auth::attempt($credentials, $remember)) {
             $user = Auth::user();
+            if ($user->adalahAkunUjiChatbot()) {
+                // Akun khusus pengujian chatbot bukan untuk login manusia.
+                Auth::logout();
+                AuditTrailService::logFailedLogin((string) $request->email, $user, 'Akun khusus pengujian chatbot ditolak login manusia', $request);
+                return back()->withErrors(['email' => 'Email/username atau password salah.'])->withInput();
+            }
             $request->session()->regenerate();
             AuditTrailService::logLogin($user, 'web', $request);
             return redirect()->intended('/dashboard');

@@ -39,7 +39,7 @@ class AdmAuditLogHashController extends Controller
             'akses'    => AuditLog::where('aktivitas', 'AKSES')->count(),
         ];
 
-        $users = User::whereIn('role', ['pekebun', 'admin_mnj'])
+        $users = User::bukanAkunUjiChatbot()->whereIn('role', ['pekebun', 'admin_mnj'])
             ->orWhereIn('id', AuditLog::select('user_id')->whereNotNull('user_id')->distinct())
             ->orderBy('name')
             ->get(['id', 'name', 'username', 'email', 'role']);

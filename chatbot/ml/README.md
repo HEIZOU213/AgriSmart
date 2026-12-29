@@ -1,12 +1,25 @@
 # Model chatbot intent (TF-IDF + SVM)
 
-Mengikuti Bab 3.2: prapemrosesan (case folding, normalisasi singkatan, koreksi typo Levenshtein,
-stopword, stemming Sastrawi) -> TF-IDF (n-gram 1-2) -> SVM linear (C=1.0, probability=True)
+Mengikuti Bab 3.2 proposal: prapemrosesan (case folding, tokenisasi, koreksi typo Levenshtein maks. 2 dengan
+kosakata data latih, stopword, stemming Sastrawi) -> TF-IDF (n-gram 1-2) -> SVM linear (C=1.0, probability=True)
 -> Stratified 5-Fold -> validasi threshold -> uji akhir.
 
-Penguatan di atas rancangan awal (perlu dicatat sebagai pengembangan di Bab 4, bukan Bab 3):
-koreksi typo yang lebih ketat (`preprocessing.py`) dan penolakan pertanyaan di luar domain dengan
-kelas `out_of_domain` + gerbang kemiripan (`ood.py`). Pembandingnya ikut dilaporkan.
+Pertanyaan di luar domain ditolak bila confidence di bawah threshold yang dipilih dari data validasi. Ini adalah
+`--profil proposal`, bawaan `train.py`. Hasilnya ada di `results/`.
+
+Metode pembanding (sebelumnya dipakai) dijalankan dengan `python train.py --profil pengembangan --out-dir <folder lain>`:
+koreksi typo lebih ketat, kelas `out_of_domain` + gerbang kemiripan, dan Stratified Group 5-Fold. Hasilnya ada di
+`results_pembanding/`. Pada `uji_akhir_v4.csv` (scikit-learn 1.10.0):
+
+| | Proposal (dipakai) | Pembanding |
+|---|---|---|
+| Pertanyaan di luar domain yang ditolak | 55,0% | 87,5% |
+| Pertanyaan dalam domain yang diterima | 88,5% | 97,0% |
+| Akurasi keseluruhan | 78,5% | 88,3% |
+
+Data uji v1 sampai v4 sudah pernah dilihat. **Uji akhir memakai `uji_akhir_v5.csv`** (100 pertanyaan dalam domain, 100 di
+luar domain), dijalankan satu kali dengan `uji_akhir_v5.py`: akurasi 70,0%, dalam domain diterima 86,0%, luar domain ditolak
+55,0%. Rincian ada di `results_uji_v5/`. Jangan menyetel model berdasarkan data ini.
 
 ## PENTING: status data
 
@@ -52,7 +65,7 @@ Cukup timpa file di `data/` dengan kolom yang sama, lalu jalankan `train.py` lag
 - Enam intent API berasal dari pertanyaan buatan yang dicocokkan tim dengan fitur modul (`sumber_data` = `fitur_modul`); OOD `ood_buatan`.
 - Pertanyaan referensi dikelompokkan per topik (`kelompok`); topik yang pertanyaannya saling mirip digabung, lalu **satu kelompok
   hanya masuk satu bagian** (latih, validasi, atau uji, sekitar 60/20/20 per intent, seed 42), sehingga uji berisi topik yang belum dilihat model.
-- `train.py` memakai Stratified **Group** 5-Fold bila kolom `kelompok` terisi (pertanyaan satu topik tidak terpisah antar lipatan).
+- `train.py --profil pengembangan` memakai Stratified **Group** 5-Fold bila kolom `kelompok` terisi; profil proposal memakai Stratified 5-Fold biasa (pertanyaan satu topik tidak terpisah antar lipatan).
 - `split_referensi.csv` dan `split_laporan.json` mencatat pembagiannya. Data lama diarsipkan di `data/arsip_dataset_lama/`, hasil lama di `arsip_eksperimen_lama/`
   (angka lama milik model lama, jangan dipakai untuk model baru).
 - `uji_akhir.csv` (v1) dan `uji_akhir_v2.csv` sudah pernah dilihat selama pengembangan; angka utama adalah `uji_akhir_v3.csv`.
@@ -83,12 +96,12 @@ r = model.predict_one("jadwal pemupukan minggu ini")
 
 ## Catatan metodologi untuk Bab 4
 
-- Koreksi typo (konfigurasi D di `eval_typo.py`): hanya menyentuh kata yang tidak ada di kamus Sastrawi, huruf
+- Koreksi typo profil proposal adalah konfigurasi F di `eval_typo.py`. Profil pengembangan (konfigurasi D): hanya menyentuh kata yang tidak ada di kamus Sastrawi, huruf
   pertama harus sama, tidak boleh "dikoreksi" menjadi stopword, dan transposisi huruf dihitung 1 langkah
   (Damerau). Kosakata rujukan dibangun dari data latih saja (tanpa kebocoran ke fold validasi). Keterbatasan:
   typo pada huruf pertama tidak dipulihkan; kata tak dikenal yang bukan typo (nama/istilah asing) masih bisa
   salah dikoreksi. Evaluasinya memakai typo BUATAN, bukan typo pengguna nyata.
-- Ambang penolakan OOD dipilih dari **validasi**, bukan dari data uji. Varian terbaik dipilih otomatis dari F1
+- Ambang penolakan OOD dipilih dari **validasi**, bukan dari data uji. Pada profil pengembangan, varian terbaik dipilih otomatis dari F1
   in-vs-OOD pada validasi (`--ood-method` untuk memaksa varian tertentu).
 - Varian yang memakai kelas `out_of_domain` hanya sebaik contoh OOD yang dilatihkan. Bila contoh OOD latih dan
   uji ditulis oleh orang/gaya yang sama, hasilnya cenderung terlalu optimistis; sumbernya harus dijelaskan.

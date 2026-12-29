@@ -3,12 +3,16 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Concerns\SembunyikanDataUji;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Produk extends Model
 {
+    use SembunyikanDataUji;
+    protected $casts = ['is_data_uji' => 'boolean'];
+
     use HasFactory;
 
     /**

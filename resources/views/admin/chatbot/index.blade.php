@@ -11,7 +11,11 @@
         </div>
 
         <div class="p-4 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-sm">
-            Perubahan <strong>dataset/intent</strong> baru memengaruhi model setelah dilatih ulang: buka menu <a class="underline font-semibold" href="{{ route('admin.latih-model.index') }}">Latih Model</a> lalu tekan tombol latih.
+            @if (config('chatbot.panel_latih'))
+                Perubahan <strong>dataset/intent</strong> baru memengaruhi model setelah dilatih ulang: buka menu <a class="underline font-semibold" href="{{ route('admin.latih-model.index') }}">Latih Model</a> lalu tekan tombol latih.
+            @else
+                Perubahan <strong>dataset/intent</strong> baru memengaruhi model setelah dilatih ulang secara offline: ekspor kedua berkas CSV di bawah, latih dengan <code>chatbot/ml/train.py</code>, lalu unggah berkas model ke server.
+            @endif
             Perubahan <strong>knowledge base</strong> langsung dipakai chatbot (±1 menit). Dataset awal adalah draf; validasi tim diperlukan sebelum dipakai untuk pengujian.
         </div>
 

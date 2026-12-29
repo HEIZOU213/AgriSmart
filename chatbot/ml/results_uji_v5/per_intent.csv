@@ -1,0 +1,12 @@
+intent,jumlah_soal,benar_sebelum_threshold,benar_setelah_threshold,presisi,recall,f1
+cara_memilih_bibit,10,9,9,0.9,0.9,0.9
+harga_produk,10,10,9,0.6923,0.9,0.7826
+identifikasi_gejala,10,10,8,0.5714,0.8,0.6667
+jadwal,10,10,9,0.6,0.9,0.72
+operasional,10,10,8,0.4444,0.8,0.5714
+panduan_perawatan,10,10,10,0.5556,1.0,0.7143
+panduan_umum_penyakit,10,9,9,0.9,0.9,0.9
+status_pertumbuhan,10,10,10,0.7692,1.0,0.8696
+stok_bibit,10,9,7,0.7778,0.7,0.7368
+stok_produk,10,8,6,0.5455,0.6,0.5714
+out_of_domain,100,,55,0.7971,0.55,0.6509

@@ -6,7 +6,6 @@ use App\Models\AuditTrail;
 use App\Models\Bibit;
 use App\Models\HasilOkulasi;
 use App\Models\JadwalPerawatanBibit;
-use App\Models\KatalogDaun;
 use App\Models\MonitoringBibit;
 use App\Models\Notifikasi;
 use App\Models\User;
@@ -176,20 +175,6 @@ class AuditTrailAndPembibitanTest extends TestCase
             'jenis_aktivitas' => 'UPDATE',
             'id_record'       => $jadwal->id,
         ]);
-
-        // 5. Pengadaan Bibit tercatat di audit_trail
-        $this->actingAs($petani)->post(route('portal.pembibitan.pengadaan.store'), [
-            'nama_supplier' => 'CV Bibit Unggul',
-            'nama_varietas' => 'Bawor',
-            'jumlah'        => 5,
-            'harga_satuan'  => 50000,
-            'tanggal'       => '2026-07-10',
-        ])->assertRedirect(route('portal.pembibitan.pengadaan.index'));
-
-        $this->assertDatabaseHas('audit_trail', [
-            'modul'           => 'pengadaan_bibit',
-            'jenis_aktivitas' => 'INSERT',
-        ]);
     }
 
     public function test_satu_bibit_satu_kondisi_filter_anomaly_guard_ketat_dan_riwayat_terpisah(): void
@@ -323,20 +308,10 @@ class AuditTrailAndPembibitanTest extends TestCase
             ->assertDontSee('Fokus Bibit Ini');
     }
 
-    public function test_katalog_daun_dan_admin_audit_trail_monitoring(): void
+    public function test_admin_audit_trail_monitoring(): void
     {
         $petani = $this->makePetani();
         $admin = $this->makeAdmin();
-
-        // Katalog daun otomatis terisi varietas mitra Bengkalis
-        $this->actingAs($petani)
-            ->get(route('portal.pembibitan.katalog.index'))
-            ->assertOk()
-            ->assertSee('Musang King')
-            ->assertSee('Super Tembaga')
-            ->assertSee('Masmuar');
-
-        $this->assertGreaterThanOrEqual(7, KatalogDaun::count());
 
         // Non-admin dilarang akses halaman audit trail admin
         $this->actingAs($petani)

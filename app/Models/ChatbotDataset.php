@@ -11,7 +11,7 @@ class ChatbotDataset extends Model
 
     protected $table = 'chatbot_dataset_pertanyaan';
     protected $primaryKey = 'id_dataset';
-    protected $fillable = ['id_intent', 'teks_pertanyaan', 'teks_hash', 'sumber_modul', 'status_validasi'];
+    protected $fillable = ['id_intent', 'teks_pertanyaan', 'teks_hash', 'sumber_modul', 'status_validasi', 'kelompok'];
 
     public function intent() { return $this->belongsTo(ChatbotIntent::class, 'id_intent', 'id_intent'); }
 

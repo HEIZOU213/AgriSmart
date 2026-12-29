@@ -206,6 +206,7 @@ class PmbBibitController extends PmbBaseController
             'jumlah'   => 'required|integer|min:1|max:' . $bibit->jumlah,
             'lahan_id' => [
                 'required',
+                'integer',
                 Rule::exists('lahan', 'id')->where(fn ($query) => $query->where('user_id', Auth::id())),
             ],
             'tanggal_tanam' => 'required|date',

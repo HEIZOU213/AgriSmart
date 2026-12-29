@@ -5,9 +5,6 @@
         <p class="text-sm text-slate-500">Kelola seluruh data bibit durian dalam pembibitan</p>
     </div>
     <div class="flex items-center gap-2">
-        <a href="{{ route('portal.pembibitan.pengadaan.create') }}" class="inline-flex items-center gap-2 px-3.5 py-2 bg-slate-100 text-slate-700 text-sm font-bold rounded-xl hover:bg-slate-200 transition-colors">
-            + Pengadaan
-        </a>
         <a href="{{ route('portal.pembibitan.bibit.create') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-green-600 text-white text-sm font-bold rounded-xl hover:bg-green-700 transition-colors shadow-sm">
             + Tambah Bibit
         </a>

@@ -20,7 +20,22 @@ dan `web_e2e_lengkap.js`.
 Pemindaian OWASP ZAP dilakukan terpisah oleh penguji (tidak termasuk di sini). Data di `ml/data/` dan teks knowledge base masih draf:
 perlu divalidasi tim/ahli sebelum dipakai sebagai hasil skripsi.
 
-## Latih ulang model dari panel admin
+## Latih ulang model (offline)
+
+Sesuai proposal 3.3.5, pelatihan ulang bukan fungsi sistem produksi:
+
+1. Di panel admin **Chatbot**, ekspor `dataset_latih.csv` dan `ood_latih.csv`, lalu taruh di `chatbot/ml/data/`.
+2. Latih di komputer pengembangan: `cd chatbot/ml && python train.py`, lalu periksa `results/report.md`.
+3. Unggah isi `chatbot/ml/models/` ke folder model di server, `chatbot_model.joblib` terakhir. Versi scikit-learn di server
+   harus sama. Flask memuat model baru dalam beberapa detik.
+
+Menu Latih Model tertutup, termasuk Uji Chatbot dan cadangan dataset; catatan lamanya tetap ada di basis data. Untuk memastikan
+model yang aktif, cocokkan `GET /health` dengan SHA-256 berkas model.
+
+## Latih ulang dari panel admin (nonaktif secara bawaan)
+
+Nyalakan dengan `CHATBOT_PANEL_LATIH=true` di `.env`, lalu `php artisan config:clear`. Layanan latih terpisah (`latih/`, `kandidat/`)
+masih memakai metode pembanding, bukan metode proposal.
 
 Menu **Latih Model** (paling bawah di sidebar admin) menggantikan alur manual ekspor CSV + `train.py` + restart Flask.
 

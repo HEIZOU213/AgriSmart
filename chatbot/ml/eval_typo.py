@@ -22,6 +22,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.svm import SVC
 
 from preprocessing import TextPreprocessor
+from train import PRAPROSES_PROPOSAL
 
 warnings.filterwarnings("ignore")
 OOD = "out_of_domain"
@@ -65,10 +66,11 @@ def build(train_x, **kw):
 
 CONFIGS = {
     "A. Tanpa koreksi typo":                       dict(use_typo_correction=False),
-    "B. Levenshtein biasa (rancangan awal)":       dict(typo_guard_dict=False, typo_strict=False),
+    "B. Levenshtein biasa, jarak 1":       dict(typo_guard_dict=False, typo_strict=False),
     "C. + kamus Sastrawi (kata baku tidak diubah)": dict(typo_guard_dict=True, typo_strict=False),
     "D. + aturan ketat (huruf awal, bukan ke stopword, Damerau)": dict(typo_guard_dict=True, typo_strict=True),
     "E. Aturan ketat tanpa kamus (pembanding)":    dict(typo_guard_dict=False, typo_strict=True),
+    "F. Levenshtein maks. 2, kosakata data latih (proposal, dipakai)": dict(use_slang=False, **PRAPROSES_PROPOSAL),
 }
 
 

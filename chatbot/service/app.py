@@ -16,6 +16,7 @@ import logging
 import os
 import re
 import sys
+import threading
 import time
 from collections import defaultdict, deque
 from pathlib import Path
@@ -79,7 +80,11 @@ def create_app(client=None, model=None, config=None):
     inject = model is not None                        # model disuntik (pengujian): tanpa muat ulang otomatis
     model = model or joblib.load(model_path)
     loaded = {"mtime": model_path.stat().st_mtime_ns if not inject else 0, "id": _model_id(model_path) if not inject else "uji",
+              "hash": (hashlib.sha256(model_path.read_bytes()).hexdigest() if not inject else "uji"),
               "checked": 0.0}
+    # Kunci model: pemuatan ulang dan prediksi tidak boleh bersilangan,
+    # agar identitas hash yang dilaporkan selalu model yang memprediksi.
+    model_lock = threading.Lock()
     client = client or LaravelClient(cfg["LARAVEL_URL"], timeout=cfg["TIMEOUT"])
     knowledge = json.loads((HERE / "knowledge_id.json").read_text(encoding="utf-8"))
     stopwords = frozenset(model.pipe.named_steps["prep"].stopwords_)
@@ -101,11 +106,30 @@ def create_app(client=None, model=None, config=None):
         """Teks cadangan (knowledge_id.json): dipakai bila knowledge base di basis data belum diisi atau tidak terjangkau."""
         return "\n".join(knowledge[key])
 
-    # --- knowledge base & pemetaan dari basis data AgriSmart (cache singkat; bukan data milik pengguna) ---
-    kb_cache, map_cache = {}, {"exp": 0.0, "data": None}
+    # --- knowledge base & pemetaan dari basis data AgriSmart (cache singkat) ---
+    # Cache diikat pada sidik token pemanggil + hash model yang termuat:
+    # konteks pekebun asli, akun uji admin, dan kandidat yang berganti
+    # tidak pernah saling mewarisi cache. Token tanpa hak (mis. admin)
+    # tidak dapat menumpang cache hangat milik pekebun untuk melewati
+    # pemeriksaan role endpoint mapping/knowledge. Cache murni per
+    # proses: Flask produksi (5001) dan kandidat (5002) terpisah total.
+    kb_cache, map_cache = {}, {}
+    cache_lock = threading.Lock()
+
+    def _kunci_cache(token):
+        sidik_token = hashlib.sha256(str(token).encode()).hexdigest()[:16]
+        return (sidik_token, str(loaded.get("hash")))
+
+    def _bersihkan_cache():
+        with cache_lock:
+            kb_cache.clear()
+            map_cache.clear()
 
     def kb_text(intent, token):
-        now, c = time.monotonic(), kb_cache.get(intent)
+        kunci = (_kunci_cache(token), intent)
+        now = time.monotonic()
+        with cache_lock:
+            c = kb_cache.get(kunci)
         if c and c[0] > now:
             return c[1]
         try:
@@ -118,25 +142,36 @@ def create_app(client=None, model=None, config=None):
             else:
                 raise
         text = text if isinstance(text, str) and text.strip() else None
-        kb_cache[intent] = (now + cfg["CACHE_TTL"], text)
+        with cache_lock:
+            if len(kb_cache) > 500:      # cegah memori membengkak token sementara
+                for k in [k for k, v in kb_cache.items() if v[0] <= now]:
+                    kb_cache.pop(k, None)
+            kb_cache[kunci] = (now + cfg["CACHE_TTL"], text)
         return text
 
     def mapping(token):
+        kunci = _kunci_cache(token)
         now = time.monotonic()
-        if map_cache["data"] is not None and map_cache["exp"] > now:
-            return map_cache["data"]
+        with cache_lock:
+            c = map_cache.get(kunci)
+        if c and c[0] > now:
+            return c[1]
         try:
             rows = client.get("mapping", token).get("mapping", [])
         except DataError as e:
             if e.kind in ("unavailable", "notfound"):
-                return map_cache["data"] or {}
+                return c[1] if c else {}   # cache lama hanya milik konteks token yang sama
             raise
         data = {}
         for r in rows if isinstance(rows, list) else []:
             ep = str(r.get("endpoint", "")).rsplit("/api/chatbot/", 1)[-1]
             if isinstance(r.get("intent"), str) and ENDPOINT_RE.match(ep) and ep in KNOWN_ENDPOINTS:
                 data[r["intent"]] = ep
-        map_cache.update(exp=now + cfg["CACHE_TTL"], data=data)
+        with cache_lock:
+            if len(map_cache) > 500:
+                for k in [k for k, v in map_cache.items() if v[0] <= now]:
+                    map_cache.pop(k, None)
+            map_cache[kunci] = (now + cfg["CACHE_TTL"], data)
         return data
 
     # intent -> (endpoint bawaan, fungsi slot, pemformat); endpoint dapat dipetakan ulang lewat tabel intent_api_mapping
@@ -197,6 +232,8 @@ def create_app(client=None, model=None, config=None):
         if now - loaded["checked"] < 5:
             return
         loaded["checked"] = now
+        if not model_lock.acquire(blocking=False):
+            return  # prediksi sedang berjalan; periksa lagi permintaan berikutnya
         try:
             mt = model_path.stat().st_mtime_ns
             if mt == loaded["mtime"]:
@@ -204,11 +241,15 @@ def create_app(client=None, model=None, config=None):
             baru = joblib.load(model_path)
             sw = frozenset(baru.pipe.named_steps["prep"].stopwords_)
             model, stopwords = baru, sw
-            loaded.update(mtime=mt, id=_model_id(model_path))
+            loaded.update(mtime=mt, id=_model_id(model_path),
+                          hash=hashlib.sha256(model_path.read_bytes()).hexdigest())
+            _bersihkan_cache()   # kandidat/model berganti: cache konteks lama dibuang
             log.info("model dimuat ulang (%s)", loaded["id"])
         except Exception:                                      # berkas setengah jalan/rusak: coba lagi nanti, jangan ganggu pengguna
             loaded["mtime"] = locals().get("mt", loaded["mtime"])     # jangan ulangi (dan ramaikan log) sampai berkas berubah lagi
             log.exception("gagal memuat ulang model; model lama tetap dipakai")
+        finally:
+            model_lock.release()
 
     @app.after_request
     def headers(resp):
@@ -222,13 +263,16 @@ def create_app(client=None, model=None, config=None):
             resp.headers["Vary"] = "Origin"
             resp.headers["Access-Control-Allow-Headers"] = "Authorization, Content-Type"
             resp.headers["Access-Control-Allow-Methods"] = "POST, OPTIONS"
+        # Respons JSON tidak pernah dirender sebagai dokumen: CSP paling ketat (proposal 1.3 butir 5, 2.1.12 butir 5).
+        resp.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
         if request.path.startswith("/static/") or request.path == "/demo":
             resp.headers["Content-Security-Policy"] = "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' " + (cfg["ALLOWED_ORIGIN"] or "")
         return resp
 
     @app.get("/health")
     def health():
-        return reply({"status": "ok", "varian_ood": model.method, "model": loaded["id"]})
+        return reply({"status": "ok", "varian_ood": model.method, "model": loaded["id"],
+                      "hash_model": loaded.get("hash")})
 
     @app.get("/demo")
     def demo():
@@ -257,7 +301,9 @@ def create_app(client=None, model=None, config=None):
         if rate_limited(hashlib.sha256(token.encode()).hexdigest()):
             return reply({"jawaban": PESAN_ERROR["rate"], "sumber": "error", "fallback": False}, 429)
 
-        r = model.predict_one(pesan)
+        with model_lock:
+            model_aktual, hash_aktual = model, loaded.get("hash")
+            r = model_aktual.predict_one(pesan)
         kind = "ok"
         if slots.perintah_tulis(pesan):                      # chatbot hanya-baca: tolak perintah ubah/hapus, apa pun intent hasil klasifikasi
             r = dict(r, fallback=True)
@@ -272,8 +318,11 @@ def create_app(client=None, model=None, config=None):
                 jawab, sumber, kind = PESAN_ERROR[e.kind], "error", e.kind
         log.info("intent=%s fallback=%s conf=%.3f sim=%.3f hasil=%s ms=%d%s", intent, r["fallback"], r["confidence"],
                  r["similarity"], kind, (time.perf_counter() - t0) * 1000, f" teks={pesan!r}" if cfg["LOG_TEXT"] else "")
+        # Identitas model yang benar-benar dipakai prediksi (bukan harapan
+        # pemanggil): layanan latih memverifikasinya terhadap kandidat diminta.
         out = {"jawaban": jawab, "intent": intent, "fallback": r["fallback"], "sumber": sumber,
-               "confidence": r["confidence"]}
+               "confidence": r["confidence"], "hash_model": hash_aktual,
+               "model": loaded["id"]}
         if cfg["DEBUG_INFO"]:
             out["debug"] = {"prapemrosesan": r["prapemrosesan"], "top": r["top"], "alasan": r["alasan"]}
         return reply(out)

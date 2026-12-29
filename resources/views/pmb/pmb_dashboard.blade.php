@@ -22,10 +22,6 @@
             </p>
         </div>
         <div class="flex flex-wrap items-center gap-3">
-            <a href="{{ route('portal.pembibitan.pengadaan.create') }}" 
-               class="inline-flex items-center justify-center px-4 py-2.5 bg-green-800 hover:bg-green-900 text-white text-xs sm:text-sm font-bold rounded-xl transition-colors border border-green-500 shadow-sm">
-                + Pengadaan Bibit
-            </a>
             <a href="{{ route('portal.pembibitan.bibit.create') }}" 
                class="inline-flex items-center justify-center px-5 py-2.5 bg-white text-green-800 hover:bg-green-50 text-xs sm:text-sm font-extrabold rounded-xl transition-colors shadow-sm">
                 + Tambah Bibit
@@ -237,7 +233,7 @@
     </div>
 
     {{-- KARTU 3: Monitoring Terbaru --}}
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between lg:col-span-2">
         <div>
             <div class="flex items-center justify-between mb-5">
                 <div>
@@ -300,62 +296,6 @@
             </a>
         </div>
     </div>
-
-    {{-- KARTU 4: Riwayat Pengadaan Terbaru & Pintasan --}}
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col justify-between">
-        <div>
-            <div class="flex items-center justify-between mb-5">
-                <div>
-                    <h3 class="font-bold text-slate-800 text-base">Pengadaan Bibit Terkini</h3>
-                    <p class="text-xs text-slate-400">Pencatatan bibit masuk & supplier</p>
-                </div>
-                <a href="{{ route('portal.pembibitan.pengadaan.index') }}" class="text-xs text-green-600 font-bold hover:underline">Lihat Semua</a>
-            </div>
-
-            <div class="divide-y divide-slate-100">
-                @forelse($pengadaanTerbaru as $p)
-                <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="min-w-0">
-                        <p class="text-sm font-bold text-slate-800 truncate">{{ $p->nama_varietas }}</p>
-                        <p class="text-xs text-slate-500 mt-0.5">Supplier: <span class="font-semibold text-slate-700">{{ $p->nama_supplier }}</span> &bull; {{ \Carbon\Carbon::parse($p->tanggal)->format('d M Y') }}</p>
-                    </div>
-                    <div class="flex items-center gap-3 flex-shrink-0">
-                        <div class="text-right">
-                            <span class="inline-block font-extrabold text-sm text-green-700">+{{ $p->jumlah }} Bibit</span>
-                            <div class="text-[11px] text-slate-400">Rp {{ number_format($p->jumlah * $p->harga_satuan, 0, ',', '.') }}</div>
-                        </div>
-                        <div class="flex items-center gap-1">
-                            <a href="{{ route('portal.pembibitan.pengadaan.edit', $p) }}" 
-                               class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-xs font-semibold transition-colors">
-                                Edit
-                            </a>
-                            <form action="{{ route('portal.pembibitan.pengadaan.destroy', $p) }}" method="POST" class="inline" data-confirm="Hapus data pengadaan ini?">
-                                @csrf @method('DELETE')
-                                <button type="submit"
-                                        class="px-2.5 py-1.5 bg-red-50 hover:bg-red-600 text-red-600 hover:text-white rounded-lg text-xs font-semibold transition-colors">
-                                    Hapus
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-                @empty
-                <div class="text-center py-8">
-                    <p class="text-xs text-slate-400">Belum ada catatan pengadaan bibit.</p>
-                </div>
-                @endforelse
-            </div>
-        </div>
-
-        <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between">
-            <a href="{{ route('portal.pembibitan.pengadaan.create') }}" class="text-xs font-bold text-green-600 hover:text-green-700 flex items-center gap-1">
-                Catat Pengadaan Baru
-            </a>
-            <a href="{{ route('portal.pembibitan.laporan') }}" class="text-xs font-bold text-slate-500 hover:text-slate-800 flex items-center gap-1">
-                Buka Laporan &rarr;
-            </a>
-        </div>
-    </div>
 </div>
 
 {{-- Akses Cepat (Quick Access Grid) --}}
@@ -365,10 +305,10 @@
             <h3 class="font-extrabold text-slate-800 text-lg">Pintasan & Akses Cepat</h3>
             <p class="text-xs text-slate-400 mt-0.5">Menu pintasan untuk alur kerja operasional pembibitan</p>
         </div>
-        <span class="text-xs px-3 py-1 bg-slate-100 text-slate-600 font-bold rounded-full">5 Menu Utama</span>
+        <span class="text-xs px-3 py-1 bg-slate-100 text-slate-600 font-bold rounded-full">4 Menu Utama</span>
     </div>
 
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+    <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {{-- 1. Tambah Bibit --}}
         <a href="{{ route('portal.pembibitan.bibit.create') }}" 
            class="p-5 rounded-2xl bg-slate-50 hover:bg-green-50 border border-slate-200 hover:border-green-300 transition-colors group flex flex-col justify-between">
@@ -377,7 +317,7 @@
             </div>
             <div>
                 <span class="block text-sm font-extrabold text-slate-900 group-hover:text-green-700">Tambah Bibit</span>
-                <span class="text-[11px] text-slate-500 mt-0.5 block">Registrasi batch bibit baru</span>
+                <span class="text-[11px] text-slate-500 mt-0.5 block">Registrasi data bibit baru</span>
             </div>
         </a>
 
@@ -405,21 +345,9 @@
             </div>
         </a>
 
-        {{-- 4. Pengadaan Bibit --}}
-        <a href="{{ route('portal.pembibitan.pengadaan.create') }}" 
-           class="p-5 rounded-2xl bg-slate-50 hover:bg-green-50 border border-slate-200 hover:border-green-300 transition-colors group flex flex-col justify-between">
-            <div class="w-11 h-11 rounded-xl bg-white border border-slate-200 text-green-600 flex items-center justify-center mb-4">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
-            </div>
-            <div>
-                <span class="block text-sm font-extrabold text-slate-900 group-hover:text-green-700">Pengadaan</span>
-                <span class="text-[11px] text-slate-500 mt-0.5 block">Beli dari supplier bibit</span>
-            </div>
-        </a>
-
-        {{-- 5. Laporan & Statistik --}}
+        {{-- 4. Laporan & Statistik --}}
         <a href="{{ route('portal.pembibitan.laporan') }}" 
-           class="p-5 rounded-2xl bg-slate-50 hover:bg-green-50 border border-slate-200 hover:border-green-300 transition-colors group flex flex-col justify-between col-span-2 sm:col-span-1">
+           class="p-5 rounded-2xl bg-slate-50 hover:bg-green-50 border border-slate-200 hover:border-green-300 transition-colors group flex flex-col justify-between">
             <div class="w-11 h-11 rounded-xl bg-white border border-slate-200 text-green-600 flex items-center justify-center mb-4">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
             </div>

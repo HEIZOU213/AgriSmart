@@ -73,6 +73,33 @@ class ChatbotSeeder extends Seeder
         'identifikasi_gejala' => '0ea3ee537dbce8b3beff659600c0676cb44b6373588ba5fc8fb744b155ed0263',
     ];
 
+    /**
+     * Isi awal dari referensi sebelum dicocokkan ulang dengan halaman bukunya (Desember 2026): diperbarui HANYA bila teksnya masih
+     * persis sama (hash), apa pun isi kolom referensinya, sehingga hasil edit admin tidak tertimpa.
+     */
+    private const HASH_SEBELUM_DICOCOKKAN = [
+        'cara_memilih_bibit' => [
+            '5f5643b4b63845a431a7fae83028f1ccb6beae0d1df4c31ece563ff29434931d',
+            '270d34ad573d4dd875e4127c898970a94ed1fc26b9de59f37b0efb14dfd68776',
+            '73084e40761d280e886f2dae92284ad5a716cb435e3354fbdcf3cf10da35d196',
+        ],
+        'panduan_perawatan' => [
+            'f12aa03e203c1bf0f800b293d6ae929e4f104d2cccf907f2443ca781cf6a444f',
+            '7734d352112a0a6df430325f38439edbdcde905be56d6415230a9987392ccdc9',
+        ],
+        'panduan_umum_penyakit' => [
+            '024f53c9bf8af3ae00d2e67d9a8a6e3229ed0f4d80f772f46bf9b4b2ffb60651',
+            '51dae31035b11a15fce67d2d8ff8f7334f0f78c44f57594b56e64150b498d5dc',
+            'e2a2d4649b4d6b42c23115840270c265a930b8f990fc93c9292269dafedea697',
+            '17fbeb7f5b9127b1b1fd08e0fa73972f6b2e13d0e232cdad0237eebb9b51fd2e',
+        ],
+        'identifikasi_gejala' => [
+            'b4f1938eeae0f2e4c32fa7b5e779fcb0e0abf0212bce1970da62c44aa78da1a5',
+            '28e617e803b77200a74b289f4c1904872c4c604a536252c8e53a5aea46121442',
+            '18ced9ca11023912ee5f7e9000d32ad94b2de081eb62deb069dc1a43111680a1',
+        ],
+    ];
+
     /** Intent yang knowledge base-nya diisi dari chatbot/service/knowledge_id.json (satu sumber teks, format [umum] / [kata: ...]). */
     private const KB_INTENT = ['cara_memilih_bibit', 'panduan_perawatan', 'panduan_umum_penyakit', 'identifikasi_gejala'];
 
@@ -133,6 +160,7 @@ class ChatbotSeeder extends Seeder
                 'id_intent' => $intents[$r['intent']]->id_intent, 'teks_pertanyaan' => $teks, 'teks_hash' => $hash,
                 'sumber_modul' => $sumber,
                 'status_validasi' => ($r['status_validasi'] ?? 'belum') === 'tervalidasi' ? 'tervalidasi' : 'belum',
+                'kelompok' => ($r['kelompok'] ?? '') !== '' ? $r['kelompok'] : null,
             ]);
             $baru++;
         }
@@ -147,6 +175,7 @@ class ChatbotSeeder extends Seeder
             if (!$kb) {
                 ChatbotKnowledgeBase::create(['id_intent' => $intents[$intent]->id_intent, 'jawaban' => $jawaban, 'sumber_referensi' => $ref]);
             } elseif (in_array($kb->sumber_referensi, self::REF_LAMA, true)
+                || in_array(hash('sha256', (string) $kb->jawaban), self::HASH_SEBELUM_DICOCOKKAN[$intent] ?? [], true)
                 || ($kb->sumber_referensi === self::REF_GAYA_LAMA
                     && hash('sha256', (string) $kb->jawaban) === (self::HASH_GAYA_LAMA[$intent] ?? null))
                 || ($kb->sumber_referensi === self::REF_DRAF_SANTAI

@@ -49,6 +49,15 @@ class AuthController extends Controller
         try {
             $user = User::where('email', $request->email)->firstOrFail();
 
+            if ($user->adalahAkunUjiChatbot()) {
+                Auth::logout();
+                AuditTrailService::logFailedLogin((string) $request->email, $user, 'Akun khusus pengujian chatbot ditolak login manusia', $request);
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Email atau Password salah'
+                ], 401);
+            }
+
             if ($user->role === 'admin') {
                 AuditTrailService::logFailedLogin((string) $request->email, $user, 'Admin ditolak mengakses API publik', $request);
                 return response()->json([
@@ -523,7 +532,6 @@ class AuthController extends Controller
                     'monitoring_bibit',
                     'jadwal_perawatan_bibit',
                     'hasil_okulasi',
-                    'pengadaan_bibit',
                     'bibit',
                     'monitoring_pertumbuhan',
                     'jadwal_perawatan_pohon',
@@ -559,10 +567,6 @@ class AuthController extends Controller
                         ->where('sender_id', $uid)
                         ->orWhere('receiver_id', $uid)
                         ->delete();
-                }
-
-                if (Schema::hasTable('katalog_daun')) {
-                    DB::table('katalog_daun')->where('user_id', $uid)->update(['user_id' => null]);
                 }
 
                 if (Schema::hasTable('audit_trail')) {
@@ -619,6 +623,13 @@ class AuthController extends Controller
         $googleId = $klaim['sub'];
         $name = trim($klaim['name']);
         $avatar = $klaim['picture'];
+
+        if (User::where('email', $email)->first()?->adalahAkunUjiChatbot()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Akses ditolak',
+            ], 403);
+        }
 
         if (User::where('email', $email)->first()?->role === 'admin') {
             return response()->json([
@@ -686,7 +697,7 @@ class AuthController extends Controller
         }
 
         $user = User::find($userId);
-        if (!$user || $user->role === 'admin') {
+        if (!$user || $user->role === 'admin' || $user->adalahAkunUjiChatbot()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Akses ditolak.',

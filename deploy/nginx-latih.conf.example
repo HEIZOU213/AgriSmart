@@ -1,0 +1,9 @@
+# Contoh (TIDAK dipasang pada Tahap 4): jalur HTTPS khusus layanan latih.
+# Port 5010/5002 tetap loopback; hanya path ini yang diteruskan Nginx.
+location /internal/latih/ {
+    limit_req zone=latih burst=5 nodelay;
+    client_max_body_size 8m;
+    proxy_pass http://127.0.0.1:5010/;
+    proxy_set_header X-Real-IP $remote_addr;
+    # Autentikasi token+HMAC diperiksa layanan latih; tanpa itu 401.
+}

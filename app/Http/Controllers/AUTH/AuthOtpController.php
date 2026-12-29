@@ -39,6 +39,11 @@ class AuthOtpController extends Controller
             return back()->withErrors(['email' => 'Email atau username ini belum terdaftar.'])->withInput();
         }
 
+        if ($user->adalahAkunUjiChatbot()) {
+            AuditTrailService::logFailedLogin($login, $user, 'Akun khusus pengujian chatbot ditolak login manusia', $request);
+            return back()->withErrors(['email' => 'Email atau username ini belum terdaftar.'])->withInput();
+        }
+
         // Cek Password
         if (!Hash::check($request->password, $user->password)) {
             AuditTrailService::logFailedLogin($login, $user, 'Kata sandi salah (OTP/Web)', $request);
@@ -109,6 +114,10 @@ class AuthOtpController extends Controller
             return redirect()->route('login')->withErrors(['email' => 'Sesi habis.']);
         }
 
+        if ($user->adalahAkunUjiChatbot()) {
+            return redirect()->route('login')->withErrors(['email' => 'Sesi habis.']);
+        }
+
         // Cek OTP dan Masa Berlaku
         if ($user->otp == $request->otp && Carbon::now()->lessThanOrEqualTo($user->otp_expires_at)) {
             
@@ -135,6 +144,9 @@ class AuthOtpController extends Controller
         }
 
         $user = User::where('email', $email)->first();
+        if (!$user || $user->adalahAkunUjiChatbot()) {
+            return response()->json(['status' => 'error', 'message' => 'Akses ditolak.'], 401);
+        }
         $otp = random_int(100000, 999999);
         
         $user->update([

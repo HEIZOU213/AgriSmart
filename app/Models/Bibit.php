@@ -1,16 +1,18 @@
 <?php
 namespace App\Models;
 
+use App\Models\Concerns\SembunyikanDataUji;
 use Illuminate\Database\Eloquent\Model;
 
 class Bibit extends Model
 {
+    use SembunyikanDataUji;
+
     protected $table = 'bibit';
-    protected $guarded = [];
-    protected $casts = ['tanggal_semai' => 'date'];
+    protected $guarded = ['is_data_uji']; // penanda hanya seeder akun uji (forceFill)
+    protected $casts = ['is_data_uji' => 'boolean', 'tanggal_semai' => 'date'];
 
     public function user() { return $this->belongsTo(User::class); }
-    public function pengadaan() { return $this->hasMany(PengadaanBibit::class); }
     public function okulasi() { return $this->hasMany(HasilOkulasi::class); }
     public function jadwal() { return $this->hasMany(JadwalPerawatanBibit::class); }
     public function monitoring() { return $this->hasMany(MonitoringBibit::class); }

@@ -1,0 +1,201 @@
+no,teks_pertanyaan,intent,sumber_modul,referensi,halaman,kelompok,status_validasi,kemiripan_maks,soal_termirip,berkas_termirip,kemiripan_antarsoal
+1,Label apa yang mesti nempel di bibit durian supaya saya yakin itu bukan bibit asal-asalan?,cara_memilih_bibit,pembibitan,[19],10-11,dalam_domain,belum,0.2659,bibit duren yang ada labelnya itu bedanya apa sama yang tanpa label,dataset_latih.csv,0.1799
+2,"Tukang bibit nawarin yang tingginya baru sejengkal dari sambungan, sebaiknya saya ambil atau tolak?",cara_memilih_bibit,pembibitan,[19],10-11,dalam_domain,belum,0.2813,dari pohon seperti apa batang atas atau entres durian sebaiknya diambil,dataset_referensi.csv,0.1797
+3,Lebih bagus tanam durian dari biji sendiri atau dari hasil okulasi?,cara_memilih_bibit,pembibitan,[19],10 dan 74,dalam_domain,belum,0.5624,lebih bagus mana bibit duren dari biji atau dari sambungan,dataset_referensi.csv,0.2475
+4,"Kalau suka daging durian yang kuning dan lembut, varietas mana yang cocok ditanam?",cara_memilih_bibit,pembibitan,[20],4-5,dalam_domain,belum,0.3381,varietas durian apa yang cocok dengan kondisi lahan di daerah saya,dataset_referensi.csv,0.2089
+5,Durian Ripto itu asalnya dari daerah mana sih?,cara_memilih_bibit,pembibitan,[20],6,dalam_domain,belum,0.4408,durian sitokong itu varietas apa dan asalnya dari mana,dataset_latih.csv,0.1498
+6,Apa untungnya bibit yang pakai dua batang bawah dibanding satu?,cara_memilih_bibit,pembibitan,[23],44-45,dalam_domain,belum,0.5602,apa itu okulasi dengan dua batang bawah dan apa untungnya,uji_akhir_v4.csv,0.2649
+7,Biji buat calon batang bawah diambil dari pohon umur berapa tahun?,cara_memilih_bibit,pembibitan,[24],7 dan 9,dalam_domain,belum,0.6471,ambil biji duren buat batang bawah dari pohon yang umurnya berapa,dataset_latih.csv,0.3502
+8,Entres yang bagus untuk sambung pucuk itu ciri-cirinya gimana?,cara_memilih_bibit,pembibitan,[24],12-13 dan 16,dalam_domain,belum,0.5482,varietas durian yang bagus itu ciri cirinya apa saja,dataset_referensi.csv,0.2089
+9,Siapa yang berwenang memeriksa benih durian sebelum dikasih label?,cara_memilih_bibit,pembibitan,[24],2-3 dan 21,dalam_domain,belum,0.4255,benih durian yang berlabel itu labelnya dipasang setelah diperiksa siapa,dataset_referensi.csv,0.1876
+10,Diameter batang bibit okulasi yang sudah boleh ditanam itu berapa senti?,cara_memilih_bibit,pembibitan,[25],7,dalam_domain,belum,0.5431,berapa minimal diameter batang bibit okulasi yang layak dibeli,uji_akhir_v4.csv,0.2311
+11,Pohon durian dewasa butuh air berapa liter tiap hari?,panduan_perawatan,pertumbuhan,[20],19,dalam_domain,belum,0.3986,bagaimana cara memangkas pohon durian dewasa,dataset_referensi.csv,0.1298
+12,"Kebun saya miring, bikin terasnya harus bagaimana supaya tanah tidak longsor?",panduan_perawatan,pertumbuhan,[20],16,dalam_domain,belum,0.4362,cara mengatasi tanah longsor,ood_latih.csv,0.2968
+13,Pucuk batang utama durian perlu dipotong nggak biar pohonnya tidak ketinggian?,panduan_perawatan,pertumbuhan,[19],45-46,dalam_domain,belum,0.5847,duren udah ketinggian bisa dipotong pucuknya nggak,dataset_latih.csv,0.1894
+14,Jam berapa waktu yang pas buat bantu penyerbukan durian pakai kuas?,panduan_perawatan,pertumbuhan,[19],46-47,dalam_domain,belum,0.474,kapan waktu penyerbukan bunga durian dan apa yang diamati,dataset_latih.csv,0.1972
+15,Tanda-tanda durian di pohon sudah boleh dipetik apa aja?,panduan_perawatan,pertumbuhan,[19],53-55,dalam_domain,belum,0.584,kapan duren boleh dipetik dari pohon,dataset_latih.csv,0.3698
+16,"Abis panen raya, cabang mana dulu yang harus saya buang?",panduan_perawatan,pertumbuhan,[21],82,dalam_domain,belum,0.4258,cabang duren muda yang mana yang harus dibuang sebelum ditanam,dataset_latih.csv,0.2622
+17,Gimana cara ngikat buah durian yang hampir matang biar nggak jatuh?,panduan_perawatan,pertumbuhan,[21],71,dalam_domain,belum,0.5167,cara metik duren biar nggak jatuh gimana,dataset_latih.csv,0.1894
+18,Bisa nggak durian dibuat berbuah lebih awal dari musim biasanya?,panduan_perawatan,pertumbuhan,[21],26-28,dalam_domain,belum,0.5846,duren bisa dibuat berbuah di luar musim nggak caranya gimana,dataset_referensi.csv,0.2489
+19,"Lahan saya rawa pasang surut, tempat tanam duriannya dibuat seperti apa?",panduan_perawatan,pertumbuhan,[22],7-9,dalam_domain,belum,0.3699,nanam duren di rawa pasang surut kenapa harus bikin guludan,dataset_latih.csv,0.2664
+20,Cara menghitung kebutuhan kapur di tanah rawa sebelum ditanami durian,panduan_perawatan,pertumbuhan,[22],18-20,dalam_domain,belum,0.5357,bagaimana cara menghitung kebutuhan urea sp dan kcl dari kebutuhan hara tanaman durian,dataset_referensi.csv,0.357
+21,Penyakit kanker batang pada durian itu disebabkan oleh apa?,panduan_umum_penyakit,hama_penyakit,[19],31-33 dan 35,dalam_domain,belum,0.682,penyakit mati pucuk dan layu pada bibit durian disebabkan oleh apa,dataset_latih.csv,0.175
+22,Musuh alami apa yang bisa dipakai buat melawan penggerek buah durian?,panduan_umum_penyakit,hama_penyakit,[19],24-29,dalam_domain,belum,0.6831,apa musuh alami hama penggerek buah durian,uji_akhir_v4.csv,0.1815
+23,Kapan petani sebaiknya baru pakai pestisida di kebun durian?,panduan_umum_penyakit,hama_penyakit,[19],22-23 dan 29,dalam_domain,belum,0.4796,pestisida alami apa yang bisa dipakai untuk kebun durian,uji_akhir_v2.csv,0.2322
+24,Ulat Marumba dyras itu seberapa bahaya buat durian dan bagaimana mengendalikannya?,panduan_umum_penyakit,hama_penyakit,[19],23-24,dalam_domain,belum,0.6276,apa itu ulat daun marumba dyras pada durian,dataset_referensi.csv,0.1431
+25,Jamur apa saja yang bikin durian busuk sesudah dipetik?,panduan_umum_penyakit,hama_penyakit,[20],64-65,dalam_domain,belum,0.4953,buah durian yang sudah dipetik bisa diserang jamur jenis apa,dataset_latih.csv,0.3471
+26,Kenapa bisa ada durian yang dagingnya mengkal dan bagaimana mencegahnya?,panduan_umum_penyakit,hama_penyakit,[20],65-67,dalam_domain,belum,0.4805,ulat penggerek biji durian bagaimana cara mencegahnya,dataset_latih.csv,0.1986
+27,Penyakit busuk akar Pythium dicegah dengan cara apa?,panduan_umum_penyakit,hama_penyakit,[22],48-49,dalam_domain,belum,0.6172,apa itu busuk akar pythium pada durian,dataset_latih.csv,0.1423
+28,Jelaskan apa itu serangga Xyleborus yang suka menyerang bibit durian,panduan_umum_penyakit,hama_penyakit,[23],45-46,dalam_domain,belum,0.5404,bagaimana hama kumbang penggerek kayu xyleborus menyerang bibit durian,dataset_latih.csv,0.1738
+29,Hama apa saja yang biasa ditemukan di pembibitan durian Menoreh Kuning?,panduan_umum_penyakit,hama_penyakit,[23],45-46,dalam_domain,belum,0.5391,media apa yang dipakai untuk pembibitan okulasi menoreh kuning,uji_akhir_v4.csv,0.2142
+30,"Supaya kebun tidak kena jamur upas, langkah pencegahannya apa?",panduan_umum_penyakit,hama_penyakit,[25],27,dalam_domain,belum,0.5541,apa penyebab cabang durian mati karena jamur upas dan bagaimana pencegahannya,dataset_latih.csv,0.2527
+31,"Di batang durian saya ada lubang dan keluar cairan merah, ini kena apa ya?",identifikasi_gejala,hama_penyakit,[19],29-30,dalam_domain,belum,0.5829,lubang di batang durian mengeluarkan cairan merah dan kotoran itu karena apa,dataset_latih.csv,0.3219
+32,"Daun durianku habis tinggal tangkainya doang, dimakan apa?",identifikasi_gejala,hama_penyakit,[19],23-24,dalam_domain,belum,0.6448,daun muda habis dimakan sampai tinggal tangkainya hama apa ini,uji_akhir_v4.csv,0.2096
+33,"Banyak semut di buah durian muda terus kulitnya jadi hitam, kenapa itu?",identifikasi_gejala,hama_penyakit,[19],26-27,dalam_domain,belum,0.4399,duren banyak semut rang rang sama hitam hitam di daun itu tanda hama apa,dataset_referensi.csv,0.1527
+34,"Bibit baru sampai dari luar kota tiga hari lalu, kok daunnya pada gugur?",identifikasi_gejala,hama_penyakit,[20],13,dalam_domain,belum,0.3367,duren daunnya kuning terus gugur lalu pohonnya rebah itu kenapa,dataset_referensi.csv,0.2429
+35,"Waktu dibelah ujung daging duriannya gelap seperti gosong, tandanya apa?",identifikasi_gejala,hama_penyakit,[20],67,dalam_domain,belum,0.4216,daging duren ujungnya item kayak gosong kenapa,dataset_latih.csv,0.2664
+36,"Pinggir daun durian saya kering kecoklatan, apa kurang unsur tertentu?",identifikasi_gejala,hama_penyakit,[21],30,dalam_domain,belum,0.3402,tepi daun duren kering itu kurang apa ya,dataset_latih.csv,0.1551
+37,"Sudah dua bulan lebih diberi perlakuan tapi calon bunga durian belum nongol, ada masalah apa?",identifikasi_gejala,hama_penyakit,[21],54,dalam_domain,belum,0.5217,durian sudah diberi perlakuan tetapi calon bunganya tidak keluar kenapa,dataset_latih.csv,0.1875
+38,"Muncul bintik oranye mirip karat di daun bibit lalu lama-lama bolong, penyakit apa itu?",identifikasi_gejala,hama_penyakit,[23],46-49,dalam_domain,belum,0.427,bercak oranye di daun bibit durian lama lama hijau lalu pucat kenapa ya,dataset_latih.csv,0.2699
+39,Kok daun bibitku kotor hitam-hitam berbulu dan kasar pas diraba ya?,identifikasi_gejala,hama_penyakit,[23],46-49,dalam_domain,belum,0.5854,mengapa daun bibit durian saya menghitam berbulu dan kasar saat diraba,dataset_latih.csv,0.1651
+40,"Bunga durian saya rusak dari dalam lalu berguguran, serangan apa ini?",identifikasi_gejala,hama_penyakit,[22],42,dalam_domain,belum,0.3352,daun bibit duren berguguran begitu paket dibuka kira kira kenapa ya,dataset_latih.csv,0.199
+41,Masih punya berapa bibit Bawor di persemaian kita?,stok_bibit,pembibitan,fitur modul,,dalam_domain,belum,0.6055,berapa bibit yang masih tersisa di persemaian,uji_akhir_v4.csv,0.4554
+42,Coba lihat sisa bibit yang belum dipindah ke kebun,stok_bibit,pembibitan,fitur modul,,dalam_domain,belum,0.5043,bibit yang siap dipindah ke lahan,dataset_latih.csv,0.4129
+43,"Dari semua bibit yang disemai, yang tidak selamat berapa?",stok_bibit,pembibitan,fitur modul,,dalam_domain,belum,0.4155,selamat pagi semuanya,ood_latih.csv,0.1837
+44,Bibit Musang King saya cukup nggak kalau mau nanam 20 lubang?,stok_bibit,pembibitan,fitur modul,,dalam_domain,belum,0.4411,bibit musang king saya tinggal berapa,uji_akhir.csv,0.3705
+45,Penangkar mana yang memasok bibit terakhir kali?,stok_bibit,pembibitan,fitur modul,,dalam_domain,belum,0.6858,pemasok bibit terakhir,dataset_latih.csv,0.3178
+46,Rincian jumlah bibit per varietas dong,stok_bibit,pembibitan,fitur modul,,dalam_domain,belum,0.576,rincian bibit per jenis durian,validasi_threshold.csv,0.192
+47,Persemaian kita sudah ada yang bisa dipindah ke lahan belum?,stok_bibit,pembibitan,fitur modul,,dalam_domain,belum,0.6266,bibit apa saja yang sudah bisa dipindah ke lahan,uji_akhir_v4.csv,0.4554
+48,Montong yang masih di polibag jumlahnya tinggal berapa?,stok_bibit,pembibitan,fitur modul,,dalam_domain,belum,0.4754,bibit monthong yang siap tanam jumlahnya berapa,validasi_threshold.csv,0.3708
+49,Kapan terakhir ada bibit masuk dan jumlahnya berapa?,stok_bibit,pembibitan,fitur modul,,dalam_domain,belum,0.6912,data pengadan bibit terakhir berapa jumlahnya,dataset_latih.csv,0.3708
+50,Berapa total bibit yang tercatat di sistem hari ini?,stok_bibit,pembibitan,fitur modul,,dalam_domain,belum,0.5754,catat panen kebun hari ini ke sistem,ood_latih.csv,0.3353
+51,Pohon nomor A12 sekarang tingginya sudah berapa?,status_pertumbuhan,pertumbuhan,fitur modul,,dalam_domain,belum,0.6257,pohon durian saya tingginya sekarang berapa cm,uji_akhir_v2.csv,0.2289
+52,Pohon mana saja yang sudah masuk masa berbunga?,status_pertumbuhan,pertumbuhan,fitur modul,,dalam_domain,belum,0.6968,ada berapa pohon yang sudah memasuki masa berbunga,uji_akhir_v3.csv,0.2398
+53,Tolong tampilkan kondisi terbaru pohon-pohon di blok utara,status_pertumbuhan,pertumbuhan,fitur modul,,dalam_domain,belum,0.497,tolong tampilkan jadwal,dataset_latih.csv,0.2189
+54,Durian yang saya tanam tahun lalu perkembangannya sampai mana?,status_pertumbuhan,pertumbuhan,fitur modul,,dalam_domain,belum,0.6213,bagaimana perkembangan pohon durian yang saya tanam,uji_akhir_v2.csv,0.2429
+55,Ada pohon yang tercatat sakit atau kurang sehat nggak di kebun saya?,status_pertumbuhan,pertumbuhan,fitur modul,,dalam_domain,belum,0.5505,fase pohon durian yang tercatat di kebun saya saat ini apa,dataset_latih.csv,0.3353
+56,Hitungkan pohon yang belum pernah berbuah di kebun saya,status_pertumbuhan,pertumbuhan,fitur modul,,dalam_domain,belum,0.4454,pohon duri hitam sudah berbuah belum,dataset_latih.csv,0.2157
+57,Lingkar batang pohon D05 hasil pengukuran terakhir berapa?,status_pertumbuhan,pertumbuhan,fitur modul,,dalam_domain,belum,0.5887,hasil pengukuran pohon terbaru apa,validasi_threshold.csv,0.2893
+58,Umur rata-rata pohon di kebun saya berapa tahun?,status_pertumbuhan,pertumbuhan,fitur modul,,dalam_domain,belum,0.6825,tinggi pohon rata rata berapa,dataset_latih.csv,0.3502
+59,Saya mau tahu riwayat pemantauan pohon B07,status_pertumbuhan,pertumbuhan,fitur modul,,dalam_domain,belum,0.4832,hasil pemantauan tanaman,dataset_latih.csv,0.2423
+60,"Dibanding bulan kemarin, pohon saya bertambah tinggi berapa senti?",status_pertumbuhan,pertumbuhan,fitur modul,,dalam_domain,belum,0.4595,bulan ini pohon tambah tinggi brp,dataset_latih.csv,0.2649
+61,Besok saya harus ngapain di kebun?,jadwal,manajemen_kebun,fitur modul,,dalam_domain,belum,0.4659,ada jadwal apa besok di kebun,dataset_latih.csv,0.2547
+62,Tanggal berapa lagi saya harus kasih pupuk?,jadwal,manajemen_kebun,fitur modul,,dalam_domain,belum,0.5121,kapan saya harus memupuk lagi,uji_akhir_v3.csv,0.3285
+63,Ada yang belum sempat saya kerjakan dari rencana minggu lalu?,jadwal,manajemen_kebun,fitur modul,,dalam_domain,belum,0.6204,rencana kerja minggu ini,dataset_latih.csv,0.2412
+64,Kapan giliran blok barat disemprot lagi?,jadwal,manajemen_kebun,fitur modul,,dalam_domain,belum,0.5623,giliran siram kapan lagi,dataset_latih.csv,0.2115
+65,Kegiatan apa saja yang sudah direncanakan sampai akhir bulan?,jadwal,manajemen_kebun,fitur modul,,dalam_domain,belum,0.5659,kegiatan memberi pupuk di kebun direncanakan tanggal berapa ya,dataset_latih.csv,0.2193
+66,Hari ini ada jadwal nyiram atau tidak?,jadwal,manajemen_kebun,fitur modul,,dalam_domain,belum,0.5733,ada jadwal ga hari ini,dataset_latih.csv,0.2846
+67,Pemangkasan sudah dijadwalkan belum?,jadwal,manajemen_kebun,fitur modul,,dalam_domain,belum,0.5367,jadwal pemangkasan dibatalkan,dataset_latih.csv,0.238
+68,Lihat agenda saya untuk hari Senin,jadwal,manajemen_kebun,fitur modul,,dalam_domain,belum,0.5113,apa saja agenda kebun untuk hari ini,uji_akhir_v3.csv,0.1817
+69,Pekerjaan kebun mana yang statusnya masih menunggu?,jadwal,manajemen_kebun,fitur modul,,dalam_domain,belum,0.4874,ada pekerjaan apa hari ini di kebun,dataset_latih.csv,0.1501
+70,Terakhir kali pupuk ditabur di kebun tanggal berapa menurut jadwal?,jadwal,manajemen_kebun,fitur modul,,dalam_domain,belum,0.4784,tanggal panen terakhir kapan,dataset_latih.csv,0.3285
+71,Bulan ini saya sudah keluar uang berapa buat kebun?,operasional,manajemen_kebun,fitur modul,,dalam_domain,belum,0.6236,biaya kebun bulan ini sudah berapa,validasi_threshold.csv,0.3219
+72,Persediaan NPK cukup sampai bulan depan tidak?,operasional,manajemen_kebun,fitur modul,,dalam_domain,belum,0.4539,persediaan bibit durian,dataset_latih.csv,0.2193
+73,Hasil panen musim kemarin totalnya berapa kilogram?,operasional,manajemen_kebun,fitur modul,,dalam_domain,belum,0.6236,hasil panen bulan ini berapa kilogram,dataset_latih.csv,0.4351
+74,Selisih pemasukan sama pengeluaran saya tahun ini berapa?,operasional,manajemen_kebun,fitur modul,,dalam_domain,belum,0.5177,saya mau lihat catatan pemasukan dan pengeluaran kebun,uji_akhir_v4.csv,0.4651
+75,Luas keseluruhan lahan yang terdaftar atas nama saya berapa hektar?,operasional,manajemen_kebun,fitur modul,,dalam_domain,belum,0.6443,luas seluruh lahan kebun saya berapa hektar,uji_akhir_v2.csv,0.3985
+76,Biaya paling besar selama ini habis untuk apa?,operasional,manajemen_kebun,fitur modul,,dalam_domain,belum,0.375,biaya untuk pupuk bulan ini,dataset_latih.csv,0.202
+77,Peralatan kebun apa yang stoknya tinggal sedikit?,operasional,manajemen_kebun,fitur modul,,dalam_domain,belum,0.6173,produk jualan yang stoknya tinggal sedikit apa saja,dataset_latih.csv,0.1848
+78,Tampilkan ringkasan pemasukan dan pengeluaran kebun,operasional,manajemen_kebun,fitur modul,,dalam_domain,belum,0.5785,saya mau lihat catatan pemasukan dan pengeluaran kebun,uji_akhir_v4.csv,0.4651
+79,Upah tenaga kerja yang sudah dibayar bulan lalu berapa?,operasional,manajemen_kebun,fitur modul,,dalam_domain,belum,0.5451,pengeluaran untuk tenaga kerja bulan lalu,dataset_latih.csv,0.269
+80,Lahan mana yang menghasilkan panen paling banyak?,operasional,manajemen_kebun,fitur modul,,dalam_domain,belum,0.5233,bibit apa yang paling banyak,dataset_latih.csv,0.2345
+81,Beli Bawor sekilo mesti bayar berapa?,harga_produk,marketplace,fitur modul,,dalam_domain,belum,0.4647,kop berapa sekilo,dataset_latih.csv,0.3985
+82,Punya uang 200 ribu dapat durian apa di marketplace?,harga_produk,marketplace,fitur modul,,dalam_domain,belum,0.5754,harga durian di marketplace,dataset_latih.csv,0.3904
+83,"Mana yang lebih murah, Montong atau Musang King di toko?",harga_produk,marketplace,fitur modul,,dalam_domain,belum,0.4666,harga durian musang king paling murah berapa,uji_akhir_v2.csv,0.3094
+84,Berapa rupiah harga pancake durian yang dijual di aplikasi?,harga_produk,marketplace,fitur modul,,dalam_domain,belum,0.5682,pancake durian dibanderol berapa rupiah,uji_akhir_v4.csv,0.2914
+85,Duri Hitam sekarang dibanderol berapa?,harga_produk,marketplace,fitur modul,,dalam_domain,belum,0.6457,duren yang siap antar dibanderol berapa sekilonya sekarang,dataset_latih.csv,0.2289
+86,Harga paling mahal di katalog produk apa?,harga_produk,marketplace,fitur modul,,dalam_domain,belum,0.5837,durian paling mahal,dataset_latih.csv,0.1906
+87,Kisaran harga buah durian yang ada di lapak berapa sampai berapa?,harga_produk,marketplace,fitur modul,,dalam_domain,belum,0.4864,berapa harga durian,dataset_latih.csv,0.2899
+88,Kalau beli 5 kilo Petruk totalnya jadi berapa?,harga_produk,marketplace,fitur modul,,dalam_domain,belum,0.4989,harga petruk per kilo,dataset_latih.csv,0.3788
+89,Ada durian yang harganya di bawah seratus ribu nggak?,harga_produk,marketplace,fitur modul,,dalam_domain,belum,0.6406,durian yang harganya di bawah 100 ribu,dataset_latih.csv,0.2583
+90,Harga per butir atau per kilo ya untuk durian lokal di toko ini?,harga_produk,marketplace,fitur modul,,dalam_domain,belum,0.5284,harga durian per kilo hari ini,dataset_latih.csv,0.3299
+91,Musang King masih bisa dibeli hari ini nggak?,stok_produk,marketplace,fitur modul,,dalam_domain,belum,0.6025,masih ada bibit musang king,dataset_latih.csv,0.3705
+92,Buah apa saja yang masih tersedia di lapak sekarang?,stok_produk,marketplace,fitur modul,,dalam_domain,belum,0.6493,produk yang tersedia sekarang,dataset_latih.csv,0.2899
+93,Durian Bawor di toko sisa berapa kilo?,stok_produk,marketplace,fitur modul,,dalam_domain,belum,0.6166,buah bawor yang ada di toko itu sisa berapa kg untuk dibeli,dataset_latih.csv,0.3985
+94,Produk olahan durian yang masih ada apa aja ya?,stok_produk,marketplace,fitur modul,,dalam_domain,belum,0.6332,cek harga produk olahan durian,uji_akhir.csv,0.2548
+95,"Mau beli 10 kilo Montong, barangnya cukup?",stok_produk,marketplace,fitur modul,,dalam_domain,belum,0.4388,durian montong sekarang dijual berapa per kilo,uji_akhir_v4.csv,0.2728
+96,Dagangan saya yang mau habis yang mana?,stok_produk,marketplace,fitur modul,,dalam_domain,belum,0.506,ada barang yang mau habis,dataset_latih.csv,0.2622
+97,Petruk kosong atau masih ada di marketplace?,stok_produk,marketplace,fitur modul,,dalam_domain,belum,0.6117,petruk kosong ga,dataset_latih.csv,0.3904
+98,Produk apa yang bisa saya pesan sebelum panen?,stok_produk,marketplace,fitur modul,,dalam_domain,belum,0.598,produk yang bisa dipesan,dataset_latih.csv,0.257
+99,Berapa banyak produk yang sedang tayang di toko?,stok_produk,marketplace,fitur modul,,dalam_domain,belum,0.5649,berapa banyak produk saya,dataset_latih.csv,0.2986
+100,"Kalau barang yang saya cari kosong, kapan diisi ulang di toko?",stok_produk,marketplace,fitur modul,,dalam_domain,belum,0.4971,cek sisa barang di gudang yang perlu diisi ulang,dataset_latih.csv,0.2164
+101,Gunung tertinggi di Pulau Jawa yang mana?,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.653,gunung tertinggi di dunia,ood_latih.csv,0.1191
+102,Bumbu soto Lamongan apa saja?,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.3527,cara membuat soto,ood_latih.csv,0.1272
+103,Planet mana yang paling dekat dengan matahari?,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.4417,durian dengan harga paling tinggi yang mana,uji_akhir_v3.csv,0.2345
+104,Besok Surabaya hujan nggak?,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.5325,cuaca di surabaya,ood_latih.csv,0.2547
+105,Tolong buatkan pantun lucu untuk teman,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.4053,buatkan pantun tentang persahabatan,uji_akhir.csv,0.2278
+106,Cara memperbaiki keran air yang bocor,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.509,cara memperbaiki laptop yang mati total,uji_akhir_v3.csv,0.1215
+107,Film horor apa yang bagus ditonton akhir pekan?,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.661,film apa yang bagus ditonton malam ini,uji_akhir_v3.csv,0.1439
+108,Hasil 125 dikali 48 berapa?,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.5569,tolong hitung 125 dikali 8,uji_akhir_v4.csv,0.1799
+109,Tahun berapa Perang Diponegoro berakhir?,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.2965,hasil panen terakhir berapa kg,dataset_latih.csv,0.2304
+110,Obat sakit kepala yang aman apa ya?,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.6109,cara mengatasi sakit kepala,ood_latih.csv,0.1816
+111,"Buku nikah saya rusak, menggantinya di mana?",out_of_domain,luar_domain,bukan referensi,,umum,belum,0.2634,bagaimana cara mengganti kata sandi akun,uji_akhir_v3.csv,0.1865
+112,Hotel murah dekat Malioboro,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.4447,hotel murah di jogja,ood_latih.csv,0.1773
+113,"Laptop saya tiba-tiba mati sendiri, kenapa?",out_of_domain,luar_domain,bukan referensi,,umum,belum,0.4859,pohon durian saya tiba tiba mengering dan mati apa penyebabnya,dataset_referensi.csv,0.2475
+114,Apa bahasa Jepangnya terima kasih?,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.674,terjemahkan kata terima kasih ke bahasa jepang,uji_akhir.csv,0.1733
+115,Semalam Persib menang lawan siapa?,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.3069,siapa,ood_latih.csv,0.2397
+116,Syarat daftar kuliah jalur beasiswa,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.287,jadwal kuliah besok,ood_latih.csv,0.2017
+117,Berapa ongkos kirim paket dari Solo ke Makassar?,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.3144,ongkos beli pestisida kebun,dataset_latih.csv,0.1694
+118,Jadwal pesawat Jakarta Medan besok pagi,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.5654,jadwal pesawat,ood_latih.csv,0.2346
+119,Cara menghapus akun Instagram,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.522,kenapa instagram error,ood_latih.csv,0.4236
+120,"Kucing saya tidak mau makan, harus bagaimana?",out_of_domain,luar_domain,bukan referensi,,umum,belum,0.3966,cara merawat kucing yang baru lahir,validasi_threshold.csv,0.3445
+121,Siapa penyanyi lagu Bengawan Solo?,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.4413,siapa penyanyi terkenal,ood_latih.csv,0.1694
+122,Tips supaya cepat tidur di malam hari,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.4974,tips tidur nyenyak,ood_latih.csv,0.1965
+123,Berapa tarif listrik per kWh?,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.4593,siapa penemu listrik,ood_latih.csv,0.0906
+124,Cara menghitung luas lingkaran,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.5761,rumus luas lingkaran,validasi_threshold.csv,0.357
+125,Rekomendasi HP dua jutaan,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.637,rekomendasi hp murah,ood_latih.csv,0.0729
+126,Ibu kota Kanada apa namanya?,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.4866,apa nama ibu kota jepang,uji_akhir_v4.csv,0.169
+127,Kode pos kecamatan Coblong berapa?,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.2467,tolong buatkan kode python,ood_latih.csv,0.0839
+128,Pertanyaan yang sering muncul saat wawancara kerja,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.564,tips wawancara kerja,uji_akhir_v2.csv,0.1387
+129,Kamu lebih suka kucing atau anjing?,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.4709,kamu suka apa,ood_latih.csv,0.3445
+130,Alamat bengkel motor yang buka 24 jam,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.3617,alamat kantor,ood_latih.csv,0.1556
+131,Kok bisa ada pelangi sehabis hujan?,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.334,bunga duren pada busuk habis hujan itu kenapa ya,dataset_latih.csv,0.1727
+132,Stok masker di apotek terdekat masih ada?,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.5213,stok obat di apotek,uji_akhir_v2.csv,0.1674
+133,Berapa biaya bikin paspor elektronik?,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.6078,berapa stok barang di toko elektronik,validasi_threshold.csv,0.1817
+134,Jadwal imsak kota Bandung,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.427,jadwal kereta api jakarta bandung,validasi_threshold.csv,0.2169
+135,"Oke siap, nanti saya hubungi lagi ya",out_of_domain,luar_domain,bukan referensi,,umum,belum,0.3645,oke,ood_latih.csv,0.1979
+136,Dongeng Malin Kundang ceritanya bagaimana?,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.5578,ceritakan dongeng,ood_latih.csv,0.1204
+137,Ban mobil kempes di jalan tol harus telepon siapa?,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.4589,siapa penemu telepon,ood_latih.csv,0.2944
+138,Bagaimana cara main catur?,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.4104,bagaimana,ood_latih.csv,0.14
+139,Kurs dolar ke rupiah sekarang,out_of_domain,luar_domain,bukan referensi,,umum,belum,0.6735,kurs rupiah hari ini,ood_latih.csv,0.2914
+140,"Anak saya demam sejak semalam, gejala apa ya?",out_of_domain,luar_domain,bukan referensi,,umum,belum,0.5366,gejala demam berdarah,ood_latih.csv,0.2397
+141,Cara menanam cabai rawit di pot,out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.5998,harga cabai rawit hari ini,uji_akhir_v3.csv,0.1507
+142,Daun mangga saya bolong-bolong dimakan ulat,out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.5521,kenapa daun melon saya bolong,ood_latih.csv,0.2699
+143,Pupuk yang cocok untuk padi sawah apa?,out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.6492,pupuk untuk padi,validasi_threshold.csv,0.2236
+144,Sawit umur berapa tahun mulai dipanen?,out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.4487,berapa tahun setelah tanam durian mulai berbuah,uji_akhir_v4.csv,0.4303
+145,"Tikus menyerang sawah saya, bagaimana mengusirnya?",out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.5213,cara mengusir tikus di rumah,uji_akhir_v4.csv,0.1899
+146,Kapan waktu tanam jagung yang tepat?,out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.6505,kapan waktu yang tepat untuk menanam bibit durian,dataset_latih.csv,0.1972
+147,Ciri bibit alpukat yang unggul,out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.5641,jadwal panen alpukat,ood_latih.csv,0.2089
+148,Kenapa tomat saya busuk di bagian bawah?,out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.6289,kenapa tomat kena penyakit busuk buah,ood_latih.csv,0.1573
+149,Aglonema saya layu padahal rutin disiram,out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.447,cara pilih anakan aglonema sehat,ood_latih.csv,0.2239
+150,Bebek mulai bertelur umur berapa bulan?,out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.2957,berapa harga telur sekarang,ood_latih.csv,0.3538
+151,Berapa lama kangkung bisa dipanen?,out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.6711,berapa kg panen kangkung per hari,ood_latih.csv,0.3065
+152,Stok bibit pisang cavendish ada berapa?,out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.3912,berapa stok bibit,dataset_latih.csv,0.1317
+153,Pohon pepaya saya daunnya keriting dan menguning,out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.5576,pohon durian saya daunnya menguning lalu rontok kenapa ya,uji_akhir_v4.csv,0.3443
+154,Harga bawang merah per kilo di pasar induk,out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.6243,harga bibit bawang merah,ood_latih.csv,0.297
+155,Media tanam hidroponik untuk selada pakai apa?,out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.668,cara menanam hidroponik,ood_latih.csv,0.1339
+156,"Kambing saya mencret, obatnya apa?",out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.3835,cara memelihara kambing,ood_latih.csv,0.1244
+157,Jarak tanam pohon jati yang ideal,out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.406,jarak tanam teh,ood_latih.csv,0.1534
+158,Cara stek tanaman anggur,out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.517,cara memupuk anggur,ood_latih.csv,0.1105
+159,Manggis dipanen umur berapa hari?,out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.4991,jarak tanam manggis,ood_latih.csv,0.4303
+160,Cara membasmi keong di sawah,out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.3759,bagaimana cara membasmi kutu putih pada durian tanpa bahan kimia,uji_akhir_v4.csv,0.2236
+161,Berapa kali semangka disiram dalam sehari?,out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.4755,berapa kali anggrek perlu disiram,ood_latih.csv,0.2239
+162,Bibit lele ukuran berapa yang bagus ditebar?,out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.4578,cek stok bibit ikan lele siap tebar,ood_latih.csv,0.1743
+163,Daun jeruk purut keriting kenapa ya?,out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.5934,kenapa daun cabai saya keriting,ood_latih.csv,0.3443
+164,Rambutan binjai harganya berapa sekilo?,out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.4797,berapa kg panen rambutan per hari,ood_latih.csv,0.2576
+165,Cara memangkas pohon kopi robusta,out_of_domain,luar_domain,bukan referensi,,tanaman_dan_ternak_lain,belum,0.506,kapan musim berbunga tanaman kopi robusta biasanya dimulai,ood_latih.csv,0.1338
+166,Tambahkan 30 bibit Bawor ke data pembibitan,out_of_domain,luar_domain,bukan referensi,,perintah_ubah_data,belum,0.6866,tambahkan data bibit,ood_latih.csv,0.2508
+167,Acara mupuk hari Kamis tolong dibuang dari kalender,out_of_domain,luar_domain,bukan referensi,,perintah_ubah_data,belum,0.3703,kalender kegiatan kebun,dataset_latih.csv,0.1265
+168,Ubah harga Montong jadi 90 ribu,out_of_domain,luar_domain,bukan referensi,,perintah_ubah_data,belum,0.5515,brp harga durian montong,dataset_latih.csv,0.2815
+169,Catat pengeluaran pupuk 500 ribu,out_of_domain,luar_domain,bukan referensi,,perintah_ubah_data,belum,0.5636,pengeluaran beli pupuk brp,dataset_latih.csv,0.3058
+170,Buatkan jadwal penyiraman setiap pagi,out_of_domain,luar_domain,bukan referensi,,perintah_ubah_data,belum,0.6944,jadwal penyiraman pagi ini,dataset_latih.csv,0.2846
+171,Tandai pohon A03 sudah mati,out_of_domain,luar_domain,bukan referensi,,perintah_ubah_data,belum,0.413,tandai tugas pangkas saya sudah selesai,ood_latih.csv,0.3698
+172,Kurangi stok Musang King 5 kilo,out_of_domain,luar_domain,bukan referensi,,perintah_ubah_data,belum,0.6023,berapa harga durian musang king per kilo,dataset_latih.csv,0.3345
+173,Masukkan hasil panen kemarin 120 kilo,out_of_domain,luar_domain,bukan referensi,,perintah_ubah_data,belum,0.3411,berapa pemasukan toko baju kemarin,ood_latih.csv,0.4351
+174,Ganti nama lahan saya jadi Kebun Barokah,out_of_domain,luar_domain,bukan referensi,,perintah_ubah_data,belum,0.4478,ganti data lahan,ood_latih.csv,0.1863
+175,Batalkan pesanan durian saya,out_of_domain,luar_domain,bukan referensi,,perintah_ubah_data,belum,0.4813,edit pesanan,ood_latih.csv,0.257
+176,Tolong checkout keranjang belanja saya,out_of_domain,luar_domain,bukan referensi,,perintah_ubah_data,belum,0.3758,total belanja kebun,dataset_latih.csv,0.1417
+177,Perbarui nomor telepon di profil saya,out_of_domain,luar_domain,bukan referensi,,perintah_ubah_data,belum,0.578,nomor telepon admin,validasi_threshold.csv,0.2944
+178,Perbarui tinggi pohon B07 jadi 3 meter,out_of_domain,luar_domain,bukan referensi,,perintah_ubah_data,belum,0.5037,perbarui jadwal,ood_latih.csv,0.2645
+179,Selesaikan semua tugas kebun minggu ini,out_of_domain,luar_domain,bukan referensi,,perintah_ubah_data,belum,0.665,apa tugas kebun minggu ini,dataset_latih.csv,0.2069
+180,Hapus produk Petruk dari toko,out_of_domain,luar_domain,bukan referensi,,perintah_ubah_data,belum,0.6108,hapus stok produk,ood_latih.csv,0.2986
+181,Tambahkan supplier baru bernama Tani Jaya,out_of_domain,luar_domain,bukan referensi,,perintah_ubah_data,belum,0.4706,bibit yang baru dibeli dari supplier berapa,dataset_latih.csv,0.2508
+182,Pindahkan jadwal semprot ke hari Minggu,out_of_domain,luar_domain,bukan referensi,,perintah_ubah_data,belum,0.6876,jadwal semprot hama minggu ini,uji_akhir_v4.csv,0.2412
+183,Saya ingin melihat pendapatan kebun Pak Budi tetangga saya,out_of_domain,luar_domain,bukan referensi,,perintah_ubah_data,belum,0.5387,berapa pendapatan kebun saya,dataset_latih.csv,0.1817
+184,Upload foto produk durian saya,out_of_domain,luar_domain,bukan referensi,,perintah_ubah_data,belum,0.4655,harga produk terbaru yang diupload petani,dataset_latih.csv,0.2118
+185,Tambah lahan baru seluas 2 hektar,out_of_domain,luar_domain,bukan referensi,,perintah_ubah_data,belum,0.5422,luas seluruh lahan kebun saya berapa hektar,uji_akhir_v2.csv,0.3985
+186,Takaran santan untuk bikin kolak durian,out_of_domain,luar_domain,bukan referensi,,durian_di_luar_cakupan,belum,0.4012,resep kolak durian,ood_latih.csv,0.2231
+187,Bayi umur setahun sudah boleh dikasih durian?,out_of_domain,luar_domain,bukan referensi,,durian_di_luar_cakupan,belum,0.5971,durian umur setahun dua tahun dikasih pupuk apa dan kapan,dataset_referensi.csv,0.2641
+188,Durian mengandung vitamin apa saja?,out_of_domain,luar_domain,bukan referensi,,durian_di_luar_cakupan,belum,0.5595,apa kandungan vitamin dalam segelas jus durian,ood_latih.csv,0.2169
+189,Festival durian tahun ini diadakan di kota mana?,out_of_domain,luar_domain,bukan referensi,,durian_di_luar_cakupan,belum,0.4381,tolong tulis slogan lucu buat spanduk festival durian di kota saya,ood_latih.csv,0.1574
+190,Cara menghilangkan bau durian di kulkas,out_of_domain,luar_domain,bukan referensi,,durian_di_luar_cakupan,belum,0.5318,cara menghilangkan noda di baju,ood_latih.csv,0.2201
+191,Makan durian sambil minum kopi berbahaya tidak?,out_of_domain,luar_domain,bukan referensi,,durian_di_luar_cakupan,belum,0.3695,kutu loncat pada durian itu berbahaya atau tidak dan bagaimana mengatasinya,dataset_latih.csv,0.2385
+192,Lowongan kerja di kebun durian,out_of_domain,luar_domain,bukan referensi,,durian_di_luar_cakupan,belum,0.3555,daftar kerja kebun hari ini,dataset_latih.csv,0.1468
+193,Berapa ekspor durian Indonesia ke Cina tahun lalu?,out_of_domain,luar_domain,bukan referensi,,durian_di_luar_cakupan,belum,0.4276,berapa luas lahan sawah di indonesia,uji_akhir_v2.csv,0.198
+194,Cara membuat kerajinan dari kulit durian,out_of_domain,luar_domain,bukan referensi,,durian_di_luar_cakupan,belum,0.5536,bagaimana mengolah kulit durian untuk dijadikan kerajinan tangan,ood_latih.csv,0.1341
+195,Buatkan caption Instagram untuk jualan durian,out_of_domain,luar_domain,bukan referensi,,durian_di_luar_cakupan,belum,0.4347,kenapa instagram error,ood_latih.csv,0.4236
+196,Warung durian yang enak di Medan di mana?,out_of_domain,luar_domain,bukan referensi,,durian_di_luar_cakupan,belum,0.3808,stok barang di warung dekat rumah,ood_latih.csv,0.2181
+197,Penderita darah tinggi amankah makan durian?,out_of_domain,luar_domain,bukan referensi,,durian_di_luar_cakupan,belum,0.2538,berapa tinggi pohon durian saya,dataset_latih.csv,0.1352
+198,Nama latin durian apa?,out_of_domain,luar_domain,bukan referensi,,durian_di_luar_cakupan,belum,0.2791,nama kamu siapa,ood_latih.csv,0.1668
+199,Syarat pinjaman KUR untuk petani durian,out_of_domain,luar_domain,bukan referensi,,durian_di_luar_cakupan,belum,0.4119,bagaimana cara mendapatkan pinjaman,ood_latih.csv,0.2322
+200,Kenapa durian dilarang dibawa naik pesawat?,out_of_domain,luar_domain,bukan referensi,,durian_di_luar_cakupan,belum,0.4708,berapa biaya naik pesawat ke medan,ood_latih.csv,0.2346

@@ -29,18 +29,16 @@ class AdmAuditTrailController extends Controller
 
         $suspiciousAlerts = $this->detectSuspiciousActivities();
 
-        $users = User::orderBy('name')->get(['id', 'name', 'username', 'email', 'role']);
+        $users = User::bukanAkunUjiChatbot()->orderBy('name')->get(['id', 'name', 'username', 'email', 'role']);
 
         $modulList = [
             'autentikasi'          => 'Autentikasi',
             'dashboard_pembibitan' => 'Dashboard Pembibitan',
             'data_bibit'           => 'Data Bibit',
-            'pengadaan_bibit'      => 'Pengadaan Bibit',
             'hasil_okulasi'        => 'Hasil Okulasi',
             'kondisi_pertumbuhan'  => 'Kondisi Pertumbuhan',
             'jadwal_perawatan'     => 'Jadwal Perawatan',
             'riwayat_perkembangan' => 'Riwayat Perkembangan',
-            'katalog_daun'         => 'Katalog Daun',
             'laporan_pembibitan'   => 'Laporan Pembibitan',
             'manajemen_pengguna'   => 'Manajemen Pengguna',
             'audit_trail'          => 'Audit Trail',
@@ -100,8 +98,11 @@ class AdmAuditTrailController extends Controller
         return $alerts;
     }
 
-    public function show(AuditTrail $auditTrail)
+    public function show(int $auditTrail)
     {
+        // Detail admin-only: baris contoh tetap tertelusur terpisah,
+        // meski tidak muncul di daftar/ekspor operasional standar.
+        $auditTrail = AuditTrail::termasukDataUji()->findOrFail($auditTrail);
         $auditTrail->load(['user', 'bibit']);
         return view('adm.adm_audit_trail.show', compact('auditTrail'));
     }
@@ -156,7 +157,15 @@ class AdmAuditTrailController extends Controller
 
     private function filteredQuery(Request $request)
     {
-        $query = AuditTrail::with('user');
+        // Standar = operasional (tanpa data contoh). Penelusuran
+        // pengujian terpisah hanya bila diminta eksplisit:
+        // ?sumber=pengujian (hanya contoh) atau ?sumber=semua.
+        $query = match ($request->query('sumber')) {
+            'pengujian' => AuditTrail::hanyaDataUji(),
+            'semua' => AuditTrail::termasukDataUji(),
+            default => AuditTrail::query(),
+        };
+        $query->with('user');
 
         if ($request->filled('user_id')) {
             $query->where('user_id', $request->user_id);

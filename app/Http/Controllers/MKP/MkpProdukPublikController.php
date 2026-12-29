@@ -296,6 +296,40 @@ class MkpProdukPublikController extends Controller
     }
 
     /**
+     * API: Daftar kategori produk yang aktif untuk aplikasi mobile.
+     */
+    public function apiCategories()
+    {
+        if (!Schema::hasTable('kategori_produk')) {
+            return response()->json(['success' => true, 'data' => []]);
+        }
+
+        $all = KategoriProduk::orderBy('id')->get();
+        $durianSlugs = [
+            'buah-durian',
+            'durian-segar',
+            'produk-turunan-durian',
+            'olahan-durian',
+            'bibit-durian',
+            'perawatan-pupuk-kebun',
+            'perawatan-pupuk',
+        ];
+        $hasDurianCategories = $all->contains(function ($cat) use ($durianSlugs) {
+            return in_array(strtolower((string) $cat->slug), $durianSlugs, true)
+                || str_contains(strtolower((string) $cat->nama_kategori), 'durian');
+        });
+
+        $filtered = $hasDurianCategories
+            ? $all->reject(fn ($cat) => in_array(strtolower((string) $cat->slug), ['sayuran', 'sayur', 'buah-buahan', 'biji-bijian'], true))->values()
+            : $all;
+
+        return response()->json([
+            'success' => true,
+            'data' => $filtered,
+        ]);
+    }
+
+    /**
      * API: Detail satu produk
      */
     public function apiShow(string $id)

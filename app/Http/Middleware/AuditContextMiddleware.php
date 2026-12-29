@@ -112,12 +112,10 @@ class AuditContextMiddleware
         return match (true) {
             $routeName === 'portal.pembibitan.dashboard' => 'dashboard_pembibitan',
             str_starts_with($routeName, 'portal.pembibitan.bibit.') => 'data_bibit',
-            str_starts_with($routeName, 'portal.pembibitan.pengadaan.') => 'pengadaan_bibit',
             str_starts_with($routeName, 'portal.pembibitan.okulasi.') => 'hasil_okulasi',
             str_starts_with($routeName, 'portal.pembibitan.monitoring.') => 'kondisi_pertumbuhan',
             str_starts_with($routeName, 'portal.pembibitan.jadwal.') => 'jadwal_perawatan',
             str_starts_with($routeName, 'portal.pembibitan.riwayat.') => 'riwayat_perkembangan',
-            str_starts_with($routeName, 'portal.pembibitan.katalog.') => 'katalog_daun',
             $routeName === 'portal.pembibitan.laporan' => 'laporan_pembibitan',
             $routeName === 'admin.audit-trail.export' => 'audit_trail',
             str_starts_with($routeName, 'admin.users.') => 'manajemen_pengguna',

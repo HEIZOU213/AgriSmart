@@ -1,0 +1,5 @@
+teks_pertanyaan,aktual,prediksi_akhir,prediksi_model,probabilitas,kemiripan
+mending beli bibit musang king atau bawor,cara_memilih_bibit,stok_bibit,stok_bibit,0.9373,0.638
+bagaimana menilai kualitas bibit sebelum membeli,cara_memilih_bibit,out_of_domain,out_of_domain,0.6634,0.2978
+kapan sebaiknya fungisida disemprotkan ke durian,panduan_umum_penyakit,panduan_perawatan,panduan_perawatan,0.9374,0.3133
+jelaskan penyakit phytophthora dan cara mengatasinya,panduan_umum_penyakit,out_of_domain,out_of_domain,0.6976,0.3595

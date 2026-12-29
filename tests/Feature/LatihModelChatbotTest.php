@@ -117,21 +117,32 @@ class LatihModelChatbotTest extends TestCase
         $this->assertStringContainsString('belum dilatih ke model', $html);            // tooltip badge
     }
 
-    public function test_halaman_menyatakan_model_terbaru_bila_tidak_ada_perubahan(): void
+    public function test_halaman_jujur_bila_metadata_model_aktif_tidak_tersedia(): void
     {
         $this->withoutVite();
-        $this->actingAs($this->admin())->get('/admin/latih-model')->assertOk()->assertSee('Model sudah sesuai dengan data terbaru');
+        // Tanpa metadata model aktif tercatat, kesesuaian dataset tidak
+        // boleh diklaim terbaru hanya dari penanda perubahan nol.
+        $this->actingAs($this->admin())->get('/admin/latih-model')->assertOk()
+            ->assertSee('Kesesuaian data dengan model aktif belum dapat diverifikasi.')
+            ->assertDontSee('Chatbot sudah menggunakan data terbaru.')
+            ->assertSee('Total Pertanyaan')->assertSee('Kategori Pertanyaan')
+            ->assertSee('Perubahan Data')->assertSee('Model yang Digunakan')
+            ->assertSee('Kelola Pertanyaan')->assertSee('Pengaturan Lanjutan');
     }
 
     // ------------------------------------------------------------ tombol latih
 
     public function test_tombol_latih_hanya_mengantrekan_job_dan_menolak_ganda(): void
     {
-        Queue::fake();
+        // Tahap 4: tombol memanggil layanan latih Tencent (HTTP di-fake), bukan cron antrean.
+        $this->isiData();
+        config(['chatbot.latih_url' => 'https://latih.example.test/internal/latih',
+            'chatbot.latih_token' => 'token-uji', 'chatbot.latih_hmac_secret' => 'rahasia-uji']);
+        Http::fake(['*' => Http::response(['run_id' => 'run-uji', 'status' => 'antre'], 202)]);
         $admin = $this->admin();
         $this->actingAs($admin)->post('/admin/latih-model')->assertRedirect('/admin/latih-model');
-        Queue::assertPushed(LatihModelChatbot::class, fn ($j) => $j->connection === 'database' && $j->queue === 'chatbot');
         $this->assertSame('antre', ChatbotPelatihan::first()->status);
+        $this->assertSame('run-uji', ChatbotPelatihan::first()->run_id);
 
         $this->actingAs($admin)->from('/admin/latih-model')->post('/admin/latih-model')->assertSessionHasErrors('latih');
         $this->assertSame(1, ChatbotPelatihan::count());
@@ -150,10 +161,15 @@ class LatihModelChatbotTest extends TestCase
     {
         $r = ChatbotPelatihan::create(['status' => 'antre']);
         $r->forceFill(['created_at' => now()->subMinutes(45)])->save();
-        Queue::fake();
+        $this->isiData();
+        config(['chatbot.latih_url' => 'https://latih.example.test/internal/latih',
+            'chatbot.latih_token' => 'token-uji', 'chatbot.latih_hmac_secret' => 'rahasia-uji']);
+        Http::fake(['*' => Http::response(['run_id' => 'run-baru', 'status' => 'antre'], 202)]);
+        // tandaiKedaluwarsa dipanggil halaman panel; run macet tidak memblokir latih baru.
+        ChatbotPelatihanService::tandaiKedaluwarsa();
         $this->actingAs($this->admin())->post('/admin/latih-model')->assertRedirect();
         $this->assertSame('gagal', $r->fresh()->status);
-        Queue::assertPushed(LatihModelChatbot::class);
+        $this->assertSame(2, ChatbotPelatihan::count());
     }
 
     // ------------------------------------------------------------ job & gerbang mutu

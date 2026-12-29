@@ -19,9 +19,9 @@ class AdmDashboardController extends Controller
     public function index()
     {
         // 1. Statistik Dasar (User & Konten)
-        $totalUsers = User::count();
-        $totalPetani = User::where('role', 'pekebun')->count();
-        $totalKonsumen = User::where('role', 'user')->count();
+        $totalUsers = User::bukanAkunUjiChatbot()->count();
+        $totalPetani = User::bukanAkunUjiChatbot()->where('role', 'pekebun')->count();
+        $totalKonsumen = User::bukanAkunUjiChatbot()->where('role', 'user')->count();
         $totalKonten = KontenEdukasi::count();
 
         // 2. Statistik Keuangan Marketplace

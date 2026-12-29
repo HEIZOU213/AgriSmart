@@ -136,7 +136,7 @@ class MnjAuditLogService
             }
 
             return $created;
-        });
+        }, 5); // ulangi bila MySQL membatalkan transaksi karena deadlock antar pencatatan bersamaan
     }
 
     /**

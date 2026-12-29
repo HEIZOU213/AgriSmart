@@ -38,7 +38,7 @@ function call($kernel, string $uri, ?string $token, array $headers = []): array 
 
 // ---------------- data uji ----------------
 DB::statement('PRAGMA foreign_keys = OFF');
-foreach (['users','bibit','pengadaan_bibit','pohon_durian','monitoring_pertumbuhan','jadwal_kebun','jadwal_perawatan_pohon',
+foreach (['users','bibit','pohon_durian','monitoring_pertumbuhan','jadwal_kebun','jadwal_perawatan_pohon',
           'jadwal_perawatan_bibit','lahan','hasil_panen','biaya_operasional','stok_barang','produk','kategori_produk','personal_access_tokens'] as $t) {
     DB::table($t)->delete();
 }
@@ -63,10 +63,6 @@ DB::table('bibit')->insert([
   ['user_id'=>$A,'kode_bibit'=>'A-B4','nama_varietas'=>'Monthong','jumlah'=>8,'status'=>'ditanam','kondisi'=>'sehat']+$ts,   // sudah jadi pohon: bukan stok
   ['user_id'=>$A,'kode_bibit'=>'A-B5','nama_varietas'=>'Bawor','jumlah'=>0,'status'=>'aktif','kondisi'=>'sehat']+$ts,        // habis: bukan stok
   ['user_id'=>$B,'kode_bibit'=>'B-B1','nama_varietas'=>'RAHASIA-B','jumlah'=>999,'status'=>'aktif','kondisi'=>'sehat']+$ts,
-]);
-DB::table('pengadaan_bibit')->insert([
-  ['user_id'=>$A,'nama_supplier'=>'Supplier A','nama_varietas'=>'Musang King','jumlah'=>30,'harga_satuan'=>50000,'tanggal'=>$yesterday]+$ts,
-  ['user_id'=>$B,'nama_supplier'=>'Supplier RAHASIA-B','nama_varietas'=>'X','jumlah'=>1,'harga_satuan'=>1,'tanggal'=>$today]+$ts,
 ]);
 // pohon + monitoring
 $pA = DB::table('pohon_durian')->insertGetId(['user_id'=>$A,'kode_pohon'=>'A-P1','nama_varietas'=>'Musang King','fase'=>'vegetatif','kondisi'=>'sehat','tanggal_tanam'=>now()->subDays(100)->toDateString()]+$ts);
@@ -139,7 +135,7 @@ check('200 & success', $s === 200 && ($b['success'] ?? false), "got $s");
 check('stok bibit = 30 (20+10; tanpa mati 5, ditanam 8, jumlah 0) - sama dengan portal', ($b['data']['total_semua'] ?? null) === 30, $raw($b['data'] ?? []));
 check('total_mati = 5 dan total_ditanam = 8 dilaporkan terpisah', ($b['data']['total_mati'] ?? null) === 5 && ($b['data']['total_ditanam'] ?? null) === 8, $raw($b['data'] ?? []));
 check('per_status tidak memuat mati/ditanam', !array_key_exists('mati', $b['data']['per_status'] ?? []) && !array_key_exists('ditanam', $b['data']['per_status'] ?? []), $raw($b['data']['per_status'] ?? []));
-check('pengadaan terakhir milik A', ($b['data']['pengadaan_terakhir']['supplier'] ?? '') === 'Supplier A');
+check('pengadaan_terakhir bernilai null setelah pengadaan dihapus', array_key_exists('pengadaan_terakhir', $b['data'] ?? []) && $b['data']['pengadaan_terakhir'] === null);
 check('tidak bocor data B', !str_contains($raw($b), 'RAHASIA-B') && !str_contains($raw($b), '999'));
 check('header Cache-Control: no-store', str_contains($r->headers->get('Cache-Control',''), 'no-store'));
 [$s,$b] = call($kernel, '/api/chatbot/bibit?varietas=Monthong', $tA);

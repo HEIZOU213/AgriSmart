@@ -576,6 +576,7 @@
             duration: 800,
         });
     </script>
+@include('partials.asisten-widget')
 </body>
 
 </html>

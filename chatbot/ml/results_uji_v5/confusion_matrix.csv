@@ -1,0 +1,12 @@
+,cara_memilih_bibit,harga_produk,identifikasi_gejala,jadwal,operasional,panduan_perawatan,panduan_umum_penyakit,status_pertumbuhan,stok_bibit,stok_produk,out_of_domain
+cara_memilih_bibit,9,0,0,0,0,0,0,0,0,0,1
+harga_produk,0,9,0,0,0,0,0,0,0,0,1
+identifikasi_gejala,0,0,8,0,0,0,0,0,0,0,2
+jadwal,0,0,0,9,0,0,0,0,0,0,1
+operasional,0,0,0,0,8,0,0,0,0,0,2
+panduan_perawatan,0,0,0,0,0,10,0,0,0,0,0
+panduan_umum_penyakit,0,0,0,0,0,1,9,0,0,0,0
+status_pertumbuhan,0,0,0,0,0,0,0,10,0,0,0
+stok_bibit,0,0,0,0,0,0,0,0,7,0,3
+stok_produk,0,0,0,0,0,0,0,0,0,6,4
+out_of_domain,1,4,6,6,10,7,1,3,2,5,55

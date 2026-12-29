@@ -665,6 +665,7 @@
         // Inisialisasi AOS
         AOS.init({ once: true, offset: 50, duration: 800 });
     </script>
+@include('partials.asisten-widget')
 </body>
 
 </html>

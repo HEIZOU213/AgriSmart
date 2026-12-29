@@ -18,7 +18,23 @@ class ChatbotModelStatus extends Model
 
     protected $guarded = [];
 
-    protected $casts = ['dilatih_at' => 'datetime', 'perubahan_terakhir_at' => 'datetime'];
+    protected $casts = ['dilatih_at' => 'datetime', 'perubahan_terakhir_at' => 'datetime',
+        'kelas_aktif_json' => 'array', 'konfig_latih_hanya_valid' => 'boolean'];
+
+    /** Konfigurasi latih efektif: override snapshot demo bila ada, else .env. */
+    public function latihHanyaValid(): bool
+    {
+        return $this->konfig_latih_hanya_valid !== null
+            ? (bool) $this->konfig_latih_hanya_valid
+            : (bool) config('chatbot.latih_hanya_valid');
+    }
+
+    public function toleransiF1(): float
+    {
+        return $this->konfig_toleransi_f1 !== null
+            ? (float) $this->konfig_toleransi_f1
+            : (float) config('chatbot.latih_toleransi_f1', 0.02);
+    }
 
     public static function ambil(): self
     {

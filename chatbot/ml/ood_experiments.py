@@ -24,9 +24,11 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 
 from ood import OOD, build_pipeline, decide, features, metrics, reference_matrix, select
+from train import PRAPROSES_PROPOSAL
 
 warnings.filterwarnings("ignore")
-TYPO = {"D (ketat + kamus)": dict(typo_guard_dict=True, typo_strict=True),
+TYPO = {"F (proposal, dipakai)": dict(use_slang=False, **PRAPROSES_PROPOSAL),
+        "D (ketat + kamus)": dict(typo_guard_dict=True, typo_strict=True),
         "E (ketat, tanpa kamus)": dict(typo_guard_dict=False, typo_strict=True)}
 
 

@@ -56,11 +56,9 @@ use App\Http\Controllers\ADM\AdmUserController as AdminUserController;
 use App\Http\Controllers\PMB\PmbBibitController;
 use App\Http\Controllers\PMB\PmbDashboardController;
 use App\Http\Controllers\PMB\PmbJadwalController;
-use App\Http\Controllers\PMB\PmbKatalogDaunController;
 use App\Http\Controllers\PMB\PmbLaporanController;
 use App\Http\Controllers\PMB\PmbMonitoringController;
 use App\Http\Controllers\PMB\PmbOkulasiController;
-use App\Http\Controllers\PMB\PmbPengadaanController;
 use App\Http\Controllers\PMB\PmbRiwayatController;
 
 // PTB & MNJ
@@ -79,6 +77,19 @@ Route::get('/tentang', [AboutController::class, 'index'])->name('tentang.index')
 Route::get('/edukasi', [EdukasiController::class, 'index'])->name('edukasi.index');
 Route::get('/edukasi/{slug}', [EdukasiController::class, 'show'])->name('edukasi.show');
 Route::view('/aplikasi-mobile', 'mobile-app')->name('mobile.app');
+Route::get('/unduh-apk', function () {
+    $configuredUrl = trim((string) config('app.mobile_app_download_url', ''));
+    if ($configuredUrl !== '') {
+        return redirect()->away($configuredUrl);
+    }
+
+    $apkPath = public_path('downloads/agrismart-mobile.apk');
+    abort_unless(is_file($apkPath), 404, 'File installer APK belum tersedia.');
+
+    return response()->download($apkPath, 'AgriSmart-Mobile.apk', [
+        'Content-Type' => 'application/vnd.android.package-archive',
+    ]);
+})->name('mobile.app.download');
 
 // Pembelian & Katalog Produk Web diarahkan ke Informasi Download Aplikasi Mobile
 Route::get('/produk', fn() => redirect()->route('mobile.app'))->name('produk.index');
@@ -99,7 +110,7 @@ $resolveGoogleCallbackUrl = function (Request $request): string {
     if (!in_array($host, ['127.0.0.1', 'localhost'], true)) {
         $isHttps = $request->isSecure()
             || str_starts_with(strtolower((string) $request->header('X-Forwarded-Proto', '')), 'https')
-            || str_contains($host, 'agrismart.biz.id');
+            || str_contains($host, 'agrismart.my.id');
         return ($isHttps ? 'https' : $request->getScheme()) . '://' . $request->getHttpHost() . '/auth/callback';
     }
     return $configured !== '' ? $configured : ($request->getSchemeAndHttpHost() . '/auth/callback');
@@ -165,6 +176,14 @@ Route::get('/auth/callback', function (Request $request) use ($resolveGoogleCall
     $provider = 'google';
 
     $user = User::where('email', $email)->first();
+
+    if ($user && $user->adalahAkunUjiChatbot()) {
+        // Akun khusus pengujian chatbot bukan untuk login manusia.
+        if ($isMobile) {
+            return redirect(url('/auth/google/mobile-failed?error=' . urlencode('Otentikasi Google gagal. Silakan coba lagi.')));
+        }
+        return redirect('/login')->withErrors(['socialite' => 'Otentikasi Google gagal. Silakan coba lagi.']);
+    }
 
     if ($user) {
         if ($isMobile && $user->role === 'admin') {
@@ -424,10 +443,26 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/export/{jenis}', [$c, 'export'])->where('jenis', 'latih|ood')->name('export');
         });
 
-        // ── Latih Model: latih ulang model chatbot dari data terbaru (diproses antrean) ──
-        Route::get('/latih-model', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'index'])->name('latih-model.index');
-        Route::post('/latih-model', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'store'])
-            ->middleware('throttle:4,1')->name('latih-model.store');
+        // ── Latih Model: latih ulang model chatbot dari data terbaru (diproses antrean). 404 bila chatbot.panel_latih = false ──
+        Route::middleware(\App\Http\Middleware\PanelLatihAktif::class)->group(function () {
+            Route::get('/latih-model', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'index'])->name('latih-model.index');
+            Route::post('/latih-model', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'store'])
+                ->middleware('throttle:4,1')->name('latih-model.store');
+            Route::get('/latih-model/status/{run}', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'status'])
+                ->whereNumber('run')->name('latih-model.status');
+            Route::post('/latih-model/uji', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'uji'])
+                ->middleware('throttle:20,1')->name('latih-model.uji');
+            Route::post('/latih-model/aktifkan/{run}', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'aktifkan'])
+                ->whereNumber('run')->name('latih-model.aktifkan');
+            Route::post('/latih-model/rekonsiliasi/{run}', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'rekonsiliasi'])
+                ->whereNumber('run')->name('latih-model.rekonsiliasi');
+            Route::post('/latih-model/pulihkan', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'pulihkan'])
+                ->name('latih-model.pulihkan');
+            Route::post('/latih-model/snapshot', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'snapshotBuat'])
+                ->name('latih-model.snapshot');
+            Route::post('/latih-model/snapshot/{snapshot}/pulihkan', [\App\Http\Controllers\ADM\ChatbotModelController::class, 'snapshotPulihkan'])
+                ->whereNumber('snapshot')->name('latih-model.snapshot-pulihkan');
+        });
     });
 
     // 1B. ADMIN MANAJEMEN ROUTES (role: admin_mnj — sesuai Use Case Diagram: Dashboard Admin, Melihat Laporan, Kelola Data Pengguna, Audit Log & Verifikasi Hash Chain)
@@ -535,14 +570,6 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/bibit/{bibit}/tanam', [PmbBibitController::class, 'tanamCreate'])->name('bibit.tanam.create');
             Route::post('/bibit/{bibit}/tanam', [PmbBibitController::class, 'tanamStore'])->name('bibit.tanam.store');
 
-            // Pengadaan
-            Route::get('/pengadaan', [PmbPengadaanController::class, 'index'])->name('pengadaan.index');
-            Route::get('/pengadaan/create', [PmbPengadaanController::class, 'create'])->name('pengadaan.create');
-            Route::post('/pengadaan', [PmbPengadaanController::class, 'store'])->name('pengadaan.store');
-            Route::get('/pengadaan/{pengadaan}/edit', [PmbPengadaanController::class, 'edit'])->name('pengadaan.edit');
-            Route::put('/pengadaan/{pengadaan}', [PmbPengadaanController::class, 'update'])->name('pengadaan.update');
-            Route::delete('/pengadaan/{pengadaan}', [PmbPengadaanController::class, 'destroy'])->name('pengadaan.destroy');
-
             // Hasil Okulasi
             Route::get('/okulasi', [PmbOkulasiController::class, 'index'])->name('okulasi.index');
             Route::get('/okulasi/create', [PmbOkulasiController::class, 'create'])->name('okulasi.create');
@@ -570,14 +597,6 @@ Route::middleware(['auth'])->group(function () {
 
             // Riwayat Perkembangan Bibit (berbasis Audit Trail)
             Route::get('/riwayat-perkembangan', [PmbRiwayatController::class, 'index'])->name('riwayat.index');
-
-            // Katalog Daun
-            Route::get('/katalog-daun', [PmbKatalogDaunController::class, 'index'])->name('katalog.index');
-            Route::get('/katalog-daun/create', [PmbKatalogDaunController::class, 'create'])->name('katalog.create');
-            Route::post('/katalog-daun', [PmbKatalogDaunController::class, 'store'])->name('katalog.store');
-            Route::get('/katalog-daun/{katalog}/edit', [PmbKatalogDaunController::class, 'edit'])->name('katalog.edit');
-            Route::put('/katalog-daun/{katalog}', [PmbKatalogDaunController::class, 'update'])->name('katalog.update');
-            Route::delete('/katalog-daun/{katalog}', [PmbKatalogDaunController::class, 'destroy'])->name('katalog.destroy');
 
             // Laporan
             Route::get('/laporan', [PmbLaporanController::class, 'index'])->name('laporan');
@@ -687,7 +706,7 @@ Route::middleware(['auth'])->group(function () {
 | ASSET & STORAGE FALLBACK ROUTES (CPANEL HOSTING COMPATIBILITY)
 |--------------------------------------------------------------------------
 | Memastikan semua gambar static, asset build Vite, dan gambar storage
-| tetap muncul sempurna di cPanel hosting agrismart.biz.id
+| tetap muncul sempurna di cPanel hosting agrismart.my.id
 */
 
 // 1. Fallback untuk file storage jika symlink cPanel belum ada / terputus

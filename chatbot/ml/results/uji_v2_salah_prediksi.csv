@@ -1,5 +1,36 @@
 teks_pertanyaan,aktual,prediksi_akhir,prediksi_model,probabilitas,kemiripan
-ranting durian saya mengering padahal rajin disiram,identifikasi_gejala,panduan_perawatan,panduan_perawatan,0.4625,0.3233
-cara merawat bibit durian setelah dipindah ke lahan,panduan_perawatan,cara_memilih_bibit,cara_memilih_bibit,0.4453,0.4731
-tips wawancara kerja,out_of_domain,jadwal,jadwal,0.5349,0.2859
-berapa jarak bumi ke bulan,out_of_domain,operasional,operasional,0.527,0.4502
+ranting durian saya mengering padahal rajin disiram,identifikasi_gejala,out_of_domain,identifikasi_gejala,0.4254,0.2563
+cara mengobati pohon durian yang terkena busuk akar,panduan_umum_penyakit,out_of_domain,panduan_umum_penyakit,0.7274,0.452
+pestisida alami apa yang bisa dipakai untuk kebun durian,panduan_umum_penyakit,out_of_domain,panduan_perawatan,0.5381,0.2949
+bagaimana cara memupuk durian yang baru berbuah,panduan_perawatan,out_of_domain,panduan_umum_penyakit,0.7494,0.4236
+cara merawat bibit durian setelah dipindah ke lahan,panduan_perawatan,out_of_domain,stok_bibit,0.4198,0.4255
+halo apa kabar hari ini,out_of_domain,jadwal,jadwal,0.9401,0.3763
+selamat malam,out_of_domain,panduan_perawatan,panduan_perawatan,0.8652,0.4193
+berapa harga laptop gaming terbaru,out_of_domain,harga_produk,harga_produk,0.9909,0.4647
+siapa pencipta bahasa pemrograman python,out_of_domain,status_pertumbuhan,status_pertumbuhan,0.9916,0.3737
+jadwal film bioskop malam ini,out_of_domain,jadwal,jadwal,0.9229,0.3318
+tempat wisata di bali yang murah,out_of_domain,harga_produk,harga_produk,0.8363,0.3538
+bagaimana cara berhenti merokok,out_of_domain,panduan_perawatan,panduan_perawatan,0.9962,0.4711
+kapan lebaran tahun depan,out_of_domain,jadwal,jadwal,0.9742,0.2645
+cara membuat nasi uduk,out_of_domain,panduan_perawatan,panduan_perawatan,0.9723,0.4412
+bagaimana cara belajar bahasa inggris cepat,out_of_domain,panduan_perawatan,panduan_perawatan,0.9921,0.2565
+apa ibu kota brasil,out_of_domain,operasional,operasional,0.8153,0.3229
+cara membuat kue bolu kukus,out_of_domain,panduan_umum_penyakit,panduan_umum_penyakit,0.9502,0.3048
+kenapa langit berwarna biru,out_of_domain,identifikasi_gejala,identifikasi_gejala,0.9976,0.2587
+tips wawancara kerja,out_of_domain,jadwal,jadwal,0.9357,0.2621
+cara membuat video tutorial yang menarik,out_of_domain,panduan_perawatan,panduan_perawatan,0.8941,0.3451
+harga cabai rawit di pasar sekarang,out_of_domain,harga_produk,harga_produk,0.9989,0.2391
+jadwal panen padi di sawah,out_of_domain,jadwal,jadwal,0.9983,0.6219
+stok beras di gudang bulog berapa,out_of_domain,operasional,operasional,0.9918,0.4589
+penyakit pada ayam broiler dan pengobatannya,out_of_domain,panduan_umum_penyakit,panduan_umum_penyakit,0.9982,0.3694
+cara memupuk tanaman tomat,out_of_domain,panduan_umum_penyakit,panduan_umum_penyakit,0.8197,0.3025
+berapa harga jagung per kilo,out_of_domain,harga_produk,harga_produk,0.9997,0.5487
+cara memilih bibit cabai yang bagus,out_of_domain,cara_memilih_bibit,cara_memilih_bibit,0.9974,0.802
+kenapa daun mangga saya menguning,out_of_domain,identifikasi_gejala,identifikasi_gejala,0.9987,0.3976
+jadwal pemupukan kelapa sawit,out_of_domain,jadwal,jadwal,0.9724,0.654
+stok obat di apotek,out_of_domain,stok_produk,stok_produk,0.9985,0.4555
+bagaimana cara mengatasi hama tikus di sawah,out_of_domain,panduan_umum_penyakit,panduan_umum_penyakit,0.9991,0.4688
+berapa luas lahan sawah di indonesia,out_of_domain,operasional,operasional,0.978,0.7053
+kapan jadwal tanam padi musim hujan,out_of_domain,jadwal,jadwal,0.9913,0.7125
+cara merawat bonsai,out_of_domain,panduan_perawatan,panduan_perawatan,0.9665,0.3139
+harga beras premium di supermarket,out_of_domain,harga_produk,harga_produk,0.995,0.2956

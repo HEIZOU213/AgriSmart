@@ -434,6 +434,7 @@
     {{-- TOMBOL KEMBALI KE ATAS --}}
     <x-back-button />
 
+@include('partials.asisten-widget')
 </body>
 </html>
 

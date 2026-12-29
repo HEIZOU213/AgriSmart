@@ -1,7 +1,34 @@
 teks_pertanyaan,aktual,prediksi_akhir,prediksi_model,probabilitas,kemiripan
-mending beli bibit musang king atau bawor,cara_memilih_bibit,stok_bibit,stok_bibit,0.9095,0.6276
-bagaimana menilai kualitas bibit sebelum membeli,cara_memilih_bibit,stok_bibit,stok_bibit,0.5475,0.401
-kapan sebaiknya fungisida disemprotkan ke durian,panduan_umum_penyakit,panduan_perawatan,panduan_perawatan,0.7937,0.3738
-jelaskan penyakit phytophthora dan cara mengatasinya,panduan_umum_penyakit,out_of_domain,out_of_domain,0.7531,0.3767
-rekap hasil panen per varietas,operasional,out_of_domain,out_of_domain,0.4312,0.527
-bagaimana cara membuat es krim durian,out_of_domain,panduan_perawatan,panduan_perawatan,0.5452,0.3038
+mending beli bibit musang king atau bawor,cara_memilih_bibit,stok_bibit,stok_bibit,0.8612,0.5748
+bibit durian cepat panen itu varietas apa,cara_memilih_bibit,out_of_domain,cara_memilih_bibit,0.7731,0.3448
+kapan sebaiknya fungisida disemprotkan ke durian,panduan_umum_penyakit,panduan_perawatan,panduan_perawatan,0.9366,0.3235
+berapa kilogram durian yang dipanen bulan lalu,operasional,out_of_domain,operasional,0.7052,0.7436
+jumlah pohon di setiap lahan berapa,operasional,out_of_domain,operasional,0.6373,0.6281
+selamat siang,out_of_domain,panduan_perawatan,panduan_perawatan,0.8652,0.4193
+bagaimana cara menanam jagung manis,out_of_domain,panduan_perawatan,panduan_perawatan,0.9778,0.3734
+harga perak hari ini,out_of_domain,harga_produk,harga_produk,0.9471,0.2903
+cara mengatasi hp yang sering hang,out_of_domain,panduan_umum_penyakit,panduan_umum_penyakit,0.9844,0.4627
+skor pertandingan semalam,out_of_domain,stok_produk,stok_produk,0.9296,0.2786
+cara budidaya ikan nila,out_of_domain,panduan_perawatan,panduan_perawatan,0.8759,0.2237
+berapa harga solar sekarang,out_of_domain,harga_produk,harga_produk,0.9992,0.5372
+cara membuat teh tarik,out_of_domain,panduan_perawatan,panduan_perawatan,0.8222,0.3356
+bagaimana cara merawat tanaman tomat,out_of_domain,panduan_perawatan,panduan_perawatan,0.9983,0.3438
+jadwal feri ke batam hari ini,out_of_domain,jadwal,jadwal,0.9999,0.3997
+bagaimana cara membuat es krim durian,out_of_domain,panduan_perawatan,panduan_perawatan,0.9934,0.4681
+harga tiket kereta ke surabaya,out_of_domain,harga_produk,harga_produk,0.9951,0.2665
+bagaimana cara menginstal node js,out_of_domain,panduan_perawatan,panduan_perawatan,0.9873,0.3498
+harga cabai merah di pasar,out_of_domain,harga_produk,harga_produk,0.9935,0.1974
+rumus kecepatan jarak waktu,out_of_domain,panduan_perawatan,panduan_perawatan,0.9248,0.2323
+apa penyebab gempa bumi,out_of_domain,identifikasi_gejala,identifikasi_gejala,0.8211,0.2939
+kenapa daun monstera saya berbintik coklat,out_of_domain,identifikasi_gejala,identifikasi_gejala,0.9999,0.3515
+harga karet per kilo hari ini,out_of_domain,harga_produk,harga_produk,0.9936,0.759
+cara membuat pupuk cair dari air cucian beras untuk sayuran,out_of_domain,panduan_perawatan,panduan_perawatan,0.9944,0.3352
+berapa stok mobil yang ada di dealer,out_of_domain,stok_produk,stok_produk,0.8549,0.6154
+cara membuat website dengan laravel,out_of_domain,panduan_perawatan,panduan_perawatan,0.9723,0.4412
+hai apa kabarmu,out_of_domain,jadwal,jadwal,0.9897,0.5004
+oke terima kasih ya,out_of_domain,stok_produk,stok_produk,0.9873,0.446
+bagaimana cara mengatasi hama pada tanaman padi,out_of_domain,panduan_umum_penyakit,panduan_umum_penyakit,0.9974,0.552
+harga besi beton per batang,out_of_domain,harga_produk,harga_produk,0.9959,0.3177
+cara membuat cv yang menarik,out_of_domain,panduan_perawatan,panduan_perawatan,0.8941,0.3451
+jadwal bus damri ke bandara,out_of_domain,jadwal,jadwal,0.9878,0.294
+bagaimana cara menanam semangka,out_of_domain,panduan_perawatan,panduan_perawatan,0.9961,0.3678

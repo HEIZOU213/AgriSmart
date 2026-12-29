@@ -125,14 +125,27 @@ class AsistenController extends Controller
         })->values()])->header('Cache-Control', 'no-store');
     }
 
-    /** Isi satu percakapan. Bukan milik pengguna -> 403 (mis. IDOR dengan menebak ID). */
+    /**
+     * Isi satu percakapan. Bukan milik pengguna -> 403 (mis. IDOR dengan menebak ID).
+     *
+     * Endpoint ini dipanggil widget via AJAX (Accept: application/json) sehingga tetap
+     * membalas JSON. Bila alamatnya dibuka langsung di peramban (minta HTML), balas dengan
+     * halaman galat berdesain AgriSmart (abort) alih-alih JSON mentah. Kode status tetap
+     * 403/404 agar perilaku keamanan tidak berubah.
+     */
     public function riwayatDetail(Request $request, int $percakapan): JsonResponse
     {
         $p = ChatbotPercakapan::find($percakapan);
         if (!$p) {
+            if (!$request->expectsJson()) {
+                abort(404);
+            }
             return response()->json(['jawaban' => 'Percakapan tidak ditemukan.'], 404)->header('Cache-Control', 'no-store');
         }
         if ((int) $p->id_pengguna !== (int) $request->user()->id) {
+            if (!$request->expectsJson()) {
+                abort(403);
+            }
             return response()->json(['jawaban' => 'Anda tidak berhak mengakses percakapan ini.'], 403)->header('Cache-Control', 'no-store');
         }
         $pesan = $p->pesan()->with('intent:id_intent,nama_intent')->orderBy('id_pesan')->limit(self::MAKS_PESAN)->get();
