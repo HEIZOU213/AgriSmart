@@ -444,7 +444,7 @@ class AdmManajemenController extends Controller
         $jadwalList = $jadwalQuery->orderBy('tanggal')->get();
         $cuacaList = $cuacaQuery ? $cuacaQuery->latest('tanggal')->latest('id')->take(10)->get() : collect();
 
-        $pekebunList = User::where('role', 'pekebun')->orderBy('name')->get(['id', 'name', 'email']);
+        $pekebunList = User::bukanAkunUjiChatbot()->where('role', 'pekebun')->orderBy('name')->get(['id', 'name', 'email']);
         $lahanList = Lahan::with('user')
             ->when($pekebunId, fn ($q) => $q->where('user_id', $pekebunId))
             ->orderBy('nama_lahan')
