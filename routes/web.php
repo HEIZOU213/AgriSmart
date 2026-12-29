@@ -399,6 +399,10 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/audit-log/export', [AdminAuditLogHashController::class, 'export'])->name('audit-log.export');
         Route::get('/audit-log/{auditLog}', [AdminAuditLogHashController::class, 'show'])->name('audit-log.show');
 
+        // Laporan Manajemen Kebun (MNJ — sesuai Use Case Diagram: Admin Melihat Laporan)
+        Route::get('/laporan-mnj', [AdminManajemenController::class, 'laporan'])->name('laporan-mnj');
+        Route::get('/laporan-mnj/export', [AdminManajemenController::class, 'laporanExport'])->name('laporan-mnj.export');
+
         // ── Chatbot: kelola intent, dataset pertanyaan, knowledge base ──
         Route::prefix('chatbot')->name('chatbot.')->group(function () {
             $c = \App\Http\Controllers\ADM\ChatbotController::class;
@@ -426,10 +430,14 @@ Route::middleware(['auth'])->group(function () {
             ->middleware('throttle:4,1')->name('latih-model.store');
     });
 
-    // 1B. ADMIN MANAJEMEN ROUTES (role: admin_mnj — sesuai skripsi: Dashboard Admin, Kelola Data Pengguna, Audit Log & Verifikasi Hash Chain)
+    // 1B. ADMIN MANAJEMEN ROUTES (role: admin_mnj — sesuai Use Case Diagram: Dashboard Admin, Melihat Laporan, Kelola Data Pengguna, Audit Log & Verifikasi Hash Chain)
     Route::middleware(['role:admin_mnj'])->prefix('admin-mnj')->name('admin-mnj.')->group(function () {
         Route::get('/', fn () => redirect()->route('admin-mnj.dashboard'));
         Route::get('/dashboard', [AdminManajemenController::class, 'dashboard'])->name('dashboard');
+
+        // Laporan Kebun MNJ (sesuai Use Case Diagram: Admin Melihat Laporan)
+        Route::get('/laporan', [AdminManajemenController::class, 'laporan'])->name('laporan');
+        Route::get('/laporan/export', [AdminManajemenController::class, 'laporanExport'])->name('laporan.export');
 
         // Kelola Data Pengguna MNJ (Tambah, Ubah, Hapus — hanya role pekebun & admin_mnj)
         Route::prefix('pengguna')->name('pengguna.')->group(function () {
@@ -664,14 +672,6 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/cuaca/{cuaca}/edit', [ManajemenController::class, 'cuacaEdit'])->name('cuaca.edit');
             Route::put('/cuaca/{cuaca}', [ManajemenController::class, 'cuacaUpdate'])->name('cuaca.update');
             Route::delete('/cuaca/{cuaca}', [ManajemenController::class, 'cuacaDestroy'])->name('cuaca.destroy');
-
-            // Laporan
-            Route::get('/laporan', [ManajemenController::class, 'laporan'])->name('laporan');
-            Route::get('/laporan/export', [ManajemenController::class, 'laporanExport'])->name('laporan.export');
-
-            // Aktivitas & Verifikasi Audit Log Hash Chain (MNJ)
-            Route::get('/aktivitas', [ManajemenController::class, 'aktivitasIndex'])->name('aktivitas');
-            Route::post('/aktivitas/verifikasi', [ManajemenController::class, 'aktivitasVerifikasi'])->name('aktivitas.verifikasi');
         });
 
         // ── Portal Marketplace (dialihkan ke Informasi Aplikasi Mobile) ──

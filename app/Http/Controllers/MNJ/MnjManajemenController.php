@@ -11,14 +11,12 @@ use App\Models\JadwalKebun;
 use App\Models\Lahan;
 use App\Models\PohonDurian;
 use App\Models\StokBarang;
-use App\Services\MnjAuditLogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MnjManajemenController extends Controller
 {
@@ -66,12 +64,6 @@ class MnjManajemenController extends Controller
                 'label' => 'Informasi Cuaca',
                 'route' => 'portal.manajemen.cuaca.index',
                 'match' => 'portal.manajemen.cuaca.*',
-            ],
-            [
-                'icon'  => '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>',
-                'label' => 'Laporan',
-                'route' => 'portal.manajemen.laporan',
-                'match' => 'portal.manajemen.laporan*',
             ],
         ];
     }
@@ -297,10 +289,6 @@ class MnjManajemenController extends Controller
                 ->get()
             : collect();
 
-        $hashChainStatus = Schema::hasTable('audit_logs')
-            ? MnjAuditLogService::verifyHashChain($userId)
-            : null;
-
         return view('mnj.mnj_dashboard', [
             'menuItems'        => $this->menuItems(),
             'stats'            => $stats,
@@ -316,52 +304,7 @@ class MnjManajemenController extends Controller
             'cuacaTerkini'     => $cuacaTerkini,
             'rekomendasiCuaca' => $this->buildWeatherRecommendation($cuacaTerkini),
             'aktivitasTerbaru' => $aktivitasTerbaru,
-            'hashChainStatus'  => $hashChainStatus,
         ]);
-    }
-
-    // ── Audit Log Hash Chain (MNJ) ───────────────────────────────
-    public function aktivitasIndex(Request $request)
-    {
-        $userId = Auth::id();
-        $query = AuditLog::where('user_id', $userId);
-
-        if ($request->filled('modul')) {
-            $query->where('modul', $request->input('modul'));
-        }
-        if ($request->filled('aktivitas')) {
-            $query->where('aktivitas', $request->input('aktivitas'));
-        } elseif ($request->filled('jenis_aktivitas')) {
-            $query->where('aktivitas', $request->input('jenis_aktivitas'));
-        }
-
-        $logs = $query->orderByDesc('waktu')
-            ->orderByDesc('id')
-            ->paginate(20)
-            ->withQueryString();
-
-        $chainVerification = MnjAuditLogService::verifyHashChain($userId);
-
-        return view('mnj.mnj_aktivitas', [
-            'menuItems'         => $this->menuItems(),
-            'logs'              => $logs,
-            'chainVerification' => $chainVerification,
-            'mnjModulOptions'   => MnjAuditLogService::MNJ_MODULS,
-        ]);
-    }
-
-    public function aktivitasVerifikasi()
-    {
-        $result = MnjAuditLogService::verifyHashChain(Auth::id());
-
-        $message = $result['is_valid']
-            ? "Verifikasi Hash Chain SHA-256 Valid ({$result['valid_count']} dari {$result['total_checked']} catatan log utuh)."
-            : "PERINGATAN: Hash Chain Broken terdeteksi pada {$result['broken_count']} catatan log (dimulai dari Log #{$result['first_broken_id']}).";
-
-        return redirect()
-            ->route('portal.manajemen.aktivitas')
-            ->with('hash_chain_verified', $result)
-            ->with($result['is_valid'] ? 'success' : 'error', $message);
     }
 
     // ── Lahan ────────────────────────────────────────────────────
@@ -1160,264 +1103,4 @@ class MnjManajemenController extends Controller
         ];
     }
 
-    // ── Laporan ──────────────────────────────────────────────────
-    private function buildLaporanData(Request $request): array
-    {
-        $userId = Auth::id();
-        $periode = $request->input('periode', '');
-        $dariTanggal = $request->input('dari_tanggal');
-        $sampaiTanggal = $request->input('sampai_tanggal');
-        $lahanId = $request->input('lahan_id');
-
-        if (!empty($periode) && $periode !== 'kustom') {
-            [$dariTanggal, $sampaiTanggal] = match ($periode) {
-                'bulan_ini' => [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()],
-                '3_bulan'   => [now()->subMonthsNoOverflow(2)->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()],
-                '6_bulan'   => [now()->subMonthsNoOverflow(5)->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()],
-                'tahun_ini' => [now()->startOfYear()->toDateString(), now()->endOfYear()->toDateString()],
-                default     => [null, null],
-            };
-        } elseif (!empty($dariTanggal) || !empty($sampaiTanggal)) {
-            $periode = 'kustom';
-        }
-
-        $panenQuery = HasilPanen::where('user_id', $userId);
-        $biayaQuery = BiayaOperasional::where('user_id', $userId);
-        $stokQuery = StokBarang::where('user_id', $userId)->with('lahan');
-        $jadwalQuery = JadwalKebun::where('user_id', $userId)->with('lahan');
-        $cuacaQuery = Schema::hasTable('informasi_cuaca')
-            ? InformasiCuaca::where('user_id', $userId)->with('lahan')
-            : null;
-
-        if ($lahanId) {
-            $panenQuery->where('lahan_id', $lahanId);
-            $biayaQuery->where('lahan_id', $lahanId);
-            $stokQuery->where('lahan_id', $lahanId);
-            $jadwalQuery->where('lahan_id', $lahanId);
-            $cuacaQuery?->where('lahan_id', $lahanId);
-        }
-        if ($dariTanggal) {
-            $panenQuery->whereDate('tanggal_panen', '>=', $dariTanggal);
-            $biayaQuery->whereDate('tanggal', '>=', $dariTanggal);
-            $jadwalQuery->whereDate('tanggal', '>=', $dariTanggal);
-            $cuacaQuery?->whereDate('tanggal', '>=', $dariTanggal);
-        }
-        if ($sampaiTanggal) {
-            $panenQuery->whereDate('tanggal_panen', '<=', $sampaiTanggal);
-            $biayaQuery->whereDate('tanggal', '<=', $sampaiTanggal);
-            $jadwalQuery->whereDate('tanggal', '<=', $sampaiTanggal);
-            $cuacaQuery?->whereDate('tanggal', '<=', $sampaiTanggal);
-        }
-
-        $totalPanen = (float) (clone $panenQuery)->sum('jumlah_kg');
-        $totalPendapatan = (float) ((clone $panenQuery)->selectRaw('SUM(jumlah_kg * COALESCE(harga_per_kg, 0)) as total')->value('total') ?? 0);
-        $totalBiaya = (float) (clone $biayaQuery)->sum('jumlah');
-        $labaRugi = $totalPendapatan - $totalBiaya;
-
-        $allPanen = (clone $panenQuery)->with(['lahan', 'pohon'])->latest('tanggal_panen')->get();
-        $panenPerBulan = $allPanen->filter(fn ($p) => !empty($p->tanggal_panen))
-            ->groupBy(fn ($p) => (int) $p->tanggal_panen->format('n'))
-            ->map(function ($items, $bulan) {
-                return (object) [
-                    'bulan'    => $bulan,
-                    'total_kg' => (float) $items->sum('jumlah_kg'),
-                ];
-            })
-            ->sortBy('bulan')
-            ->values();
-
-        $biayaList = (clone $biayaQuery)->with('lahan')->latest('tanggal')->get();
-
-        $panenPerVarietas = $allPanen
-            ->groupBy(fn ($p) => $p->varietas ?: 'Lainnya')
-            ->map(function ($items, $varietas) {
-                return (object) [
-                    'varietas'    => $varietas,
-                    'total_kg'    => (float) $items->sum('jumlah_kg'),
-                    'total_nilai' => (float) $items->sum(fn ($p) => (float) $p->jumlah_kg * (float) ($p->harga_per_kg ?? 0)),
-                ];
-            })
-            ->sortByDesc('total_kg')
-            ->values();
-
-        $biayaPerJenis = $biayaList
-            ->groupBy(fn ($b) => !empty($b->kategori_biaya) ? $b->kategori_biaya : ($b->jenis_biaya ?: 'Lainnya'))
-            ->map(function ($items, $jenis) {
-                return (object) [
-                    'jenis_biaya' => $jenis,
-                    'total_biaya' => (float) $items->sum('jumlah'),
-                ];
-            })
-            ->sortByDesc('total_biaya')
-            ->values();
-        $stokList = $stokQuery->orderBy('nama_barang')->get();
-        $jadwalList = $jadwalQuery->orderBy('tanggal')->get();
-        $cuacaList = $cuacaQuery ? $cuacaQuery->latest('tanggal')->latest('id')->take(10)->get() : collect();
-
-        $lahanList = Lahan::where('user_id', $userId)->orderBy('nama_lahan')->get();
-
-        $ringkasanPerLahan = $lahanList
-            ->when($lahanId, fn ($col) => $col->where('id', (int) $lahanId))
-            ->map(function (Lahan $l) use ($dariTanggal, $sampaiTanggal) {
-                $pQ = HasilPanen::where('lahan_id', $l->id);
-                $bQ = BiayaOperasional::where('lahan_id', $l->id);
-                $jQ = JadwalKebun::where('lahan_id', $l->id);
-                if ($dariTanggal) {
-                    $pQ->whereDate('tanggal_panen', '>=', $dariTanggal);
-                    $bQ->whereDate('tanggal', '>=', $dariTanggal);
-                    $jQ->whereDate('tanggal', '>=', $dariTanggal);
-                }
-                if ($sampaiTanggal) {
-                    $pQ->whereDate('tanggal_panen', '<=', $sampaiTanggal);
-                    $bQ->whereDate('tanggal', '<=', $sampaiTanggal);
-                    $jQ->whereDate('tanggal', '<=', $sampaiTanggal);
-                }
-                $nilaiPanen = (float) ((clone $pQ)->selectRaw('SUM(jumlah_kg * COALESCE(harga_per_kg, 0)) as total')->value('total') ?? 0);
-                $biayaLahan = (float) $bQ->sum('jumlah');
-
-                return (object) [
-                    'lahan'         => $l,
-                    'total_panen'   => (float) $pQ->sum('jumlah_kg'),
-                    'nilai_panen'   => $nilaiPanen,
-                    'total_biaya'   => $biayaLahan,
-                    'laba_rugi'     => $nilaiPanen - $biayaLahan,
-                    'jumlah_stok'   => StokBarang::where('lahan_id', $l->id)->count(),
-                    'jumlah_jadwal' => $jQ->count(),
-                ];
-            })
-            ->values();
-
-        return [
-            'menuItems'         => $this->menuItems(),
-            'totalPanen'        => $totalPanen,
-            'totalPendapatan'   => $totalPendapatan,
-            'totalBiaya'        => $totalBiaya,
-            'labaRugi'          => $labaRugi,
-            'panenPerBulan'     => $panenPerBulan,
-            'panenPerVarietas'  => $panenPerVarietas,
-            'biayaPerJenis'     => $biayaPerJenis,
-            'panenList'         => $allPanen,
-            'biayaList'         => $biayaList,
-            'stokList'          => $stokList,
-            'jadwalList'        => $jadwalList,
-            'cuacaList'         => $cuacaList,
-            'lahanList'         => $lahanList,
-            'ringkasanPerLahan' => $ringkasanPerLahan,
-            'filters'           => [
-                'periode'        => $periode,
-                'dari_tanggal'   => $dariTanggal,
-                'sampai_tanggal' => $sampaiTanggal,
-                'lahan_id'       => $lahanId,
-            ],
-        ];
-    }
-
-    public function laporan(Request $request)
-    {
-        return view('mnj.mnj_laporan', $this->buildLaporanData($request));
-    }
-
-    public function laporanExport(Request $request): StreamedResponse
-    {
-        $data = $this->buildLaporanData($request);
-        $filename = 'laporan-manajemen-kebun-' . now()->format('Ymd-His') . '.csv';
-
-        return response()->streamDownload(function () use ($data) {
-            $out = fopen('php://output', 'w');
-            // UTF-8 BOM agar karakter terbaca rapi di Excel
-            fwrite($out, "\xEF\xBB\xBF");
-
-            fputcsv($out, ['LAPORAN MANAJEMEN PERKEBUNAN DURIAN']);
-            fputcsv($out, ['Pemilik Kebun', Auth::user()->name]);
-            fputcsv($out, ['Tanggal Unduh', now()->format('d-m-Y H:i:s')]);
-            fputcsv($out, [
-                'Periode',
-                ($data['filters']['dari_tanggal'] ?: 'Awal') . ' s/d ' . ($data['filters']['sampai_tanggal'] ?: 'Sekarang'),
-            ]);
-            fputcsv($out, []);
-
-            fputcsv($out, ['RINGKASAN KEUANGAN & PRODUKSI']);
-            fputcsv($out, ['Total Hasil Panen (Kg)', number_format($data['totalPanen'], 2, '.', '')]);
-            fputcsv($out, ['Total Nilai Panen (Rp)', number_format($data['totalPendapatan'], 0, '.', '')]);
-            fputcsv($out, ['Total Biaya Operasional (Rp)', number_format($data['totalBiaya'], 0, '.', '')]);
-            fputcsv($out, ['Estimasi Laba Bersih (Rp)', number_format($data['labaRugi'], 0, '.', '')]);
-            fputcsv($out, []);
-
-            fputcsv($out, ['REKAPITULASI PER LAHAN']);
-            fputcsv($out, ['Lahan', 'Luas (Ha)', 'Total Panen', 'Nilai Panen (Rp)', 'Total Biaya (Rp)', 'Laba/Rugi (Rp)', 'Item Persediaan', 'Jadwal']);
-            foreach ($data['ringkasanPerLahan'] as $row) {
-                fputcsv($out, [
-                    $row->lahan->nama_lahan,
-                    $row->lahan->luas_ha,
-                    $row->total_panen,
-                    $row->nilai_panen,
-                    $row->total_biaya,
-                    $row->laba_rugi,
-                    $row->jumlah_stok,
-                    $row->jumlah_jadwal,
-                ]);
-            }
-            fputcsv($out, []);
-
-            fputcsv($out, ['RINCIAN HASIL PANEN']);
-            fputcsv($out, ['Tanggal Panen', 'Lahan', 'Varietas', 'Jumlah', 'Satuan', 'Kualitas', 'Estimasi Nilai (Rp)']);
-            foreach ($data['panenList'] as $p) {
-                fputcsv($out, [
-                    optional($p->tanggal_panen)->format('Y-m-d'),
-                    $p->lahan->nama_lahan ?? 'Umum',
-                    $p->varietas,
-                    $p->jumlah_kg,
-                    $p->satuan ?? 'Kg',
-                    $p->kualitas ?? '-',
-                    $p->harga_per_kg ? ($p->jumlah_kg * $p->harga_per_kg) : 0,
-                ]);
-            }
-            fputcsv($out, []);
-
-            fputcsv($out, ['RINCIAN BIAYA OPERASIONAL']);
-            fputcsv($out, ['Tanggal', 'Lahan', 'Kategori Biaya', 'Rincian', 'Jumlah (Rp)', 'Catatan']);
-            foreach ($data['biayaList'] as $b) {
-                fputcsv($out, [
-                    optional($b->tanggal)->format('Y-m-d'),
-                    $b->lahan->nama_lahan ?? 'Umum',
-                    $b->kategori_biaya ?: $b->jenis_biaya,
-                    $b->jenis_biaya,
-                    $b->jumlah,
-                    $b->catatan ?? '-',
-                ]);
-            }
-            fputcsv($out, []);
-
-            fputcsv($out, ['PERSEDIAAN KEBUN']);
-            fputcsv($out, ['Nama Barang', 'Lahan', 'Kategori', 'Stok', 'Satuan', 'Harga Satuan (Rp)']);
-            foreach ($data['stokList'] as $s) {
-                fputcsv($out, [
-                    $s->nama_barang,
-                    $s->lahan->nama_lahan ?? 'Umum',
-                    $s->kategori,
-                    $s->jumlah,
-                    $s->satuan,
-                    $s->harga_satuan ?? 0,
-                ]);
-            }
-            fputcsv($out, []);
-
-            fputcsv($out, ['JADWAL TANAM & PANEN']);
-            fputcsv($out, ['Lahan', 'Varietas Durian', 'Aktivitas', 'Tanggal Tanam', 'Tanggal Panen', 'Status']);
-            foreach ($data['jadwalList'] as $j) {
-                fputcsv($out, [
-                    $j->lahan->nama_lahan ?? 'Umum',
-                    $j->varietas_durian ?? '-',
-                    $j->jenis_aktivitas,
-                    optional($j->tanggal_tanam)->format('Y-m-d') ?? optional($j->tanggal)->format('Y-m-d'),
-                    optional($j->tanggal_panen)->format('Y-m-d') ?? '-',
-                    $j->status,
-                ]);
-            }
-
-            fclose($out);
-        }, $filename, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
-    }
 }

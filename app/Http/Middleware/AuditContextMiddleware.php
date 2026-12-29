@@ -102,7 +102,7 @@ class AuditContextMiddleware
             str_starts_with($routeName, 'portal.manajemen.jadwal.') => 'jadwal_tanam_panen',
             str_starts_with($routeName, 'portal.manajemen.biaya.') => 'biaya_operasional',
             str_starts_with($routeName, 'portal.manajemen.cuaca.') => 'informasi_cuaca',
-            $routeName === 'portal.manajemen.laporan' || $routeName === 'portal.manajemen.laporan.export' => 'laporan_manajemen',
+            in_array($routeName, ['admin.laporan-mnj', 'admin.laporan-mnj.export', 'admin-mnj.laporan', 'admin-mnj.laporan.export'], true) => 'laporan_manajemen',
             default => null,
         };
     }

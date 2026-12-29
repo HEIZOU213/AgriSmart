@@ -257,13 +257,8 @@
             <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <div>
                     <h3 class="font-bold text-slate-800 text-base">Aktivitas Terbaru</h3>
-                    <p class="text-xs text-slate-400">Riwayat perubahan dan akses data pada modul manajemen kebun (Hash Chain SHA-256)</p>
+                    <p class="text-xs text-slate-400">Riwayat perubahan dan aktivitas operasional pada kebun Anda</p>
                 </div>
-                @if(!empty($hashChainStatus))
-                    <span class="px-2.5 py-1 rounded-full text-[11px] font-bold {{ ($hashChainStatus['is_valid'] ?? false) ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700' }}">
-                        {{ ($hashChainStatus['is_valid'] ?? false) ? 'Hash Chain Valid' : 'Hash Chain Broken' }}
-                    </span>
-                @endif
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-xs text-left">
@@ -272,14 +267,10 @@
                             <th class="px-3 py-2.5 whitespace-nowrap">Waktu</th>
                             <th class="px-3 py-2.5 whitespace-nowrap">Aktivitas</th>
                             <th class="px-3 py-2.5 whitespace-nowrap">Keterangan</th>
-                            <th class="px-3 py-2.5 whitespace-nowrap">Hash (SHA-256)</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse($aktivitasTerbaru ?? [] as $act)
-                            @php
-                                $actStatus = $hashChainStatus['row_statuses'][$act->id]['status'] ?? null;
-                            @endphp
                             <tr>
                                 <td class="px-3 py-2.5 text-slate-500 whitespace-nowrap">{{ optional($act->waktu)->format('d/m/Y H:i') }}</td>
                                 <td class="px-3 py-2.5 font-bold text-slate-800 whitespace-nowrap">
@@ -289,26 +280,15 @@
                                     {{ $act->modul_label }}
                                 </td>
                                 <td class="px-3 py-2.5 text-slate-600">{{ $act->keterangan }}</td>
-                                <td class="px-3 py-2.5 whitespace-nowrap font-mono text-[11px]">
-                                    <span class="text-slate-600" title="{{ $act->current_hash }}">{{ $act->short_current_hash }}</span>
-                                    @if($actStatus === 'broken')
-                                        <span class="ml-1 px-1.5 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-sans font-bold">Broken</span>
-                                    @endif
-                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="px-3 py-6 text-center text-slate-400">Belum ada aktivitas tercatat.</td>
+                                <td colspan="3" class="px-3 py-6 text-center text-slate-400">Belum ada aktivitas tercatat.</td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
-        </div>
-        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-            <a href="{{ route('portal.manajemen.aktivitas') }}" class="text-xs font-bold text-green-700 hover:underline">
-                Lihat semua aktivitas &amp; verifikasi Hash Chain &rarr;
-            </a>
         </div>
     </div>
 
@@ -334,9 +314,6 @@
                     <span class="text-sm font-extrabold text-rose-700">Rp {{ number_format($stats['biaya_bulan_ini'], 0, ',', '.') }}</span>
                 </a>
             </div>
-        </div>
-        <div class="mt-4 pt-3 border-t border-slate-100 text-right">
-            <a href="{{ route('portal.manajemen.laporan') }}" class="text-xs font-bold text-green-700 hover:underline">Lihat Laporan Lengkap &rarr;</a>
         </div>
     </div>
 </div>
@@ -453,9 +430,6 @@
             <a href="{{ route('portal.manajemen.panen.create') }}" class="text-xs font-bold text-green-600 hover:text-green-700">
                 Catat Hasil Panen Baru
             </a>
-            <a href="{{ route('portal.manajemen.laporan') }}" class="text-xs font-bold text-slate-500 hover:text-slate-800">
-                Buka Laporan &rarr;
-            </a>
         </div>
     </div>
 
@@ -553,10 +527,10 @@
             <h3 class="font-extrabold text-slate-800 text-lg">Pintasan &amp; Akses Cepat</h3>
             <p class="text-xs text-slate-400 mt-0.5">Menu pintasan untuk alur kerja operasional manajemen kebun</p>
         </div>
-        <span class="text-xs px-3 py-1 bg-slate-100 text-slate-600 font-bold rounded-full">6 Menu Utama</span>
+        <span class="text-xs px-3 py-1 bg-slate-100 text-slate-600 font-bold rounded-full">5 Menu Utama</span>
     </div>
 
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         <a href="{{ route('portal.manajemen.panen.create') }}"
            class="p-5 rounded-2xl bg-slate-50 hover:bg-green-50 border border-slate-200 hover:border-green-300 transition-colors group flex flex-col justify-between">
             <div class="w-11 h-11 rounded-xl bg-white border border-slate-200 text-green-600 flex items-center justify-center mb-4">
@@ -609,17 +583,6 @@
             <div>
                 <span class="block text-sm font-extrabold text-slate-900 group-hover:text-sky-700">Info Cuaca</span>
                 <span class="text-[11px] text-slate-500 mt-0.5 block">Prakiraan &amp; catatan cuaca lahan</span>
-            </div>
-        </a>
-
-        <a href="{{ route('portal.manajemen.laporan') }}"
-           class="p-5 rounded-2xl bg-slate-50 hover:bg-green-50 border border-slate-200 hover:border-green-300 transition-colors group flex flex-col justify-between">
-            <div class="w-11 h-11 rounded-xl bg-white border border-slate-200 text-green-600 flex items-center justify-center mb-4">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-            </div>
-            <div>
-                <span class="block text-sm font-extrabold text-slate-900 group-hover:text-green-700">Laporan</span>
-                <span class="text-[11px] text-slate-500 mt-0.5 block">Rekap panen &amp; keuangan kebun</span>
             </div>
         </a>
     </div>

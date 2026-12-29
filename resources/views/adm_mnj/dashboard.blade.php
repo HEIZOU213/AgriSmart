@@ -11,6 +11,10 @@
                 </p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('admin-mnj.laporan') }}"
+                   class="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 hover:border-green-400 text-slate-700 text-xs font-bold rounded-xl shadow-sm transition">
+                    Laporan Kebun
+                </a>
                 <a href="{{ route('admin-mnj.pengguna.index') }}"
                    class="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 hover:border-green-400 text-slate-700 text-xs font-bold rounded-xl shadow-sm transition">
                     Kelola Data Pengguna

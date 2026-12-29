@@ -280,8 +280,11 @@ class ManajemenPortalTest extends TestCase
         $this->assertDatabaseMissing('hasil_panen', ['id' => $panen->id]);
     }
 
-    public function test_pekebun_can_view_manajemen_laporan_aggregation()
+    public function test_admin_and_admin_mnj_can_view_manajemen_laporan_and_pekebun_has_no_laporan_route()
     {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $adminMnj = User::factory()->create(['role' => 'admin_mnj']);
+
         HasilPanen::create([
             'user_id'       => $this->pekebun->id,
             'varietas'      => 'Bawor Banyumas',
@@ -297,11 +300,25 @@ class ManajemenPortalTest extends TestCase
             'tanggal'     => now(),
         ]);
 
-        $response = $this->actingAs($this->pekebun)->get(route('portal.manajemen.laporan'));
-        $response->assertStatus(200);
-        $response->assertSee('Bawor Banyumas');
-        $response->assertSee('Bahan Bakar Mesin Pompa');
-        $response->assertSee('200');
+        // Sesuai Use Case Diagram: Melihat laporan berada di bagian Admin, bukan Pekebun
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('portal.manajemen.laporan'));
+        $this->actingAs($this->pekebun)->get(route('admin.laporan-mnj'))->assertForbidden();
+        $this->actingAs($this->pekebun)->get(route('admin-mnj.laporan'))->assertForbidden();
+
+        // Admin Panel Utama (/admin/laporan-mnj)
+        $resGlobalAdmin = $this->actingAs($admin)->get(route('admin.laporan-mnj'));
+        $resGlobalAdmin->assertStatus(200)
+            ->assertSee('Bawor Banyumas')
+            ->assertSee('Bahan Bakar Mesin Pompa')
+            ->assertSee('200')
+            ->assertSee('Laporan MNJ');
+
+        // Admin MNJ (/admin-mnj/laporan)
+        $response = $this->actingAs($adminMnj)->get(route('admin-mnj.laporan'));
+        $response->assertStatus(200)
+            ->assertSee('Bawor Banyumas')
+            ->assertSee('Bahan Bakar Mesin Pompa')
+            ->assertSee('200');
     }
 
     public function test_pekebun_cannot_modify_or_delete_other_pekebun_manajemen_resources()
@@ -624,19 +641,37 @@ class ManajemenPortalTest extends TestCase
             'tanggal_panen' => '2026-12-05',
         ]);
 
-        $resLaporan = $this->actingAs($this->pekebun)->get(route('portal.manajemen.laporan', [
+        $admin = User::factory()->create(['role' => 'admin']);
+        $adminMnj = User::factory()->create(['role' => 'admin_mnj']);
+
+        $resLaporan = $this->actingAs($admin)->get(route('admin.laporan-mnj', [
+            'pekebun_id'     => $this->pekebun->id,
             'lahan_id'       => $lahan->id,
             'dari_tanggal'   => '2026-12-01',
             'sampai_tanggal' => '2026-12-31',
         ]));
         $resLaporan->assertOk()->assertSee('Montong Kani')->assertSee('Lahan Audit Uji');
 
-        // Filter dengan preset periode bulan_ini & ekspor CSV
-        $this->actingAs($this->pekebun)->get(route('portal.manajemen.laporan', [
+        $this->assertDatabaseHas('audit_logs', [
+            'user_id'   => $admin->id,
+            'modul'     => 'laporan_manajemen',
+            'aktivitas' => 'AKSES',
+        ]);
+        $this->assertDatabaseMissing('audit_trail', [
+            'modul' => 'laporan_manajemen',
+        ]);
+
+        // Filter dengan preset periode bulan_ini & ekspor CSV oleh Admin (/admin/laporan-mnj) maupun Admin MNJ
+        $this->actingAs($admin)->get(route('admin.laporan-mnj', [
             'periode' => 'bulan_ini',
         ]))->assertOk()->assertSee('Unduh Laporan (CSV)');
 
-        $exportRes = $this->actingAs($this->pekebun)->get(route('portal.manajemen.laporan.export', [
+        $this->actingAs($adminMnj)->get(route('admin-mnj.laporan', [
+            'pekebun_id' => $this->pekebun->id,
+        ]))->assertOk()->assertSee('Montong Kani');
+
+        $exportRes = $this->actingAs($admin)->get(route('admin.laporan-mnj.export', [
+            'pekebun_id'     => $this->pekebun->id,
             'lahan_id'       => $lahan->id,
             'dari_tanggal'   => '2026-12-01',
             'sampai_tanggal' => '2026-12-31',
@@ -682,19 +717,22 @@ class ManajemenPortalTest extends TestCase
         $this->assertEquals($logs[1]->current_hash, $logs[2]->previous_hash);
         $this->assertEquals(0, AuditTrail::count()); // audit_trail tetap bersih
 
-        // Skenario 3: Verifikasi Kondisi Normal (Valid di MNJ & Admin Audit Log Hash Chain)
+        // Skenario 3: Verifikasi Kondisi Normal (Hash Chain hanya pada Admin; Pekebun hanya lihat Aktivitas Terbaru biasa)
         $verifyNormal = MnjAuditLogService::verifyHashChain();
         $this->assertTrue($verifyNormal['is_valid']);
         $this->assertEquals('valid', $verifyNormal['status']);
         $this->assertEquals(0, $verifyNormal['broken_count']);
 
-        $this->actingAs($this->pekebun)->get(route('portal.manajemen.aktivitas'))
-            ->assertOk()
-            ->assertSee('Valid');
+        $this->assertFalse(\Illuminate\Support\Facades\Route::has('portal.manajemen.aktivitas'));
+        $this->actingAs($this->pekebun)->get(route('admin.audit-log.index'))->assertForbidden();
+        $this->actingAs($this->pekebun)->get(route('admin-mnj.audit-log.index'))->assertForbidden();
 
-        $this->actingAs($this->pekebun)->post(route('portal.manajemen.aktivitas.verifikasi'))
-            ->assertRedirect(route('portal.manajemen.aktivitas'))
-            ->assertSessionHas('success');
+        $this->actingAs($this->pekebun)->get(route('portal.manajemen.dashboard'))
+            ->assertOk()
+            ->assertSee('Aktivitas Terbaru')
+            ->assertDontSee('Hash Chain Valid')
+            ->assertDontSee('Hash Chain Broken')
+            ->assertDontSee('Hash (SHA-256)');
 
         $this->actingAs($admin)->post(route('admin.audit-log.verify'))
             ->assertRedirect(route('admin.audit-log.index'))

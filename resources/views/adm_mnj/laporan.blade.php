@@ -1,36 +1,55 @@
-<x-portal-layout portalName="Manajemen Kebun" pageTitle="Laporan Manajemen Kebun" :menuItems="$menuItems">
+@php
+    $layoutComponent = $layoutComponent ?? 'admin-layout';
+    $laporanRoute = $laporanRoute ?? 'admin.laporan-mnj';
+    $laporanExportRoute = $laporanExportRoute ?? 'admin.laporan-mnj.export';
+@endphp
+<x-dynamic-component :component="$layoutComponent">
+    <x-slot name="header">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-50 text-green-700 text-[11px] font-bold uppercase tracking-wider border border-green-100 mb-1.5">
+                    Manajemen Perkebunan Durian (MNJ)
+                </div>
+                <h2 class="text-2xl font-extrabold text-slate-900">Laporan &amp; Analisis Manajemen Kebun</h2>
+                <p class="text-xs text-slate-500 mt-1">Pilih pemilik kebun, periode, dan lahan untuk melihat laporan panen, biaya operasional, persediaan, jadwal, serta unduh atau cetak laporan.</p>
+            </div>
+            <div class="print:hidden flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                <a href="{{ route($laporanExportRoute, request()->query()) }}"
+                   class="inline-flex items-center gap-2 px-4 py-2.5 bg-green-600 hover:bg-green-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                    Unduh Laporan (CSV)
+                </a>
+                <button type="button" id="btn_cetak_laporan"
+                        class="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl shadow-sm transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                    Cetak Laporan
+                </button>
+            </div>
+        </div>
+    </x-slot>
+
     {{-- Header Cetak Resmi (Hanya muncul saat print) --}}
     <div class="hidden print:block mb-6 pb-4 border-b-2 border-slate-800">
         <h1 class="text-xl font-extrabold text-slate-900">LAPORAN MANAJEMEN PERKEBUNAN DURIAN</h1>
         <p class="text-xs text-slate-600 mt-1">
-            Pemilik Kebun: {{ Auth::user()->name }} &bull;
+            Admin: {{ Auth::user()->name }} &bull;
             Periode: {{ ($filters['dari_tanggal'] ?: 'Awal') }} s/d {{ ($filters['sampai_tanggal'] ?: 'Sekarang') }} &bull;
             Dicetak: {{ now()->format('d/m/Y H:i') }}
         </p>
     </div>
 
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <div>
-            <h2 class="text-xl font-extrabold text-slate-800">Laporan &amp; Analisis Manajemen Kebun</h2>
-            <p class="text-xs text-slate-500 mt-1">Pilih periode dan lahan untuk melihat laporan panen, biaya operasional, persediaan, jadwal, serta unduh atau cetak laporan</p>
-        </div>
-        <div class="print:hidden flex flex-wrap items-center gap-2 self-start sm:self-auto">
-            <a href="{{ route('portal.manajemen.laporan.export', request()->query()) }}"
-               class="inline-flex items-center gap-2 px-4 py-2.5 bg-green-600 hover:bg-green-700 text-white text-xs font-bold rounded-xl shadow-sm transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                Unduh Laporan (CSV)
-            </a>
-            <button type="button" id="btn_cetak_laporan"
-                    class="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl shadow-sm transition">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                Cetak Laporan
-            </button>
-        </div>
-    </div>
-
-    {{-- Filter Periode & Lahan (Sesuai Activity Diagram 3.13) --}}
-    <form method="GET" action="{{ route('portal.manajemen.laporan') }}" class="print:hidden bg-white rounded-2xl border border-slate-100 shadow-sm p-4 mb-6">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+    {{-- Filter Pemilik Kebun, Periode & Lahan --}}
+    <form method="GET" action="{{ route($laporanRoute) }}" class="print:hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+            <div>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Pemilik Kebun</label>
+                <select name="pekebun_id" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 outline-none focus:border-green-500">
+                    <option value="">Semua Pemilik Kebun</option>
+                    @foreach($pekebunList ?? [] as $pk)
+                        <option value="{{ $pk->id }}" {{ ($filters['pekebun_id'] ?? '') == $pk->id ? 'selected' : '' }}>{{ $pk->name }}</option>
+                    @endforeach
+                </select>
+            </div>
             <div>
                 <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Pilihan Periode</label>
                 <select name="periode" id="laporan_periode" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 outline-none focus:border-green-500">
@@ -61,14 +80,14 @@
             </div>
             <div class="flex gap-2">
                 <button type="submit" class="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-bold rounded-xl transition">Tampilkan</button>
-                <a href="{{ route('portal.manajemen.laporan') }}" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl transition">Reset</a>
+                <a href="{{ route($laporanRoute) }}" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold rounded-xl transition">Reset</a>
             </div>
         </div>
     </form>
 
     {{-- Ringkasan Finansial & Produksi (4 Kartu) --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Hasil Panen</span>
                 <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
@@ -79,7 +98,7 @@
             <p class="text-xs text-slate-400 mt-1">{{ ($panenList ?? collect())->count() }} catatan panen</p>
         </div>
 
-        <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Nilai Panen</span>
                 <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
@@ -90,7 +109,7 @@
             <p class="text-xs text-slate-400 mt-1">Berdasarkan estimasi harga pasar</p>
         </div>
 
-        <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Biaya Operasional</span>
                 <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
@@ -101,7 +120,7 @@
             <p class="text-xs text-slate-400 mt-1">{{ ($biayaList ?? collect())->count() }} transaksi pengeluaran</p>
         </div>
 
-        <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Estimasi Laba Bersih</span>
                 <div class="w-8 h-8 rounded-xl {{ $labaRugi >= 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600' }} flex items-center justify-center">
@@ -117,7 +136,7 @@
 
     {{-- Detail Grid: Panen per Varietas & Biaya per Kategori --}}
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-7">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-7">
             <div class="flex items-center justify-between mb-5">
                 <div>
                     <h3 class="font-extrabold text-slate-800 text-base">Produksi Durian per Varietas</h3>
@@ -146,7 +165,7 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-7">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-7">
             <div class="flex items-center justify-between mb-5">
                 <div>
                     <h3 class="font-extrabold text-slate-800 text-base">Alokasi Biaya Operasional</h3>
@@ -179,14 +198,15 @@
 
     {{-- Ringkasan Keterkaitan per Lahan --}}
     @if(isset($ringkasanPerLahan) && $ringkasanPerLahan->isNotEmpty())
-    <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-7 mb-8">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-7 mb-8">
         <h3 class="font-extrabold text-slate-800 text-base mb-1">Rekapitulasi per Lahan</h3>
         <p class="text-xs text-slate-400 mb-4">Keterkaitan hasil panen, nilai panen, biaya operasional, laba/rugi, persediaan, dan jadwal pada setiap lahan</p>
         <div class="overflow-x-auto">
-            <table class="w-full text-xs text-left min-w-[700px]">
+            <table class="w-full text-xs text-left min-w-[760px]">
                 <thead class="bg-slate-50 border-b border-slate-100 text-slate-500 uppercase font-bold">
                     <tr>
                         <th class="px-4 py-3">Lahan</th>
+                        <th class="px-4 py-3">Pemilik</th>
                         <th class="px-4 py-3">Luas (Ha)</th>
                         <th class="px-4 py-3">Total Panen</th>
                         <th class="px-4 py-3">Nilai Panen</th>
@@ -200,6 +220,7 @@
                     @foreach($ringkasanPerLahan as $row)
                     <tr>
                         <td class="px-4 py-3 font-bold text-slate-800">{{ $row->lahan->nama_lahan }}</td>
+                        <td class="px-4 py-3 text-slate-600">{{ $row->lahan->user?->name ?? '-' }}</td>
                         <td class="px-4 py-3 text-slate-600">{{ $row->lahan->luas_ha }} Ha</td>
                         <td class="px-4 py-3 font-bold text-slate-800">{{ number_format($row->total_panen, 1, ',', '.') }} Kg</td>
                         <td class="px-4 py-3 font-bold text-emerald-700">Rp {{ number_format($row->nilai_panen, 0, ',', '.') }}</td>
@@ -217,7 +238,7 @@
 
     {{-- Rincian Hasil Panen & Biaya Operasional pada Periode Terpilih --}}
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-7">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-7">
             <h3 class="font-extrabold text-slate-800 text-base mb-1">Rincian Catatan Hasil Panen</h3>
             <p class="text-xs text-slate-400 mb-4">Daftar transaksi panen sesuai periode dan lahan</p>
             <div class="overflow-x-auto">
@@ -248,7 +269,7 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-7">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-7">
             <h3 class="font-extrabold text-slate-800 text-base mb-1">Rincian Biaya Operasional</h3>
             <p class="text-xs text-slate-400 mb-4">Daftar pengeluaran kebun sesuai periode dan lahan</p>
             <div class="overflow-x-auto">
@@ -280,7 +301,7 @@
 
     {{-- Rekap Persediaan Kebun & Jadwal Tanam Panen --}}
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-7">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-7">
             <h3 class="font-extrabold text-slate-800 text-base mb-1">Status Persediaan Kebun</h3>
             <p class="text-xs text-slate-400 mb-4">Daftar stok sarana produksi per lahan</p>
             <div class="overflow-x-auto">
@@ -309,7 +330,7 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-7">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-7">
             <h3 class="font-extrabold text-slate-800 text-base mb-1">Rekap Jadwal Tanam &amp; Panen</h3>
             <p class="text-xs text-slate-400 mb-4">Agenda varietas durian dan status pelaksanaan</p>
             <div class="overflow-x-auto">
@@ -348,7 +369,7 @@
 
     {{-- Tren Bulanan --}}
     @if($panenPerBulan->isNotEmpty())
-    <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6 sm:p-7">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-7">
         <h3 class="font-extrabold text-slate-800 text-base mb-1">Tren Panen Bulanan</h3>
         <p class="text-xs text-slate-400 mb-5">Rekapitulasi total panen buah durian (Kg) per bulan</p>
         <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
@@ -394,4 +415,4 @@
             }
         });
     </script>
-</x-portal-layout>
+</x-dynamic-component>
